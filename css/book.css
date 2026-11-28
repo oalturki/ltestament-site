@@ -2522,3 +2522,8 @@ body.bk-night .bk-ascroll button, body.bk-night .bk-ascroll b{ color:#e0c27a; }
 /* no browser zoom on a double tap anywhere on the Mushaf (it made the page larger than its frame); the two-finger zoom
    is the Mushaf's own and stays */
 html, body.bk, .bk-stage, .bk-book, .bk-page{ touch-action:manipulation; }
+/* the page beside its meaning on a phone on its side: two even halves, the Mushaf page scrolled like the one large page */
+body.bk-pairsc .bk-book .bk-page.bk-ar{ overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; justify-content:flex-start; }
+body.bk-pairsc .bk-book .bk-page.bk-ar .bk-mframe, body.bk-pairsc .bk-book .bk-page.bk-ar .bk-mushaf{ flex:none; }
+body.bk-pairsc .bk-book.bk-pair .bk-page{ flex:1 1 50% !important; max-width:50%; }
+.bk-orail-none{ display:none !important; }

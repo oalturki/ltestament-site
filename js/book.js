@@ -482,7 +482,7 @@
       // which would make the text sized for more room than the frame really has (words then get cut off).
       box.style.fontSize = '1px'; box.style.removeProperty('--mw');
       // one page across a phone held wide: the width sets the letters, and the page grows down (it scrolls)
-      var oneW = document.body.classList.contains('bk-one');
+      var oneW = document.body.classList.contains('bk-one') || document.body.classList.contains('bk-pairsc');
       box.style.height = oneW ? '4000px' : '';
       var cs = getComputedStyle(fr);
       var H = box.clientHeight, W = Math.min(box.clientWidth, fr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
@@ -600,7 +600,7 @@
       else { pgL.innerHTML = ''; pgL.classList.remove('bk-arpage', 'bk-trpage', 'bk-mpage', 'pg-r', 'pg-l'); }
       applyHl();
       applyFrame();
-      if (document.body.classList.contains('bk-one')) { pgR.scrollTop = 0; pgL.scrollTop = 0; }   // a new page: from its top
+      if (document.body.classList.contains('bk-one') || document.body.classList.contains('bk-pairsc')) { pgR.scrollTop = 0; pgL.scrollTop = 0; }   // a new page: from its top
     }
 
     // Shrink the text until the page fits; if it still does not fit at the minimum size, let it scroll.
@@ -620,6 +620,9 @@
       book.classList.toggle('bk-spread', spread);
       document.body.classList.toggle('bk-one', oneLand());
       book.classList.toggle('bk-pair', !mushaf && optTr && window.matchMedia(TWO).matches);
+      // the page beside its tafsir or translation, a phone on its side: the Mushaf page as wide as its half and
+      // scrolled, as the one page in large letters — the two halves even (the owner, Nov 29: «توازن الصفحات»)
+      document.body.classList.toggle('bk-pairsc', !mushaf && optTr && window.matchMedia(TWO).matches && window.matchMedia(ONE_MQ).matches);
       book.style.maxWidth = '';          // full width again (e.g. after switching from the Mushaf to the Mushaf with the meaning)
       var h = pgR.clientHeight || pgL.clientHeight || 600;
       var trMax = Math.max(14, Math.min(19, h / 34));
@@ -2167,7 +2170,13 @@
         // behind the page's own taps; «الشريط العلوي فيه مجال أن نضيف زر جديد»)
         var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'bk-tbtn bk-laybtn'; lb.setAttribute('aria-label', OPL[0]); lb.title = OPL[0];
         var srch = root.querySelector('.bk-tsrch');
-        if (srch && srch.parentNode) srch.parentNode.insertBefore(rail, srch);   // (lb, the earlier button, is no longer placed)
+        // in two groups, the search between them (the owner, Nov 29: «العدسة في المنتصف … على اليمين صفحة أو صفحتين،
+        // وعلى اليسار ترجمة أو تفسير»): the pages on the reading side, the meaning on the other
+        var railL = document.createElement('div'); railL.className = 'bk-orail bk-orail-l'; railL.setAttribute('role', 'group');
+        ['taf', 'tr'].forEach(function (k) { var b = rail.querySelector('[data-v="' + k + '"]'); if (b) railL.appendChild(b); });
+        if (!railL.children.length) railL.classList.add('bk-orail-none');
+        if (srch && srch.parentNode) { srch.parentNode.insertBefore(rail, srch); srch.parentNode.insertBefore(railL, srch.nextSibling); }
+        var railBtns = function () { return Array.prototype.slice.call(rail.querySelectorAll('button')).concat(Array.prototype.slice.call(railL.querySelectorAll('button'))); };
         var railShut = function () { rail.classList.remove('open'); lb.classList.remove('on'); };
         lb.addEventListener('click', function (e) {
           e.stopPropagation();
@@ -2232,9 +2241,9 @@
         var railSync = function () {
           var ai = rail.querySelector('[data-v=auto]'); if (ai) ai.hidden = railNow() !== '1';
           if (AS.on && railNow() !== '1') asStop();
-          var v = railNow(); rail.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); lb.innerHTML = RIC[v] || RIC['0']; };
+          var v = railNow(); railBtns().forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); lb.innerHTML = RIC[v] || RIC['0']; };
         var railView = function (key) { var ts = q('trSel'); if (!ts || ts.value === key) return; ts.value = key; ts.dispatchEvent(new Event('change')); };
-        rail.addEventListener('click', function (e) {
+        var railClick = function (e) {
           e.stopPropagation();
           var b = e.target.closest('button'); if (!b) return;
           var v = b.dataset.v;
@@ -2250,7 +2259,8 @@
             if (want) railView(want);
           }
           railShut(); setTimeout(railSync, 0);
-        });
+        };
+        rail.addEventListener('click', railClick); railL.addEventListener('click', railClick);
         op1.addEventListener('click', function () { setTimeout(railSync, 0); });
         document.addEventListener('change', function () { setTimeout(railSync, 0); }, true);
         railSync(); if (!rail.parentNode) root.appendChild(rail);
@@ -2349,6 +2359,12 @@
       }
       // as in Mushaf apps: the page alone fills the screen; a tap on it (not on a word) shows or hides the bars
       var hideT = 0;
+      // back on the Mushaf after another app: the screen's layout settled again (iOS can keep the fixed bars' touch
+      // areas where they were before, so a button did not answer — the owner, Nov 29)
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) return;
+        setTimeout(function () { try { window.scrollTo(0, 0); } catch (e) {} void document.body.offsetHeight; window.dispatchEvent(new Event('resize')); }, 60);
+      });
       function chrome(show) {
         clearTimeout(hideT);
         document.body.classList.toggle('bk-chrome-off', !show);
@@ -3206,7 +3222,7 @@
       root.querySelectorAll('[data-l^="' + hl.s + ':' + hl.a + ':"], [data-v="' + hl.s + ':' + hl.a + '"]').forEach(function (e) { e.classList.add('ha'); });
       if (hl.w) root.querySelectorAll('[data-l="' + hl.s + ':' + hl.a + ':' + hl.w + '"]').forEach(function (e) { e.classList.add('hl', 'rv'); });
       // one page in large letters (a phone on its side): the page follows the recitation down
-      if (document.body.classList.contains('bk-one')) {
+      if (document.body.classList.contains('bk-one') || document.body.classList.contains('bk-pairsc')) {
         var at = pgR.querySelector('.hl') || pgR.querySelector('.ha');
         if (at) {
           var pr = pgR.getBoundingClientRect(), ar = at.getBoundingClientRect();
