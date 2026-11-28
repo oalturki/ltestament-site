@@ -2482,3 +2482,20 @@ body.bk-night .bk-orail button.on{ color:#e0c27a; }
 @media (orientation:landscape) and (max-height:500px){
   body.bk-mob .bk-bar{ padding-top:14px !important; }
 }
+/* a phone on its side: the bottom bar too hides and shows with a tap (reading the text alone, without the recitation) */
+@media (orientation:landscape) and (max-height:500px){
+  body.bk-mob.bk-chrome-off .bk-mnav, body.bk-mob.bk-fixbar.bk-chrome-off:not(.bk-wide) .bk-mnav{ transform:translateY(160px) !important; opacity:0 !important; pointer-events:none !important; }
+}
+/* auto-scroll's small control (one page in large letters) */
+.bk-ascroll{ position:fixed; z-index:45; left:max(12px, env(safe-area-inset-left)); bottom:12px; display:flex; align-items:center; gap:2px; padding:4px;
+  border-radius:12px; background:rgba(250,246,236,.96); border:1px solid rgba(201,162,64,.4); box-shadow:0 2px 10px rgba(60,45,15,.18); direction:ltr; }
+.bk-ascroll[hidden]{ display:none; }
+.bk-ascroll button{ width:34px; height:34px; display:flex; align-items:center; justify-content:center; border:0; border-radius:9px; background:none; color:#7a5d1e;
+  font:inherit; font-size:20px; font-weight:700; cursor:pointer; touch-action:manipulation; }
+.bk-ascroll button svg{ width:18px; height:18px; }
+.bk-ascroll button[data-a=pp]{ background:rgba(201,162,64,.22); }
+.bk-ascroll b{ min-width:18px; text-align:center; font-size:15px; color:#5a4720; }
+body.bk-mob:not(.bk-chrome-off) .bk-ascroll{ bottom:64px; }
+body.bk-night .bk-ascroll{ background:rgba(40,36,28,.96); }
+body.bk-night .bk-ascroll button, body.bk-night .bk-ascroll b{ color:#e0c27a; }
+.bk-orail button[hidden]{ display:none; }

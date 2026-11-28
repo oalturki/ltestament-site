@@ -1672,7 +1672,8 @@
         var mv = [bar.querySelector('.bk-viewbtn'), bar.querySelector('.bk-tmode')].filter(Boolean).map(function (el) {
           var home = document.createComment(''); el.parentNode.insertBefore(home, el); return [el, home];
         });
-        var hdrUse = function () { return document.body.classList.contains('bk-mob') && !document.body.classList.contains('bk-wide') && step() === 1; };
+        // (not on a phone on its side: there the top bar stays, hidden and shown with a tap — the owner, Nov 29)
+        var hdrUse = function () { return document.body.classList.contains('bk-mob') && !document.body.classList.contains('bk-wide') && step() === 1 && !window.matchMedia(ONE_MQ).matches; };
         var SNM = C.uiNames || C.arabicNames || [];
         root.__placeHdr = function () {
           var on = hdrUse(), was = document.body.classList.contains('bk-hdr');
@@ -2152,6 +2153,12 @@
         var arRail = root.classList.contains('bk-viewsel');
         var RL = { '0': OPL[1], '1': OPL[2], taf: 'الصفحة والتفسير', tr: 'الصفحة والترجمة' };
         var rKeys = arRail ? ['0', '1', 'taf', 'tr'] : ['0', '1'];
+        RIC.auto = '<svg viewBox="0 0 32 24" aria-hidden="true"><rect x="6" y="1.5" width="20" height="21" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 6v11M11.5 12.5 16 17l4.5-4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        var ASL = { ar: ['تمرير تلقائي', 'إيقاف', 'متابعة', 'أبطأ', 'أسرع', 'إنهاء التمرير'], ur: ['خودکار اسکرول', 'روکیں', 'جاری', 'آہستہ', 'تیز', 'بند کریں'],
+                    en: ['Auto-scroll', 'Pause', 'Resume', 'Slower', 'Faster', 'Stop scrolling'], fr: ['Défilement auto', 'Pause', 'Reprendre', 'Plus lent', 'Plus vite', 'Arrêter'],
+                    es: ['Desplazamiento auto', 'Pausa', 'Seguir', 'Más lento', 'Más rápido', 'Detener'], ru: ['Автопрокрутка', 'Пауза', 'Дальше', 'Медленнее', 'Быстрее', 'Остановить'] }[C.lang]
+                  || ['Auto-scroll', 'Pause', 'Resume', 'Slower', 'Faster', 'Stop scrolling'];
+        RL.auto = ASL[0]; rKeys = rKeys.concat('auto');
         rail.innerHTML = rKeys.map(function (v) { return '<button type="button" data-v="' + v + '" aria-label="' + esc(RL[v]) + '">' + RIC[v] + '<small>' + esc(RL[v]) + '</small></button>'; }).join('');
         var railNow = function () { return !mushaf ? (tr().tafsir ? 'taf' : 'tr') : load('lt_book_one') === '1' ? '1' : '0'; };
         // shown from a button in the top bar, in its middle beside the search (the owner, Nov 29: the side list hid
@@ -2172,12 +2179,65 @@
         });
         document.addEventListener('click', function (e) { if (rail.classList.contains('open') && !rail.contains(e.target) && e.target !== lb) railShut(); }, true);
         window.addEventListener('resize', railShut);
-        var railSync = function () { var v = railNow(); rail.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); lb.innerHTML = RIC[v] || RIC['0']; };
+        /* auto-scroll (one page in large letters): the page moves up by itself at the speed chosen, and at its end the
+           next page opens and goes on (the owner, Nov 29: «التمرير الآلي … ويختار الشخص السرعة»). A finger on the page
+           holds it; the small control stays on the screen: pause, slower, faster, stop. */
+        var AS = { on: false, run: false, lvl: Math.max(1, Math.min(9, +load('lt_ascroll') || 3)), raf: 0, t: 0, acc: 0, hold: false, endT: 0 };
+        var asBox = document.createElement('div'); asBox.className = 'bk-ascroll'; asBox.hidden = true;
+        asBox.innerHTML = '<button type="button" data-a="slow" aria-label="' + esc(ASL[3]) + '">−</button><b></b><button type="button" data-a="fast" aria-label="' + esc(ASL[4]) + '">+</button>' +
+          '<button type="button" data-a="pp" aria-label="' + esc(ASL[1]) + '"></button><button type="button" data-a="x" aria-label="' + esc(ASL[5]) + '">✕</button>';
+        root.appendChild(asBox);
+        var asSpeed = function () { return 4 + AS.lvl * 5; };   // px a second: 9 … 49
+        var asDraw = function () {
+          asBox.querySelector('b').textContent = uiNum(AS.lvl);
+          var pp = asBox.querySelector('[data-a=pp]');
+          pp.innerHTML = AS.run ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4h3v12H6zM11 4h3v12h-3z" fill="currentColor"/></svg>' : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4l10 6-10 6z" fill="currentColor"/></svg>';
+          pp.setAttribute('aria-label', AS.run ? ASL[1] : ASL[2]);
+        };
+        var asTick = function (ts) {
+          if (!AS.on) return;
+          AS.raf = requestAnimationFrame(asTick);
+          var dt = AS.t ? Math.min(0.1, (ts - AS.t) / 1000) : 0; AS.t = ts;
+          if (!AS.run || AS.hold || busy || !document.body.classList.contains('bk-one')) return;
+          var el = pgR, max = el.scrollHeight - el.clientHeight;
+          if (el.scrollTop >= max - 1) {
+            // the page's end: a moment, then the next page from its top
+            if (!AS.endT) AS.endT = ts;
+            if (ts - AS.endT > 1500) { AS.endT = 0; if (cur + step() <= TOTAL) go(1); else asStop(); }
+            return;
+          }
+          AS.endT = 0;
+          AS.acc += asSpeed() * dt;
+          if (AS.acc >= 1) { var n = Math.floor(AS.acc); AS.acc -= n; el.scrollTop += n; }
+        };
+        var asStart = function () { AS.on = true; AS.run = true; AS.t = 0; AS.acc = 0; asBox.hidden = false; document.body.classList.add('bk-ascr'); asDraw(); cancelAnimationFrame(AS.raf); AS.raf = requestAnimationFrame(asTick); };
+        var asStop = function () { AS.on = false; AS.run = false; cancelAnimationFrame(AS.raf); asBox.hidden = true; document.body.classList.remove('bk-ascr'); };
+        asBox.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var b = e.target.closest('button'); if (!b) return;
+          var a = b.dataset.a;
+          if (a === 'pp') AS.run = !AS.run;
+          if (a === 'slow') AS.lvl = Math.max(1, AS.lvl - 1);
+          if (a === 'fast') AS.lvl = Math.min(9, AS.lvl + 1);
+          if (a === 'x') return asStop();
+          store('lt_ascroll', String(AS.lvl)); AS.t = 0; asDraw();
+        });
+        // a finger on the page holds it while it is moved by hand
+        pgR.addEventListener('touchstart', function () { AS.hold = true; }, { passive: true });
+        pgR.addEventListener('touchend', function () { setTimeout(function () { AS.hold = false; AS.t = 0; }, 400); }, { passive: true });
+        // it ends when the page is no longer the one page in large letters (turned upright, another layout)
+        window.addEventListener('resize', function () { setTimeout(function () { if (AS.on && !document.body.classList.contains('bk-one')) asStop(); }, 300); });
+        var railSync = function () {
+          var ai = rail.querySelector('[data-v=auto]'); if (ai) ai.hidden = railNow() !== '1';
+          if (AS.on && railNow() !== '1') asStop();
+          var v = railNow(); rail.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); lb.innerHTML = RIC[v] || RIC['0']; };
         var railView = function (key) { var ts = q('trSel'); if (!ts || ts.value === key) return; ts.value = key; ts.dispatchEvent(new Event('change')); };
         rail.addEventListener('click', function (e) {
           e.stopPropagation();
           var b = e.target.closest('button'); if (!b) return;
-          var v = b.dataset.v; if (railNow() === v) return;
+          var v = b.dataset.v;
+          if (v === 'auto') { railShut(); if (!AS.on) asStart(); return; }
+          if (railNow() === v) return;
           if (v === '0' || v === '1') {
             store('lt_book_one', v); op1Set(v);
             if (!mushaf) railView(''); else show(cur, 0, true);
