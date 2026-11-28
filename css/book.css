@@ -2477,3 +2477,8 @@ body.bk-night .bk-orail button.on{ color:#e0c27a; }
   .bk-topcap{ display:none !important; }
   body.bk-mob .bk-bar > button, body.bk-mob .bk-bar > select{ min-height:38px; touch-action:manipulation; }
 }
+/* …and the bar a little below the screen's top edge: iOS holds back touches at that edge for its own pull-down,
+   so a button there needed a second tap */
+@media (orientation:landscape) and (max-height:500px){
+  body.bk-mob .bk-bar{ padding-top:14px !important; }
+}
