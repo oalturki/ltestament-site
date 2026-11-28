@@ -376,7 +376,11 @@
     // a phone or small tablet turned on its side (640–900 px, near square or wider: 4:5 at least — a foldable opened as an app, with no browser bars, is a little taller than wide) — as in a printed Mushaf opened
     var TWO = '(min-width:640px) and (max-width:900px) and (min-aspect-ratio:4/5)';
     function narrow() { return window.matchMedia('(max-width:900px)').matches && !window.matchMedia(TWO).matches; }
-    function step() { return mushaf && !narrow() ? 2 : 1; }
+    // a phone on its side: two pages, or one page across the screen's width in large letters, scrolled down (the owner,
+    // Nov 28 2026: «البعض يفضل خط كبير لصفحة واحدة») — his choice in the settings, lt_book_one
+    var ONE_MQ = '(orientation:landscape) and (max-height:500px)';
+    function oneLand() { return mushaf && load('lt_book_one') === '1' && window.matchMedia(ONE_MQ).matches; }
+    function step() { return mushaf && !narrow() && !oneLand() ? 2 : 1; }
     function norm(p) { p = Math.max(1, Math.min(TOTAL, p | 0)); return step() === 2 && p % 2 === 0 ? p - 1 : p; }
 
     /* ---------- data ---------- */
@@ -477,6 +481,9 @@
       // Read the available size while the text is tiny: Safari lets a row of unbreakable words widen the box,
       // which would make the text sized for more room than the frame really has (words then get cut off).
       box.style.fontSize = '1px'; box.style.removeProperty('--mw');
+      // one page across a phone held wide: the width sets the letters, and the page grows down (it scrolls)
+      var oneW = document.body.classList.contains('bk-one');
+      box.style.height = oneW ? '4000px' : '';
       var cs = getComputedStyle(fr);
       var H = box.clientHeight, W = Math.min(box.clientWidth, fr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
           lh = H / (open ? 12 : 15), F0 = 20;
@@ -498,6 +505,11 @@
         box.style.setProperty('--lh', lh + 'px');
       }
       fs = Math.min(fs, lh / 1.55);
+      if (oneW) {
+        // the lines as close as on any page: their height from the letters, the box as tall as its lines
+        if (!open) { lh = fs * 1.62; box.style.setProperty('--lh', lh + 'px'); }
+        box.style.height = Math.ceil(lh * (open ? (box.children.length || 9) : 15) + 2) + 'px';
+      }
       box.style.fontSize = fs + 'px';
       var lineW = Math.min(W, maxW * fs / F0 / (open ? 1 : 0.99));
       if (!open) box.style.setProperty('--mw', lineW + 'px');
@@ -588,6 +600,7 @@
       else { pgL.innerHTML = ''; pgL.classList.remove('bk-arpage', 'bk-trpage', 'bk-mpage', 'pg-r', 'pg-l'); }
       applyHl();
       applyFrame();
+      if (document.body.classList.contains('bk-one')) { pgR.scrollTop = 0; pgL.scrollTop = 0; }   // a new page: from its top
     }
 
     // Shrink the text until the page fits; if it still does not fit at the minimum size, let it scroll.
@@ -605,6 +618,7 @@
       if (root.__placeHdr) setTimeout(root.__placeHdr, 0);
       var spread = mushaf && step() === 2;
       book.classList.toggle('bk-spread', spread);
+      document.body.classList.toggle('bk-one', oneLand());
       book.style.maxWidth = '';          // full width again (e.g. after switching from the Mushaf to the Mushaf with the meaning)
       var h = pgR.clientHeight || pgL.clientHeight || 600;
       var trMax = Math.max(14, Math.min(19, h / 34));
@@ -877,7 +891,7 @@
         // Forward (RTL): the LEFT page folds onto the right; back: the mirror. On a phone (one page) forward folds
         // the page away to the right; back opens the previous page out from the right edge.
         // The new pages are rendered (and sized) first; snapshots of the old pages sit on top until the turn passes.
-        var one = narrow(), vis = (mushaf || book.dataset.show !== 'tr') ? pgR : pgL, fwd = dir > 0;
+        var one = narrow() || oneLand(), vis = (mushaf || book.dataset.show !== 'tr') ? pgR : pgL, fwd = dir > 0;
         var half = TURN_MS / 2, layers = [];
         var lay = function (sn, cls, origin, sx) {
           place(sn.node, sn.box); sn.node.classList.add(cls);
@@ -2106,6 +2120,22 @@
       fw.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); fwSet(+b.dataset.v); } });
       fwSet(['0', '1', '2'].indexOf(load('lt_mfw')) >= 0 ? +load('lt_mfw') : 1);
       var fwRow = row(FWL[0], fw); if (fwRow) fwRow.appendChild(fw);   // (made here, so it lives in the sheet: no home to return to)
+      // a phone on its side: two pages facing, or one page in large letters across the width (scrolled down)
+      var OPL = { ar: ['عند تدوير الجوال', 'صفحتان', 'صفحة بخط كبير'], ur: ['فون ترچھا کرنے پر', 'دو صفحے', 'ایک صفحہ بڑے خط میں'],
+                  en: ['Phone on its side', 'Two pages', 'One page, large'], fr: ['Téléphone à l’horizontale', 'Deux pages', 'Une page, grande'],
+                  es: ['Teléfono en horizontal', 'Dos páginas', 'Una página, grande'], ru: ['Телефон горизонтально', 'Две страницы', 'Одна страница, крупно'] }[C.lang]
+                || ['Phone on its side', 'Two pages', 'One page, large'];
+      var op1 = document.createElement('span'); op1.className = 'bk-fwsel';
+      var op1Set = function (v, apply) {
+        op1.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
+        if (!apply) return;
+        store('lt_book_one', v);
+        show(cur, 0, true);
+      };
+      op1.innerHTML = ['0', '1'].map(function (v) { return '<button type="button" data-v="' + v + '">' + esc(OPL[+v + 1]) + '</button>'; }).join('');
+      op1.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); op1Set(b.dataset.v, true); } });
+      op1Set(load('lt_book_one') === '1' ? '1' : '0');
+      if (mushaf) { var opRow = row(OPL[0], op1); if (opRow) opRow.appendChild(op1); }
       // night: dark paper, light text — or as the device is set
       var NTL = { ar: ['الوضع الليلي', 'فاتح', 'ليلي', 'حسب الجهاز'], ur: ['رات کا انداز', 'روشن', 'رات', 'آلے کے مطابق'], en: ['Night mode', 'Light', 'Night', 'As device'],
                   fr: ['Mode nuit', 'Clair', 'Nuit', 'Selon l’appareil'], es: ['Modo noche', 'Claro', 'Noche', 'Según el dispositivo'], ru: ['Ночной режим', 'Светлый', 'Ночной', 'Как в системе'] }[C.lang] || ['Night mode', 'Light', 'Night', 'As device'];

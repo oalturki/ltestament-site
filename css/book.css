@@ -2439,3 +2439,8 @@ body.bk-night .bk-gpbox.md .bk-gpit .ht{ color:#e8e0cc; }
 .bk-gpbox.pg{ width:min(40vw, 150px); }
 .bk-gpbox.pg .bk-gpit{ justify-content:center; padding:11px 10px; }
 .bk-gpbox.pg .bk-gpit i{ flex:0 0 auto; font-size:19px; }
+
+/* one page across a phone held on its side (lt_book_one): the letters sized by the width, the page scrolled down */
+body.bk-one .bk-book .bk-page.bk-ar{ overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; justify-content:flex-start; }
+body.bk-one .bk-book .bk-page.bk-ar .bk-mframe{ flex:none; }
+body.bk-one .bk-book .bk-page.bk-ar .bk-mushaf{ flex:none; }
