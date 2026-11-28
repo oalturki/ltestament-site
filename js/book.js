@@ -2154,7 +2154,23 @@
         var rKeys = arRail ? ['0', '1', 'taf', 'tr'] : ['0', '1'];
         rail.innerHTML = rKeys.map(function (v) { return '<button type="button" data-v="' + v + '" aria-label="' + esc(RL[v]) + '">' + RIC[v] + '<small>' + esc(RL[v]) + '</small></button>'; }).join('');
         var railNow = function () { return !mushaf ? (tr().tafsir ? 'taf' : 'tr') : load('lt_book_one') === '1' ? '1' : '0'; };
-        var railSync = function () { var v = railNow(); rail.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); };
+        // shown from a button in the top bar, in its middle beside the search (the owner, Nov 29: the side list hid
+        // behind the page's own taps; «الشريط العلوي فيه مجال أن نضيف زر جديد»)
+        var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'bk-tbtn bk-laybtn'; lb.setAttribute('aria-label', OPL[0]); lb.title = OPL[0];
+        var srch = root.querySelector('.bk-tsrch');
+        if (srch && srch.parentNode) srch.parentNode.insertBefore(lb, srch);
+        var railShut = function () { rail.classList.remove('open'); lb.classList.remove('on'); };
+        lb.addEventListener('click', function (e) {
+          e.stopPropagation();
+          if (rail.classList.contains('open')) return railShut();
+          var r = lb.getBoundingClientRect();
+          rail.style.top = Math.round(r.bottom + 6) + 'px';
+          rail.style.left = Math.round(r.left + r.width / 2) + 'px';
+          rail.classList.add('open'); lb.classList.add('on');
+        });
+        document.addEventListener('click', function (e) { if (rail.classList.contains('open') && !rail.contains(e.target) && e.target !== lb) railShut(); }, true);
+        window.addEventListener('resize', railShut);
+        var railSync = function () { var v = railNow(); rail.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); lb.innerHTML = RIC[v] || RIC['0']; };
         var railView = function (key) { var ts = q('trSel'); if (!ts || ts.value === key) return; ts.value = key; ts.dispatchEvent(new Event('change')); };
         rail.addEventListener('click', function (e) {
           e.stopPropagation();
@@ -2169,7 +2185,7 @@
             if (!def.some(function (t) { return t.key === want; })) want = def[0] && def[0].key;
             if (want) railView(want);
           }
-          setTimeout(railSync, 0);
+          railShut(); setTimeout(railSync, 0);
         });
         op1.addEventListener('click', function () { setTimeout(railSync, 0); });
         document.addEventListener('change', function () { setTimeout(railSync, 0); }, true);

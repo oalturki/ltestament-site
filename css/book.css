@@ -2445,26 +2445,25 @@ body.bk-one .bk-book .bk-page.bk-ar{ overflow-y:auto; overflow-x:hidden; -webkit
 body.bk-one .bk-book .bk-page.bk-ar .bk-mframe{ flex:none; }
 body.bk-one .bk-book .bk-page.bk-ar .bk-mushaf{ flex:none; }
 
-/* the side list while a phone is on its side: two pages, or one page in large letters (with the bars) */
+/* the page layouts while a phone is on its side: a button in the middle of the top bar opens them (two pages, one page in
+   large letters, the page with its tafsir, the page with its translation) */
+.bk-laybtn{ display:none !important; }
+.bk-laybtn svg{ width:22px; height:17px; }
+.bk-laybtn.on{ background:rgba(201,162,64,.25) !important; }
+@media (orientation:landscape) and (max-height:500px){ body.bk-viewsel .bk-laybtn, body.bk-is-mushaf .bk-laybtn{ display:flex !important; align-items:center; justify-content:center; } }
 .bk-orail{ display:none; }
-@media (orientation:landscape) and (max-height:500px){
-  body.bk-is-mushaf .bk-orail{ display:flex; flex-direction:column; gap:4px; position:fixed; z-index:40; left:max(10px, env(safe-area-inset-left)); top:50%; transform:translateY(-50%);
-    padding:6px; border-radius:14px; background:rgba(236,230,214,.96); box-shadow:0 2px 10px rgba(60,45,15,.18); transition:opacity .2s; }
-  body.bk-is-mushaf.bk-chrome-off .bk-orail{ opacity:0; pointer-events:none; }
-}
-.bk-orail button{ display:flex; flex-direction:column; align-items:center; gap:2px; width:58px; padding:7px 2px 5px; border:0; border-radius:10px; background:none; color:#8b8474; font:inherit; cursor:pointer; }
+.bk-orail.open{ display:flex; flex-direction:row; gap:4px; position:fixed; z-index:60; transform:translateX(-50%); padding:6px; border-radius:14px;
+  background:rgba(250,246,236,.98); box-shadow:0 4px 18px rgba(60,45,15,.22); border:1px solid rgba(201,162,64,.35); }
+.bk-orail button{ display:flex; flex-direction:column; align-items:center; gap:3px; width:76px; padding:8px 2px 6px; border:0; border-radius:10px; background:none; color:#8b8474; font:inherit; cursor:pointer; }
 .bk-orail button svg{ width:30px; height:23px; }
-.bk-orail button small{ font-size:10px; font-weight:700; line-height:1.2; text-align:center; }
+.bk-orail button small{ font-size:11px; font-weight:700; line-height:1.25; text-align:center; }
 .bk-orail button.on{ color:#8a6a1f; background:rgba(201,162,64,.22); }
-body.bk-night .bk-orail{ background:rgba(40,36,28,.96); }
+body.bk-night .bk-orail.open{ background:rgba(40,36,28,.98); }
 body.bk-night .bk-orail button{ color:#a59c86; }
 body.bk-night .bk-orail button.on{ color:#e0c27a; }
-/* the side list also beside the page with its meaning (Arabic), and the page with its tafsir or translation side by side */
+/* two pages on a phone on its side: a thinner frame, so it does not crowd the text (the owner: «الإطار عريض جدا مقارنة بالنص») */
 @media (orientation:landscape) and (max-height:500px){
-  body.bk-viewsel .bk-orail{ display:flex; flex-direction:column; gap:4px; position:fixed; z-index:40; left:max(10px, env(safe-area-inset-left)); top:50%; transform:translateY(-50%);
-    padding:6px; border-radius:14px; background:rgba(236,230,214,.96); box-shadow:0 2px 10px rgba(60,45,15,.18); transition:opacity .2s; }
-  body.bk-viewsel.bk-chrome-off .bk-orail{ opacity:0; pointer-events:none; }
-  body.bk-night.bk-viewsel .bk-orail{ background:rgba(40,36,28,.96); }
+  .bk-book.bk-spread .bk-mpage .bk-mframe{ border-width:11px !important; border-image-width:11px !important; }
 }
 @media (min-width:640px) and (max-width:900px) and (min-aspect-ratio:4/5){
   .bk-book.bk-pair[data-show] .bk-ar, .bk-book.bk-pair[data-show] .bk-tr{ display:flex; }
