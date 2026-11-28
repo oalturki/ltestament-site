@@ -2499,3 +2499,7 @@ body.bk-mob:not(.bk-chrome-off) .bk-ascroll{ bottom:64px; }
 body.bk-night .bk-ascroll{ background:rgba(40,36,28,.96); }
 body.bk-night .bk-ascroll button, body.bk-night .bk-ascroll b{ color:#e0c27a; }
 .bk-orail button[hidden]{ display:none; }
+@media (orientation:landscape) and (max-height:500px){
+  body.bk-mob.bk-chrome-off .bk-pcard{ transform:translateY(120%) !important; opacity:0 !important; pointer-events:none !important; transition:transform .25s, opacity .25s; }
+  body.bk-mob .bk-pcard{ transition:transform .25s, opacity .25s; }
+}
