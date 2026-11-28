@@ -2136,6 +2136,25 @@
       op1.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); op1Set(b.dataset.v, true); } });
       op1Set(load('lt_book_one') === '1' ? '1' : '0');
       if (mushaf) { var opRow = row(OPL[0], op1); if (opRow) opRow.appendChild(op1); }
+      // the same choice on the side of the screen, while the phone is on its side (shown and hidden with the bars,
+      // as Mushaf apps do — the owner, Nov 28 2026: «ممكن تظهر قائمة جانبية فيها الخيارات»)
+      if (mushaf) {
+        var rail = document.createElement('div'); rail.className = 'bk-orail'; rail.setAttribute('role', 'group'); rail.setAttribute('aria-label', OPL[0]);
+        var RIC = [
+          '<svg viewBox="0 0 32 24" aria-hidden="true"><path d="M16 5c-3-2.2-7.5-2.8-13-2v17c5.5-.8 10 0 13 2 3-2 7.5-2.8 13-2V3c-5.5-.8-10-.2-13 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 5v17" stroke="currentColor" stroke-width="2"/></svg>',
+          '<svg viewBox="0 0 32 24" aria-hidden="true"><rect x="6" y="1.5" width="20" height="21" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8h12M10 13h12M10 18h8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>'
+        ];
+        rail.innerHTML = ['0', '1'].map(function (v) { return '<button type="button" data-v="' + v + '" aria-label="' + esc(OPL[+v + 1]) + '">' + RIC[+v] + '<small>' + esc(OPL[+v + 1]) + '</small></button>'; }).join('');
+        var railSync = function () { var v = load('lt_book_one') === '1' ? '1' : '0'; rail.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); };
+        rail.addEventListener('click', function (e) {
+          e.stopPropagation();
+          var b = e.target.closest('button'); if (!b) return;
+          if ((load('lt_book_one') === '1' ? '1' : '0') === b.dataset.v) return;
+          op1Set(b.dataset.v, true); railSync();
+        });
+        op1.addEventListener('click', function () { setTimeout(railSync, 0); });
+        railSync(); root.appendChild(rail);
+      }
       // night: dark paper, light text — or as the device is set
       var NTL = { ar: ['الوضع الليلي', 'فاتح', 'ليلي', 'حسب الجهاز'], ur: ['رات کا انداز', 'روشن', 'رات', 'آلے کے مطابق'], en: ['Night mode', 'Light', 'Night', 'As device'],
                   fr: ['Mode nuit', 'Clair', 'Nuit', 'Selon l’appareil'], es: ['Modo noche', 'Claro', 'Noche', 'Según el dispositivo'], ru: ['Ночной режим', 'Светлый', 'Ночной', 'Как в системе'] }[C.lang] || ['Night mode', 'Light', 'Night', 'As device'];
