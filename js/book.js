@@ -2197,7 +2197,7 @@
         var asTick = function (ts) {
           if (!AS.on) return;
           AS.raf = requestAnimationFrame(asTick);
-          var dt = AS.t ? Math.min(0.1, (ts - AS.t) / 1000) : 0; AS.t = ts;
+          var dt = AS.t ? Math.min(0.5, (ts - AS.t) / 1000) : 0; AS.t = ts;   // (time, not frames: a slow phone scrolls at the same speed)
           if (!AS.run || AS.hold || busy || !document.body.classList.contains('bk-one')) return;
           var el = pgR, max = el.scrollHeight - el.clientHeight;
           if (el.scrollTop >= max - 1) {
