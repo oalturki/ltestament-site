@@ -3083,6 +3083,14 @@
       if (hl.basmala) { root.querySelectorAll('.ml-b').forEach(function (e) { e.classList.add('ha'); }); return; }
       root.querySelectorAll('[data-l^="' + hl.s + ':' + hl.a + ':"], [data-v="' + hl.s + ':' + hl.a + '"]').forEach(function (e) { e.classList.add('ha'); });
       if (hl.w) root.querySelectorAll('[data-l="' + hl.s + ':' + hl.a + ':' + hl.w + '"]').forEach(function (e) { e.classList.add('hl', 'rv'); });
+      // one page in large letters (a phone on its side): the page follows the recitation down
+      if (document.body.classList.contains('bk-one')) {
+        var at = pgR.querySelector('.hl') || pgR.querySelector('.ha');
+        if (at) {
+          var pr = pgR.getBoundingClientRect(), ar = at.getBoundingClientRect();
+          if (ar.top < pr.top + 50 || ar.bottom > pr.bottom - 60) pgR.scrollTo({ top: Math.max(0, pgR.scrollTop + ar.top - pr.top - pr.height / 3), behavior: 'smooth' });
+        }
+      }
     }
     function setPlayUI() {
       // the trial button in the recitation settings: play with the settings chosen, or stop
