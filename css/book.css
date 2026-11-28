@@ -2503,3 +2503,19 @@ body.bk-night .bk-ascroll button, body.bk-night .bk-ascroll b{ color:#e0c27a; }
   body.bk-mob.bk-chrome-off .bk-pcard{ transform:translateY(120%) !important; opacity:0 !important; pointer-events:none !important; transition:transform .25s, opacity .25s; }
   body.bk-mob .bk-pcard{ transition:transform .25s, opacity .25s; }
 }
+
+/* the layouts in the top bar itself, beside the search, while a phone is on its side (no pop-up) */
+.bk-bar .bk-orail{ display:none !important; }
+@media (orientation:landscape) and (max-height:500px){
+  body.bk-viewsel .bk-bar .bk-orail, body.bk-is-mushaf .bk-bar .bk-orail{ display:flex !important; position:static; transform:none; order:3; flex:0 0 auto; flex-direction:row; gap:2px;
+    padding:0 2px; margin:0; border:0; border-radius:10px; box-shadow:none; background:rgba(201,162,64,.1); align-items:center; align-self:center; }
+  .bk-bar .bk-orail button{ flex-direction:row; width:auto; height:34px; gap:4px; padding:0 7px; border-radius:9px; }
+  .bk-bar .bk-orail button svg{ width:22px; height:17px; flex:0 0 22px; }
+  .bk-bar .bk-orail button small{ font-size:12px; white-space:nowrap; }
+  .bk-bar .bk-orail button[hidden]{ display:none; }
+  body.bk-night .bk-bar .bk-orail{ background:rgba(217,180,90,.1); }
+}
+/* a small phone on its side: the symbols alone */
+@media (orientation:landscape) and (max-height:500px) and (max-width:760px){
+  .bk-bar .bk-orail button small{ display:none; }
+}

@@ -2159,13 +2159,15 @@
                     es: ['Desplazamiento auto', 'Pausa', 'Seguir', 'Más lento', 'Más rápido', 'Detener'], ru: ['Автопрокрутка', 'Пауза', 'Дальше', 'Медленнее', 'Быстрее', 'Остановить'] }[C.lang]
                   || ['Auto-scroll', 'Pause', 'Resume', 'Slower', 'Faster', 'Stop scrolling'];
         RL.auto = ASL[0]; rKeys = rKeys.concat('auto');
-        rail.innerHTML = rKeys.map(function (v) { return '<button type="button" data-v="' + v + '" aria-label="' + esc(RL[v]) + '">' + RIC[v] + '<small>' + esc(RL[v]) + '</small></button>'; }).join('');
+        // their short names, in the bar itself (the owner, Nov 29: in the middle of the top bar, «ولا يحتاج منبثق»)
+        var RS = C.lang === 'ar' ? { '0': 'صفحتان', '1': 'صفحة كبيرة', taf: 'التفسير', tr: 'الترجمة', auto: 'تمرير' } : RL;
+        rail.innerHTML = rKeys.map(function (v) { return '<button type="button" data-v="' + v + '" aria-label="' + esc(RL[v]) + '">' + RIC[v] + '<small>' + esc(RS[v] || RL[v]) + '</small></button>'; }).join('');
         var railNow = function () { return !mushaf ? (tr().tafsir ? 'taf' : 'tr') : load('lt_book_one') === '1' ? '1' : '0'; };
         // shown from a button in the top bar, in its middle beside the search (the owner, Nov 29: the side list hid
         // behind the page's own taps; «الشريط العلوي فيه مجال أن نضيف زر جديد»)
         var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'bk-tbtn bk-laybtn'; lb.setAttribute('aria-label', OPL[0]); lb.title = OPL[0];
         var srch = root.querySelector('.bk-tsrch');
-        if (srch && srch.parentNode) srch.parentNode.insertBefore(lb, srch);
+        if (srch && srch.parentNode) srch.parentNode.insertBefore(rail, srch);   // (lb, the earlier button, is no longer placed)
         var railShut = function () { rail.classList.remove('open'); lb.classList.remove('on'); };
         lb.addEventListener('click', function (e) {
           e.stopPropagation();
@@ -2251,7 +2253,7 @@
         });
         op1.addEventListener('click', function () { setTimeout(railSync, 0); });
         document.addEventListener('change', function () { setTimeout(railSync, 0); }, true);
-        railSync(); root.appendChild(rail);
+        railSync(); if (!rail.parentNode) root.appendChild(rail);
       }
       // night: dark paper, light text — or as the device is set
       var NTL = { ar: ['الوضع الليلي', 'فاتح', 'ليلي', 'حسب الجهاز'], ur: ['رات کا انداز', 'روشن', 'رات', 'آلے کے مطابق'], en: ['Night mode', 'Light', 'Night', 'As device'],
