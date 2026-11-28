@@ -2470,3 +2470,10 @@ body.bk-night .bk-orail button.on{ color:#e0c27a; }
   .bk-book.bk-pair .bk-ar{ border-radius:3px 8px 8px 3px !important; }
   .bk-book.bk-pair .bk-tr{ border-radius:8px 3px 3px 8px !important; }
 }
+.bk-laybtn{ order:3; }
+/* a phone on its side: the top bar answers every tap — the strip kept at the top edge for the status bar's colour
+   (iOS) is not needed here (no status bar) and was taking the bar's upper part; the buttons a little taller */
+@media (orientation:landscape) and (max-height:500px){
+  .bk-topcap{ display:none !important; }
+  body.bk-mob .bk-bar > button, body.bk-mob .bk-bar > select{ min-height:38px; touch-action:manipulation; }
+}

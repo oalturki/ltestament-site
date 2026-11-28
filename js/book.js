@@ -2165,8 +2165,10 @@
           if (rail.classList.contains('open')) return railShut();
           var r = lb.getBoundingClientRect();
           rail.style.top = Math.round(r.bottom + 6) + 'px';
-          rail.style.left = Math.round(r.left + r.width / 2) + 'px';
           rail.classList.add('open'); lb.classList.add('on');
+          // centred under the button, kept inside the screen
+          var w = rail.offsetWidth, x = Math.max(8 + w / 2, Math.min(window.innerWidth - 8 - w / 2, r.left + r.width / 2));
+          rail.style.left = Math.round(x) + 'px';
         });
         document.addEventListener('click', function (e) { if (rail.classList.contains('open') && !rail.contains(e.target) && e.target !== lb) railShut(); }, true);
         window.addEventListener('resize', railShut);
