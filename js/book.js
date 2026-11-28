@@ -628,7 +628,11 @@
       var trMax = Math.max(14, Math.min(19, h / 34));
       [pgR, pgL].forEach(function (el) {
         if (el.classList.contains('bk-mpage')) fitMushaf(el);
-        else if (el.classList.contains('bk-trpage')) fit(el, tr().lang === 'ur' ? trMax + 1 : trMax, 11);
+        else if (el.classList.contains('bk-trpage')) {
+          // beside the large Mushaf page (a phone on its side): letters as easy to read as the page's, scrolled
+          if (document.body.classList.contains('bk-pairsc')) { var tz = tr().lang === 'ar' ? 18 : tr().lang === 'ur' ? 19 : 17; fit(el, tz, tz); }
+          else fit(el, tr().lang === 'ur' ? trMax + 1 : trMax, 11);
+        }
       });
       // iPad/computer: the meaning's frame lines up with the Mushaf frame facing it — same top, same bottom, same width
       // (the two heads are set in different fonts, so their heights are matched here, not guessed)

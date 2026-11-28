@@ -2463,7 +2463,12 @@ body.bk-night .bk-orail button{ color:#a59c86; }
 body.bk-night .bk-orail button.on{ color:#e0c27a; }
 /* two pages on a phone on its side: a thinner frame, so it does not crowd the text (the owner: «الإطار عريض جدا مقارنة بالنص») */
 @media (orientation:landscape) and (max-height:500px){
-  .bk-book.bk-spread .bk-mpage .bk-mframe{ border-width:11px !important; border-image-width:11px !important; }
+  /* (the full ornament only; the edge style keeps its one outer band, thinner, and its closing rule meets it) */
+  [data-frame="full"] .bk-book.bk-spread .bk-mpage .bk-mframe{ border-width:11px !important; border-image-width:11px !important; }
+  [data-frame="edge"] .bk-book.bk-spread .bk-mframe.sp-l{ border-right-width:11px !important; border-image-width:0 11px 0 0 !important; }
+  [data-frame="edge"] .bk-book.bk-spread .bk-mframe.sp-r{ border-left-width:11px !important; border-image-width:0 0 0 11px !important; }
+  [data-frame="edge"] .bk-book.bk-spread .bk-mframe.sp-l::before{ right:-11px; }
+  [data-frame="edge"] .bk-book.bk-spread .bk-mframe.sp-r::before{ left:-11px; }
 }
 @media (min-width:640px) and (max-width:900px) and (min-aspect-ratio:4/5){
   .bk-book.bk-pair[data-show] .bk-ar, .bk-book.bk-pair[data-show] .bk-tr{ display:flex; }
@@ -2527,3 +2532,6 @@ body.bk-pairsc .bk-book .bk-page.bk-ar{ overflow-y:auto; overflow-x:hidden; -web
 body.bk-pairsc .bk-book .bk-page.bk-ar .bk-mframe, body.bk-pairsc .bk-book .bk-page.bk-ar .bk-mushaf{ flex:none; }
 body.bk-pairsc .bk-book.bk-pair .bk-page{ flex:1 1 50% !important; max-width:50%; }
 .bk-orail-none{ display:none !important; }
+/* …and the tafsir or translation beside it: a margin between its text and its frame */
+body.bk-pairsc .bk-trpage .bk-content{ padding:4px 16px 8px !important; }
+body.bk-pairsc .bk-trpage .bk-head{ padding-inline:16px; }
