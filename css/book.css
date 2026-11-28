@@ -2519,3 +2519,6 @@ body.bk-night .bk-ascroll button, body.bk-night .bk-ascroll b{ color:#e0c27a; }
 @media (orientation:landscape) and (max-height:500px) and (max-width:760px){
   .bk-bar .bk-orail button small{ display:none; }
 }
+/* no browser zoom on a double tap anywhere on the Mushaf (it made the page larger than its frame); the two-finger zoom
+   is the Mushaf's own and stays */
+html, body.bk, .bk-stage, .bk-book, .bk-page{ touch-action:manipulation; }
