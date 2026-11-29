@@ -3307,12 +3307,9 @@
           raf = requestAnimationFrame(tick); return;
         }
       }
-      // the silence after an ayah's last word is not waited out: the next ayah follows (the files of these reciters
-      // end with a second or more of silence, which a faster speed shortens only in part)
-      if (st.kind === 'ayah' && st.phase === 'ayah' && st.words && st.words.length && !st.cut && !st.waiting) {
-        var lastEnd = st.words[st.words.length - 1][2];
-        if (lastEnd > 0 && t > lastEnd + 300 && audio.duration && audio.duration * 1000 - t > 300) { st.cut = true; audio.pause(); onEnded(); return; }
-      }
+      // (an ayah is no longer cut short at its last word's timing: measured Nov 29 2026, the files end right after
+      // the voice (≈30 ms), and where the timing ends early — «الم» 2:1, 3:1, 3:5 by up to 3 s — cutting there
+      // dropped the end of the recitation. The ayah plays to its file's end.)
       if (st.kind === 'ayah' && st.phase === 'ayah' && st.words) {
         var w = 0;
         for (var i = 0; i < st.words.length; i++) if (st.words[i][1] <= t) w = st.words[i][0]; else break;
