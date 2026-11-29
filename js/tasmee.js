@@ -196,9 +196,10 @@
     return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
       .then(function (m) { MIC = m; return m; });
   }
-  function releaseMic() {
+  function releaseMic() {   // let go as soon as listening stops, as in other apps (the owner, Nov 29 2026)
     clearTimeout(micT);
-    micT = setTimeout(function () { if (MIC && !R) { MIC.getTracks().forEach(function (t) { t.stop(); }); MIC = null; } }, 120000);
+    if (MIC) { MIC.getTracks().forEach(function (t) { t.stop(); }); MIC = null; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
   }
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && MIC && !R) { MIC.getTracks().forEach(function (t) { t.stop(); }); MIC = null; }

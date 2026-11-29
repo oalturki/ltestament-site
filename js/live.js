@@ -48,7 +48,8 @@
     return new Blob([buf], { type: 'audio/wav' });
   }
 
-  // the microphone is kept between starts for two idle minutes (Safari asks each time it is opened anew)
+  // the microphone is let go as soon as listening stops, as in other apps (the owner, Nov 29 2026: the permission is
+  // given once in the settings, so a new start does not ask again)
   var MIC = null, micT = 0;
   function getMic() {
     clearTimeout(micT);
@@ -56,8 +57,11 @@
     return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
       .then(function (m) { MIC = m; return m; });
   }
-  function dropMic() { clearTimeout(micT); if (MIC) { MIC.getTracks().forEach(function (t) { t.stop(); }); MIC = null; } }
-  function releaseMic() { clearTimeout(micT); micT = setTimeout(dropMic, 120000); }
+  function dropMic() {
+    clearTimeout(micT); if (MIC) { MIC.getTracks().forEach(function (t) { t.stop(); }); MIC = null; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
+  function releaseMic() { dropMic(); }
   // the microphone serves only the page while it is in front: hidden (another app or tab, the screen locked), it is
   // let go at once — the recitation waits and goes on when the page is back; the page closed, it is let go for good
   document.addEventListener('visibilitychange', function () { if (document.hidden) dropMic(); });

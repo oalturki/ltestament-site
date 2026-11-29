@@ -1139,7 +1139,7 @@
       // the fifth service (Arabic): a test of the reader's own choosing — memorization, tajweed, word meanings (js/exam.js)
       var examOpen = function () {
         if (window.LtExam) return window.LtExam.open();
-        var sc = document.createElement('script'); sc.src = '/js/exam.js?v=11'; sc.onload = function () { window.LtExam.open(); };
+        var sc = document.createElement('script'); sc.src = '/js/exam.js?v=12'; sc.onload = function () { window.LtExam.open(); };
         document.head.appendChild(sc);
       };
       root.__examOpen = examOpen;
@@ -4466,7 +4466,7 @@
           e.stopPropagation();
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=13'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4474,7 +4474,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=13'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
