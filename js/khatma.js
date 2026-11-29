@@ -235,10 +235,13 @@
     var choose = function (k) {
       if (!MU()) return draw();
       var cur = MU().khMu(k.id), ids = list().map(function (x) { return x.id; });
+      // a khatma Mushaf not tied to any khatma yet: it becomes this one's own (no second one is made)
+      var free = MU().list().filter(function (m) { return m.kind === 'khatma' && !m.kh; })[0];
       var h = '<div class="kh-form kh-muf"><h3>' + esc(l.muT) + ' · ' + esc(k.name) + '</h3><p class="kh-muq">' + esc(l.muQ) + '</p>' +
         '<label class="kh-mo"><input type="radio" name="khmu" value=""' + (cur && cur.kind === 'khatma' || !cur ? ' checked' : '') + '><span><b>' + esc(l.muNew) + '</b><small>' + esc(l.muNewS) + '</small></span></label>';
       MU().list().forEach(function (m) {
         if (m.kind === 'khatma' && m.kh && m.kh !== k.id) return;          // another khatma's own
+        if (free && m.id === free.id) return;                               // offered as its own
         var busy = m.kh && m.kh !== k.id && ids.indexOf(m.kh) >= 0;
         if (cur && cur.id === m.id && m.kind === 'khatma') return;           // its own: the first choice
         h += '<label class="kh-mo' + (busy ? ' off' : '') + '"><input type="radio" name="khmu" value="' + esc(m.id) + '"' + (busy ? ' disabled' : '') + (cur && cur.id === m.id ? ' checked' : '') + '><span><b>' + esc(MU().name(m, lang)) + '</b>' + (busy ? '<small>' + esc(l.muBusy) + '</small>' : '') + '</span></label>';
@@ -248,7 +251,7 @@
       el.querySelector('.kh-cancel').onclick = draw;
       el.querySelector('.kh-save').onclick = function () {
         var r = el.querySelector('input[name=khmu]:checked'), mid = r ? r.value : '';
-        if (!(mid === '' && cur && cur.kind === 'khatma')) MU().linkKh(k.id, mid);
+        if (!(mid === '' && cur && cur.kind === 'khatma')) MU().linkKh(k.id, mid || (free ? free.id : ''));
         draw();
       };
     };
