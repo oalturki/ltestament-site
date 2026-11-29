@@ -2,7 +2,7 @@
 // POST {action:'key'}                                -> {key}  the VAPID public key (made on the first call, kept in push_keys)
 // POST {action:'save', sub, tz, lang, reminders}     -> keeps the device's subscription and its reminders (push_subs)
 // POST {action:'remove', endpoint}                   -> forgets a device
-// POST {action:'send'} with header x-cron            -> every 15 minutes (pg_cron): sends the reminders whose time has come
+// POST {action:'send'} with header x-cron            -> every minute (pg_cron): sends the reminders whose time has come
 // A reminder: {id, name, time:'HH:MM', days:<bitmask, bit0 = Sunday>, start:'YYYY-MM-DD', end:'YYYY-MM-DD'}
 // — a khatma's wird; or, from the Mushaf's reminders (js/reminders.js), with kind: wird|kahf|hifz|review|custom and url
 import webpush from 'npm:web-push@3.6.7';

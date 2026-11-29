@@ -46,3 +46,6 @@ select cron.schedule('push-reminders', '*/5 * * * *', $$
     timeout_milliseconds := 30000
   ) where exists (select 1 from public.push_keys where id = 1);
 $$);
+
+-- Nov 29 2026: every minute (a reminder set for 9:33 came at 9:35 with */5) — the push function sends each reminder once a day
+select cron.alter_job((select jobid from cron.job where jobname = 'push-reminders'), schedule := '* * * * *');
