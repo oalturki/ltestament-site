@@ -1139,7 +1139,7 @@
       // the fifth service (Arabic): a test of the reader's own choosing — memorization, tajweed, word meanings (js/exam.js)
       var examOpen = function () {
         if (window.LtExam) return window.LtExam.open();
-        var sc = document.createElement('script'); sc.src = '/js/exam.js?v=9'; sc.onload = function () { window.LtExam.open(); };
+        var sc = document.createElement('script'); sc.src = '/js/exam.js?v=10'; sc.onload = function () { window.LtExam.open(); };
         document.head.appendChild(sc);
       };
       root.__examOpen = examOpen;
@@ -1843,7 +1843,7 @@
         });
         if (k === 'halaqa') ltLoad(['/js/halaqa.js?v=31'], function () { window.LtHalaqa.ui(hqSec, { close: shut }); });
         if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=5', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
-        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=5', '/js/mushafs.js?v=4'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
+        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=5', '/js/mushafs.js?v=5'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
         if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=5'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
         sbody.scrollTop = 0;
       };
@@ -2090,7 +2090,7 @@
         setTimeout(function () { location.reload(); }, 150);
       });
       window.addEventListener('lt-profile', function () { if (window.Khatma) window.Khatma.pull().then(function () { root.__strip(); }); fillMenu(); });
-      ltLoad(['/js/push.js', '/js/khatma.js?v=5', '/js/reminders.js', '/js/mushafs.js?v=4'], function () {
+      ltLoad(['/js/push.js', '/js/khatma.js?v=5', '/js/reminders.js', '/js/mushafs.js?v=5'], function () {
         if (window.LtMushafs) try { window.LtMushafs.boot(); } catch (e) {}
         if (root.__vSync) root.__vSync();
         root.__strip();
@@ -4158,7 +4158,9 @@
       setupAudio();
       setupFrame(); setupTajweed();
       // Arabic full book: «اختبر نفسك» opens the word-meaning quiz on the words of the page in view (/quiz/?p=N)
-      var bar = !embed && (C.lang || 'ar') === 'ar' && document.querySelector('.bk-bar');
+      // hidden until the quiz's questions are all reviewed (the owner, Nov 29 2026): set QUIZ_LIVE to bring it back
+      var QUIZ_LIVE = false;
+      var bar = QUIZ_LIVE && !embed && (C.lang || 'ar') === 'ar' && document.querySelector('.bk-bar');
       if (bar) {
         var qz = document.createElement('a');
         qz.className = 'bk-quizlink'; qz.href = '/quiz/'; qz.textContent = 'اختبر نفسك';

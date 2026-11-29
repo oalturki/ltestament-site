@@ -31,6 +31,9 @@
   var SEC = { hifz: 'الحفظ', tja: 'التجويد التطبيقي', tjt: 'التجويد النظري', words: 'معاني الكلمات' };
   var W = { hifz: 70, tja: 15, tjt: 5, words: 10 };
   var ORDER = ['hifz', 'tja', 'tjt', 'words'];
+  /* Sections offered: a service goes live only once its material is complete and reviewed (the owner, Nov 29 2026:
+     «الخدمة التي لم تكتمل بشكل جيد ما نطلقها»). Tajweed and word meanings return here when their material is done. */
+  var READY = ['hifz'];
   var PTS = 20;                                   // each memorization passage
 
   /* ---------- the Quran's map ---------- */
@@ -261,7 +264,10 @@
   function cfgLoad() {
     var c = null; try { c = JSON.parse(load('lt_exam_cfg') || 'null'); } catch (e) {}
     if (c && c.t === 'a') c.t = 's';
-    return c || { t: 's', s: 0, a1: 0, a2: 0, p1: 0, p2: 0, j: 0, h: 0, sec: { hifz: true, tja: false, tjt: false, words: false }, per: 2, pw: 3, nTj: 10, nW: 10 };
+    c = c || { t: 's', s: 0, a1: 0, a2: 0, p1: 0, p2: 0, j: 0, h: 0, sec: { hifz: true, tja: false, tjt: false, words: false }, per: 2, pw: 3, nTj: 10, nW: 10 };
+    ORDER.forEach(function (k) { if (READY.indexOf(k) < 0) c.sec[k] = false; });
+    if (READY.length === 1) c.sec[READY[0]] = true;
+    return c;
   }
   function shares(sec) {
     var on = ORDER.filter(function (k) { return sec[k] && k !== 'tjt'; }), sum = 0, out = {};
@@ -294,7 +300,7 @@
       if (!c.p1) { c.p1 = cur; c.p2 = cur; }
       var V = D.map.verses;
       var bd = sheet('الاختبارات',
-        '<p class="ex-note">اختبر نفسك في الحفظ والتجويد ومعاني الكلمات، في النطاق الذي تختاره.</p>' +
+        '<p class="ex-note">اختبر حفظك في النطاق الذي تختاره.</p>' +
         '<h4>النطاق:</h4>' + seg('t', [['s', 'سورة'], ['p', 'صفحات'], ['j', 'جزء'], ['h', 'حزب']], c.t) +
         // the surah, then (if he wants part of it) its ayahs — the surah's whole by default
         '<div class="ex-row" data-for="s"><select data-f="s">' + sur + '</select></div>' +
@@ -303,7 +309,7 @@
           '<label>إلى الصفحة:<select data-f="p2">' + nums(604, c.p2, '') + '</select></label></div>' +
         '<div class="ex-row" data-for="j"><select data-f="j">' + nums(30, c.j, 'الجزء') + '</select></div>' +
         '<div class="ex-row" data-for="h"><select data-f="h">' + nums(60, c.h, 'الحزب') + '</select></div>' +
-        '<h4>الأقسام:</h4><div class="ex-cks">' + chk('hifz') + chk('tja') + chk('tjt', true, 'يُضاف بعد مراجعة المختص لشرح أحكام التجويد.') + chk('words') + '</div>' +
+        (READY.length > 1 ? '<h4>الأقسام:</h4><div class="ex-cks">' + READY.map(function (k) { return chk(k); }).join('') + '</div>' : '') +
         '<div class="ex-opt" data-sec="hifz"><h4>الحفظ:</h4>' +
           '<div class="ex-row"><span>عدد المواضع في الصفحة:</span><select data-f="per">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return o(n, ar(n), (c.per || 2) === n); }).join('') + '</select></div>' +
           '<div class="ex-row"><span>بداية الموضع:</span>' + seg('pw', [[1, 'كلمة'], [3, 'ثلاث كلمات']], c.pw || 3) + '</div>' +
@@ -326,7 +332,7 @@
       var sync = function () {
         var t = val('t');
         bd.querySelectorAll('.ex-row[data-for]').forEach(function (r) { r.hidden = r.getAttribute('data-for').split(' ').indexOf(t) < 0; });
-        var sec = {}; bd.querySelectorAll('.ex-ck input').forEach(function (x) { sec[x.getAttribute('data-k')] = x.checked; });
+        var sec = {}; READY.forEach(function (k) { sec[k] = READY.length === 1; }); bd.querySelectorAll('.ex-ck input').forEach(function (x) { sec[x.getAttribute('data-k')] = x.checked; });
         var sh = shares(sec);
         bd.querySelectorAll('[data-w]').forEach(function (e) { var k = e.getAttribute('data-w'); e.textContent = sh[k] ? ar(r1(sh[k])) + '٪' : ''; });
         bd.querySelectorAll('.ex-opt').forEach(function (e) { e.hidden = !sec[e.getAttribute('data-sec')]; });
