@@ -2097,7 +2097,7 @@
         window.Khatma.pull().then(function () { root.__strip(); });
         // a khatma's reminder (?k=<its id>): its Mushaf opens at today's wird
         var kq = /[?&]k=([^&]+)/.exec(location.search);
-        if (kq) { var kid = decodeURIComponent(kq[1]); if (window.LtMushafs && window.Khatma.list().some(function (k) { return k.id === kid; })) window.LtMushafs.openKh(kid); else { open(); goSec('khatma'); } }
+        if (kq) { var kid = decodeURIComponent(kq[1]); if (window.LtMushafs && window.Khatma.list().some(function (k) { return k.id === kid; })) setTimeout(function () { window.LtMushafs.openKh(kid); }, 700); else { open(); goSec('khatma'); } }
         var sq = /[?&]s=(plans|account|remind|khatma)\b/.exec(location.search); if (sq) { open(); goSec(sq[1]); }
         // a reminder of memorizing or reviewing opens the Mushaf in that mode
         var rm = /[?&]m=(hifz|tasmee|silent)\b/.exec(location.search); if (rm) setMode(rm[1]);
