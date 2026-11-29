@@ -651,6 +651,8 @@
       }
       // Two facing Mushaf pages: make the open book as wide as its pages need, so the pages meet at the spine
       // like a real Mushaf instead of floating apart on wide paper. Then place the margin notes again.
+      // two facing pages but the left one was drawn for one page (its size changed while it was drawn): draw again
+      if (spread && !busy && shownOnce && cur + 1 <= TOTAL && !pgL.classList.contains('bk-mpage')) { setTimeout(function () { if (!busy) show(cur, 0, true); }, 0); return; }
       if (spread) {
         var need = 0;
         [pgR, pgL].forEach(function (el) {
@@ -3051,6 +3053,13 @@
       setShow(mushaf ? 'ar' : (optTr && C.lang === 'ar' && window.matchMedia('(max-width:600px)').matches) ? 'tr' : ((!embed && load('lt_book_show')) || C.defaultShow));
 
       var wasStep = step(), rt;
+      // one page or two changed (a phone turned): draw the pages again; while a page is still being drawn (e.g. the
+      // app opening on its side, its first size still upright) wait for it — otherwise the facing page stays empty
+      var reStep = function () {
+        if (step() === wasStep) { fitAll(); return; }
+        if (busy) { setTimeout(reStep, 150); return; }
+        wasStep = step(); show(cur, 0, true);
+      };
       // the page's own room changing (the bars appearing, the browser's toolbars, a rotation, the window resized):
       // fit the Mushaf again, so its lines are never sized for room it no longer has
       if (window.ResizeObserver) {
@@ -3065,7 +3074,7 @@
       window.addEventListener('resize', function () {
         clearTimeout(rt);
         rt = setTimeout(function () {
-          if (step() !== wasStep) { wasStep = step(); show(cur, 0, true); } else fitAll();
+          reStep();
         }, 150);
       });
     }
