@@ -306,7 +306,7 @@
           if (x === 'test') window.LtPlans.pages(a.plan).then(function (pp) {
             o.close();
             var go = function () { window.LtExam.open(pp); };
-            if (window.LtExam) go(); else { var s = document.createElement('script'); s.src = '/js/exam.js?v=10'; s.onload = go; document.head.appendChild(s); }
+            if (window.LtExam) go(); else { var s = document.createElement('script'); s.src = '/js/exam.js?v=11'; s.onload = go; document.head.appendChild(s); }
           });
         };
       });

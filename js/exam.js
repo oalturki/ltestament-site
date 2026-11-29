@@ -33,7 +33,7 @@
   var ORDER = ['hifz', 'tja', 'tjt', 'words'];
   /* Sections offered: a service goes live only once its material is complete and reviewed (the owner, Nov 29 2026:
      «الخدمة التي لم تكتمل بشكل جيد ما نطلقها»). Tajweed and word meanings return here when their material is done. */
-  var READY = ['hifz'];
+  var READY = ['hifz', 'tja'];
   var PTS = 20;                                   // each memorization passage
 
   /* ---------- the Quran's map ---------- */
@@ -300,7 +300,7 @@
       if (!c.p1) { c.p1 = cur; c.p2 = cur; }
       var V = D.map.verses;
       var bd = sheet('الاختبارات',
-        '<p class="ex-note">اختبر حفظك في النطاق الذي تختاره.</p>' +
+        '<p class="ex-note">اختبر حفظك وتجويدك في النطاق الذي تختاره.</p>' +
         '<h4>النطاق:</h4>' + seg('t', [['s', 'سورة'], ['p', 'صفحات'], ['j', 'جزء'], ['h', 'حزب']], c.t) +
         // the surah, then (if he wants part of it) its ayahs — the surah's whole by default
         '<div class="ex-row" data-for="s"><select data-f="s">' + sur + '</select></div>' +
