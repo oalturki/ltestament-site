@@ -193,17 +193,39 @@
   };
   // a word's written letters (its marks left out): «ٱلنَّبَإِ» 5, «قُلۡ» 2
   var letters = function (t) { return String(t || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\s]/g, '').replace(/[^\u0621-\u064A\u0671-\u06D3]/g, '').length; };
+  /* word meanings: the right meaning (السراج في بيان غريب القرآن) beside three wrong ones of the same kind and field.
+     data/quiz/bank.json: wrong meanings written for each word (Juz Amma first) — {row: [3]} or 0 for a word not to ask
+     (a name, a particle, a meaning that is an explanation rather than a sense). Elsewhere, until written: meanings of
+     other words of the same surah first (the same field), of the same shape (a «لا …» with «لا …», as many words),
+     never one that begins as the right one does. (The owner, Nov 29 2026: «البدائل غير مناسبة أبدا».) */
   function wordQs(rg, n) {
-    return J('/data/quiz/siraj.json').then(function (rows) {
-      var ALL = rows.map(function (r) { return { s: r[0], a: r[1], head: r[2], mean: r[3], c: r[4] || [] }; });
-      var ratio = function (e) { return e.mean.length / Math.max(4, e.head.replace(/[ً-ٰٟۖ-ۭ\s]/g, '').length); };
-      var inS = shuffle(ALL.filter(function (e) { return inR(rg, e.s, e.a) && e.c.length >= 2; }));
-      var qs = inS.filter(function (e) { return ratio(e) <= 3.2; }).concat(inS.filter(function (e) { return ratio(e) > 3.2; }));
+    return Promise.all([J('/data/quiz/siraj.json'), J('/data/quiz/bank.json').catch(function () { return {}; })]).then(function (got) {
+      var rows = got[0], BANK = got[1] || {};
+      var ALL = rows.map(function (r, i) { return { i: i, s: r[0], a: r[1], head: r[2], mean: r[3], c: r[4] || [] }; });
+      var first = function (t) { return len(t).split(/\s+/)[0] || ''; };
+      var isLa = function (t) { return /^(لا|ولا|فلا|لن|لم|ما)$/.test(first(t)); };
+      var nw = function (t) { return len(t).split(/\s+/).filter(Boolean).length; };
+      var auto = function (e) {
+        var f0 = first(e.mean), pool = ALL.filter(function (x) {
+          return x !== e && x.mean !== e.mean && first(x.mean) !== f0 && isLa(x.head) === isLa(e.head) && Math.abs(nw(x.mean) - nw(e.mean)) <= 2;
+        });
+        var near = shuffle(pool.filter(function (x) { return x.s === e.s && Math.abs(x.a - e.a) <= 30; }));
+        var same = shuffle(pool.filter(function (x) { return x.s === e.s && near.indexOf(x) < 0; }));
+        var far = e.c.map(function (k) { return ALL[k]; }).filter(function (x) { return x && pool.indexOf(x) >= 0; });
+        var out = [], seenM = {};
+        near.concat(same, far).forEach(function (x) { if (out.length < 3 && !seenM[x.mean]) { seenM[x.mean] = 1; out.push(x.mean); } });
+        return out.length >= 2 ? out : null;
+      };
+      var ratio = function (e) { return e.mean.length / Math.max(4, e.head.replace(/[ً-ٰٟۖ-ۭ\s]/g, '').length); };
+      var inS = shuffle(ALL.filter(function (e) { return inR(rg, e.s, e.a) && BANK[e.i] !== 0; }));
+      var qs = inS.filter(function (e) { return BANK[e.i]; }).concat(inS.filter(function (e) { return !BANK[e.i] && ratio(e) <= 3.2; }), inS.filter(function (e) { return !BANK[e.i] && ratio(e) > 3.2; }));
       var list = [], seen = {};
       for (var i = 0; i < qs.length && list.length < n; i++) {
-        var e = qs[i], k = len(e.head); if (seen[k]) continue; seen[k] = 1;
-        var c = e.c.slice(0, 4), a = c.splice(Math.random() < 0.6 ? 0 : Math.floor(Math.random() * c.length), 1)[0], b = c[Math.floor(Math.random() * c.length)];
-        list.push({ kind: 'words', s: e.s, a: e.a, head: e.head, right: e.mean, ask: 'ما معنى «' + e.head + '»؟', opts: shuffle([e.mean, ALL[a].mean, ALL[b].mean]) });
+        var e = qs[i], k = len(e.head); if (seen[k]) continue;
+        var wrong = BANK[e.i] ? shuffle(BANK[e.i].slice()) : auto(e);
+        if (!wrong) continue;
+        seen[k] = 1;
+        list.push({ kind: 'words', s: e.s, a: e.a, head: e.head, right: e.mean, ask: 'ما معنى «' + e.head + '»؟', opts: shuffle([e.mean].concat(wrong.slice(0, 3))) });
       }
       return Promise.all(list.map(function (q) { return pageWords(pageOf(q.s, q.a)).then(function (by) { q.ws = by[q.s + ':' + q.a] || []; return q; }); }));
     });
