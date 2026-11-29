@@ -3,7 +3,8 @@
    of them (k.n, for juz, hizb and quarters), a duration in days, the reading days of the week, and a start date. With juz or
    hizb, each day's wird starts and ends where a juz or hizb does. (Khatmas made before this may hold part of the
    Mushaf, from k.from to k.to, divided by pages: they go on as they were.) Progress is automatic: a page
-   of the range read in the Mushaf (open 20 s, heard to its end, or recited) is done (window event 'lt-page').
+   of the range read in the khatma's own Mushaf («مصاحفي», js/mushafs.js) (open 20 s, heard to its end, or recited) is
+   done (window event 'lt-page'); reading in the other Mushafs does not count.
    Today's wird starts at the first page not read yet; the reader sees whether he is on time or behind.
 
    Kept on this device (localStorage lt_kh_<profile|me>) and, for a family profile, in the account (table khatmas,
@@ -94,12 +95,23 @@
     keep(ls); changed(k.id);
     return k;
   }
-  function remove(id) { keep(list().filter(function (x) { return x.id !== id; })); changed(id); }
-  // a page read: done in each khatma it belongs to
+  function remove(id) { keep(list().filter(function (x) { return x.id !== id; })); changed(id); try { window.dispatchEvent(new CustomEvent('lt-khatma-removed', { detail: { id: id } })); } catch (e) {} }
+  // the khatma whose Mushaf is open (the owner, Nov 29 2026: a khatma is read in the Mushaf tied to it, and only reading in it counts):
+  // its id; '' for a khatma Mushaf not tied to one yet (it follows the first khatma under way); null in any other Mushaf
+  function openKh() {
+    var a = load('lt_mus_active') || 'g', ls = null;
+    try { ls = JSON.parse(load('lt_mushafs') || 'null'); } catch (e) {}
+    var m = (ls || []).filter(function (x) { return x.id === a && !x.deleted; })[0];
+    if (!m && a === 'k' && !ls) m = { kind: 'khatma' };
+    return !m ? null : m.kh ? m.kh : m.kind === 'khatma' ? '' : null;
+  }
+  // a page read in a khatma's Mushaf: done in that khatma
   function done(page) {
+    var kid = openKh(); if (kid == null) return;
+    if (kid === '') { var a0 = active()[0]; if (!a0) return; kid = a0.id; }
     var ls = list(), ch = [];
     ls.forEach(function (k) {
-      if (k.ended || page < k.from || page > k.to) return;
+      if (k.id !== kid || k.ended || page < k.from || page > k.to) return;
       k.done = k.done || [];
       if (k.done.indexOf(page) < 0) { k.done.push(page); k.t = Date.now(); ch.push(k.id); if (k.done.length >= k.to - k.from + 1) k.fin = ymd(new Date()); }
     });
@@ -148,14 +160,18 @@
       days: 'المدة (الأيام)', rdays: 'أيام القراءة', every: 'كل يوم', wird: 'الورد', perDay: 'في كل يوم قراءة', start: 'تبدأ', remind: 'وقت التذكير',
       create: 'إنشاء', saveB: 'حفظ', cancel: 'إلغاء', del: 'حذف', edit: 'تعديل', delAsk: 'حذف هذه الختمة؟', read: 'اقرأ', today: 'ورد اليوم', pages: 'صفحات', p1: 'ص',
       onTime: 'على الموعد', behind: 'متأخر', ahead: 'أتممت ورد اليوم', ends: 'تنتهي', done: 'تمّت الختمة، تقبّل الله.', rest: 'لا ورد اليوم',
-      wd: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], cont: 'أكمل', of: 'من', jz: 'جزء', note: 'يُحتسب التقدم من الصفحات التي تقرؤها في المصحف.', finished: 'المكتملة', started: 'كل ختماتي' },
+      wd: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], cont: 'أكمل', of: 'من', jz: 'جزء', note: 'يُحتسب التقدم من الصفحات التي تقرؤها في مصحف الختمة.', finished: 'المكتملة', started: 'كل ختماتي',
+      muT: 'مصحف الختمة', muQ: 'في أيّ مصحف تقرأ هذه الختمة؟ تُحسب فيها الصفحات التي تقرؤها في ذلك المصحف وحده.', muNew: 'مصحف خاص بهذه الختمة',
+      muNewS: 'يُنشأ مصحف باسمها، له موضعه وإعداداته.', muBusy: 'مرتبط بختمة أخرى', muIn: 'تُقرأ في', muLink: 'اربطها بمصحف', muNone: 'لم تُربط بمصحف بعد، فلا يُحسب فيها شيء.' },
     en: { title: 'My khatmas', add: 'New khatma', none: 'No khatmas yet. Create one to read the whole Quran over a set number of days, divided by juz, hizb or pages; your progress is followed from your reading.',
       name: 'Name', mine: 'My khatma', range: 'Divide by', by: ['Juz', 'Hizb', 'Quarters', 'Pages'], hz: 'Hizb',
       newK: 'New khatma', sugg: 'Suggested', all: 'All', custom: 'Custom khatma', customS: 'Choose its duration, reading days and how the wird is divided', kDays: 'Khatma in', daily: 'Daily wird', approx: 'about', from: 'From', to: 'To', juz: 'Juz', page: 'Page', surah: 'Surah',
       days: 'Duration (days)', rdays: 'Reading days', every: 'Every day', wird: 'Daily portion', perDay: 'each reading day', start: 'Starts', remind: 'Reminder time',
       create: 'Create', saveB: 'Save', cancel: 'Cancel', del: 'Delete', edit: 'Edit', delAsk: 'Delete this khatma?', read: 'Read', today: 'Today', pages: 'pages', p1: 'p.',
       onTime: 'On time', behind: 'Behind', ahead: 'Today’s portion done', ends: 'Ends', done: 'Khatma completed.', rest: 'No reading today',
-      wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], cont: 'Continue', of: 'of', jz: 'juz', note: 'Progress comes from the pages you read in the Mushaf.', finished: 'completed', started: 'started' }
+      wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], cont: 'Continue', of: 'of', jz: 'juz', note: 'Progress comes from the pages you read in the khatma’s Mushaf.', finished: 'completed', started: 'started',
+      muT: 'The khatma’s Mushaf', muQ: 'Which Mushaf will you read this khatma in? Only the pages you read in it count.', muNew: 'A Mushaf of its own',
+      muNewS: 'A Mushaf named after it, with its own place and settings.', muBusy: 'Tied to another khatma', muIn: 'Read in', muLink: 'Tie it to a Mushaf', muNone: 'Not tied to a Mushaf yet, so nothing counts in it.' }
   };
   function L(lang) { return T[lang] || T.en; }
   function num(n, lang) { var s = String(n); return lang === 'ar' ? s.replace(/[0-9]/g, function (d) { return AR[d]; }) : s; }
@@ -195,8 +211,9 @@
   }
   function nextNo() { return list().reduce(function (m, k) { return Math.max(m, k.no || 0); }, 0) + 1; }
   // the line on the Mushaf page: today's wird of the first khatma that has one
-  function stripText(lang) {
+  function stripText(lang, kid) {
     var l = L(lang), a = active();
+    if (kid) a = a.filter(function (k) { return k.id === kid; });
     for (var i = 0; i < a.length; i++) {
       var s = stat(a[i]);
       if (s.to) return { k: a[i], h: l.today, v: l.p1 + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') + ' · ' + esc(a[i].name), page: s.from };
@@ -206,7 +223,35 @@
 
   // the settings page: the khatmas, and the form to make or change one
   function ui(el, o) {
-    var lang = o.lang, l = L(lang);
+    var lang = o.lang, l = L(lang), MU = function () { return window.LtMushafs; };
+    // the Mushaf the khatma is read in: its name, or a button to tie it to one
+    var muLine = function (k) {
+      if (!MU()) return '';
+      var m = MU().khMu(k.id);
+      return m ? '<div class="kh-mu"><span>' + esc(l.muIn) + ': <b>' + esc(MU().name(m, lang)) + '</b></span><button type="button" class="kh-mul" data-mu="' + esc(k.id) + '">' + esc(l.edit) + '</button></div>'
+        : '<div class="kh-mu kh-mu0"><span>' + esc(l.muNone) + '</span><button type="button" class="kh-mul" data-mu="' + esc(k.id) + '">' + esc(l.muLink) + '</button></div>';
+    };
+    // which Mushaf it is read in: one of his (not tied to another khatma), or a new one of its own
+    var choose = function (k) {
+      if (!MU()) return draw();
+      var cur = MU().khMu(k.id), ids = list().map(function (x) { return x.id; });
+      var h = '<div class="kh-form kh-muf"><h3>' + esc(l.muT) + ' · ' + esc(k.name) + '</h3><p class="kh-muq">' + esc(l.muQ) + '</p>' +
+        '<label class="kh-mo"><input type="radio" name="khmu" value=""' + (cur && cur.kind === 'khatma' || !cur ? ' checked' : '') + '><span><b>' + esc(l.muNew) + '</b><small>' + esc(l.muNewS) + '</small></span></label>';
+      MU().list().forEach(function (m) {
+        if (m.kind === 'khatma' && m.kh && m.kh !== k.id) return;          // another khatma's own
+        var busy = m.kh && m.kh !== k.id && ids.indexOf(m.kh) >= 0;
+        if (cur && cur.id === m.id && m.kind === 'khatma') return;           // its own: the first choice
+        h += '<label class="kh-mo' + (busy ? ' off' : '') + '"><input type="radio" name="khmu" value="' + esc(m.id) + '"' + (busy ? ' disabled' : '') + (cur && cur.id === m.id ? ' checked' : '') + '><span><b>' + esc(MU().name(m, lang)) + '</b>' + (busy ? '<small>' + esc(l.muBusy) + '</small>' : '') + '</span></label>';
+      });
+      h += '<div class="kh-btns"><button type="button" class="kh-save">' + esc(l.saveB) + '</button><button type="button" class="kh-cancel">' + esc(l.cancel) + '</button></div></div>';
+      el.innerHTML = h;
+      el.querySelector('.kh-cancel').onclick = draw;
+      el.querySelector('.kh-save').onclick = function () {
+        var r = el.querySelector('input[name=khmu]:checked'), mid = r ? r.value : '';
+        if (!(mid === '' && cur && cur.kind === 'khatma')) MU().linkKh(k.id, mid);
+        draw();
+      };
+    };
     var draw = function () {
       var ls = list();
       // number the khatmas made before numbering existed
@@ -225,14 +270,16 @@
           '<div class="kh-bar"><i style="width:' + s.pct + '%"></i></div>' +
           '<div class="kh-meta"><span>' + num(s.done, lang) + ' / ' + num(s.total, lang) + ' · ' + num(s.pct, lang) + '٪</span>' + state + '</div>' +
           (s.fin ? '' : '<div class="kh-today"><span><b>' + esc(l.today) + ':</b> ' + (s.to ? (unitName(s, lang) ? esc(unitName(s, lang)) + ' · ' : '') + esc(l.p1) + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') : '—') + '</span>' +
-            '<button type="button" class="kh-read" data-p="' + (s.first || k.from) + '">' + esc(s.done ? l.cont : l.read) + '</button></div>') +
+            '<button type="button" class="kh-read" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">' + esc(s.done ? l.cont : l.read) + '</button></div>') +
+          (s.fin ? '' : muLine(k)) +
           '<div class="kh-end">' + esc(l.wird) + ': ' + esc(s.unit === 'page' ? amountText(s.per, lang) : unitText(s.per, s.unit, lang)) + ' · ' + esc(l.ends) + ' ' + esc(hijri(s.end, lang)) + '</div></div>';
       });
       h += '<button type="button" class="kh-add">+ ' + esc(l.add) + '</button><p class="kh-note">' + esc(l.note) + '</p>';
       el.innerHTML = h;
       el.querySelector('.kh-add').onclick = pick;
       el.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { form(list().filter(function (x) { return x.id === b.dataset.e; })[0]); }; });
-      el.querySelectorAll('.kh-read').forEach(function (b) { b.onclick = function () { o.close(); o.show(+b.dataset.p); }; });
+      el.querySelectorAll('[data-mu]').forEach(function (b) { b.onclick = function () { choose(list().filter(function (x) { return x.id === b.dataset.mu; })[0]); }; });
+      el.querySelectorAll('.kh-read').forEach(function (b) { b.onclick = function () { o.close(); if (window.LtMushafs && window.LtMushafs.openKh) window.LtMushafs.openKh(b.dataset.k, +b.dataset.p); else o.show(+b.dataset.p); }; });
     };
     // a new khatma: the usual ones by duration (the wird in quarters, hizbs or juz), or one of his own
     var PRE = [240, 120, 80, 60, 40, 30, 20, 15, 10, 7, 3];
@@ -337,7 +384,8 @@
           k.remind = { on: $('.kh-on').checked, time: $('.kh-time').value || '20:00' };
           if (k0 && (k0.from !== k.from || k0.to !== k.to)) k.done = (k.done || []).filter(function (p) { return p >= k.from && p <= k.to; });
           save(k);
-          var after = function () { draw(); if (window.LtPush) window.LtPush.sync(); };
+          // a new khatma: which Mushaf it is read in
+          var after = function () { if (!k0 && MU()) choose(k); else draw(); if (window.LtPush) window.LtPush.sync(); };
           if (k.remind.on && window.LtPush) window.LtPush.enable(lang).then(after, after); else after();
         };
       });

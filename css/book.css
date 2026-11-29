@@ -2535,3 +2535,17 @@ body.bk-pairsc .bk-book.bk-pair .bk-page{ flex:1 1 50% !important; max-width:50%
 /* …and the tafsir or translation beside it: a margin between its text and its frame */
 body.bk-pairsc .bk-trpage .bk-content{ padding:4px 16px 8px !important; }
 body.bk-pairsc .bk-trpage .bk-head{ padding-inline:16px; }
+
+/* a khatma's Mushaf (js/khatma.js + js/mushafs.js): the line on its card, and the choice when it is made */
+.kh-mu{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; padding-top:8px; border-top:1px solid rgba(27,42,58,.08); font-size:.84rem; color:#6b6250; }
+.kh-mu b{ color:#1b2a3a; }
+.kh-mu0 span{ color:#b3412f; }
+.kh-mul{ border:1px solid #d9c88f; background:none; color:#1b2a3a; border-radius:10px; padding:4px 12px; font:inherit; font-size:.8rem; cursor:pointer; white-space:nowrap; }
+.kh-muf h3{ margin:0; font-size:1.05rem; color:#1b2a3a; }
+.kh-muq{ margin:0; font-size:.88rem; line-height:1.8; color:#6b6250; }
+.kh-mo{ display:flex; align-items:flex-start; gap:10px; padding:10px 12px; background:#FFFDF7; border:1px solid #e2d3a4; border-radius:14px; cursor:pointer; }
+.kh-mo input{ margin-top:4px; accent-color:#2f6b45; width:18px; height:18px; flex:none; }
+.kh-mo span{ display:flex; flex-direction:column; gap:2px; }
+.kh-mo small{ font-size:.78rem; color:#8f8775; }
+.kh-mo.off{ opacity:.55; cursor:default; }
+.kh-mo:has(input:checked){ border-color:#2f6b45; box-shadow:0 0 0 1px #2f6b45; }

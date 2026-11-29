@@ -96,7 +96,64 @@
   var keep = function (ls) { store(LIST, JSON.stringify(ls)); if (window.LtSync) window.LtSync.touch('mushafs'); };
   var activeId = function () { var a = load(ACT) || 'g'; return list().some(function (m) { return m.id === a; }) ? a : 'g'; };
   var active = function () { var a = activeId(); return list().filter(function (m) { return m.id === a; })[0]; };
-  var name = function (m, lang) { return m.name || L(lang).kinds[m.kind] || L(lang).kinds.custom; };
+  var khOf = function (m) { return m && m.kh && window.Khatma ? window.Khatma.list().filter(function (k) { return k.id === m.kh; })[0] : null; };
+  var name = function (m, lang) {
+    if (m.name) return m.name;
+    var k = m.kind === 'khatma' ? khOf(m) : null; if (k && k.name) return L(lang).kinds.khatma + ' · ' + k.name;
+    return L(lang).kinds[m.kind] || L(lang).kinds.custom;
+  };
+  /* a khatma is read in one Mushaf (the owner, Nov 29 2026): one of his, or one of its own made for it. He chooses when
+     he makes it (js/khatma.js asks); only the pages read in that Mushaf count in the khatma. The khatmas made before
+     this go to the khatma Mushaf he had ('k'), the first of them; a khatma removed takes its own Mushaf with it, and
+     one of his is only untied from it. */
+  var KH_CUT = Date.UTC(2026, 10, 29, 9, 0);
+  function khSync() {
+    if (!window.Khatma) return;
+    var ks = window.Khatma.list().filter(function (k) { return !k.c || k.c < KH_CUT; }); if (!ks.length) return;
+    var ls = all(), ch = false;
+    ks.forEach(function (k) {
+      if (ls.some(function (m) { return !m.deleted && m.kh === k.id; })) return;
+      var free = ls.filter(function (m) { return !m.deleted && m.kind === 'khatma' && !m.kh; })[0];
+      if (free) { free.kh = k.id; free.t = Date.now(); ch = true; }
+    });
+    if (ch) keep(ls);
+  }
+  // tie a khatma to a Mushaf of his (mid), or to a new one of its own (mid empty): the Mushaf it is read in
+  function linkKh(kid, mid) {
+    var ls = all().map(function (m) {
+      if (m.kh !== kid || m.id === mid) return m;
+      // its own Mushaf goes when it is read in another (unless it is the one open now, or the first one 'k')
+      if (m.kind === 'khatma' && m.id !== 'k' && m.id !== activeId()) return { id: m.id, deleted: true, t: Date.now() };
+      m = Object.assign({}, m); delete m.kh; m.t = Date.now(); return m;
+    });
+    var m = mid ? ls.filter(function (x) { return x.id === mid && !x.deleted; })[0] : null;
+    if (m) { m.kh = kid; m.t = Date.now(); }
+    else { m = { id: 'k' + Date.now().toString(36), kind: 'khatma', kh: kid, mode: 'read', t: Date.now() }; ls.push(m); }
+    keep(ls);
+    try { window.dispatchEvent(new CustomEvent('lt-mushaf')); } catch (e) {}
+    return m;
+  }
+  var khMu = function (kid) { return list().filter(function (m) { return m.kh === kid; })[0] || null; };
+  window.addEventListener('lt-khatma-removed', function (e) {
+    var id = e.detail && e.detail.id; if (!id) return;
+    var ls = all(), ch = false;
+    ls = ls.map(function (m) {
+      if (m.kh !== id || m.deleted) return m;
+      ch = true;
+      if (m.kind === 'khatma' && m.id !== 'k' && m.id !== activeId()) return { id: m.id, deleted: true, t: Date.now() };
+      m = Object.assign({}, m); delete m.kh; m.t = Date.now(); return m;
+    });
+    if (ch) keep(ls);
+  });
+  // a khatma's Mushaf, opened at a page (its wird): from the khatmas page, its reminder, or the line on another Mushaf
+  function openKh(kid, pg) {
+    khSync();
+    var m = khMu(kid);
+    if (!pg && window.Khatma) { var kt = window.Khatma.stripText('ar', kid); if (kt && kt.page) pg = kt.page; }
+    if (!m) { if (pg && B().show) B().show(pg); return; }
+    if (m.id === activeId()) { if (pg && B().show) B().show(pg); return; }
+    switchTo(m.id, pg);
+  }
   var modeOf = function (m) { return m.mode || MODE0[m.kind] || 'read'; };
 
   // the one in use, as it is now: its page, mode and settings
@@ -116,7 +173,7 @@
   var leaving = false;   // switching: the page reloads for the other one — nothing more is saved here
   function saveActive() { if (leaving) return; var a = active(); if (a) put(snap(a)); }
 
-  function switchTo(id) {
+  function switchTo(id, pgTo) {
     var from = active(), to = list().filter(function (m) { return m.id === id; })[0];
     if (!to || !from) return;
     if (to.id === from.id) return;
@@ -124,20 +181,24 @@
     // a Mushaf not opened before starts with the settings in use, at its kind's mode
     if (to.s) KEYS.forEach(function (k) { store(k, to.s[k]); });
     sSet('lt_book_artr', to.s ? to.artr : sGet('lt_book_artr'));
-    var pg = to.page || (B().cur ? B().cur() : 1);
-    if (!to.page && to.kind === 'khatma' && window.Khatma) { var kt = window.Khatma.stripText('ar'); if (kt && kt.page) pg = kt.page; }
+    var pg = pgTo || to.page || (B().cur ? B().cur() : 1);
+    if (!pgTo && !to.page && to.kind === 'khatma' && window.Khatma) { var kt = window.Khatma.stripText('ar', to.kh); if (kt && kt.page) pg = kt.page; }
     if (!to.page && to.plan && window.LtPlans) { var w = window.LtPlans.wird(to.plan, 'ar'); if (w && w.page) pg = w.page; }
     store('lt_book_page', String(pg));
     leaving = true;
     store(ACT, to.id);
     sSet('lt_mus_go', '1');
-    history.replaceState(null, '', location.pathname + location.search.replace(/[?&]s=\w+/, '') + '#p=' + pg);
+    history.replaceState(null, '', location.pathname + location.search.replace(/[?&](s|k)=[^&]*/g, '').replace(/^&/, '?') + '#p=' + pg);
     setTimeout(function () { location.reload(); }, 60);
   }
 
   // the line on the page: the wird of the khatma or of the plan this Mushaf follows
   function strip(lang) {
     var a = active(); if (!a || a.id === 'g') return null;
+    if ((a.kh || a.kind === 'khatma') && window.Khatma) {
+      var kt = window.Khatma.stripText(lang, a.kh); if (!kt) return null;
+      return { h: kt.h, v: String(kt.v).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'), page: kt.page, kh: kt.k.id };
+    }
     if ((a.kind === 'hifz' || a.kind === 'review' || a.plan) && a.plan && window.LtPlans) {
       var w = window.LtPlans.wird(a.plan, lang); if (w && !w.fin && w.v) return { h: w.h, v: w.v, page: w.page, plan: 1 };
     }
@@ -145,6 +206,7 @@
   }
 
   function boot() {
+    khSync();
     var a = active(); if (!a) return;
     var b = B();
     // the mode it was left in (the general Mushaf opens in reading, as always)
@@ -170,6 +232,7 @@
     var lang = o.lang, l = L(lang), isAr = lang === 'ar' || lang === 'ur';
     var edit = null, ask = null;
     var draw = function () {
+      khSync();
       var a = active(), ls = list(), b = B();
       var h = '<p class="mu-note">' + esc(l.note) + '</p>';
       ls.forEach(function (m) {
@@ -191,14 +254,14 @@
             '<button type="button" class="mu-b2" data-cancel="1">' + esc(l.no) + '</button></div></div>';
         } else {
           h += '<div class="mu-acts">' + (m.id === 'g' ? '' : '<button type="button" data-edit="' + esc(m.id) + '">' + esc(l.edit) + '</button>') +
-            (m.id === 'g' || on ? '' : '<button type="button" data-del="' + esc(m.id) + '">' + esc(l.del) + '</button>') + '</div>';
+            (m.id === 'g' || on || (m.kh && m.kind === 'khatma') ? '' : '<button type="button" data-del="' + esc(m.id) + '">' + esc(l.del) + '</button>') + '</div>';
         }
         h += '</div>';
       });
       // a new one: a name and its kind
       h += '<div class="mu-card mu-new"><div class="mu-top"><b>' + esc(l.add) + '</b></div><div class="mu-form">' +
         '<label>' + esc(l.name) + ':<input type="text" data-f="nname" maxlength="30"></label>' +
-        '<label>' + esc(l.kind) + ':<select data-f="nkind">' + ['g', 'khatma', 'hifz', 'review'].map(function (k) { return '<option value="' + (k === 'g' ? 'custom' : k) + '">' + esc(l.kindsS[k]) + '</option>'; }).join('') + '</select></label>' +
+        '<label>' + esc(l.kind) + ':<select data-f="nkind">' + ['g', 'hifz', 'review'].map(function (k) { return '<option value="' + (k === 'g' ? 'custom' : k) + '">' + esc(l.kindsS[k]) + '</option>'; }).join('') + '</select></label>' +
         '<p class="mu-err" hidden></p><div class="mu-btns"><button type="button" class="mu-b1" data-add="1">' + esc(l.addB) + '</button></div></div></div>';
       el.innerHTML = '<div class="mu">' + h + '</div>';
       wire(); ext();
@@ -215,8 +278,8 @@
     var ext = function () {
       var a = active(), box = el.querySelector('.mu-ext'); if (!box || a.id === 'g') return;
       var btn = function (k, t) { return '<button type="button" data-x="' + k + '">' + esc(t) + '</button>'; };
-      if (a.kind === 'khatma') {
-        var kt = window.Khatma && window.Khatma.stripText(lang);
+      if (a.kh || a.kind === 'khatma') {
+        var kt = window.Khatma && window.Khatma.stripText(lang, a.kh);
         box.innerHTML = (kt ? '<p class="mu-w"><b>' + esc(kt.h) + ':</b> ' + kt.v + '</p>' : '<p class="mu-w">' + esc(l.noKh) + '</p>') +
           '<div class="mu-acts">' + (kt && kt.page ? btn('kgo', l.goWird) : '') + btn('kh', l.khB) + '</div>';
         if (kt) box.dataset.page = kt.page;
@@ -281,5 +344,5 @@
     window.addEventListener('lt-sync', function () { if (el.isConnected && !el.hidden && !edit && !ask) draw(); });
   }
 
-  window.LtMushafs = { boot: boot, ui: ui, list: list, active: active, name: name, switchTo: switchTo, strip: strip, save: saveActive, L: L };
+  window.LtMushafs = { boot: boot, ui: ui, list: list, active: active, name: name, switchTo: switchTo, openKh: openKh, linkKh: linkKh, khMu: khMu, strip: strip, save: saveActive, L: L };
 })();

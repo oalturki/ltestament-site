@@ -1842,9 +1842,9 @@
           window.LtPlans.ui(plSec, { lang: C.lang, open: function (pg, mode) { shut(); show(pg, 0); if (curMode() !== mode) setMode(mode); } });
         });
         if (k === 'halaqa') ltLoad(['/js/halaqa.js?v=30'], function () { window.LtHalaqa.ui(hqSec, { close: shut }); });
-        if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
-        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js', '/js/mushafs.js?v=3'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
-        if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
+        if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=2', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
+        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=2', '/js/mushafs.js?v=4'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
+        if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=2'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
         sbody.scrollTop = 0;
       };
       backB.onclick = function () { goSec(null); fillMenu(); };
@@ -2055,7 +2055,7 @@
         var fv = function (k) { var e = document.querySelector('.bk-rset [data-r="' + k + '"]'); return e ? (e.tagName === 'SELECT' ? selText(e) : e.value) : ''; };
         var mu2 = window.LtMushafs ? window.LtMushafs.strip(C.lang) : null;
         var kt2 = !mu2 && md === 'read' && window.Khatma ? window.Khatma.stripText(C.lang) : null;
-        strip.dataset.k = kt2 ? '1' : mu2 ? 'm' : '';
+        strip.dataset.k = kt2 ? kt2.k.id : mu2 ? 'm' : '';
         if (mu2) { h = mu2.h; v = mu2.v; }
         else if (kt2) { h = kt2.h; v = kt2.v.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"'); }
         else if (md === 'read') {
@@ -2072,7 +2072,12 @@
         var bt = document.querySelector('.bk-mnav'), r0 = bt ? bt.getBoundingClientRect() : null;
         strip.style.bottom = Math.round(r0 && r0.height ? window.innerHeight - r0.top + 8 : 110) + 'px';
       };
-      strip.onclick = function (e) { e.stopPropagation(); open(); if (strip.dataset.k === 'm') goSec('mushafs'); else if (strip.dataset.k) goSec('khatma'); else openMode(curMode()); };
+      strip.onclick = function (e) {
+        e.stopPropagation();
+        // today's wird of a khatma, on another Mushaf: its own Mushaf opens at the wird (reading counts only there)
+        if (strip.dataset.k && strip.dataset.k !== 'm' && window.LtMushafs && window.LtMushafs.khMu(strip.dataset.k)) return window.LtMushafs.openKh(strip.dataset.k);
+        open(); if (strip.dataset.k === 'm') goSec('mushafs'); else if (strip.dataset.k) goSec('khatma'); else openMode(curMode());
+      };
       // khatmas and reminders: loaded with the Mushaf, so today's wird shows on the page; a reminder opens the khatmas
       // the account's copy of this profile's reminders and bookmarks (js/sync.js); when it brings changes, show them
       ltLoad(['/js/sync.js'], function () {});
@@ -2085,12 +2090,14 @@
         setTimeout(function () { location.reload(); }, 150);
       });
       window.addEventListener('lt-profile', function () { if (window.Khatma) window.Khatma.pull().then(function () { root.__strip(); }); fillMenu(); });
-      ltLoad(['/js/push.js', '/js/khatma.js', '/js/reminders.js', '/js/mushafs.js?v=3'], function () {
+      ltLoad(['/js/push.js', '/js/khatma.js?v=2', '/js/reminders.js', '/js/mushafs.js?v=4'], function () {
         if (window.LtMushafs) try { window.LtMushafs.boot(); } catch (e) {}
         if (root.__vSync) root.__vSync();
         root.__strip();
         window.Khatma.pull().then(function () { root.__strip(); });
-        if (/[?&]k=/.test(location.search)) { open(); goSec('khatma'); }
+        // a khatma's reminder (?k=<its id>): its Mushaf opens at today's wird
+        var kq = /[?&]k=([^&]+)/.exec(location.search);
+        if (kq) { var kid = decodeURIComponent(kq[1]); if (window.LtMushafs && window.Khatma.list().some(function (k) { return k.id === kid; })) window.LtMushafs.openKh(kid); else { open(); goSec('khatma'); } }
         var sq = /[?&]s=(plans|account|remind|khatma)\b/.exec(location.search); if (sq) { open(); goSec(sq[1]); }
         // a reminder of memorizing or reviewing opens the Mushaf in that mode
         var rm = /[?&]m=(hifz|tasmee|silent)\b/.exec(location.search); if (rm) setMode(rm[1]);
