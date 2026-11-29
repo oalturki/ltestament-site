@@ -158,7 +158,7 @@
       name: 'الاسم', mine: 'ختمتي', range: 'تقسيم الختمة', by: ['بالأجزاء', 'بالأحزاب', 'بالأرباع', 'بالصفحات'], hz: 'الحزب',
       newK: 'ختمة جديدة', sugg: 'مقترحة', all: 'الكل', custom: 'ختمة مخصّصة', customS: 'تختار مدتها وأيام قراءتها وتقسيم وردها', kDays: 'ختمة', daily: 'الورد اليومي', approx: 'تقريبًا', from: 'من', to: 'إلى', juz: 'الجزء', page: 'صفحة', surah: 'سورة',
       days: 'المدة (الأيام)', rdays: 'أيام القراءة', every: 'كل يوم', wird: 'الورد', perDay: 'في كل يوم قراءة', start: 'تبدأ', remind: 'وقت التذكير',
-      create: 'إنشاء', saveB: 'حفظ', cancel: 'إلغاء', del: 'حذف', edit: 'تعديل', delAsk: 'حذف هذه الختمة؟', read: 'اقرأ', today: 'ورد اليوم', pages: 'صفحات', p1: 'ص',
+      create: 'إنشاء', saveB: 'حفظ', cancel: 'إلغاء', del: 'حذف', edit: 'تعديل', delAsk: 'حذف هذه الختمة؟ يُحذف معها تقدّمك فيها ومصحفها الخاص إن كان لها مصحف خاص.', yesDel: 'نعم، احذف', read: 'اقرأ', today: 'ورد اليوم', pages: 'صفحات', p1: 'ص',
       onTime: 'على الموعد', behind: 'متأخر', ahead: 'أتممت ورد اليوم', ends: 'تنتهي', done: 'تمّت الختمة، تقبّل الله.', rest: 'لا ورد اليوم',
       wd: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], cont: 'أكمل', of: 'من', jz: 'جزء', note: 'يُحتسب التقدم من الصفحات التي تقرؤها في مصحف الختمة.', finished: 'المكتملة', started: 'كل ختماتي',
       muT: 'مصحف الختمة', muQ: 'في أيّ مصحف تقرأ هذه الختمة؟ تُحسب فيها الصفحات التي تقرؤها في ذلك المصحف وحده.', muNew: 'مصحف خاص بهذه الختمة',
@@ -167,7 +167,7 @@
       name: 'Name', mine: 'My khatma', range: 'Divide by', by: ['Juz', 'Hizb', 'Quarters', 'Pages'], hz: 'Hizb',
       newK: 'New khatma', sugg: 'Suggested', all: 'All', custom: 'Custom khatma', customS: 'Choose its duration, reading days and how the wird is divided', kDays: 'Khatma in', daily: 'Daily wird', approx: 'about', from: 'From', to: 'To', juz: 'Juz', page: 'Page', surah: 'Surah',
       days: 'Duration (days)', rdays: 'Reading days', every: 'Every day', wird: 'Daily portion', perDay: 'each reading day', start: 'Starts', remind: 'Reminder time',
-      create: 'Create', saveB: 'Save', cancel: 'Cancel', del: 'Delete', edit: 'Edit', delAsk: 'Delete this khatma?', read: 'Read', today: 'Today', pages: 'pages', p1: 'p.',
+      create: 'Create', saveB: 'Save', cancel: 'Cancel', del: 'Delete', edit: 'Edit', delAsk: 'Delete this khatma? Your progress in it goes with it, and its own Mushaf if it has one.', yesDel: 'Yes, delete', read: 'Read', today: 'Today', pages: 'pages', p1: 'p.',
       onTime: 'On time', behind: 'Behind', ahead: 'Today’s portion done', ends: 'Ends', done: 'Khatma completed.', rest: 'No reading today',
       wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], cont: 'Continue', of: 'of', jz: 'juz', note: 'Progress comes from the pages you read in the khatma’s Mushaf.', finished: 'completed', started: 'started',
       muT: 'The khatma’s Mushaf', muQ: 'Which Mushaf will you read this khatma in? Only the pages you read in it count.', muNew: 'A Mushaf of its own',
@@ -380,7 +380,15 @@
         };
         $('.kh-on').onchange = pushNote; pushNote();
         $('.kh-cancel').onclick = draw;
-        if ($('.kh-del')) $('.kh-del').onclick = function () { if (confirm(l.delAsk)) { remove(k.id); if (window.LtPush) window.LtPush.sync(); draw(); } };
+        // deleting: asked on the page (no browser dialogs), in place of the form's buttons
+        if ($('.kh-del')) $('.kh-del').onclick = function () {
+          var bx = $('.kh-btns'), keepH = bx.innerHTML;
+          bx.outerHTML = '<div class="kh-delq"><p>' + esc(l.delAsk) + '</p><div class="kh-btns"><button type="button" class="kh-delok">' + esc(l.yesDel) + '</button>' +
+            '<button type="button" class="kh-delno">' + esc(l.cancel) + '</button></div></div>';
+          $('.kh-delok').onclick = function () { remove(k.id); if (window.LtPush) window.LtPush.sync(); draw(); };
+          $('.kh-delno').onclick = function () { form(k0); };
+          $('.kh-delq').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        };
         $('.kh-save').onclick = function () {
           k.name = $('.kh-name').value.trim() || l.mine;
           k.start = $('.kh-start').value || ymd(new Date());

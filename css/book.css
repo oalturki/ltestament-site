@@ -2549,3 +2549,8 @@ body.bk-pairsc .bk-trpage .bk-head{ padding-inline:16px; }
 .kh-mo small{ font-size:.78rem; color:#8f8775; }
 .kh-mo.off{ opacity:.55; cursor:default; }
 .kh-mo:has(input:checked){ border-color:#2f6b45; box-shadow:0 0 0 1px #2f6b45; }
+/* deleting a khatma: asked on the page, like deleting a Mushaf */
+.kh-delq{ display:flex; flex-direction:column; gap:8px; padding:12px; border:1px solid #e8b9ae; background:#fbebeb; border-radius:14px; }
+.kh-delq p{ margin:0; font-size:.9rem; line-height:1.8; color:#1b2a3a; }
+.kh-delok{ flex:1; min-height:46px; border-radius:14px; border:0; background:#b3412f; color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.kh-delno{ min-height:46px; border-radius:14px; border:1px solid #d9c88f; background:#fff; color:#1b2a3a; font:inherit; padding:0 14px; cursor:pointer; }
