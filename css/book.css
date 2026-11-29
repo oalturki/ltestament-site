@@ -605,6 +605,8 @@ body.bk-mob .bk-mstrip{ display:flex; align-items:center; justify-content:center
 body.bk-mob .bk-mstrip b{ color:var(--gold-soft); font-weight:700; }
 body.bk-mob .bk-mstrip span{ overflow:hidden; text-overflow:ellipsis; }
 body.bk-mob.bk-chrome-off .bk-mstrip, body.bk-mob.bk-living .bk-mstrip, body.bk-mob .bk-mstrip:empty{ opacity:0; pointer-events:none; }
+/* landscape phone: the page fills the height, so the line would sit over its last line; today's wird stays in the settings */
+@media (orientation:landscape) and (max-height:540px){ body.bk-mob .bk-mstrip{ display:none !important; } }
 body.bk-mob .bk-meye.on svg{ color:#1b2a3a; background:var(--gold); border-radius:8px; }
 /* reading: listen is the main button, in the middle */
 body.bk-mob:not(.bk-memo) .bk-mnav .bk-mplay .bk-play{ width:56px; height:56px; margin-top:-16px; background:linear-gradient(160deg, #d4ae3c, #b8892e); color:#1b2a3a;
