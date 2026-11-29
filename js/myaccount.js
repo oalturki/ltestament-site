@@ -9,7 +9,7 @@
   var famP = null;
   function fam() {
     if (window.Fam) return Promise.resolve(window.Fam);
-    if (!famP) famP = new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = '/js/family.js?v=3'; s.onload = function () { ok(window.Fam); }; s.onerror = bad; document.head.appendChild(s); });
+    if (!famP) famP = new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = '/js/family.js?v=4'; s.onload = function () { ok(window.Fam); }; s.onerror = bad; document.head.appendChild(s); });
     return famP;
   }
   function errText(L, e) {
@@ -164,7 +164,7 @@
         el.querySelector('.ma-cslot').appendChild(codeBox(F, me, again));
         if (el.querySelector('.ma-out')) el.querySelector('.ma-out').onclick = function () { F.signOut().then(function () { done(); authView('in'); }); };
         if (el.querySelector('.ma-back')) el.querySelector('.ma-back').onclick = function () {
-          F.guard(parent, function () { return prompt(L.code + ' — ' + parent.name); }).then(function (ok) { if (ok) go(F, parent); else if (ok === false) alert(L.codeBad); });
+          F.guard(parent, function () { return LtAsk.code(L.code + ' — ' + parent.name); }).then(function (ok) { if (ok) go(F, parent); else if (ok === false) LtAsk.alert(L.codeBad); });
         };
       });
     };

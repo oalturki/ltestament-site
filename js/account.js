@@ -312,8 +312,8 @@
   function guard(p, then) {
     Fam.profiles().then(function (list) {
       var t = p || list.filter(function (x) { return x.is_parent; })[0];
-      return Fam.guard(t, function () { return prompt(L.pinAsk + (t ? ' — ' + t.name : '')); });
-    }).then(function (ok) { if (ok) then(); else if (ok === false) alert(L.pinBad); }).catch(function () { then(); });
+      return Fam.guard(t, function () { return LtAsk.code(L.pinAsk + (t ? ' — ' + t.name : '')); });
+    }).then(function (ok) { if (ok) then(); else if (ok === false) LtAsk.alert(L.pinBad); }).catch(function () { then(); });
   }
   function editView(c, p) {
     var pan = $('acPanel');
@@ -337,11 +337,12 @@
         .catch(function (er) { msg($('acEMsg'), errText(er), true); });
     };
     if ($('acED')) $('acED').onclick = function () {
-      var v = prompt(L.delAsk + ' ' + p.name);
-      if (v == null || v.trim() !== p.name.trim()) return;
-      c.from('family_profiles').delete().eq('id', p.id).then(function (r) {
-        if (r.error) throw r.error; var cur = Fam.current(); if (cur && cur.id === p.id) Fam.use(null); home();
-      }).catch(function (er) { msg($('acEMsg'), errText(er), true); });
+      LtAsk.text(L.delAsk + ' ' + p.name, { danger: true }).then(function (v) {
+        if (v == null || v.trim() !== p.name.trim()) return;
+        c.from('family_profiles').delete().eq('id', p.id).then(function (r) {
+          if (r.error) throw r.error; var cur = Fam.current(); if (cur && cur.id === p.id) Fam.use(null); home();
+        }).catch(function (er) { msg($('acEMsg'), errText(er), true); });
+      });
     };
   }
 

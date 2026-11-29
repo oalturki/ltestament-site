@@ -114,10 +114,13 @@
   function guard(p, ask) {
     var cur = current();
     if (!p || (cur && cur.id === p.id) || !hasCode(p) || (cur && cur.parent && !p.is_parent)) return Promise.resolve(true);
-    var v = ask(); if (v == null) return Promise.resolve(null);      // null: he did not give a code
-    v = String(v).trim();
-    var a = p.pin_hash ? codeHash(p, v).then(function (h) { return h === p.pin_hash; }) : Promise.resolve(false);
-    return a.then(function (ok) { return ok || (p.is_parent && pinSet() ? pinCheck(v) : false); });
+    // ask() gives the code, or a promise of it (js/ltask.js asks on the page)
+    return Promise.resolve(ask()).then(function (v) {
+      if (v == null) return null;      // null: he did not give a code
+      v = String(v).trim();
+      var a = p.pin_hash ? codeHash(p, v).then(function (h) { return h === p.pin_hash; }) : Promise.resolve(false);
+      return a.then(function (ok) { return ok || (p.is_parent && pinSet() ? pinCheck(v) : false); });
+    });
   }
   function setCode(p, pin) {
     return (pin ? codeHash(p, pin) : Promise.resolve(null)).then(function (h) {

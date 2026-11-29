@@ -219,7 +219,7 @@
     if (!plP) plP = new Promise(function (ok) {
       var go = function () { window.LtPlans.boot().then(ok, ok); };
       if (window.LtPlans) return go();
-      var s = document.createElement('script'); s.src = '/js/plans.js'; s.onload = go; s.onerror = ok; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = '/js/plans.js?v=2'; s.onload = go; s.onerror = ok; document.head.appendChild(s);
     });
     plP.then(fn);
   }

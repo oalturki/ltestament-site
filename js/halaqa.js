@@ -112,7 +112,7 @@
   var toast = function (t) { var d = document.createElement('div'); d.className = 'bk-toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3000); };
   var dur = function (ms) { var s = Math.round(ms / 1000), l = L(); return s < 60 ? num(s) + l.sec : num(Math.floor(s / 60)) + l.min + (s % 60 ? ' ' + num(s % 60) + l.sec : ''); };
   var client = function () { return window.Fam ? window.Fam.client() : Promise.reject('no client'); };
-  var fam = function (cb) { if (window.Fam) return cb(); var s = document.createElement('script'); s.src = '/js/family.js?v=3'; s.onload = cb; document.head.appendChild(s); };
+  var fam = function (cb) { if (window.Fam) return cb(); var s = document.createElement('script'); s.src = '/js/family.js?v=4'; s.onload = cb; document.head.appendChild(s); };
   var fullName = function (x) { return [x.first, x.second, x.third, x.family].filter(Boolean).join(' '); };
 
   /* ================= the settings page ================= */
@@ -187,10 +187,12 @@
       c.from('live_classes').update({ admit: this.value }).eq('id', k.id).then(function (r2) { if (r2.error) return toast(r2.error.message); k.admit = r.value; });
     }; });
     el.querySelector('.hq-nc').onclick = function () {
-      if (!confirm(l.newCodeQ)) return;
-      c.rpc('live_free_code').then(function (r) {
-        if (r.error) return toast(r.error.message);
-        return c.from('live_classes').update({ code: r.data }).eq('id', k.id).then(function (r2) { if (r2.error) return toast(r2.error.message); done(); });
+      LtAsk.confirm(l.newCodeQ).then(function (yes) {
+        if (!yes) return;
+        c.rpc('live_free_code').then(function (r) {
+          if (r.error) return toast(r.error.message);
+          return c.from('live_classes').update({ code: r.data }).eq('id', k.id).then(function (r2) { if (r2.error) return toast(r2.error.message); done(); });
+        });
       });
     };
   }
@@ -512,7 +514,7 @@
     }; });
     P.querySelectorAll('input[name=hqau]').forEach(function (r) { r.onchange = function () { if (this.checked) { S.au = this.value; S.send(); S.auK = null; auWatch(); } }; });
     P.querySelector('.hq-uf').onclick = function () { S.focus = null; S.send(); focusShow(null); drawPanel(); };
-    P.querySelector('.hq-end').onclick = function () { if (confirm(l.endQ)) endSession(); };
+    P.querySelector('.hq-end').onclick = function () { LtAsk.confirm(l.endQ, { ok: l.end }).then(function (yes) { if (yes) endSession(); }); };
     // a tap on a student's name selects him (or lets him go); the selected ones' own settings below the table
     P.querySelector('.hq-rl').addEventListener('click', function (e) {
       var tr = e.target.closest && e.target.closest('tr[data-id]'); if (!tr) return;

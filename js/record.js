@@ -43,7 +43,7 @@
       var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
     });
   }
-  function fail(e) { console.error(e); alert('تعذّر الحفظ: ' + ((e && e.message) || e)); }
+  function fail(e) { console.error(e); LtAsk.alert('تعذّر الحفظ: ' + ((e && e.message) || e)); }
 
   /* ---------- start ---------- */
   function start() {
@@ -133,15 +133,18 @@
       ul.querySelectorAll('button[data-a]').forEach(function (b) {
         var li = b.closest('li'), v = list.filter(function (x) { return x.id === li.dataset.id; })[0], a = b.dataset.a;
         b.onclick = function () {
-          if (a === 'copy') (navigator.clipboard ? navigator.clipboard.writeText(invLink(v.token)) : Promise.reject()).then(function () { b.textContent = 'نُسخ ✓'; }, function () { prompt('انسخ الرابط:', invLink(v.token)); });
+          if (a === 'copy') (navigator.clipboard ? navigator.clipboard.writeText(invLink(v.token)) : Promise.reject()).then(function () { b.textContent = 'نُسخ ✓'; }, function () { LtAsk.copy('انسخ الرابط:', invLink(v.token)); });
           else if (a === 'share') navigator.share({ title: 'تسجيلات الاختبار', text: 'رابط تسجيل التلاوة لاختبار نظام التسميع:', url: invLink(v.token) }).catch(function () {});
-          else if (a === 'revoke') { if (!confirm('إلغاء الرابط يمنع التسجيل به، وتبقى التسجيلات المحفوظة. هل تريد المتابعة؟')) return;
-            S.c.from('rec_invites').update({ revoked: true }).eq('id', v.id).then(function (r) { if (r.error) return fail(r.error); loadInvites(); }); }
+          else if (a === 'revoke') LtAsk.confirm('إلغاء الرابط يمنع التسجيل به، وتبقى التسجيلات المحفوظة. هل تريد المتابعة؟', { ok: 'ألغِ الرابط' }).then(function (yes) {
+            if (!yes) return;
+            S.c.from('rec_invites').update({ revoked: true }).eq('id', v.id).then(function (r) { if (r.error) return fail(r.error); loadInvites(); }); });
           else if (a === 'del') {
             var ps = paths[v.id] || [];
-            if (!confirm('حذف دعوة «' + v.label + '» يحذف ' + num(ps.length) + ' تسجيلًا حذفًا نهائيًا لا يمكن التراجع عنه. هل تريد المتابعة؟')) return;
-            removeFiles(ps).then(function () { return S.c.from('rec_invites').delete().eq('id', v.id); })
-              .then(function (r) { if (r.error) throw r.error; loadInvites(); }).catch(fail);
+            LtAsk.confirm('حذف دعوة «' + v.label + '» يحذف ' + num(ps.length) + ' تسجيلًا حذفًا نهائيًا لا يمكن التراجع عنه. هل تريد المتابعة؟', { danger: true }).then(function (yes) {
+              if (!yes) return;
+              removeFiles(ps).then(function () { return S.c.from('rec_invites').delete().eq('id', v.id); })
+                .then(function (r) { if (r.error) throw r.error; loadInvites(); }).catch(fail);
+            });
           }
         };
       });
@@ -342,7 +345,7 @@
 
   function startRec() {
     var AC = window.AudioContext || window.webkitAudioContext;
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) { alert('المتصفح لا يتيح المايك.'); return; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !AC) { LtAsk.alert('المتصفح لا يتيح المايك.'); return; }
     var actx = new AC();
     navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (stream) {
       actx.resume && actx.resume();
@@ -365,7 +368,7 @@
         var s = Math.floor((Date.now() - R.t0) / 1000), el = document.getElementById('rcTime');
         if (el) el.textContent = num(Math.floor(s / 60)) + ':' + num(('0' + s % 60).slice(-2));
       }, 500);
-    }).catch(function (e) { actx.close && actx.close(); alert('لم يُسمح بالمايك: ' + (e.message || e)); });
+    }).catch(function (e) { actx.close && actx.close(); LtAsk.alert('لم يُسمح بالمايك: ' + (e.message || e)); });
   }
 
   function stopRec(discard) {
@@ -444,14 +447,16 @@
   /* ---------- withdraw ---------- */
   function withdraw() {
     var n = S.clips.length;
-    if (!confirm('سحب الموافقة لملف «' + S.prof.name + '» يحذف ' + num(n) + ' تسجيلًا حذفًا نهائيًا لا يمكن التراجع عنه. هل تريد المتابعة؟')) return;
+    LtAsk.confirm('سحب الموافقة لملف «' + S.prof.name + '» يحذف ' + num(n) + ' تسجيلًا حذفًا نهائيًا لا يمكن التراجع عنه. هل تريد المتابعة؟', { danger: true, ok: 'نعم، اسحب الموافقة' }).then(function (yes) { if (yes) withdrawGo(); });
+  }
+  function withdrawGo() {
     var paths = S.clips.map(function (x) { return x.path; });
     removeFiles(paths).then(function () {
       return S.guest ? S.c.rpc('rec_invite_withdraw', { p_token: S.guest }) : S.c.from('rec_consents').delete().eq('profile_id', S.prof.id);
     }).then(function (r) {
       if (r.error) throw r.error;
       S.consent = null; S.clips = []; S.done = {};
-      alert('سُحبت الموافقة وحُذفت التسجيلات.');
+      LtAsk.alert('سُحبت الموافقة وحُذفت التسجيلات.');
       if (S.guest) guestWelcome(); else pickProfile();
     }).catch(fail);
   }

@@ -292,17 +292,21 @@
     };
     if (document.getElementById('plPast')) document.getElementById('plPast').onclick = function () {
       O.guard(function () {
-        if (!confirm(L.pastAsk.replace('{n}', n(past.length)))) return;
-        Plan.markMany(state.plan.id, past.map(function (i) { return state.lessons[i].idx; })).then(function (v) {
-          past.forEach(function (i) { Object.assign(state.lessons[i], v); });
-          show(panel); if (O.onChange) O.onChange();
-        }).catch(function () { O.msg(document.getElementById('plMsg'), L.err, true); });
+        LtAsk.confirm(L.pastAsk.replace('{n}', n(past.length))).then(function (yes) {
+          if (!yes) return;
+          Plan.markMany(state.plan.id, past.map(function (i) { return state.lessons[i].idx; })).then(function (v) {
+            past.forEach(function (i) { Object.assign(state.lessons[i], v); });
+            show(panel); if (O.onChange) O.onChange();
+          }).catch(function () { O.msg(document.getElementById('plMsg'), L.err, true); });
+        });
       });
     };
     document.getElementById('plEnd').onclick = function () {
       O.guard(function () {
-        if (!confirm(L.endAsk)) return;
-        Plan.end(state.plan.id).then(function () { state = null; empty(panel); if (O.onChange) O.onChange(); });
+        LtAsk.confirm(L.endAsk, { danger: true }).then(function (yes) {
+          if (!yes) return;
+          Plan.end(state.plan.id).then(function () { state = null; empty(panel); if (O.onChange) O.onChange(); });
+        });
       });
     };
     wireTable(panel, 21);

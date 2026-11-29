@@ -208,7 +208,7 @@
     el.innerHTML = '<p class="kh-note">…</p>';
     // signed in: the account (js/family.js) first, to know whose plans these are and his children's
     var famUp = !localStorage.getItem('sb-nikwwjswwlwcqekbnpzq-auth-token') || window.Fam ? Promise.resolve() : new Promise(function (ok) {
-      var sc = document.createElement('script'); sc.src = '/js/family.js?v=3'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = '/js/family.js?v=4'; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc);
     });
     Promise.all([boot(), famUp]).then(function () { me = who(); draw(); }, function () { el.innerHTML = ''; });
     function unitText(p, lg) {
@@ -428,9 +428,11 @@
       if ($('.pl-file-in')) $('.pl-file-in').onchange = function () { file = this.files[0] || null; };
       $('.kh-cancel').onclick = draw;
       if ($('.kh-del')) $('.kh-del').onclick = function () {
-        if (!confirm(l.delAsk)) return;
-        if (kid) remotePut(kid.id, function (ls) { return ls.map(function (x) { return x.id === p.id ? { id: p.id, deleted: true, t: Date.now() } : x; }); }).then(draw, draw);
-        else { remove(p.id); draw(); }
+        LtAsk.confirm(l.delAsk, { danger: true }).then(function (yes) {
+          if (!yes) return;
+          if (kid) remotePut(kid.id, function (ls) { return ls.map(function (x) { return x.id === p.id ? { id: p.id, deleted: true, t: Date.now() } : x; }); }).then(draw, draw);
+          else { remove(p.id); draw(); }
+        });
       };
       $('.kh-save').onclick = function () {
         var msg = $('.pl-msg'), btn = $('.kh-save');

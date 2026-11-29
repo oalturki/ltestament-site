@@ -1833,15 +1833,15 @@
         sbody.querySelectorAll('.bk-mstour, .bk-msfoot').forEach(function (e) { e.hidden = !!k; });
         headT.textContent = k ? secs[k].dataset.title : L.settings;
         if (k === 'stats') rsFill();
-        if (k === 'subs') ltLoad(['/js/sync.js', '/js/myaccount.js'], function () { window.LtAcc.subs(subSec, { lang: C.lang, done: function () { fillMenu(); } }); });
-        if (k === 'account') ltLoad(['/js/sync.js', '/js/myaccount.js'], function () { window.LtAcc.ui(accSec, { lang: C.lang, done: function () { fillPanes(); }, open: function (pg, mode) { shut(); show(pg, 0); if (curMode() !== mode) setMode(mode); } }); });
+        if (k === 'subs') ltLoad(['/js/sync.js', '/js/myaccount.js?v=2'], function () { window.LtAcc.subs(subSec, { lang: C.lang, done: function () { fillMenu(); } }); });
+        if (k === 'account') ltLoad(['/js/sync.js', '/js/myaccount.js?v=2'], function () { window.LtAcc.ui(accSec, { lang: C.lang, done: function () { fillPanes(); }, open: function (pg, mode) { shut(); show(pg, 0); if (curMode() !== mode) setMode(mode); } }); });
         if (k === 'guide' && !gdSec.dataset.ok) fetch('/data/guide/' + C.lang + '.html').then(function (r) { return r.text(); }).then(function (h) {
           gdSec.innerHTML = '<div class="gd">' + h + '</div>'; gdSec.dataset.ok = '1';
         }).catch(function () {});
-        if (k === 'plans') ltLoad(['/js/sync.js', '/js/plans.js'], function () {
+        if (k === 'plans') ltLoad(['/js/sync.js', '/js/plans.js?v=2'], function () {
           window.LtPlans.ui(plSec, { lang: C.lang, open: function (pg, mode) { shut(); show(pg, 0); if (curMode() !== mode) setMode(mode); } });
         });
-        if (k === 'halaqa') ltLoad(['/js/halaqa.js?v=30'], function () { window.LtHalaqa.ui(hqSec, { close: shut }); });
+        if (k === 'halaqa') ltLoad(['/js/halaqa.js?v=31'], function () { window.LtHalaqa.ui(hqSec, { close: shut }); });
         if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=5', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
         if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=5', '/js/mushafs.js?v=4'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
         if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=5'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
@@ -2103,7 +2103,7 @@
         var rm = /[?&]m=(hifz|tasmee|silent)\b/.exec(location.search); if (rm) setMode(rm[1]);
         // a live circle's link (?live=123456): join it (&display=1: the teacher's projector, following only)
         var rl = /[?&]live=(\d{6})\b/.exec(location.search);
-        if (rl) setTimeout(function () { ltLoad(['/js/halaqa.js?v=30'], function () { window.LtHalaqa.join(rl[1], { link: true, display: /[?&]display=1\b/.test(location.search) }); }); }, 800);
+        if (rl) setTimeout(function () { ltLoad(['/js/halaqa.js?v=31'], function () { window.LtHalaqa.join(rl[1], { link: true, display: /[?&]display=1\b/.test(location.search) }); }); }, 800);
       });
       window.addEventListener('lt-khatma', function () { setTimeout(root.__strip, 0); });
       window.addEventListener('lt-mushaf', function () { setTimeout(root.__strip, 0); if (root.__vSync) root.__vSync(); fillMenu(); });
@@ -2329,8 +2329,8 @@
         // the line sent with the link: the page's own description (set per language in tools/build_book.py)
         var dm = document.querySelector('meta[name="description"]'), text = dm ? dm.getAttribute('content') : '';
         if (navigator.share) { navigator.share(text ? { title: title, text: text, url: url } : { title: title, url: url }).catch(function () {}); return; }
-        if (navigator.clipboard) navigator.clipboard.writeText(url).then(copied, function () { prompt('', url); });
-        else prompt('', url);
+        if (navigator.clipboard) navigator.clipboard.writeText(url).then(copied, function () { LtAsk.copy(document.title, url); });
+        else LtAsk.copy(document.title, url);
       };
       var qrow = sbody.querySelector('.bk-msquick'); (qrow || sbody).appendChild(shb);   // beside «bookmark» and «search», at the top
       var trb = document.createElement('button'); trb.type = 'button'; trb.className = 'bk-mstour';
@@ -4707,7 +4707,7 @@
         var nm = function (x) { return C.lang === 'ar' ? arNum(x) : String(x); };
         var famLoad = function () {
           if (window.Fam) return Promise.resolve(window.Fam);
-          return new Promise(function (ok, bad) { var sc = document.createElement('script'); sc.src = '/js/family.js?v=3'; sc.onload = function () { ok(window.Fam); }; sc.onerror = bad; document.head.appendChild(sc); });
+          return new Promise(function (ok, bad) { var sc = document.createElement('script'); sc.src = '/js/family.js?v=4'; sc.onload = function () { ok(window.Fam); }; sc.onerror = bad; document.head.appendChild(sc); });
         };
         var planLoad = function () {
           if (window.Plan) return Promise.resolve(window.Plan);
@@ -4809,7 +4809,7 @@
                 b.onclick = function () {
                   var x = list.filter(function (y) { return y.id === b.dataset.id; })[0], cu = F.current();
                   var go = function () { F.use(x); famShow(); shut(); famSheet(); };
-                  F.guard(x, function () { return prompt(FL[8] + ' — ' + x.name); }).then(function (ok) { if (ok) go(); else if (ok === false) alert(FL[9]); });
+                  F.guard(x, function () { return LtAsk.code(FL[8] + ' — ' + x.name); }).then(function (ok) { if (ok) go(); else if (ok === false) LtAsk.alert(FL[9]); });
                 };
               });
               // today's wird from the plan, if this profile has one
