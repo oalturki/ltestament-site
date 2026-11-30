@@ -38,8 +38,17 @@ def kinds(ref_phonemes, heard, spans, units, words):
     None when what was heard is not the text's sounds (lengths aside)"""
     rp, h = ref_phonemes, heard
     a = [(c, len(list(g))) for c, g in itertools.groupby(rp)]; b = [(c, len(list(g))) for c, g in itertools.groupby(h)]
-    if [c for c, _ in a] != [c for c, _ in b]: return None
     ra = list(itertools.accumulate([0] + [n for _, n in a])); hb = list(itertools.accumulate([0] + [n for _, n in b]))
+    # which sound heard answers each sound due: where the two run alike (a reader strays here and there; the rest still counts)
+    ca, cb = [c for c, _ in a], [c for c, _ in b]; to = {}
+    if ca == cb: to = {i: i for i in range(len(a))}
+    else:
+        import difflib
+        for x, y, n in difflib.SequenceMatcher(None, ca, cb, autojunk=False).get_matching_blocks():
+            for k in range(n): to[x + k] = y + k
+        if len(to) < 0.5 * len(a): return None
+        # a held sound counts only between two sounds that also answer (its edges are then the text's own)
+        to = {i: j for i, j in to.items() if (i == 0 or to.get(i - 1) == j - 1) and (i == len(a) - 1 or to.get(i + 1) == j + 1)}
     word = lambda p: next((wi for wi, (x, y) in enumerate(spans) if x <= p < y), -1)
     out = []; lastm = max((i for i, (c, n) in enumerate(a) if c in MAD), default=-1)
     for i, (c, n) in enumerate(a):
@@ -51,12 +60,13 @@ def kinds(ref_phonemes, heard, spans, units, words):
         elif n == 4: k = 'other4'
         elif i == lastm and len(after) <= 1: k = 'end2'
         else: k = 'tabii'
-        out.append((k, ra[i], hb[i], {c, MAD[c]}, word(ra[i])))
+        if i in to: out.append((k, ra[i], hb[to[i]], {c, MAD[c]}, word(ra[i])))
     for u in units or []:
         if u.get('kind') in ('ghunnah', 'ikhfa', 'idgham'):
             gi = max(i for i in range(len(a)) if ra[i] <= u['s'])
             ok = set(rp[u['s']:u['e']]) | (NASAL if u['kind'] != 'idgham' else set())
-            w = u.get('word'); out.append((u['kind'], u['s'], hb[gi], ok, w if isinstance(w, int) else word(u['s'])))
+            w = u.get('word')
+            if gi in to: out.append((u['kind'], u['s'], hb[to[gi]], ok, w if isinstance(w, int) else word(u['s'])))
     return out
 
 

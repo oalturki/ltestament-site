@@ -106,7 +106,7 @@
   // The reciters' standard (maqayis): the lengths of each clip's madd and ghunna, measured by the service as the master
   // reciters were measured, kept in rec_evals under MQ_ENGINE (numbers only). Whole recitations only: the right ones
   // and those with a planned tajweed slip.
-  var MQ_ENGINE = 'maqayis-2026-11-30', MQ_KINDS = { clean: 1, madd: 1, ghunna: 1, qalqala: 1 };
+  var MQ_ENGINE = 'maqayis-2026-11-30b', MQ_KINDS = { clean: 1, madd: 1, ghunna: 1, qalqala: 1 };
   function runMq() {
     if (S.running) return;
     var todo = S.clips.filter(function (c) { return MQ_KINDS[c.kind] && !(S.evals[c.id] || []).some(function (e) { return e.engine === MQ_ENGINE; }); });
