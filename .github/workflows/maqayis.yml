@@ -2,8 +2,10 @@
 name: Reciters standard (maqayis)
 on:
   workflow_dispatch:
-  push:
-    paths: ["tools/maqayis_probe.py", ".github/workflows/maqayis.yml"]
+    inputs:
+      set:
+        description: "masters (the standard) or heldout (careful reciters kept out of it, to try it on)"
+        default: masters
 permissions:
   contents: write
 jobs:
@@ -14,9 +16,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install -q "onnxruntime>=1.17" "huggingface_hub>=0.26,<1.0" "numpy>=1.24" "transformers>=4.40,<5" "quran-transcript>=0.6" "levenshtein>=0.27" "faster-whisper>=1.0"
-      - run: python3 tools/maqayis_probe.py
+      - run: MQ_SET=${{ inputs.set || 'masters' }} python3 tools/maqayis_probe.py
       - run: |
           git config user.name "ltestament maqayis"; git config user.email "maqayis@ltestament.com"
           git rm -q --cached --ignore-unmatch tools/data/maqayis/probe.json; rm -f tools/data/maqayis/probe.json; git add -A tools/data/maqayis
-          git commit -m "Reciters standard: Fatiha and juz Amma" || exit 0
+          git commit -m "Reciters standard (${{ inputs.set || 'masters' }}): Fatiha and juz Amma" || exit 0
           git pull --rebase -q origin main && git push origin HEAD:main

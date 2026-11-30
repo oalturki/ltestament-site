@@ -16,6 +16,23 @@ RECITERS = {  # our name -> folder names to try, in order
     "hudhaify":          ["Hudhaify_128kbps", "Hudhaify_64kbps", "Hudhaify_32kbps"],
     "akhdar":            ["Ibrahim_Akhdar_64kbps", "Ibrahim_Akhdar_32kbps"],
 }
+# careful reciters kept OUT of the standard, to try it on: a master should pass a standard built from other masters
+HELDOUT = {
+    "sowaid":   ["Ayman_Sowaid_64kbps"],
+    "ayyoub":   ["Muhammad_Ayyoub_128kbps", "Muhammad_Ayyoub_64kbps", "Muhammad_Ayyoub_32kbps"],
+    "alijaber": ["Ali_Jaber_64kbps"],
+    "banna":    ["Mahmoud_Ali_Al_Banna_32kbps"],
+    "tablawi":  ["Mohammad_al_Tablaway_128kbps", "Mohammad_al_Tablaway_64kbps"],
+    "jibreel":  ["Muhammad_Jibreel_128kbps", "Muhammad_Jibreel_64kbps"],
+    "basfar":   ["Abdullah_Basfar_192kbps", "Abdullah_Basfar_64kbps", "Abdullah_Basfar_32kbps"],
+    "shatri":   ["Abu_Bakr_Ash-Shaatree_128kbps", "Abu_Bakr_Ash-Shaatree_64kbps"],
+    "afasy":    ["Alafasy_128kbps", "Alafasy_64kbps"],
+    "shuraym":  ["Saood_ash-Shuraym_128kbps", "Saood_ash-Shuraym_64kbps"],
+    "sudais":   ["Abdurrahmaan_As-Sudais_192kbps", "Abdurrahmaan_As-Sudais_64kbps"],
+    "muaiqly":  ["MaherAlMuaiqly128kbps", "Maher_AlMuaiqly_64kbps"],
+}
+SET = os.environ.get("MQ_SET", "masters"); TAG = "" if SET == "masters" else "_" + SET
+if SET == "heldout": RECITERS = HELDOUT
 _J30 = [40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6]
 SURAHS = {1: 7, **{78 + i: n for i, n in enumerate(_J30)}}      # al-Fatiha and juz 'Amma
 SR = 16000
@@ -95,7 +112,7 @@ def main():
     try:
         html = get(BASE).decode("utf-8", "replace")
         names = sorted(set(re.findall(r'href="([A-Za-z0-9_.\-]+)/"', html)))
-        out["folders"]["all"] = [n for n in names if re.search(r"husar|minsh|basit|hudh|akhdar|teacher|muall|sowaid|suwaid|ayman", n, re.I)]
+        out["folders"]["all"] = [n for n in names if re.search(r"husar|minsh|basit|hudh|akhdar|teacher|muall|sowaid|suwaid|ayman", n, re.I)] if SET == "masters" else names
         out["folders"]["count"] = len(names)
     except Exception as e:
         out["errors"].append("listing: " + str(e)[:200])
@@ -134,8 +151,8 @@ def main():
         print(name, folder, len(rec["ayahs"]), flush=True)
     os.makedirs("tools/data/maqayis", exist_ok=True)
     import gzip
-    np.savez_compressed("tools/data/maqayis/feat.npz", **FEAT)
-    json.dump(out, gzip.open("tools/data/maqayis/probe.json.gz", "wt", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    np.savez_compressed(f"tools/data/maqayis/feat{TAG}.npz", **FEAT)
+    json.dump(out, gzip.open(f"tools/data/maqayis/probe{TAG}.json.gz", "wt", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("errors:", len(out["errors"]), out["errors"][:10])
 
 
