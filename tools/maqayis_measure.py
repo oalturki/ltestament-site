@@ -12,7 +12,8 @@ PH, STEP, LEAD = d['phonemes'], d['step'], d['lead']
 
 
 def span(fr, t, ok, gap=60, strays=0):
-    return MQ.span([PH[i - 1] for i in fr[:, 0]], fr[:, 1], t, ok, STEP, LEAD, gap=gap, strays=strays)
+    # how sure, the blank counted (as the service measures): the share among the sounds times what the blank leaves
+    return MQ.span([PH[i - 1] for i in fr[:, 0]], fr[:, 1].astype(int) * (255 - fr[:, 2].astype(int)) // 255, t, ok, STEP, LEAD, gap=gap, strays=strays)
 
 
 def kinds(e):

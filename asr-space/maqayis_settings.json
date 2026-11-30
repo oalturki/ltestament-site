@@ -31,11 +31,12 @@
     "judge": false
   },
   "ghunnah": {
-    "strays": 2
+    "strays": 2,
+    "gap": 100
   },
   "ikhfa": {
     "strays": 2,
-    "judge": false
+    "gap": 100
   },
   "idgham": {
     "judge": false

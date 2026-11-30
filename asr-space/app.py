@@ -1005,7 +1005,9 @@ def _mq_frames(inf, wav):
         if i != prev and i != 0: heard.append(ph[i - 1]); times.append((t + 0.5) * step - lead)
         prev = i
     pr = np.exp(lp); nb = pr[:, 1:]; top = nb.argmax(1)
-    share = np.round(255 * nb[np.arange(len(top)), top] / np.maximum(nb.sum(1), 1e-9)).astype(int)
+    # how sure the frame is of that sound, the blank counted: in the middle of a long held sound the model is all
+    # blank, and what is left of it is noise — its share among the sounds alone made such frames look like another sound
+    share = np.round(255 * nb[np.arange(len(top)), top]).astype(int)
     return "".join(heard), times, [ph[i] for i in top], share.tolist(), step, lead
 
 
