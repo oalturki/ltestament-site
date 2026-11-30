@@ -112,12 +112,12 @@ def allowed(kind, pace, std, margin=0.0):
 def evaluate(units, pace, std, level):
     """the closing evaluation of a passage at one level of strictness: every judged place against the masters' range
     for the reader's pace -> {tajweed, pace, kinds: {kind: {n, ok, short, long, lo, hi, median, uneven, even}}, places,
-    judged, score (the places within range, out of 100), pass}"""
+    judged, score (the places within range, each kind weighed by its places up to a cap, out of 100), pass}"""
     L = _SET['levels'][level]
     if not L.get('tajweed'): return {'level': level, 'tajweed': False}
     B = std.get('beat') or {}; where = None
     if pace and B: where = 'faster' if pace < min(B.values()) else 'slower' if pace > max(B.values()) else 'within'
-    out = {'level': level, 'tajweed': True, 'beat': pace, 'pace': where, 'kinds': {}, 'places': []}; tot = ok = 0
+    out = {'level': level, 'tajweed': True, 'beat': pace, 'pace': where, 'kinds': {}, 'places': []}; tot = ok = 0; wsum = 0
     for k, K in std['kinds'].items():
         if not K.get('judge'): continue
         v = [u for u in units if u['kind'] == k]
@@ -130,9 +130,11 @@ def evaluate(units, pace, std, level):
             a, b = secs[int(0.1 * (len(secs) - 1))], secs[int(round(0.9 * (len(secs) - 1)))]
             r['uneven'] = round((b - a) / 2 / r['median'], 3) if r['median'] else None
             if L.get('even') and r['uneven'] is not None: r['even'] = r['uneven'] <= setting(k, 'even') * K['uneven']
-        out['kinds'][k] = r; tot += r['n']; ok += r['ok']
+        out['kinds'][k] = r; tot += r['n']
+        # a kind weighs by its places up to a cap: the many natural madds do not drown the few long ones and the ghunnas
+        wt = min(r['n'], _SET['default'].get('weight_cap', 10)); wsum += wt; ok += wt * r['ok'] / r['n']
     out['judged'] = tot
     if tot >= _SET['default'].get('min_judged', 5):
-        out['score'] = round(100 * ok / tot); out['pass'] = ok / tot >= L['pass'] and all(r.get('even', True) for r in out['kinds'].values())
+        out['score'] = round(100 * ok / wsum); out['pass'] = ok / wsum >= L['pass'] and all(r.get('even', True) for r in out['kinds'].values())
     else: out['score'] = None; out['pass'] = None
     return out

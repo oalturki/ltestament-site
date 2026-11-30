@@ -1,5 +1,5 @@
 {
-  "_": "Settings of the reciters' standard (maqayis), one block per kind of place; every number here can be tuned. share: the part of a master's places that counts as his habit (the rest, a place or a few, is not counted). margin: how far outside the masters' range is still only a remark. even: how far a reader's like places may differ among themselves, as a multiple of the masters' own unevenness. gap, strays: how the measuring bridges unsure frames inside a held sound. pace: how a kind is weighed by the reader's pace — 'always' (it follows the pace: measured in the reader's own beats) or 'outside' (the masters keep it in seconds whatever their pace; weighed only for a reader quicker or slower than every master measured). min_judged: the fewest judged places a passage needs for a score.",
+  "_": "Settings of the reciters' standard (maqayis), one block per kind of place; every number here can be tuned. share: the part of a master's places that counts as his habit (the rest, a place or a few, is not counted). margin: how far outside the masters' range is still only a remark. even: how far a reader's like places may differ among themselves, as a multiple of the masters' own unevenness. gap, strays: how the measuring bridges unsure frames inside a held sound. pace: how a kind is weighed by the reader's pace — 'always' (it follows the pace: measured in the reader's own beats) or 'outside' (the masters keep it in seconds whatever their pace; weighed only for a reader quicker or slower than every master measured). min_judged: the fewest judged places a passage needs for a score. weight_cap: in the score a kind weighs by the number of its places, up to this many (so the many natural madds do not drown the few long madds and the ghunnas).",
   "default": {
     "share": 0.8,
     "margin": 0.1,
@@ -8,7 +8,8 @@
     "strays": 0,
     "min_places": 5,
     "pace": "outside",
-    "min_judged": 5
+    "min_judged": 5,
+    "weight_cap": 10
   },
   "tabii": {
     "pace": "always"
