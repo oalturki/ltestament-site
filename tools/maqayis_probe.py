@@ -35,6 +35,26 @@ def decode(raw):
     return np.frombuffer(p.stdout, dtype=np.float32)
 
 
+FEAT = {}
+_MEL = None
+
+
+def mel(wav, nb=24, win=400, hop=160, nfft=512):
+    """the sound's outline, not the sound: 24 mel bands every 10 ms, in dB as one byte each (cannot be played back)"""
+    global _MEL
+    if _MEL is None:
+        hz = lambda m: 700 * (10 ** (m / 2595) - 1); m = np.linspace(2595 * np.log10(1 + 100 / 700), 2595 * np.log10(1 + 7000 / 700), nb + 2)
+        b = np.floor((nfft + 1) * hz(m) / SR).astype(int); _MEL = np.zeros((nb, nfft // 2 + 1), np.float32)
+        for k in range(nb):
+            for f in range(b[k], b[k + 1]): _MEL[k, f] = (f - b[k]) / max(1, b[k + 1] - b[k])
+            for f in range(b[k + 1], b[k + 2]): _MEL[k, f] = (b[k + 2] - f) / max(1, b[k + 2] - b[k + 1])
+    n = 1 + max(0, (len(wav) - win) // hop)
+    idx = np.arange(win)[None, :] + hop * np.arange(n)[:, None]
+    sp = np.abs(np.fft.rfft(wav[idx] * np.hanning(win), nfft)) ** 2
+    db = 10 * np.log10(sp @ _MEL.T + 1e-10)
+    return np.clip((db + 80) * 2.5, 0, 255).astype(np.uint8)
+
+
 def plain(x):
     if dataclasses.is_dataclass(x): x = dataclasses.asdict(x)
     if hasattr(x, "model_dump"): x = x.model_dump()
@@ -53,8 +73,7 @@ def main():
     d = snapshot_download("HisnLabs/tajweed-v2", allow_patterns=["*.py", "config.json", "onnx/model-int8.onnx"])
     sys.path.insert(0, d); cwd = os.getcwd(); os.chdir(d)
     inf = importlib.import_module("inference"); im = importlib.import_module("imam"); os.chdir(cwd)
-    if os.environ.get("MAQ_KEEP"):
-        import shutil; shutil.copytree(d, "/tmp/maq/model", symlinks=False, dirs_exist_ok=True)
+    print(open(os.path.join(d, "inference.py")).read()[:9000])
     out = {"made": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "folders": {}, "reciters": {}, "errors": []}
     try:
         html = get(BASE).decode("utf-8", "replace")
@@ -75,9 +94,7 @@ def main():
                 key = f"{s}:{a}"
                 try:
                     wav = decode(get(f"{BASE}{folder}/{s:03d}{a:03d}.mp3"))
-                    if os.environ.get("MAQ_KEEP"):          # for working on the measuring itself: a short-lived build artifact, never committed
-                        os.makedirs(f"/tmp/maq/audio/{name}", exist_ok=True)
-                        (wav * 32767).clip(-32768, 32767).astype(np.int16).tofile(f"/tmp/maq/audio/{name}/{s:03d}{a:03d}.s16")
+                    FEAT[f"{name}_{s:03d}{a:03d}"] = mel(wav)
                     e = {"sec": round(len(wav) / SR, 2)}
                     cut = wav[: 30 * SR]; e["cut"] = len(wav) > len(cut)
                     words = Aya(s, a).get().uthmani.split()
@@ -92,6 +109,7 @@ def main():
                     out["errors"].append(f"{name} {key}: {type(ex).__name__}: {str(ex)[:200]}")
         print(name, folder, len(rec["ayahs"]), flush=True)
     os.makedirs("tools/data/maqayis", exist_ok=True)
+    np.savez_compressed("tools/data/maqayis/feat.npz", **FEAT)
     json.dump(out, open("tools/data/maqayis/probe.json", "w"), ensure_ascii=False, separators=(",", ":"))
     print("errors:", len(out["errors"]), out["errors"][:10])
 
