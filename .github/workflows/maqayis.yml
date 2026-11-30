@@ -9,7 +9,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
@@ -17,6 +17,6 @@ jobs:
       - run: python3 tools/maqayis_probe.py
       - run: |
           git config user.name "ltestament maqayis"; git config user.email "maqayis@ltestament.com"
-          git add tools/data/maqayis
-          git commit -m "Reciters standard: first probe" || exit 0
+          git rm -q --cached --ignore-unmatch tools/data/maqayis/probe.json; rm -f tools/data/maqayis/probe.json; git add -A tools/data/maqayis
+          git commit -m "Reciters standard: Fatiha and juz Amma" || exit 0
           git pull --rebase -q origin main && git push origin HEAD:main

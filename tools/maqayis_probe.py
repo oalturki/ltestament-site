@@ -16,7 +16,8 @@ RECITERS = {  # our name -> folder names to try, in order
     "hudhaify":          ["Hudhaify_128kbps", "Hudhaify_64kbps", "Hudhaify_32kbps"],
     "akhdar":            ["Ibrahim_Akhdar_64kbps", "Ibrahim_Akhdar_32kbps"],
 }
-SURAHS = {1: 7, 112: 4, 113: 5, 114: 6}
+_J30 = [40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6]
+SURAHS = {1: 7, **{78 + i: n for i, n in enumerate(_J30)}}      # al-Fatiha and juz 'Amma
 SR = 16000
 
 
@@ -105,29 +106,36 @@ def main():
             except Exception: pass
         if not folder: out["errors"].append(name + ": no folder of " + ",".join(cands)); continue
         rec = out["reciters"][name] = {"folder": folder, "ayahs": {}}
-        for s, n in SURAHS.items():
-            for a in range(1, n + 1):
-                key = f"{s}:{a}"
-                try:
-                    wav = decode(get(f"{BASE}{folder}/{s:03d}{a:03d}.mp3"))
-                    FEAT[f"{name}_{s:03d}{a:03d}"] = mel(wav)
-                    fr, step = frames(inf, wav[: 30 * SR]); FEAT[f"fr_{name}_{s:03d}{a:03d}"] = fr; out["step"] = round(step, 5); out["lead"] = inf.LEAD / SR; out["phonemes"] = _S["meta"]["phonemes"]
-                    e = {"sec": round(len(wav) / SR, 2)}
-                    cut = wav[: 30 * SR]; e["cut"] = len(wav) > len(cut)
-                    words = Aya(s, a).get().uthmani.split()
-                    t0 = time.time(); o = inf.hear(cut.astype(np.float32), riwaya="hafs"); e["ms"] = int((time.time() - t0) * 1000)
-                    heard, prob, times = (list(o) + [None, None])[:3] if isinstance(o, (tuple, list)) else (o, None, None)
-                    ref = im.recited(words, heard, riwaya="hafs")
-                    e["heard"] = plain(heard); e["prob"] = plain(prob); e["times"] = plain(times); e["ref"] = plain(ref)
-                    notes = im.listen(ref, heard, heard_probs=prob, heard_times=times, min_prob=0.3, min_prob_jali=0.7, langs=("ar",))
-                    e["notes"] = plain(notes)
-                    rec["ayahs"][key] = e
-                except Exception as ex:
-                    out["errors"].append(f"{name} {key}: {type(ex).__name__}: {str(ex)[:200]}")
+        from concurrent.futures import ThreadPoolExecutor
+        keys = [(s, a) for s, n in SURAHS.items() for a in range(1, n + 1)]
+        def fetch(k):
+            try: return get(f"{BASE}{folder}/{k[0]:03d}{k[1]:03d}.mp3")
+            except Exception as ex: return ex
+        with ThreadPoolExecutor(4) as ex_: raws = list(ex_.map(fetch, keys))
+        for (s, a), raw in zip(keys, raws):
+            key = f"{s}:{a}"
+            try:
+                if isinstance(raw, Exception): raise raw
+                wav = decode(raw)
+                e = {"sec": round(len(wav) / SR, 2)}
+                cut = wav[: 30 * SR]; e["cut"] = len(wav) > len(cut)
+                fr, step = frames(inf, cut); FEAT[f"fr_{name}_{s:03d}{a:03d}"] = fr; out["step"] = round(step, 5); out["lead"] = inf.LEAD / SR; out["phonemes"] = _S["meta"]["phonemes"]
+                words = Aya(s, a).get().uthmani.split()
+                o = inf.hear(cut.astype(np.float32), riwaya="hafs")
+                heard, prob, times = (list(o) + [None, None])[:3] if isinstance(o, (tuple, list)) else (o, None, None)
+                ref = im.recited(words, heard, riwaya="hafs")
+                e["heard"] = plain(heard); e["times"] = plain(times)
+                r = plain(ref); e["ref"] = {k: r.get(k) for k in ("words", "phonemes", "spans", "units")}
+                notes = im.listen(ref, heard, heard_probs=prob, heard_times=times, min_prob=0.3, min_prob_jali=0.7, langs=("ar",))
+                nn = plain(notes); e["nwords"] = len(nn); e["notes"] = [w for w in nn if not w.get("ok")]
+                rec["ayahs"][key] = e
+            except Exception as ex:
+                out["errors"].append(f"{name} {key}: {type(ex).__name__}: {str(ex)[:200]}")
         print(name, folder, len(rec["ayahs"]), flush=True)
     os.makedirs("tools/data/maqayis", exist_ok=True)
+    import gzip
     np.savez_compressed("tools/data/maqayis/feat.npz", **FEAT)
-    json.dump(out, open("tools/data/maqayis/probe.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    json.dump(out, gzip.open("tools/data/maqayis/probe.json.gz", "wt", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("errors:", len(out["errors"]), out["errors"][:10])
 
 
