@@ -1,70 +1,83 @@
 #!/usr/bin/env python3
-"""Madd length in harakat from the reciters probe (tools/data/maqayis): each madd's span is the run of model frames
-(20 ms) whose likeliest sound, the blank aside, is that vowel (its short vowel before it included); the haraka is the
-reciter's own median short vowel measured the same way. Prints the table of reciters; python3 tools/maqayis_measure.py"""
-import json, itertools, collections, statistics as st, sys
+"""The reciters' standard, by kind of place (tools/data/maqayis): how long each master holds each kind of madd and
+each ghunna, like places measured against like places. A sound's span = the run of model frames (20 ms) whose likeliest
+sound, the blank aside, is that sound. Prints one table per kind; python3 tools/maqayis_measure.py [-j out.json]"""
+import json, gzip, itertools, collections, statistics as st, sys
 import numpy as np
-d = json.load(open('tools/data/maqayis/probe.json')); R = d['reciters']; F = np.load('tools/data/maqayis/feat.npz')
+d = json.load(gzip.open('tools/data/maqayis/probe.json.gz', 'rt', encoding='utf-8')); R = d['reciters']; F = np.load('tools/data/maqayis/feat.npz')
 PH, STEP, LEAD = d['phonemes'], d['step'], d['lead']
-MAD = {'ا': 'َ', 'ۦ': 'ِ', 'ۥ': 'ُ'}; SHORT = 'َُِ'
+MAD = {'ا': 'َ', 'ۦ': 'ِ', 'ۥ': 'ُ'}
 
 
 def span(fr, t, ok, gap=3):
-    """frames around time t whose sound is in ok; a few unsure frames in between do not break it"""
-    lab = [PH[i - 1] for i in fr[:, 0]]; f = int(round((t + LEAD) / STEP - 0.5)); f = max(0, min(len(lab) - 1, f))
+    lab = [PH[i - 1] for i in fr[:, 0]]; f = max(0, min(len(lab) - 1, int(round((t + LEAD) / STEP - 0.5))))
     if lab[f] not in ok:
         near = [g for g in range(max(0, f - 3), min(len(lab), f + 4)) if lab[g] in ok]
-        if not near: return 0
+        if not near: return 0.0
         f = min(near, key=lambda g: abs(g - f))
-    a = b = f
     def walk(p, dv):
         miss = 0; last = p
         while 0 <= p + dv < len(lab):
             p += dv
             if lab[p] in ok: last = p; miss = 0
-            elif fr[p, 1] < 150 and miss < gap: miss += 1          # an unsure frame
+            elif fr[p, 1] < 150 and miss < gap: miss += 1
             else: break
         return last
-    return (walk(b, 1) - walk(a, -1) + 1) * STEP
+    return (walk(f, 1) - walk(f, -1) + 1) * STEP
 
 
-def measure(name, key, e):
-    s, a = key.split(':'); fr = F[f"fr_{name}_{int(s):03d}{int(a):03d}"]; h, t = e['heard'], e['times']; res = []; i = 0
-    while i < len(h):
-        j = i
-        while j < len(h) and h[j] == h[i]: j += 1
-        if h[i] in MAD: res.append((i, j, 'm', span(fr, t[i], {h[i], MAD[h[i]]})))
-        elif h[i] in SHORT and not (j < len(h) and MAD.get(h[j]) == h[i]): res.append((i, j, 's', span(fr, t[i], {h[i]})))
-        i = j
-    return res
+def kinds(e):
+    """each madd and nasal unit of the ayah as due from the text: (kind, place in the script due, place in what was heard, sounds)"""
+    rp, h = e['ref']['phonemes'], e['heard']
+    a = [(c, len(list(g))) for c, g in itertools.groupby(rp)]; b = [(c, len(list(g))) for c, g in itertools.groupby(h)]
+    if [c for c, _ in a] != [c for c, _ in b]: return None
+    ra = list(itertools.accumulate([0] + [n for _, n in a])); hb = list(itertools.accumulate([0] + [n for _, n in b]))
+    word = lambda p: next((wi for wi, (x, y) in enumerate(e['ref']['spans']) if x <= p < y), -1)
+    out = []; lastm = max((i for i, (c, n) in enumerate(a) if c in MAD), default=-1)
+    for i, (c, n) in enumerate(a):
+        if c not in MAD: continue
+        after = rp[ra[i + 1]:]; nxt = after[:1]
+        if n >= 6: k = 'lazim'
+        elif i == lastm and len(set(after)) <= 2 and len(after) <= 3 and n >= 4: k = 'aarid'
+        elif n == 4 and nxt == 'ء': k = 'muttasil' if word(ra[i]) == word(ra[i + 1]) else 'munfasil'
+        elif n == 4: k = 'other4'
+        elif i == lastm and len(after) <= 1: k = 'end2'
+        else: k = 'tabii'
+        out.append((k, ra[i], hb[i], {c, MAD[c]}, e['ref']['words'][word(ra[i])]))
+    for u in e['ref']['units']:
+        if u['kind'] in ('ghunnah', 'ikhfa', 'idgham'):
+            gi = max(i for i in range(len(a)) if ra[i] <= u['s'])
+            out.append((u['kind'], u['s'], hb[gi], set(rp[u['s']:u['e']]), e['ref']['words'][u['word']] if isinstance(u.get('word'), int) and u['word'] < len(e['ref']['words']) else ''))
+    return out
 
 
-def table(names):
-    rows = collections.OrderedDict(); unit = {}
+def collect(names):
+    data = collections.defaultdict(lambda: collections.defaultdict(dict)); used = collections.Counter()
     for n in names:
-        sh = []; al = []
         for key, e in R[n]['ayahs'].items():
-            for i, j, k, dur in measure(n, key, e):
-                (sh.append(dur) if k == 's' and dur > 0 else al.append((key, i, j, dur, e)) if k == 'm' else None)
-        unit[n] = st.median(sh)
-        for key, i, j, dur, e in al:
-            a = [(c, len(list(g))) for c, g in itertools.groupby(e['ref']['phonemes'])]; b = [(c, len(list(g))) for c, g in itertools.groupby(e['heard'])]
-            if [c for c, _ in a] != [c for c, _ in b]: continue
-            p = 0
-            for ci, (c, hb) in enumerate(b):
-                if p == i: break
-                p += hb
-            refpos = sum(x for _, x in a[:ci]); w = next(wi for wi, (x, y) in enumerate(e['ref']['spans']) if x <= refpos < y)
-            rows.setdefault((key, refpos, e['ref']['words'][w], a[ci][1]), {})[n] = (dur / unit[n], j - i)
-    return rows, unit
+            if e.get('cut'): continue
+            ks = kinds(e)
+            if ks is None: continue
+            used[n] += 1; s, a = key.split(':'); fr = F[f"fr_{n}_{int(s):03d}{int(a):03d}"]
+            for k, rpos, hpos, ok, w in ks:
+                if hpos < len(e['times']):
+                    v = span(fr, e['times'][hpos], ok)
+                    if v > 0: data[k][(key, rpos, w)][n] = v
+    return data, used
 
 
 if __name__ == '__main__':
-    names = [n for n in R if n != 'minshawi_muallim']; rows, unit = table(names)
-    print('haraka ms', {n: int(u * 1000) for n, u in unit.items()})
-    print('ayah word'.ljust(24), 'txt', ' '.join(x[:6].rjust(7) for x in names))
-    by = collections.defaultdict(list)
-    for (k, pos, w, ra), v in rows.items():
-        for n, (x, c) in v.items(): by[ra].append(x)
-        if k.startswith('1:') or '-v' in sys.argv: print((k + ' ' + w).ljust(24), str(ra).rjust(3), ' '.join((f"{v[x][0]:.1f}" if x in v else '-').rjust(7) for x in names))
-    for c in sorted(by): print('text', c, 'n', len(by[c]), 'median', round(st.median(by[c]), 2), 'p10-p90', np.round(np.percentile(by[c], [10, 90]), 2))
+    names = [n for n in R if n != 'minshawi_muallim']; data, used = collect(names)
+    print('ayahs heard as written (lengths aside), of', len(R[names[0]]['ayahs']), ':', dict(used))
+    summ = {}
+    for k in ('tabii', 'end2', 'munfasil', 'muttasil', 'aarid', 'lazim', 'other4', 'ghunnah', 'ikhfa', 'idgham'):
+        if k not in data: continue
+        print(f"\n== {k}: places {len(data[k])} ==\n" + 'reciter'.ljust(16) + '    n  median s   p10   p90   spread%')
+        summ[k] = {}
+        for n in names:
+            v = [x[n] for x in data[k].values() if n in x]
+            if len(v) < 3: print(n.ljust(16), str(len(v)).rjust(4), ' '.join(f"{x:.2f}" for x in v)); summ[k][n] = {'n': len(v), 'all': [round(x, 2) for x in v]}; continue
+            m = st.median(v); p = np.percentile(v, [10, 90])
+            print(n.ljust(16), str(len(v)).rjust(4), f"{m:8.2f} {p[0]:6.2f} {p[1]:5.2f} {100 * (p[1] - p[0]) / 2 / m:8.0f}")
+            summ[k][n] = {'n': len(v), 'median': round(m, 3), 'p10': round(float(p[0]), 3), 'p90': round(float(p[1]), 3)}
+    if '-j' in sys.argv: json.dump(summ, open(sys.argv[sys.argv.index('-j') + 1], 'w'), ensure_ascii=False, indent=1)
