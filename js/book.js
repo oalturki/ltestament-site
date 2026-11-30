@@ -4353,14 +4353,20 @@
         // The verses recited whole are measured as the reader goes (js/live.js -> /measure); when he stops, the
         // numbers gathered are evaluated (/evaluate) with the admin's settings and shown in the summary
         var mq = { on: false, over: {}, units: [], iv: [], ayahs: 0, wait: 0 }; root.__mq = mq;
-        if (window.Fam && window.Fam.signedIn && window.Fam.signedIn()) window.Fam.ready().then(function (c) {
-          if (!c) return;
-          return c.rpc('is_admin').then(function (a) {
-            if (!a.data) return;
-            mq.on = true;
-            return c.from('mq_settings').select('levels').eq('id', 1).maybeSingle().then(function (r) { mq.over = (r.data && r.data.levels) || {}; });
-          });
-        }).catch(function () {});
+        // asked when the page has settled and again as listening starts (the account script may load after this one)
+        var mqGate = function () {
+          if (mq.asked || !window.Fam || !window.Fam.signedIn || !window.Fam.signedIn()) return;
+          mq.asked = true;
+          window.Fam.ready().then(function (c) {
+            if (!c) { mq.asked = false; return; }
+            return c.rpc('is_admin').then(function (a) {
+              if (!a.data) return;
+              mq.on = true;
+              return c.from('mq_settings').select('levels').eq('id', 1).maybeSingle().then(function (r) { mq.over = (r.data && r.data.levels) || {}; });
+            });
+          }).catch(function () { mq.asked = false; });
+        };
+        setTimeout(mqGate, 2500);
         var famPg = {}, famT0 = 0, sumW = {}, sumT0 = 0, famHeard = {}, tjNotes = {};   // famHeard: what the model heard in a mistaken word's place    // sumW: this session's words, «s:a:w» -> how each went (the summary)
         var famAll = { done: {}, errs: {} };               // the whole listening session, for the plan's lesson check
         var famWord = function (sN, w, cls) {
@@ -4425,6 +4431,7 @@
           if (busy) return setTimeout(function () { startLive(ext); }, 100);     // a page still turning: listen for the page that comes, not the one leaving
           if (playing) stopAudio();
           ext = ext && ext.parts ? ext : null;
+          mqGate();
           var parts = ext ? ext.parts : pagePartsNow();
           live = LiveRecite({
             parts: parts,
