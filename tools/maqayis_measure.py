@@ -6,21 +6,22 @@ import json, gzip, itertools, collections, statistics as st, sys
 import numpy as np
 d = json.load(gzip.open('tools/data/maqayis/probe.json.gz', 'rt', encoding='utf-8')); R = d['reciters']; F = np.load('tools/data/maqayis/feat.npz')
 PH, STEP, LEAD = d['phonemes'], d['step'], d['lead']
-MAD = {'ا': 'َ', 'ۦ': 'ِ', 'ۥ': 'ُ'}
+MAD = {'ا': 'َ', 'ۦ': 'ِ', 'ۥ': 'ُ'}; NASAL = {'ن', 'م', 'ں', '۾'}
 
 
-def span(fr, t, ok, gap=3):
+def span(fr, t, ok, gap=60, strays=0):   # a held sound has a long stretch of unsure frames in its middle: it lasts till its last sure frame
     lab = [PH[i - 1] for i in fr[:, 0]]; f = max(0, min(len(lab) - 1, int(round((t + LEAD) / STEP - 0.5))))
     if lab[f] not in ok:
         near = [g for g in range(max(0, f - 3), min(len(lab), f + 4)) if lab[g] in ok]
         if not near: return 0.0
         f = min(near, key=lambda g: abs(g - f))
     def walk(p, dv):
-        miss = 0; last = p
+        miss = 0; stray = 0; last = p
         while 0 <= p + dv < len(lab):
             p += dv
-            if lab[p] in ok: last = p; miss = 0
+            if lab[p] in ok: last = p; miss = 0; stray = 0
             elif fr[p, 1] < 150 and miss < gap: miss += 1
+            elif stray < strays: stray += 1; miss += 1                  # a stray frame or two of another sound inside a held one
             else: break
         return last
     return (walk(f, 1) - walk(f, -1) + 1) * STEP
@@ -47,7 +48,7 @@ def kinds(e):
     for u in e['ref']['units']:
         if u['kind'] in ('ghunnah', 'ikhfa', 'idgham'):
             gi = max(i for i in range(len(a)) if ra[i] <= u['s'])
-            out.append((u['kind'], u['s'], hb[gi], set(rp[u['s']:u['e']]), e['ref']['words'][u['word']] if isinstance(u.get('word'), int) and u['word'] < len(e['ref']['words']) else ''))
+            out.append((u['kind'], u['s'], hb[gi], set(rp[u['s']:u['e']]) | (NASAL if u['kind'] != 'idgham' else set()), e['ref']['words'][u['word']] if isinstance(u.get('word'), int) and u['word'] < len(e['ref']['words']) else ''))
     return out
 
 
@@ -61,7 +62,7 @@ def collect(names):
             used[n] += 1; s, a = key.split(':'); fr = F[f"fr_{n}_{int(s):03d}{int(a):03d}"]
             for k, rpos, hpos, ok, w in ks:
                 if hpos < len(e['times']):
-                    v = span(fr, e['times'][hpos], ok)
+                    v = span(fr, e['times'][hpos], ok, strays=2 if k in ('ghunnah', 'ikhfa') else 0)
                     if v > 0: data[k][(key, rpos, w)][n] = v
     return data, used
 
