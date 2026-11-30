@@ -1,0 +1,1242 @@
+{
+ "made": "2026-11-30 20:07 UTC",
+ "errors": 1,
+ "reciters": {
+  "sowaid": {
+   "folder": "Ayman_Sowaid_64kbps",
+   "ayahs": 567,
+   "as_written": 567,
+   "extra": 0,
+   "beat": 0.0976,
+   "beat_surah": [
+    0.0799,
+    0.1123
+   ],
+   "levels": {
+    "lenient": {
+     "score": 96,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 36,
+     "surah_min": 75,
+     "surah_median": 100.0
+    },
+    "middle": {
+     "score": 93,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 35,
+     "surah_min": 75,
+     "surah_median": 100.0
+    },
+    "strict": {
+     "score": 90,
+     "pass": false,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 29,
+     "surah_min": 75,
+     "surah_median": 97.0
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 981,
+     "short": 0,
+     "long": 1,
+     "lo": 0.325,
+     "hi": 0.69,
+     "median": 0.54189
+    },
+    "lazim": {
+     "n": 5,
+     "short": 2,
+     "long": 0,
+     "lo": 1.919,
+     "hi": 3.791,
+     "median": 2.0872800000000002
+    },
+    "muttasil": {
+     "n": 62,
+     "short": 3,
+     "long": 0,
+     "lo": 1.14,
+     "hi": 2.39,
+     "median": 1.3246200000000001
+    },
+    "ghunnah": {
+     "n": 166,
+     "short": 0,
+     "long": 8,
+     "lo": 0.73,
+     "hi": 1.554,
+     "median": 1.16406
+    },
+    "ikhfa": {
+     "n": 117,
+     "short": 0,
+     "long": 3,
+     "lo": 0.697,
+     "hi": 1.617,
+     "median": 1.14399
+    },
+    "munfasil": {
+     "n": 64,
+     "median": 1.3246200000000001,
+     "p10": 1.14399,
+     "p90": 1.50525,
+     "judged": false
+    },
+    "aarid": {
+     "n": 157,
+     "median": 1.42497,
+     "p10": 1.24434,
+     "p90": 1.64574,
+     "judged": false
+    },
+    "idgham": {
+     "n": 32,
+     "median": 0.42147,
+     "p10": 0.36126,
+     "p90": 0.46161,
+     "judged": false
+    }
+   }
+  },
+  "ayyoub": {
+   "folder": "Muhammad_Ayyoub_128kbps",
+   "ayahs": 569,
+   "as_written": 569,
+   "extra": 0,
+   "beat": 0.0802,
+   "beat_surah": [
+    0.0718,
+    0.0943
+   ],
+   "levels": {
+    "lenient": {
+     "score": 97,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 36,
+     "surah_min": 75,
+     "surah_median": 100.0
+    },
+    "middle": {
+     "score": 95,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 35,
+     "surah_min": 75,
+     "surah_median": 100.0
+    },
+    "strict": {
+     "score": 91,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 29,
+     "surah_min": 75,
+     "surah_median": 94.5
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 1001,
+     "short": 6,
+     "long": 0,
+     "lo": 0.267,
+     "hi": 0.567,
+     "median": 0.36126
+    },
+    "lazim": {
+     "n": 6,
+     "short": 0,
+     "long": 0,
+     "lo": 1.919,
+     "hi": 3.791,
+     "median": 3.17106
+    },
+    "muttasil": {
+     "n": 63,
+     "short": 0,
+     "long": 6,
+     "lo": 1.14,
+     "hi": 2.39,
+     "median": 1.98693
+    },
+    "ghunnah": {
+     "n": 169,
+     "short": 0,
+     "long": 9,
+     "lo": 0.73,
+     "hi": 1.554,
+     "median": 1.2042000000000002
+    },
+    "ikhfa": {
+     "n": 117,
+     "short": 0,
+     "long": 8,
+     "lo": 0.697,
+     "hi": 1.617,
+     "median": 1.24434
+    },
+    "munfasil": {
+     "n": 66,
+     "median": 1.8063,
+     "p10": 1.58553,
+     "p90": 1.96686,
+     "judged": false
+    },
+    "aarid": {
+     "n": 157,
+     "median": 1.9066500000000002,
+     "p10": 1.42497,
+     "p90": 2.24784,
+     "judged": false
+    },
+    "idgham": {
+     "n": 33,
+     "median": 0.28098,
+     "p10": 0.26091000000000003,
+     "p90": 0.34119,
+     "judged": false
+    }
+   }
+  },
+  "alijaber": {
+   "folder": "Ali_Jaber_64kbps",
+   "ayahs": 571,
+   "as_written": 571,
+   "extra": 1,
+   "beat": 0.0813,
+   "beat_surah": [
+    0.0715,
+    0.0924
+   ],
+   "levels": {
+    "lenient": {
+     "score": 64,
+     "pass": false,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 26,
+     "surah_min": 56,
+     "surah_median": 81.0
+    },
+    "middle": {
+     "score": 53,
+     "pass": false,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 14,
+     "surah_min": 46,
+     "surah_median": 76.5
+    },
+    "strict": {
+     "score": 48,
+     "pass": false,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 7,
+     "surah_min": 46,
+     "surah_median": 71.0
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 1014,
+     "short": 3,
+     "long": 2,
+     "lo": 0.271,
+     "hi": 0.575,
+     "median": 0.38133
+    },
+    "lazim": {
+     "n": 6,
+     "short": 4,
+     "long": 1,
+     "lo": 1.919,
+     "hi": 3.791,
+     "median": 1.8665100000000001
+    },
+    "muttasil": {
+     "n": 64,
+     "short": 38,
+     "long": 0,
+     "lo": 1.14,
+     "hi": 2.39,
+     "median": 1.08378
+    },
+    "ghunnah": {
+     "n": 168,
+     "short": 93,
+     "long": 1,
+     "lo": 0.73,
+     "hi": 1.554,
+     "median": 0.70245
+    },
+    "ikhfa": {
+     "n": 122,
+     "short": 60,
+     "long": 0,
+     "lo": 0.697,
+     "hi": 1.617,
+     "median": 0.70245
+    },
+    "munfasil": {
+     "n": 68,
+     "median": 0.38133,
+     "p10": 0.34119,
+     "p90": 0.86301,
+     "judged": false
+    },
+    "aarid": {
+     "n": 142,
+     "median": 0.50175,
+     "p10": 0.36126,
+     "p90": 0.7425900000000001,
+     "judged": false
+    },
+    "idgham": {
+     "n": 32,
+     "median": 0.28098,
+     "p10": 0.24084,
+     "p90": 0.30105000000000004,
+     "judged": false
+    }
+   }
+  },
+  "banna": {
+   "folder": "Mahmoud_Ali_Al_Banna_32kbps",
+   "ayahs": 571,
+   "as_written": 571,
+   "extra": 29,
+   "beat": 0.0908,
+   "beat_surah": [
+    0.077,
+    0.1062
+   ],
+   "levels": {
+    "lenient": {
+     "score": 95,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 36,
+     "surah_min": 83,
+     "surah_median": 100.0
+    },
+    "middle": {
+     "score": 92,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 36,
+     "surah_min": 83,
+     "surah_median": 98.5
+    },
+    "strict": {
+     "score": 90,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 28,
+     "surah_min": 79,
+     "surah_median": 94.5
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 1012,
+     "short": 11,
+     "long": 4,
+     "lo": 0.302,
+     "hi": 0.642,
+     "median": 0.42147
+    },
+    "lazim": {
+     "n": 6,
+     "short": 1,
+     "long": 0,
+     "lo": 1.919,
+     "hi": 3.791,
+     "median": 2.18763
+    },
+    "muttasil": {
+     "n": 64,
+     "short": 10,
+     "long": 0,
+     "lo": 1.14,
+     "hi": 2.39,
+     "median": 1.3446900000000002
+    },
+    "ghunnah": {
+     "n": 171,
+     "short": 9,
+     "long": 1,
+     "lo": 0.73,
+     "hi": 1.554,
+     "median": 0.86301
+    },
+    "ikhfa": {
+     "n": 127,
+     "short": 0,
+     "long": 2,
+     "lo": 0.697,
+     "hi": 1.617,
+     "median": 0.92322
+    },
+    "munfasil": {
+     "n": 67,
+     "median": 0.46161,
+     "p10": 0.40140000000000003,
+     "p90": 0.5218200000000001,
+     "judged": false
+    },
+    "aarid": {
+     "n": 156,
+     "median": 0.5218200000000001,
+     "p10": 0.44154000000000004,
+     "p90": 0.64224,
+     "judged": false
+    },
+    "idgham": {
+     "n": 33,
+     "median": 0.32112,
+     "p10": 0.28098,
+     "p90": 0.36126,
+     "judged": false
+    }
+   }
+  },
+  "tablawi": {
+   "folder": "Mohammad_al_Tablaway_128kbps",
+   "ayahs": 569,
+   "as_written": 569,
+   "extra": 1,
+   "beat": 0.0968,
+   "beat_surah": [
+    0.0773,
+    0.1273
+   ],
+   "levels": {
+    "lenient": {
+     "score": 96,
+     "pass": true,
+     "pace": "within",
+     "surahs": 35,
+     "surahs_pass": 33,
+     "surah_min": 64,
+     "surah_median": 100
+    },
+    "middle": {
+     "score": 92,
+     "pass": true,
+     "pace": "within",
+     "surahs": 35,
+     "surahs_pass": 29,
+     "surah_min": 57,
+     "surah_median": 93
+    },
+    "strict": {
+     "score": 85,
+     "pass": false,
+     "pace": "within",
+     "surahs": 35,
+     "surahs_pass": 18,
+     "surah_min": 29,
+     "surah_median": 91
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 969,
+     "short": 17,
+     "long": 98,
+     "lo": 0.322,
+     "hi": 0.684,
+     "median": 0.5218200000000001
+    },
+    "lazim": {
+     "n": 6,
+     "short": 0,
+     "long": 0,
+     "lo": 1.919,
+     "hi": 3.791,
+     "median": 2.82987
+    },
+    "muttasil": {
+     "n": 61,
+     "short": 0,
+     "long": 4,
+     "lo": 1.14,
+     "hi": 2.39,
+     "median": 2.007
+    },
+    "ghunnah": {
+     "n": 169,
+     "short": 2,
+     "long": 13,
+     "lo": 0.73,
+     "hi": 1.554,
+     "median": 1.16406
+    },
+    "ikhfa": {
+     "n": 122,
+     "short": 0,
+     "long": 9,
+     "lo": 0.697,
+     "hi": 1.617,
+     "median": 1.2042000000000002
+    },
+    "munfasil": {
+     "n": 65,
+     "median": 1.84644,
+     "p10": 1.4049,
+     "p90": 2.28798,
+     "judged": false
+    },
+    "aarid": {
+     "n": 152,
+     "median": 1.70595,
+     "p10": 1.38483,
+     "p90": 2.2077,
+     "judged": false
+    },
+    "idgham": {
+     "n": 31,
+     "median": 0.38133,
+     "p10": 0.32112,
+     "p90": 0.50175,
+     "judged": false
+    }
+   }
+  },
+  "jibreel": {
+   "folder": "Muhammad_Jibreel_128kbps",
+   "ayahs": 571,
+   "as_written": 571,
+   "extra": 1,
+   "beat": 0.0791,
+   "beat_surah": [
+    0.0699,
+    0.0895
+   ],
+   "levels": {
+    "lenient": {
+     "score": 88,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 35,
+     "surah_min": 67,
+     "surah_median": 92.5
+    },
+    "middle": {
+     "score": 78,
+     "pass": false,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 28,
+     "surah_min": 65,
+     "surah_median": 88.0
+    },
+    "strict": {
+     "score": 71,
+     "pass": false,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 12,
+     "surah_min": 55,
+     "surah_median": 80.0
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 1008,
+     "short": 29,
+     "long": 3,
+     "lo": 0.263,
+     "hi": 0.559,
+     "median": 0.34119
+    },
+    "lazim": {
+     "n": 6,
+     "short": 0,
+     "long": 0,
+     "lo": 1.919,
+     "hi": 3.791,
+     "median": 2.48868
+    },
+    "muttasil": {
+     "n": 64,
+     "short": 18,
+     "long": 0,
+     "lo": 1.14,
+     "hi": 2.39,
+     "median": 1.24434
+    },
+    "ghunnah": {
+     "n": 170,
+     "short": 61,
+     "long": 2,
+     "lo": 0.73,
+     "hi": 1.554,
+     "median": 0.78273
+    },
+    "ikhfa": {
+     "n": 127,
+     "short": 40,
+     "long": 2,
+     "lo": 0.697,
+     "hi": 1.617,
+     "median": 0.7425900000000001
+    },
+    "munfasil": {
+     "n": 68,
+     "median": 0.36126,
+     "p10": 0.32112,
+     "p90": 0.38133,
+     "judged": false
+    },
+    "aarid": {
+     "n": 150,
+     "median": 0.54189,
+     "p10": 0.42147,
+     "p90": 0.8028000000000001,
+     "judged": false
+    },
+    "idgham": {
+     "n": 32,
+     "median": 0.26091000000000003,
+     "p10": 0.24084,
+     "p90": 0.30105000000000004,
+     "judged": false
+    }
+   }
+  },
+  "basfar": {
+   "folder": "Abdullah_Basfar_192kbps",
+   "ayahs": 569,
+   "as_written": 569,
+   "extra": 0,
+   "beat": 0.0818,
+   "beat_surah": [
+    0.0719,
+    0.09
+   ],
+   "levels": {
+    "lenient": {
+     "score": 96,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 36,
+     "surah_min": 82,
+     "surah_median": 100.0
+    },
+    "middle": {
+     "score": 90,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 35,
+     "surah_min": 79,
+     "surah_median": 100.0
+    },
+    "strict": {
+     "score": 85,
+     "pass": false,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 29,
+     "surah_min": 71,
+     "surah_median": 97.5
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 998,
+     "short": 0,
+     "long": 1,
+     "lo": 0.272,
+     "hi": 0.578,
+     "median": 0.40140000000000003
+    },
+    "lazim": {
+     "n": 6,
+     "short": 3,
+     "long": 0,
+     "lo": 1.919,
+     "hi": 3.791,
+     "median": 2.1073500000000003
+    },
+    "muttasil": {
+     "n": 63,
+     "short": 7,
+     "long": 0,
+     "lo": 1.14,
+     "hi": 2.39,
+     "median": 1.28448
+    },
+    "ghunnah": {
+     "n": 169,
+     "short": 0,
+     "long": 6,
+     "lo": 0.73,
+     "hi": 1.554,
+     "median": 1.14399
+    },
+    "ikhfa": {
+     "n": 117,
+     "short": 0,
+     "long": 4,
+     "lo": 0.697,
+     "hi": 1.617,
+     "median": 1.12392
+    },
+    "munfasil": {
+     "n": 66,
+     "median": 1.22427,
+     "p10": 1.08378,
+     "p90": 1.38483,
+     "judged": false
+    },
+    "aarid": {
+     "n": 156,
+     "median": 1.08378,
+     "p10": 0.92322,
+     "p90": 1.26441,
+     "judged": false
+    },
+    "idgham": {
+     "n": 32,
+     "median": 0.34119,
+     "p10": 0.30105000000000004,
+     "p90": 0.36126,
+     "judged": false
+    }
+   }
+  },
+  "shatri": {
+   "folder": "Abu_Bakr_Ash-Shaatree_128kbps",
+   "ayahs": 570,
+   "as_written": 570,
+   "extra": 0,
+   "beat": 0.0744,
+   "beat_surah": [
+    0.0646,
+    0.0958
+   ],
+   "levels": {
+    "lenient": {
+     "score": 80,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 35,
+     "surah_min": 62,
+     "surah_median": 97.0
+    },
+    "middle": {
+     "score": 71,
+     "pass": false,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 27,
+     "surah_min": 41,
+     "surah_median": 86.0
+    },
+    "strict": {
+     "score": 63,
+     "pass": false,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 8,
+     "surah_min": 41,
+     "surah_median": 80.0
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 1002,
+     "short": 61,
+     "long": 7,
+     "lo": 0.248,
+     "hi": 0.526,
+     "median": 0.32112
+    },
+    "lazim": {
+     "n": 6,
+     "short": 2,
+     "long": 1,
+     "lo": 1.919,
+     "hi": 3.791,
+     "median": 2.4084000000000003
+    },
+    "muttasil": {
+     "n": 65,
+     "short": 21,
+     "long": 0,
+     "lo": 1.14,
+     "hi": 2.39,
+     "median": 1.30455
+    },
+    "ghunnah": {
+     "n": 169,
+     "short": 51,
+     "long": 5,
+     "lo": 0.73,
+     "hi": 1.554,
+     "median": 0.84294
+    },
+    "ikhfa": {
+     "n": 123,
+     "short": 35,
+     "long": 1,
+     "lo": 0.697,
+     "hi": 1.617,
+     "median": 0.76266
+    },
+    "munfasil": {
+     "n": 67,
+     "median": 1.02357,
+     "p10": 0.76266,
+     "p90": 1.36476,
+     "judged": false
+    },
+    "aarid": {
+     "n": 154,
+     "median": 0.78273,
+     "p10": 0.6021000000000001,
+     "p90": 1.14399,
+     "judged": false
+    },
+    "idgham": {
+     "n": 33,
+     "median": 0.24084,
+     "p10": 0.18063,
+     "p90": 0.30105000000000004,
+     "judged": false
+    }
+   }
+  },
+  "afasy": {
+   "folder": "Alafasy_128kbps",
+   "ayahs": 570,
+   "as_written": 570,
+   "extra": 0,
+   "beat": 0.0774,
+   "beat_surah": [
+    0.0693,
+    0.0882
+   ],
+   "levels": {
+    "lenient": {
+     "score": 98,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 36,
+     "surah_min": 83,
+     "surah_median": 100.0
+    },
+    "middle": {
+     "score": 97,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 35,
+     "surah_min": 67,
+     "surah_median": 100.0
+    },
+    "strict": {
+     "score": 95,
+     "pass": true,
+     "pace": "within",
+     "surahs": 36,
+     "surahs_pass": 31,
+     "surah_min": 67,
+     "surah_median": 99.0
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 1002,
+     "short": 0,
+     "long": 7,
+     "lo": 0.258,
+     "hi": 0.547,
+     "median": 0.36126
+    },
+    "lazim": {
+     "n": 6,
+     "short": 0,
+     "long": 0,
+     "lo": 1.919,
+     "hi": 3.791,
+     "median": 2.89008
+    },
+    "muttasil": {
+     "n": 64,
+     "short": 0,
+     "long": 2,
+     "lo": 1.14,
+     "hi": 2.39,
+     "median": 1.84644
+    },
+    "ghunnah": {
+     "n": 169,
+     "short": 2,
+     "long": 9,
+     "lo": 0.73,
+     "hi": 1.554,
+     "median": 1.16406
+    },
+    "ikhfa": {
+     "n": 121,
+     "short": 1,
+     "long": 4,
+     "lo": 0.697,
+     "hi": 1.617,
+     "median": 1.08378
+    },
+    "munfasil": {
+     "n": 67,
+     "median": 1.7460900000000001,
+     "p10": 1.22427,
+     "p90": 2.1073500000000003,
+     "judged": false
+    },
+    "aarid": {
+     "n": 153,
+     "median": 2.06721,
+     "p10": 0.58203,
+     "p90": 2.72952,
+     "judged": false
+    },
+    "idgham": {
+     "n": 34,
+     "median": 0.28098,
+     "p10": 0.26091000000000003,
+     "p90": 0.32112,
+     "judged": false
+    }
+   }
+  },
+  "shuraym": {
+   "folder": "Saood_ash-Shuraym_128kbps",
+   "ayahs": 571,
+   "as_written": 571,
+   "extra": 2,
+   "beat": 0.0622,
+   "beat_surah": [
+    0.0556,
+    0.0704
+   ],
+   "levels": {
+    "lenient": {
+     "score": 60,
+     "pass": false,
+     "pace": "faster",
+     "surahs": 36,
+     "surahs_pass": 19,
+     "surah_min": 48,
+     "surah_median": 71.0
+    },
+    "middle": {
+     "score": 55,
+     "pass": false,
+     "pace": "faster",
+     "surahs": 36,
+     "surahs_pass": 10,
+     "surah_min": 40,
+     "surah_median": 64.0
+    },
+    "strict": {
+     "score": 48,
+     "pass": false,
+     "pace": "faster",
+     "surahs": 36,
+     "surahs_pass": 2,
+     "surah_min": 35,
+     "surah_median": 58.5
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 1006,
+     "short": 74,
+     "long": 4,
+     "lo": 0.207,
+     "hi": 0.44,
+     "median": 0.24084
+    },
+    "lazim": {
+     "n": 6,
+     "short": 2,
+     "long": 0,
+     "lo": 1.609,
+     "hi": 3.791,
+     "median": 2.26791
+    },
+    "muttasil": {
+     "n": 64,
+     "short": 19,
+     "long": 0,
+     "lo": 0.956,
+     "hi": 2.39,
+     "median": 1.08378
+    },
+    "ghunnah": {
+     "n": 170,
+     "short": 129,
+     "long": 0,
+     "lo": 0.612,
+     "hi": 1.554,
+     "median": 0.48168
+    },
+    "ikhfa": {
+     "n": 124,
+     "short": 90,
+     "long": 0,
+     "lo": 0.585,
+     "hi": 1.617,
+     "median": 0.50175
+    },
+    "munfasil": {
+     "n": 68,
+     "median": 0.26091000000000003,
+     "p10": 0.22077000000000002,
+     "p90": 0.40140000000000003,
+     "judged": false
+    },
+    "aarid": {
+     "n": 150,
+     "median": 0.50175,
+     "p10": 0.38133,
+     "p90": 0.8830800000000001,
+     "judged": false
+    },
+    "idgham": {
+     "n": 31,
+     "median": 0.20070000000000002,
+     "p10": 0.16056,
+     "p90": 0.22077000000000002,
+     "judged": false
+    }
+   }
+  },
+  "sudais": {
+   "folder": "Abdurrahmaan_As-Sudais_192kbps",
+   "ayahs": 571,
+   "as_written": 571,
+   "extra": 0,
+   "beat": 0.0724,
+   "beat_surah": [
+    0.065,
+    0.0955
+   ],
+   "levels": {
+    "lenient": {
+     "score": 66,
+     "pass": false,
+     "pace": "faster",
+     "surahs": 36,
+     "surahs_pass": 23,
+     "surah_min": 42,
+     "surah_median": 76.5
+    },
+    "middle": {
+     "score": 60,
+     "pass": false,
+     "pace": "faster",
+     "surahs": 36,
+     "surahs_pass": 12,
+     "surah_min": 35,
+     "surah_median": 72.5
+    },
+    "strict": {
+     "score": 55,
+     "pass": false,
+     "pace": "faster",
+     "surahs": 36,
+     "surahs_pass": 5,
+     "surah_min": 32,
+     "surah_median": 67.0
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 1025,
+     "short": 61,
+     "long": 40,
+     "lo": 0.241,
+     "hi": 0.512,
+     "median": 0.32112
+    },
+    "lazim": {
+     "n": 5,
+     "short": 0,
+     "long": 0,
+     "lo": 1.872,
+     "hi": 3.791,
+     "median": 2.44854
+    },
+    "muttasil": {
+     "n": 64,
+     "short": 19,
+     "long": 1,
+     "lo": 1.112,
+     "hi": 2.39,
+     "median": 1.30455
+    },
+    "ghunnah": {
+     "n": 167,
+     "short": 125,
+     "long": 3,
+     "lo": 0.712,
+     "hi": 1.554,
+     "median": 0.58203
+    },
+    "ikhfa": {
+     "n": 125,
+     "short": 72,
+     "long": 3,
+     "lo": 0.68,
+     "hi": 1.617,
+     "median": 0.64224
+    },
+    "munfasil": {
+     "n": 68,
+     "median": 0.32112,
+     "p10": 0.26091000000000003,
+     "p90": 0.70245,
+     "judged": false
+    },
+    "aarid": {
+     "n": 139,
+     "median": 0.6021000000000001,
+     "p10": 0.30105000000000004,
+     "p90": 1.3246200000000001,
+     "judged": false
+    },
+    "idgham": {
+     "n": 34,
+     "median": 0.24084,
+     "p10": 0.20070000000000002,
+     "p90": 0.30105000000000004,
+     "judged": false
+    }
+   }
+  },
+  "muaiqly": {
+   "folder": "MaherAlMuaiqly128kbps",
+   "ayahs": 571,
+   "as_written": 571,
+   "extra": 0,
+   "beat": 0.065,
+   "beat_surah": [
+    0.0555,
+    0.0725
+   ],
+   "levels": {
+    "lenient": {
+     "score": 75,
+     "pass": true,
+     "pace": "faster",
+     "surahs": 36,
+     "surahs_pass": 34,
+     "surah_min": 62,
+     "surah_median": 84.0
+    },
+    "middle": {
+     "score": 73,
+     "pass": false,
+     "pace": "faster",
+     "surahs": 36,
+     "surahs_pass": 19,
+     "surah_min": 54,
+     "surah_median": 80.0
+    },
+    "strict": {
+     "score": 68,
+     "pass": false,
+     "pace": "faster",
+     "surahs": 36,
+     "surahs_pass": 8,
+     "surah_min": 48,
+     "surah_median": 77.5
+    }
+   },
+   "kinds": {
+    "tabii": {
+     "n": 1026,
+     "short": 19,
+     "long": 10,
+     "lo": 0.216,
+     "hi": 0.459,
+     "median": 0.28098
+    },
+    "lazim": {
+     "n": 6,
+     "short": 3,
+     "long": 0,
+     "lo": 1.681,
+     "hi": 3.791,
+     "median": 2.0872800000000002
+    },
+    "muttasil": {
+     "n": 64,
+     "short": 0,
+     "long": 5,
+     "lo": 0.999,
+     "hi": 2.39,
+     "median": 1.64574
+    },
+    "ghunnah": {
+     "n": 171,
+     "short": 114,
+     "long": 0,
+     "lo": 0.639,
+     "hi": 1.554,
+     "median": 0.50175
+    },
+    "ikhfa": {
+     "n": 127,
+     "short": 23,
+     "long": 0,
+     "lo": 0.611,
+     "hi": 1.617,
+     "median": 0.76266
+    },
+    "munfasil": {
+     "n": 69,
+     "median": 1.36476,
+     "p10": 0.98343,
+     "p90": 1.92672,
+     "judged": false
+    },
+    "aarid": {
+     "n": 133,
+     "median": 0.64224,
+     "p10": 0.44154000000000004,
+     "p90": 1.08378,
+     "judged": false
+    },
+    "idgham": {
+     "n": 32,
+     "median": 0.22077000000000002,
+     "p10": 0.18063,
+     "p90": 0.24084,
+     "judged": false
+    }
+   }
+  }
+ }
+}
