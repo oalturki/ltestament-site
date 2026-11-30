@@ -75,9 +75,11 @@ def main():
                     ws = Aya(s, y).get().uthmani.split(); words += ws; where += [f"{s}:{y}:{j + 1}" for j in range(len(ws))]
             heard, times, labels, share, step, lead = "", [], [], [], 0.02, 0.4
             for (a, b) in cuts(wav):
-                h, tm, lab, sh, step, lead = frames(inf, wav[a:b])
-                base = len(labels) * step
-                heard += h; times += [base + t for t in tm]; labels += lab; share += sh
+                h, tm, lab, sh, st, lead = frames(inf, wav[a:b])
+                # one time line in frames of 20 ms: a part's own step differs a hair (rounding, more in a short last part),
+                # and over minutes that hair put the later places several frames off their sounds
+                n0 = len(labels); heard += h; times += [(n0 + (t + lead) / st) * 0.02 - lead for t in tm]; labels += lab; share += sh
+            step = 0.02
             ref = im.recited(words, heard, riwaya="hafs")
             import dataclasses
             ref = dataclasses.asdict(ref) if dataclasses.is_dataclass(ref) else (ref.model_dump() if hasattr(ref, "model_dump") else dict(ref))

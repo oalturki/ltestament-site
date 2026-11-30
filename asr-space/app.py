@@ -1047,10 +1047,11 @@ def measure(audio: UploadFile = File(...), surah: int = Form(...), ayah: int = F
             ws = Aya(surah, a).get().uthmani.split(); words += ws; where += [f"{surah}:{a}:{j + 1}" for j in range(len(ws))]
         heard, times, labels, share, step, lead = "", [], [], [], 0.02, 0.4
         for (a, b) in _mq_cuts(wav):
-            h, tm, lab, sh, step, lead = _mq_frames(inf, wav[a:b])
-            base = len(labels) * step                       # this part's frames follow the ones before: one time line
-            heard += h; times += [base + t + lead for t in tm]; labels += lab; share += sh
-        times = [t - lead for t in times]
+            h, tm, lab, sh, st, lead = _mq_frames(inf, wav[a:b])
+            # one time line in frames of 20 ms: a part's own step differs a hair (rounding, more in a short last part),
+            # and over minutes that hair put the later places several frames off their sounds
+            n0 = len(labels); heard += h; times += [(n0 + (t + lead) / st) * 0.02 - lead for t in tm]; labels += lab; share += sh
+        step = 0.02
         ref = _plain(im.recited(words, heard, riwaya="hafs"))
         units = maqayis.measure(labels, share, times, ref["phonemes"], heard, ref["spans"], ref.get("units"), ref["words"], step, lead)
         for u in units or []: u["loc"] = where[u["word"]] if 0 <= u["word"] < len(where) else None; u["text"] = words[u["word"]] if 0 <= u["word"] < len(words) else None
