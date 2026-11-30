@@ -1,0 +1,14 @@
+{
+  "_": "Settings of the reciters' standard (maqayis), one block per kind of place; every number here can be tuned. share: the part of a master's places that counts as his habit (the rest, a place or a few, is not counted). margin: how far outside the masters' range is still only a remark. even: how far a reader's like places may differ among themselves, as a multiple of the masters' own unevenness. gap, strays: how the measuring bridges unsure frames inside a held sound.",
+  "default":  {"share": 0.8, "margin": 0.10, "even": 1.5, "gap": 60, "strays": 0, "min_places": 5},
+  "tabii":    {},
+  "muttasil": {},
+  "munfasil": {"judge": false},
+  "lazim":    {"min_places": 3},
+  "aarid":    {"judge": false},
+  "end2":     {"judge": false},
+  "other4":   {"judge": false},
+  "ghunnah":  {"strays": 2},
+  "ikhfa":    {"strays": 2, "judge": false},
+  "idgham":   {"judge": false}
+}

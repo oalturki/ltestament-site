@@ -980,3 +980,76 @@ def _tajweed_run(inf, im, wav, surah, ayah, to, lang, t0):
     res = [_plain(r) for r in im.listen(ref, heard, heard_probs=prob, heard_times=times, min_prob=0.3, min_prob_jali=0.7, langs=(lg,))]
     return {"surah": surah, "ayah": ayah, "to": to, "counts": counts, "words": res, "heard": _plain(heard) if isinstance(heard, str) else str(type(heard)),
             "hear_out": len(out) if isinstance(out, (tuple, list)) else 1, "ms": int((time.time() - t0) * 1000)}
+
+
+# ---------------- the reciters' standard (maqayis): lengths of the held sounds of a passage ----------------
+# For a recitation of ayah..to: every madd and nasal unit due from the text, with how long it was held (seconds),
+# measured as the build tool measures the master reciters (maqayis.py), so a reader is set beside them like for like.
+_mq = {}
+
+
+def _mq_frames(inf, wav):
+    """what hear() does, keeping per frame the likeliest sound (blank aside) and how sure"""
+    import onnxruntime as ort
+    from faster_whisper.feature_extractor import FeatureExtractor
+    if not _mq:
+        _mq["meta"] = json.load(open(os.path.join(inf.HERE, "config.json")))
+        _mq["sess"] = ort.InferenceSession(os.path.join(inf.HERE, "onnx/model-int8.onnx"), providers=["CPUExecutionProvider"])
+    ph = _mq["meta"]["phonemes"]
+    au = np.concatenate([np.zeros(inf.LEAD, np.float32), wav.astype(np.float32), np.zeros(inf.LEAD, np.float32)])
+    m = FeatureExtractor(feature_size=80)(au, padding=0); m = m[:, : min(3000, m.shape[1] // 2 * 2)]
+    lp = _mq["sess"].run(None, {"mel": m[None].astype(np.float32), "riwaya": np.array([_mq["meta"]["riwayat"].index("hafs")], np.int64)})[0][0]
+    ids = lp.argmax(-1); step = len(au) / SR / lp.shape[0]; lead = inf.LEAD / SR
+    heard, times, prev = [], [], 0
+    for t, i in enumerate(ids):
+        if i != prev and i != 0: heard.append(ph[i - 1]); times.append((t + 0.5) * step - lead)
+        prev = i
+    pr = np.exp(lp); nb = pr[:, 1:]; top = nb.argmax(1)
+    share = np.round(255 * nb[np.arange(len(top)), top] / np.maximum(nb.sum(1), 1e-9)).astype(int)
+    return "".join(heard), times, [ph[i] for i in top], share.tolist(), step, lead
+
+
+def _mq_cuts(wav, most=28.0, least=10.0):
+    """a long recitation in parts of at most `most` seconds, cut at the quietest fifth of a second"""
+    out, a, n = [], 0, len(wav)
+    while n - a > most * SR:
+        lo, hi = a + int(least * SR), a + int(most * SR); w = int(0.2 * SR)
+        e = np.convolve(wav[lo:hi] ** 2, np.ones(w, np.float32) / w, mode="valid")[:: SR // 100]
+        cut = lo + int(e.argmin()) * (SR // 100) + w // 2
+        out.append((a, cut)); a = cut
+    out.append((a, n)); return out
+
+
+@app.post("/measure")
+def measure(audio: UploadFile = File(...), surah: int = Form(...), ayah: int = Form(...), to: int = Form(None)):
+    import maqayis
+    from quran_transcript import Aya
+    inf, im = tajweed_engine()
+    if inf is None or im is None: raise HTTPException(503, "tajweed engine: " + str(_tj["err"]))
+    to = to or ayah
+    if not (1 <= surah <= 114 and 1 <= ayah <= to <= len(QURAN[str(surah)]) and to - ayah < 60): raise HTTPException(400, "ayah range")
+    raw = audio.file.read()
+    if len(raw) > 12_000_000: raise HTTPException(413, "audio too long")
+    wav = pcm_wav(raw)
+    if wav is None: wav = decode_audio(raw)
+    if len(wav) / SR > 300: raise HTTPException(413, "audio too long (5 minutes at most)")
+    try:
+        words, where = [], []
+        for a in range(ayah, to + 1):
+            ws = Aya(surah, a).get().uthmani.split(); words += ws; where += [f"{surah}:{a}:{j + 1}" for j in range(len(ws))]
+        heard, times, labels, share, step, lead = "", [], [], [], 0.02, 0.4
+        for (a, b) in _mq_cuts(wav):
+            h, tm, lab, sh, step, lead = _mq_frames(inf, wav[a:b])
+            base = len(labels) * step                       # this part's frames follow the ones before: one time line
+            heard += h; times += [base + t + lead for t in tm]; labels += lab; share += sh
+        times = [t - lead for t in times]
+        ref = _plain(im.recited(words, heard, riwaya="hafs"))
+        units = maqayis.measure(labels, share, times, ref["phonemes"], heard, ref["spans"], ref.get("units"), ref["words"], step, lead)
+        for u in units or []: u["loc"] = where[u["word"]] if 0 <= u["word"] < len(where) else None; u["text"] = words[u["word"]] if 0 <= u["word"] < len(words) else None
+        return {"surah": surah, "ayah": ayah, "to": to, "sec": round(len(wav) / SR, 2), "as_written": units is not None, "units": units or [],
+                "heard": heard, "due": ref["phonemes"]}
+    except HTTPException:
+        raise
+    except Exception as e:
+        import traceback
+        raise HTTPException(500, f"measure: {type(e).__name__}: {e} | " + traceback.format_exc()[-700:])

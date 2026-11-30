@@ -65,6 +65,7 @@
       '<div><b>' + num(un) + '</b><span>كلمات لم يصلها النظام</span></div></div>' +
       '<div class="rc-actions" style="justify-content:flex-start"><button class="fb-submit" id="evRun"' + (S.running ? ' disabled' : '') + '>قِس ما لم يُقس</button>' +
       '<button class="rc-link" id="evAll">أعد قياس الكل</button>' +
+      '<button class="rc-link" id="evMq">قِس بمعيار المشايخ</button>' +
       '<label class="rc-muted">السرعة <select id="evSpeed"><option value="1">عادية</option><option value="2">ضعفان</option></select></label></div>' +
       '<p class="rc-muted" id="evNow"></p>' +
       '<table class="ev-t"><thead><tr><th>المهمة</th><th>القارئ</th><th>المطلوب</th><th>اكتُشف؟</th><th>إنذار خاطئ</th><th>لم يصلها</th><th>ما قاله النظام</th><th></th></tr></thead><tbody>' +
@@ -79,6 +80,7 @@
     document.getElementById('evSpeed').value = String(S.speed);
     document.getElementById('evSpeed').onchange = function () { S.speed = +this.value; };
     document.getElementById('evRun').onclick = function () { run(S.clips.filter(function (c) { return !last(c); })); };
+    document.getElementById('evMq').onclick = function () { runMq(); };
     document.getElementById('evAll').onclick = function () { run(S.clips.slice()); };
     app.querySelectorAll('.ev-one').forEach(function (b) {
       b.onclick = function () { run(S.clips.filter(function (c) { return c.id === b.closest('tr').dataset.id; })); };
@@ -100,6 +102,34 @@
         }).catch(function () { if (S.playBtn === b) stop(); });
       };
     });
+  }
+  // The reciters' standard (maqayis): the lengths of each clip's madd and ghunna, measured by the service as the master
+  // reciters were measured, kept in rec_evals under MQ_ENGINE (numbers only). Whole recitations only: the right ones
+  // and those with a planned tajweed slip.
+  var MQ_ENGINE = 'maqayis-2026-11-30', MQ_KINDS = { clean: 1, madd: 1, ghunna: 1, qalqala: 1 };
+  function runMq() {
+    if (S.running) return;
+    var todo = S.clips.filter(function (c) { return MQ_KINDS[c.kind] && !(S.evals[c.id] || []).some(function (e) { return e.engine === MQ_ENGINE; }); });
+    var now = document.getElementById('evNow'), i = 0, okN = 0;
+    if (!todo.length) { now.textContent = 'معيار المشايخ: كل التسجيلات مقيسة.'; return; }
+    S.running = true;
+    (function next() {
+      if (i >= todo.length) { S.running = false; now.textContent = 'معيار المشايخ: قيس ' + num(okN) + ' من ' + num(todo.length) + '.'; return; }
+      var c = todo[i++]; now.textContent = 'معيار المشايخ: ' + num(i) + ' / ' + num(todo.length) + '…';
+      S.c.storage.from('recitations').download(c.path).then(function (r) {
+        if (r.error) throw r.error;
+        var fd = new FormData(); fd.append('audio', r.data, 'clip.wav'); fd.append('surah', c.surah); fd.append('ayah', c.ayah); fd.append('to', c.ayah_to);
+        return fetch('https://ltestament-tasmee.hf.space/measure', { method: 'POST', body: fd });
+      }).then(function (x) {
+        if (!x.ok) return x.text().then(function (t) { throw new Error(x.status + ' ' + t.slice(0, 200)); });
+        return x.json();
+      }).then(function (res) {
+        return S.c.from('rec_evals').insert({ clip_id: c.id, engine: MQ_ENGINE, level: '-', detected: null, false_alarms: 0, unreached: 0, result: res }).select('id, clip_id, engine').single();
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        (S.evals[c.id] = S.evals[c.id] || []).push(r.data); okN++; next();
+      }).catch(function (e) { console.log('[maqayis]', c.id, e && e.message || e); next(); });
+    })();
   }
   function said(r) {
     var out = (r.errors || []).map(function (x) {
