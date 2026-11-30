@@ -83,8 +83,15 @@ def main():
             ref = dataclasses.asdict(ref) if dataclasses.is_dataclass(ref) else (ref.model_dump() if hasattr(ref, "model_dump") else dict(ref))
             units = MQ.measure(labels, share, times, ref["phonemes"], heard, ref["spans"], ref.get("units"), ref["words"], step, lead)
             for u in units or []: u["loc"] = where[u["word"]] if 0 <= u["word"] < len(where) else None
+            # a look inside the places measured oddly short: the frames around each (sound and how sure), to check the measuring
+            look = []; ks = MQ.kinds(ref["phonemes"], heard, ref["spans"], ref.get("units"), ref["words"]) or []
+            for k, rpos, hpos, ok, w in ks:
+                if k in ("tabii", "muttasil", "lazim") and hpos < len(times):
+                    f = int(round((times[hpos] + lead) / step - 0.5)); a0, b0 = max(0, f - 15), min(len(labels), f + 30)
+                    v = MQ.span(labels, share, times[hpos], ok, step, lead, gap=MQ.setting(k, "gap"), strays=MQ.setting(k, "strays"))
+                    if v < 0.25: look.append({"kind": k, "pos": rpos, "sec": round(v, 3), "at": f - a0, "labels": "".join(labels[a0:b0]), "share": [int(x) for x in share[a0:b0]]})
             out["refs"].append({"id": r["id"], "label": r["label"], "parts": r["parts"], "sec": round(len(wav) / SR, 1), "measured": units is not None,
-                                "units": units or [], "beat": MQ.beat(heard, times), "heard": heard, "due": ref["phonemes"], "times": [round(t, 2) for t in times], "spans": ref["spans"], "where": where, "heard_len": len(heard), "due_len": len(ref["phonemes"])})
+                                "units": units or [], "beat": MQ.beat(heard, times), "heard": heard, "due": ref["phonemes"], "times": [round(t, 2) for t in times], "spans": ref["spans"], "where": where, "look": look, "heard_len": len(heard), "due_len": len(ref["phonemes"])})
             print(r["id"], round(len(wav) / SR), "s", len(units or []), "units", flush=True)
         except Exception as ex:
             import traceback; out["errors"].append(f"{r['id']}: {type(ex).__name__}: {str(ex)[:300]} | {traceback.format_exc()[-400:]}")
