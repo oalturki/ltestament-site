@@ -1,14 +1,62 @@
 {
   "_": "Settings of the reciters' standard (maqayis), one block per kind of place; every number here can be tuned. share: the part of a master's places that counts as his habit (the rest, a place or a few, is not counted). margin: how far outside the masters' range is still only a remark. even: how far a reader's like places may differ among themselves, as a multiple of the masters' own unevenness. gap, strays: how the measuring bridges unsure frames inside a held sound.",
-  "default":  {"share": 0.8, "margin": 0.10, "even": 1.5, "gap": 60, "strays": 0, "min_places": 5},
-  "tabii":    {},
+  "default": {
+    "share": 0.8,
+    "margin": 0.1,
+    "even": 1.5,
+    "gap": 60,
+    "strays": 0,
+    "min_places": 5
+  },
+  "tabii": {},
   "muttasil": {},
-  "munfasil": {"judge": false},
-  "lazim":    {"min_places": 3},
-  "aarid":    {"judge": false},
-  "end2":     {"judge": false},
-  "other4":   {"judge": false},
-  "ghunnah":  {"strays": 2},
-  "ikhfa":    {"strays": 2, "judge": false},
-  "idgham":   {"judge": false}
+  "munfasil": {
+    "judge": false
+  },
+  "lazim": {
+    "min_places": 3
+  },
+  "aarid": {
+    "judge": false
+  },
+  "end2": {
+    "judge": false
+  },
+  "other4": {
+    "judge": false
+  },
+  "ghunnah": {
+    "strays": 2
+  },
+  "ikhfa": {
+    "strays": 2,
+    "judge": false
+  },
+  "idgham": {
+    "judge": false
+  },
+  "levels": {
+    "_": "How strict the tajweed judging is; each number can be tuned. margin: how far outside the masters' range a place may fall before it is remarked on (a share of the range's edge). even: whether the reader's like places must be as even as a master's. pass: the share of judged places that must be within range for the recitation to count as keeping the rule (the reader sees this share, out of 100). The memorising review (hifz) judges no tajweed at all.",
+    "hifz": {
+      "tajweed": false
+    },
+    "lenient": {
+      "tajweed": true,
+      "margin": 0.35,
+      "even": false,
+      "pass": 0.7
+    },
+    "middle": {
+      "tajweed": true,
+      "margin": 0.2,
+      "even": false,
+      "pass": 0.8
+    },
+    "strict": {
+      "tajweed": true,
+      "margin": 0.1,
+      "even": true,
+      "pass": 0.9
+    }
+  }
 }
