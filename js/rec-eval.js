@@ -147,7 +147,17 @@
       var inn = u.filter(function (x) { return x >= sd.lo && x <= sd.hi; }).length;
       out.push('<span class="ev-e' + (inn === u.length ? '' : ' tj') + '">' + MQ_NAMES[k] + ': ' + num(u.length) + ' مواضع، الوسيط ' + num(median(u).toFixed(2)) + ' ث، داخل مدى المشايخ ' + num(inn) + ' <small>(المدى ' + num(sd.lo.toFixed(2)) + '–' + num(sd.hi.toFixed(2)) + ')</small></span>');
     });
-    return out.join(' ') || '<span class="rc-muted">لم يُقَس فيها مد ولا غنة</span>';
+    // the closing evaluation: the places within the masters' range for this reader's pace, out of 100, at each level
+    var ev = res.eval, LV = { lenient: 'متساهل', middle: 'متوسط', strict: 'متشدد' }, fin = '';
+    if (ev) {
+      fin = Object.keys(LV).map(function (l) {
+        var e = ev[l]; if (!e || e.score == null) return '';
+        return '<span class="ev-e' + (e.pass ? '' : ' tj') + '">' + LV[l] + ': ' + num(e.score) + ' من ١٠٠ ' + (e.pass ? '✓' : '✗') + '</span>';
+      }).join(' ');
+      if (fin) fin = '<div><b>التقويم الختامي:</b> ' + fin + ' <small class="rc-muted">' + ({ within: 'سرعته ضمن سرعات المشايخ', faster: 'أسرع من المشايخ المقيسين: وُزن المدى بسرعته', slower: 'أبطأ من المشايخ المقيسين: وُزن المدى بسرعته' }[ev.middle.pace] || '') + '</small></div>';
+      else fin = '<div class="rc-muted">التقويم الختامي: المواضع المحكوم فيها أقل من أن تُقوَّم.</div>';
+    }
+    return (out.join(' ') || '<span class="rc-muted">لم يُقَس فيها مد ولا غنة</span>') + fin;
   }
   function drawRef() {
     var d = document.createElement('div'); d.className = 'rc-card'; d.id = 'evRef';

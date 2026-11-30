@@ -8,6 +8,14 @@
   "hudhaify",
   "akhdar"
  ],
+ "beat": {
+  "husary": 0.1159,
+  "husary_muallim": 0.1041,
+  "minshawi": 0.0992,
+  "abdulbasit": 0.0835,
+  "hudhaify": 0.0742,
+  "akhdar": 0.0841
+ },
  "kinds": {
   "tabii": {
    "judge": true,

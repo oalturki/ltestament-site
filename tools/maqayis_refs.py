@@ -82,7 +82,7 @@ def main():
             units = MQ.measure(labels, share, times, ref["phonemes"], heard, ref["spans"], ref.get("units"), ref["words"], step, lead)
             for u in units or []: u["loc"] = where[u["word"]] if 0 <= u["word"] < len(where) else None
             out["refs"].append({"id": r["id"], "label": r["label"], "parts": r["parts"], "sec": round(len(wav) / SR, 1), "measured": units is not None,
-                                "units": units or [], "heard_len": len(heard), "due_len": len(ref["phonemes"])})
+                                "units": units or [], "beat": MQ.beat(heard, times), "heard_len": len(heard), "due_len": len(ref["phonemes"])})
             print(r["id"], round(len(wav) / SR), "s", len(units or []), "units", flush=True)
         except Exception as ex:
             import traceback; out["errors"].append(f"{r['id']}: {type(ex).__name__}: {str(ex)[:300]} | {traceback.format_exc()[-400:]}")

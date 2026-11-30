@@ -49,7 +49,15 @@ if __name__ == '__main__':
             m = st.median(v); p = np.percentile(v, [10, 90])
             print(n.ljust(16), str(len(v)).rjust(4), f"{m:8.2f} {p[0]:6.2f} {p[1]:5.2f} {100 * (p[1] - p[0]) / 2 / m:8.0f}")
             summ[k][n] = {'n': len(v), 'median': round(m, 3), 'p10': round(float(p[0]), 3), 'p90': round(float(p[1]), 3)}
-    std = {'made': d['made'], 'reciters': names, 'kinds': {}}
+    std = {'made': d['made'], 'reciters': names, 'beat': {}, 'kinds': {}}
+    for n in names:                                    # each master's pace: one plain sound to the next (MQ.beat), over all he read
+        iv = []
+        for e in R[n]['ayahs'].values():
+            if e.get('cut'): continue
+            b = [(c, len(list(g))) for c, g in itertools.groupby(e['heard'])]; hb = list(itertools.accumulate([0] + [x for _, x in b])); t = e['times']
+            iv += [t[hb[j + 1]] - t[hb[j]] for j in range(len(b) - 1) if b[j][1] == 1 and b[j][0] not in MQ.MAD and hb[j + 1] < len(t)]
+        iv = sorted(x for x in iv if x > 0); iv = iv[:int(len(iv) * 0.8)]; std['beat'][n] = round(sum(iv) / len(iv), 4)
+    print('\npace (seconds from one plain sound to the next):', std['beat'])
     for k in data:
         sh = MQ.setting(k, 'share'); lo, hi = 50 * (1 - sh), 100 - 50 * (1 - sh); hab = {}
         for n in names:

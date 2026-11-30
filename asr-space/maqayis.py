@@ -80,3 +80,59 @@ def measure(labels, share, times, ref_phonemes, heard, spans, units, words, step
         v = span(labels, share, times[hpos], ok, step, lead, gap=setting(k, 'gap'), strays=setting(k, 'strays'))
         if v > 0: out.append({'kind': k, 'word': w, 'pos': rpos, 'sec': round(v, 3)})
     return out
+
+
+def beat(heard, times, least=20):
+    """the reader's pace: seconds from one plain sound (not held, not a madd letter) to the next, the mean of the
+    quicker four fifths (so stops and breaths do not count); None when the passage is too short to tell"""
+    b = [(c, len(list(g))) for c, g in itertools.groupby(heard)]; hb = list(itertools.accumulate([0] + [n for _, n in b]))
+    v = sorted(times[hb[j + 1]] - times[hb[j]] for j in range(len(b) - 1) if b[j][1] == 1 and b[j][0] not in MAD and hb[j + 1] < len(times))
+    v = [x for x in v if x > 0]
+    if len(v) < least: return None
+    v = v[:max(1, int(len(v) * 0.8))]
+    return round(sum(v) / len(v), 4)
+
+
+def allowed(kind, pace, std, margin=0.0):
+    """the range, in seconds, a place of this kind may last for a reader of this pace: the masters' range, weighed by
+    pace as the kind's setting says. pace 'always': the kind follows the pace (measured in the reader's own beats);
+    'outside': the masters keep it in seconds whatever their pace, so it is weighed only for a reader quicker or
+    slower than every master measured"""
+    K = std['kinds'][kind]; hab = K['habits']; B = std.get('beat') or {}; mode = setting(kind, 'pace')
+    lo, hi = K['lo'], K['hi']
+    if pace and B and mode == 'always':
+        lo = min(h['lo'] / B[n] for n, h in hab.items() if n in B) * pace; hi = max(h['hi'] / B[n] for n, h in hab.items() if n in B) * pace
+    elif pace and B and mode == 'outside':
+        bl, bh = min(B.values()), max(B.values())
+        if pace < bl: lo *= pace / bl
+        elif pace > bh: hi *= pace / bh
+    return lo * (1 - margin), hi * (1 + margin)
+
+
+def evaluate(units, pace, std, level):
+    """the closing evaluation of a passage at one level of strictness: every judged place against the masters' range
+    for the reader's pace -> {tajweed, pace, kinds: {kind: {n, ok, short, long, lo, hi, median, uneven, even}}, places,
+    judged, score (the places within range, out of 100), pass}"""
+    L = _SET['levels'][level]
+    if not L.get('tajweed'): return {'level': level, 'tajweed': False}
+    B = std.get('beat') or {}; where = None
+    if pace and B: where = 'faster' if pace < min(B.values()) else 'slower' if pace > max(B.values()) else 'within'
+    out = {'level': level, 'tajweed': True, 'beat': pace, 'pace': where, 'kinds': {}, 'places': []}; tot = ok = 0
+    for k, K in std['kinds'].items():
+        if not K.get('judge'): continue
+        v = [u for u in units if u['kind'] == k]
+        if not v: continue
+        lo, hi = allowed(k, pace, std, L['margin']); secs = sorted(u['sec'] for u in v); r = {'n': len(v), 'ok': 0, 'short': 0, 'long': 0, 'lo': round(lo, 3), 'hi': round(hi, 3), 'median': secs[len(secs) // 2]}
+        for u in v:
+            verdict = 'short' if u['sec'] < lo else 'long' if u['sec'] > hi else 'ok'; r[verdict] += 1
+            out['places'].append(dict(u, verdict=verdict, lo=r['lo'], hi=r['hi']))
+        if len(v) >= setting(k, 'min_places'):
+            a, b = secs[int(0.1 * (len(secs) - 1))], secs[int(round(0.9 * (len(secs) - 1)))]
+            r['uneven'] = round((b - a) / 2 / r['median'], 3) if r['median'] else None
+            if L.get('even') and r['uneven'] is not None: r['even'] = r['uneven'] <= setting(k, 'even') * K['uneven']
+        out['kinds'][k] = r; tot += r['n']; ok += r['ok']
+    out['judged'] = tot
+    if tot >= _SET['default'].get('min_judged', 5):
+        out['score'] = round(100 * ok / tot); out['pass'] = ok / tot >= L['pass'] and all(r.get('even', True) for r in out['kinds'].values())
+    else: out['score'] = None; out['pass'] = None
+    return out

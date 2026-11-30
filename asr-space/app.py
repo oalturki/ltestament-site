@@ -1020,6 +1020,14 @@ def _mq_cuts(wav, most=28.0, least=10.0):
     out.append((a, n)); return out
 
 
+_MQ_STD = {}
+
+
+def _mq_std():
+    if not _MQ_STD: _MQ_STD.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "maqayis_standard.json"), encoding="utf-8")))
+    return _MQ_STD
+
+
 @app.post("/measure")
 def measure(audio: UploadFile = File(...), surah: int = Form(...), ayah: int = Form(...), to: int = Form(None)):
     import maqayis
@@ -1046,8 +1054,10 @@ def measure(audio: UploadFile = File(...), surah: int = Form(...), ayah: int = F
         ref = _plain(im.recited(words, heard, riwaya="hafs"))
         units = maqayis.measure(labels, share, times, ref["phonemes"], heard, ref["spans"], ref.get("units"), ref["words"], step, lead)
         for u in units or []: u["loc"] = where[u["word"]] if 0 <= u["word"] < len(where) else None; u["text"] = words[u["word"]] if 0 <= u["word"] < len(words) else None
+        pace = maqayis.beat(heard, times); std = _mq_std()
+        ev = {lv: maqayis.evaluate(units or [], pace, std, lv) for lv in ("hifz", "lenient", "middle", "strict")} if units is not None else None
         return {"surah": surah, "ayah": ayah, "to": to, "sec": round(len(wav) / SR, 2), "as_written": units is not None, "units": units or [],
-                "heard": heard, "due": ref["phonemes"]}
+                "beat": pace, "eval": ev, "heard": heard, "due": ref["phonemes"]}
     except HTTPException:
         raise
     except Exception as e:
