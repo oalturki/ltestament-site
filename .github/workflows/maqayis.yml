@@ -1,0 +1,22 @@
+# Standard from the master reciters: hears a few short surahs from each and keeps the numbers (never the audio).
+name: Reciters standard (maqayis)
+on:
+  workflow_dispatch:
+  push:
+    paths: ["tools/maqayis_probe.py", ".github/workflows/maqayis.yml"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q "onnxruntime>=1.17" "huggingface_hub>=0.26,<1.0" "numpy>=1.24" "transformers>=4.40,<5" "quran-transcript>=0.6" "levenshtein>=0.27"
+      - run: python3 tools/maqayis_probe.py
+      - run: |
+          git config user.name "ltestament maqayis"; git config user.email "maqayis@ltestament.com"
+          git add tools/data/maqayis
+          git commit -m "Reciters standard: first probe" || exit 0
+          git pull --rebase -q origin main && git push origin HEAD:main

@@ -1,0 +1,94 @@
+#!/usr/bin/env python3
+"""Standard from the master reciters, first look. For a few short surahs and a handful of reciters (everyayah.com,
+one file per ayah): what the tajweed model hears (its phonetic script, each sound's time and sureness), the script
+due from the text, and the notes its rule engine would give a master. Keeps numbers only, never the audio.
+Run by .github/workflows/maqayis.yml; result: tools/data/maqayis/probe.json"""
+import sys, os, json, subprocess, urllib.request, importlib, dataclasses, time, re
+import numpy as np
+
+BASE = "https://everyayah.com/data/"
+RECITERS = {  # our name -> folder names to try, in order
+    "husary":            ["Husary_128kbps", "Husary_64kbps"],
+    "husary_muallim":    ["Husary_Muallim_128kbps"],
+    "minshawi":          ["Minshawy_Murattal_128kbps"],
+    "minshawi_muallim":  ["Minshawy_Teacher_128kbps"],
+    "abdulbasit":        ["Abdul_Basit_Murattal_192kbps", "Abdul_Basit_Murattal_64kbps"],
+    "hudhaify":          ["Hudhaify_128kbps", "Hudhaify_64kbps", "Hudhaify_32kbps"],
+    "akhdar":            ["Ibrahim_Akhdar_64kbps", "Ibrahim_Akhdar_32kbps"],
+}
+SURAHS = {1: 7, 112: 4, 113: 5, 114: 6}
+SR = 16000
+
+
+def get(url, tries=3):
+    for i in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (ltestament maqayis)"})
+            with urllib.request.urlopen(req, timeout=60) as r: return r.read()
+        except Exception as e:
+            err = e; time.sleep(2 * (i + 1))
+    raise err
+
+
+def decode(raw):
+    p = subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", "-ac", "1", "-ar", str(SR), "-f", "f32le", "pipe:1"], input=raw, capture_output=True)
+    return np.frombuffer(p.stdout, dtype=np.float32)
+
+
+def plain(x):
+    if dataclasses.is_dataclass(x): x = dataclasses.asdict(x)
+    if hasattr(x, "model_dump"): x = x.model_dump()
+    if isinstance(x, dict): return {str(k): plain(v) for k, v in x.items()}
+    if isinstance(x, np.ndarray): x = x.tolist()
+    if isinstance(x, (list, tuple)): return [plain(v) for v in x]
+    if isinstance(x, (np.floating, float)): return round(float(x), 3)
+    if isinstance(x, np.integer): return int(x)
+    if isinstance(x, (str, int, bool)) or x is None: return x
+    return str(x)
+
+
+def main():
+    from huggingface_hub import snapshot_download
+    from quran_transcript import Aya
+    d = snapshot_download("HisnLabs/tajweed-v2", allow_patterns=["*.py", "config.json", "onnx/model-int8.onnx"])
+    sys.path.insert(0, d); cwd = os.getcwd(); os.chdir(d)
+    inf = importlib.import_module("inference"); im = importlib.import_module("imam"); os.chdir(cwd)
+    out = {"made": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "folders": {}, "reciters": {}, "errors": []}
+    try:
+        html = get(BASE).decode("utf-8", "replace")
+        names = sorted(set(re.findall(r'href="([A-Za-z0-9_.\-]+)/"', html)))
+        out["folders"]["all"] = [n for n in names if re.search(r"husar|minsh|basit|hudh|akhdar|teacher|muall|sowaid|suwaid|ayman", n, re.I)]
+        out["folders"]["count"] = len(names)
+    except Exception as e:
+        out["errors"].append("listing: " + str(e)[:200])
+    for name, cands in RECITERS.items():
+        folder = None
+        for c in cands:
+            try: get(BASE + c + "/001001.mp3", tries=1); folder = c; break
+            except Exception: pass
+        if not folder: out["errors"].append(name + ": no folder of " + ",".join(cands)); continue
+        rec = out["reciters"][name] = {"folder": folder, "ayahs": {}}
+        for s, n in SURAHS.items():
+            for a in range(1, n + 1):
+                key = f"{s}:{a}"
+                try:
+                    wav = decode(get(f"{BASE}{folder}/{s:03d}{a:03d}.mp3"))
+                    e = {"sec": round(len(wav) / SR, 2)}
+                    cut = wav[: 30 * SR]; e["cut"] = len(wav) > len(cut)
+                    words = Aya(s, a).get().uthmani.split()
+                    t0 = time.time(); o = inf.hear(cut.astype(np.float32), riwaya="hafs"); e["ms"] = int((time.time() - t0) * 1000)
+                    heard, prob, times = (list(o) + [None, None])[:3] if isinstance(o, (tuple, list)) else (o, None, None)
+                    ref = im.recited(words, heard, riwaya="hafs")
+                    e["heard"] = plain(heard); e["prob"] = plain(prob); e["times"] = plain(times); e["ref"] = plain(ref)
+                    notes = im.listen(ref, heard, heard_probs=prob, heard_times=times, min_prob=0.3, min_prob_jali=0.7, langs=("ar",))
+                    e["notes"] = plain(notes)
+                    rec["ayahs"][key] = e
+                except Exception as ex:
+                    out["errors"].append(f"{name} {key}: {type(ex).__name__}: {str(ex)[:200]}")
+        print(name, folder, len(rec["ayahs"]), flush=True)
+    os.makedirs("tools/data/maqayis", exist_ok=True)
+    json.dump(out, open("tools/data/maqayis/probe.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    print("errors:", len(out["errors"]), out["errors"][:10])
+
+
+main()
