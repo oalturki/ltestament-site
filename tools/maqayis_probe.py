@@ -53,6 +53,8 @@ def main():
     d = snapshot_download("HisnLabs/tajweed-v2", allow_patterns=["*.py", "config.json", "onnx/model-int8.onnx"])
     sys.path.insert(0, d); cwd = os.getcwd(); os.chdir(d)
     inf = importlib.import_module("inference"); im = importlib.import_module("imam"); os.chdir(cwd)
+    if os.environ.get("MAQ_KEEP"):
+        import shutil; shutil.copytree(d, "/tmp/maq/model", symlinks=False, dirs_exist_ok=True)
     out = {"made": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()), "folders": {}, "reciters": {}, "errors": []}
     try:
         html = get(BASE).decode("utf-8", "replace")
@@ -73,6 +75,9 @@ def main():
                 key = f"{s}:{a}"
                 try:
                     wav = decode(get(f"{BASE}{folder}/{s:03d}{a:03d}.mp3"))
+                    if os.environ.get("MAQ_KEEP"):          # for working on the measuring itself: a short-lived build artifact, never committed
+                        os.makedirs(f"/tmp/maq/audio/{name}", exist_ok=True)
+                        (wav * 32767).clip(-32768, 32767).astype(np.int16).tofile(f"/tmp/maq/audio/{name}/{s:03d}{a:03d}.s16")
                     e = {"sec": round(len(wav) / SR, 2)}
                     cut = wav[: 30 * SR]; e["cut"] = len(wav) > len(cut)
                     words = Aya(s, a).get().uthmani.split()

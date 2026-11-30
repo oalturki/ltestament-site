@@ -14,7 +14,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - run: pip install -q "onnxruntime>=1.17" "huggingface_hub>=0.26,<1.0" "numpy>=1.24" "transformers>=4.40,<5" "quran-transcript>=0.6" "levenshtein>=0.27" "faster-whisper>=1.0"
-      - run: python3 tools/maqayis_probe.py
+      - run: MAQ_KEEP=1 python3 tools/maqayis_probe.py
+      - uses: actions/upload-artifact@v4
+        with: { name: maq, path: /tmp/maq, retention-days: 1 }
       - run: |
           git config user.name "ltestament maqayis"; git config user.email "maqayis@ltestament.com"
           git add tools/data/maqayis
