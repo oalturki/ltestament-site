@@ -48,7 +48,7 @@
     },
     "lenient": {
       "tajweed": true,
-      "margin": 0.35,
+      "margin": 0.1,
       "even": false,
       "pass": 0.7
     },
