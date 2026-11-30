@@ -61,4 +61,5 @@ if __name__ == '__main__':
                                    'median_lo': min(h['median'] for h in hab.values()), 'median_hi': max(h['median'] for h in hab.values()),
                                    'uneven': max(h['uneven'] for h in hab.values())}
     json.dump(std, open('asr-space/maqayis_standard.json', 'w'), ensure_ascii=False, indent=1)
+    os.makedirs('data/maqayis', exist_ok=True); json.dump(std, open('data/maqayis/standard.json', 'w'), ensure_ascii=False, separators=(',', ':'))   # the page's copy
     if '-j' in sys.argv: json.dump(summ, open(sys.argv[sys.argv.index('-j') + 1], 'w'), ensure_ascii=False, indent=1)

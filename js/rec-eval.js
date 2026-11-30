@@ -36,10 +36,13 @@
     return Promise.all([
       S.c.from('rec_clips').select('*, rec_consents(age_band, sex, level)').order('created_at'),
       S.c.from('rec_evals').select('id, clip_id, engine, detected, false_alarms, unreached, result, created_at').order('created_at'),
-      S.c.rpc('rec_reader_names')   // who recorded each clip: the profile's name, or «دعوة: …» for an invite
+      S.c.rpc('rec_reader_names'),  // who recorded each clip: the profile's name, or «دعوة: …» for an invite
+      S.c.from('rec_refs').select('*').order('created_at'),
+      fetch('/data/maqayis/standard.json').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; })
     ]).then(function (r) {
       if (r[0].error) throw r[0].error; if (r[1].error) throw r[1].error;
       S.clips = r[0].data; S.evals = {}; S.names = {};
+      S.refs = (r[3] && r[3].data) || []; S.std = r[4] || null;
       (r[2].data || []).forEach(function (n) { S.names[n.clip_id] = n.reader; });
       r[1].data.forEach(function (e) { (S.evals[e.clip_id] = S.evals[e.clip_id] || []).push(e); });
       draw();
@@ -77,6 +80,7 @@
           '<td>' + (e ? num(e.false_alarms) : '') + '</td><td>' + (e ? num(e.unreached) : '') + '</td>' +
           '<td class="ev-said">' + (e ? said(e.result) : '') + '</td><td><button class="rc-link ev-play">▶</button> <button class="rc-link ev-one">قِس</button></td></tr>';
       }).join('') + '</tbody></table></div>';
+    drawRef();
     document.getElementById('evSpeed').value = String(S.speed);
     document.getElementById('evSpeed').onchange = function () { S.speed = +this.value; };
     document.getElementById('evRun').onclick = function () { run(S.clips.filter(function (c) { return !last(c); })); };
@@ -130,6 +134,61 @@
         (S.evals[c.id] = S.evals[c.id] || []).push(r.data); okN++; next();
       }).catch(function (e) { console.log('[maqayis]', c.id, e && e.message || e); next(); });
     })();
+  }
+  // Reference recitations (rec_refs): a careful reader from outside the family (a contest child…), measured against
+  // the masters' standard. The file goes to the service to be measured and is not kept; only the numbers are.
+  var MQ_NAMES = { tabii: 'المد الطبيعي', muttasil: 'المد المتصل', lazim: 'المد اللازم', ghunnah: 'الغنة المشددة' };
+  function median(v) { v = v.slice().sort(function (a, b) { return a - b; }); var n = v.length; return n ? (n % 2 ? v[(n - 1) / 2] : (v[n / 2 - 1] + v[n / 2]) / 2) : 0; }
+  function refSummary(res) {
+    var std = (S.std || {}).kinds || {}, out = [];
+    Object.keys(MQ_NAMES).forEach(function (k) {
+      var u = (res.units || []).filter(function (x) { return x.kind === k; }).map(function (x) { return x.sec; }), sd = std[k];
+      if (!u.length || !sd) return;
+      var inn = u.filter(function (x) { return x >= sd.lo && x <= sd.hi; }).length;
+      out.push('<span class="ev-e' + (inn === u.length ? '' : ' tj') + '">' + MQ_NAMES[k] + ': ' + num(u.length) + ' مواضع، الوسيط ' + num(median(u).toFixed(2)) + ' ث، داخل مدى المشايخ ' + num(inn) + ' <small>(المدى ' + num(sd.lo.toFixed(2)) + '–' + num(sd.hi.toFixed(2)) + ')</small></span>');
+    });
+    return out.join(' ') || '<span class="rc-muted">لم يُقَس فيها مد ولا غنة</span>';
+  }
+  function drawRef() {
+    var d = document.createElement('div'); d.className = 'rc-card'; d.id = 'evRef';
+    d.innerHTML = '<h2 class="rc-h">تلاوات مرجعية (معيار المشايخ)</h2>' +
+      '<p class="rc-muted">تلاوة قارئ متقن من خارج الأسرة، كطفل في مسابقة قرآنية: تُقاس مدودها وغننها بمعيار المشايخ. يُرسل الملف إلى خادم التعرّف ليُقاس ولا يُحفظ؛ تُحفظ الأرقام فقط. المدى هنا بالثواني، قبل الموازنة بسرعة القارئ.</p>' +
+      '<div class="rc-actions" style="justify-content:flex-start;flex-wrap:wrap;gap:8px">' +
+      '<input type="file" id="rfFile" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.aac">' +
+      '<input type="text" id="rfLabel" placeholder="وصف القارئ (مثلاً: طفل مسابقة ١)" maxlength="80" style="min-width:220px">' +
+      '<select id="rfAge"><option value="child">طفل</option><option value="teen">فتى</option><option value="adult">بالغ</option></select>' +
+      '<select id="rfSex"><option value="m">ذكر</option><option value="f">أنثى</option></select>' +
+      '<label class="rc-muted">السورة <input type="number" id="rfS" min="1" max="114" style="width:70px"></label>' +
+      '<label class="rc-muted">من آية <input type="number" id="rfA" min="1" value="1" style="width:70px"></label>' +
+      '<label class="rc-muted">إلى آية <input type="number" id="rfB" min="1" style="width:70px"></label>' +
+      '<button class="fb-submit" id="rfGo">قِس واحفظ الأرقام</button></div>' +
+      '<p class="rc-muted" id="rfNow"></p>' +
+      '<table class="ev-t"><thead><tr><th>القارئ</th><th>المقطع</th><th>القياس</th></tr></thead><tbody>' +
+      (S.refs || []).map(function (r) {
+        return '<tr><td>' + esc(r.label) + '<br><small>' + ({ child: 'طفل', teen: 'فتى', adult: 'بالغ' }[r.age_band] || '') + (r.sex === 'f' ? '، أنثى' : r.sex === 'm' ? '، ذكر' : '') + '</small></td>' +
+          '<td>' + num(r.surah) + ':' + num(r.ayah) + '–' + num(r.ayah_to) + '<br><small>' + num((r.result.sec || 0).toFixed(0)) + ' ث</small></td><td class="ev-said">' + refSummary(r.result) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    app.appendChild(d);
+    document.getElementById('rfGo').onclick = function () {
+      var now = document.getElementById('rfNow'), f = document.getElementById('rfFile').files[0], label = document.getElementById('rfLabel').value.trim();
+      var s = +document.getElementById('rfS').value, a = +document.getElementById('rfA').value, b = +document.getElementById('rfB').value || a;
+      if (!f) { now.textContent = 'اختر الملف الصوتي.'; return; }
+      if (!label) { now.textContent = 'اكتب وصفاً للقارئ.'; return; }
+      if (!(s >= 1 && s <= 114 && a >= 1 && b >= a)) { now.textContent = 'حدّد السورة والآيات.'; return; }
+      if (f.size > 12e6) { now.textContent = 'الملف أكبر من ١٢ ميغابايت؛ اقتطع منه السورة المطلوبة.'; return; }
+      var btn = this; btn.disabled = true; now.textContent = 'جارٍ القياس…';
+      var fd = new FormData(); fd.append('audio', f, f.name || 'ref'); fd.append('surah', s); fd.append('ayah', a); fd.append('to', b);
+      fetch('https://ltestament-tasmee.hf.space/measure', { method: 'POST', body: fd }).then(function (x) {
+        if (!x.ok) return x.text().then(function (t) { throw new Error(x.status + ' ' + t.slice(0, 160)); });
+        return x.json();
+      }).then(function (res) {
+        return S.c.from('rec_refs').insert({ label: label, age_band: document.getElementById('rfAge').value, sex: document.getElementById('rfSex').value,
+          surah: s, ayah: a, ayah_to: b, engine: MQ_ENGINE, result: res }).select('*').single();
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        S.refs = (S.refs || []).concat([r.data]); draw(); document.getElementById('rfNow').textContent = 'قيست وحُفظت أرقامها.';
+      }).catch(function (e) { btn.disabled = false; now.textContent = 'تعذّر القياس: ' + (e && e.message || e); });
+    };
   }
   function said(r) {
     var out = (r.errors || []).map(function (x) {
