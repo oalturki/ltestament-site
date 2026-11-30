@@ -3595,7 +3595,7 @@
     // a word heard on its own (word sheet): the reciter's voice from the word's start to the next word's start.
     // The ayah's file is fetched and decoded once (when the sheet opens), then the word plays at once from memory
     // (Web Audio) — seeking an <audio> element on phones waits for the network each time.
-    var wCtx = null, wBuf = {}, wOrder = [], wSrc = null;
+    var wCtx = null, wBuf = {}, wOrder = [], wSrc = null, wAud = null;
     var wRec = function () {
       var r = rec();
       return r.timed && r.kind === 'ayah' && !r.meaningOnly ? r : RECS.filter(function (x) { return x.timed && x.kind === 'ayah' && !x.meaningOnly; })[0];
@@ -3702,7 +3702,22 @@
       if (playing) stopAudio();
       soundOn('word', function () { if (wSrc) { var x = wSrc; wSrc = null; try { if (x.onended) x.onended(); x.onended = null; x.stop(); } catch (e) {} } });
       if (!ctx || !window.fetch) return;
-      if (ctx.state !== 'running') ctx.resume();          // inside the tap: phones allow sound only from a tap
+      // inside the tap: phones allow sound only from a tap. An iPhone can leave the context stopped (after the
+      // microphone, a call, the app left and reopened): a stopped one is replaced, and a second way to the sound is
+      // made ready in the same tap — an <audio> element started silent — used if the context still does not run
+      if (ctx.state === 'closed' || ctx.state === 'interrupted') { try { wCtx.close(); } catch (e) {} wCtx = null; ctx = wCtxGet(); }
+      var woke = Promise.resolve(), spare = false;
+      if (ctx.state !== 'running') {
+        try { woke = ctx.resume() || woke; } catch (e) {}
+        try { var s0 = ctx.createBufferSource(); s0.buffer = ctx.createBuffer(1, 1, 22050); s0.connect(ctx.destination); s0.start(0); } catch (e) {}
+        try {
+          if (!wAud) { wAud = new Audio(); wAud.preload = 'auto'; }
+          if (wAud.__u !== P.url) { wAud.src = P.url; wAud.__u = P.url; }
+          wAud.muted = true; spare = true;
+          var pp = wAud.play(); if (pp && pp.catch) pp.catch(function () {});
+        } catch (e) { spare = false; }
+      }
+      woke = Promise.race([Promise.resolve(woke).catch(function () {}), new Promise(function (r) { setTimeout(r, 700); })]);
       if (wSrc) { try { wSrc.onended = null; wSrc.stop(); } catch (e) {} wSrc = null; }
       document.querySelectorAll('.bk-wsplay.on').forEach(function (x) { x.classList.remove('on'); });
       if (btn) btn.classList.add('on');
@@ -3710,7 +3725,7 @@
       // never the word cut out of the recitation alone (its sound runs into the words beside it — unclear, above all to
       // one whose language is not Arabic): the phrase between the reciter's stops, the word itself coloured as it plays.
       // seg 'plain': the phrase heard for itself — its words coloured alike, no word set apart
-      Promise.all([wDecode(P.url), wordTimes(P.r, P.s, P.a), pauseMarks(P.s, P.a)]).then(function (res) {
+      Promise.all([wDecode(P.url), wordTimes(P.r, P.s, P.a), pauseMarks(P.s, P.a), woke]).then(function (res) {
         var buf = res[0], ws = res[1], i = -1;
         ws.forEach(function (x, k) { if (x[0] === P.w) i = k; });
         if (i < 0) return off();
@@ -3721,11 +3736,26 @@
         for (var k2 = sg[0]; k2 <= last; k2++) root.querySelectorAll('[data-l="' + P.s + ':' + P.a + ':' + ws[k2][0] + '"]').forEach(function (e) {
           e.classList.add(k2 === i && seg !== 'plain' ? 'bk-segt' : 'bk-segw'); segEls.push(e);
         });
-        var src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
-        src.onended = function () { segEls.forEach(function (e) { e.classList.remove('bk-segw', 'bk-segt'); }); if (wSrc === src) wSrc = null; off(); };
+        var src, fin = function () { segEls.forEach(function (e) { e.classList.remove('bk-segw', 'bk-segt'); }); if (wSrc === src) wSrc = null; off(); };
+        if (ctx.state !== 'running' && spare && wAud) {    // the context did not wake: the phrase from the <audio> element
+          var au = wAud, tm = 0;
+          src = { onended: fin, stop: function () { clearInterval(tm); try { au.pause(); } catch (e) {} } };
+          wSrc = src;
+          try { au.pause(); au.currentTime = t0; } catch (e) {}
+          au.muted = false;
+          var p2 = au.play(); if (p2 && p2.catch) p2.catch(function () { if (wSrc === src) { src.stop(); fin(); } });
+          tm = setInterval(function () {
+            if (wSrc !== src) return clearInterval(tm);
+            if (au.currentTime >= t1 - 0.03 || au.ended) { src.stop(); fin(); }
+          }, 40);
+          return;
+        }
+        if (spare && wAud) try { wAud.pause(); } catch (e) {}
+        src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+        src.onended = fin;
         wSrc = src;
         src.start(0, t0, Math.max(0.2, t1 - t0));
-      }).catch(off);
+      }).catch(function () { if (spare && wAud) try { wAud.pause(); } catch (e) {} off(); });
     } : null;
     var playT0 = 0;
     function startAudio() {
