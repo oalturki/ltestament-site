@@ -13,6 +13,7 @@
      onLevel(x)                                   // 0..1, the voice level (to show that it hears)
      onOther(p, w, text)                          // optional: words not from the Quran were heard; say it again from w
      onUnclear(p)                                 // optional: a stretch was said but nothing of the passage could be made out
+     measure() -> bool, onMeasure(p, s, d, coming)  // optional: whole verses measured for the masters' standard (POST /measure); coming: one was just sent
      onState(s, detail)                           // 'mic' | 'listening' | 'stopped' | 'paused' (the page left) | 'denied' | 'lost' | 'error' | 'waking'
      say(p, w) -> Promise                         // optional: the reciter says the word (the engine stops listening meanwhile)
    });
@@ -222,11 +223,20 @@
       var nx = pt.words[last.k + 1];
       if (nx && nx.ayah === last.ayah) return;              // the verse goes on in the next stretch
       var job = pt.tj, s = pt.s, p0 = parts.indexOf(pt); pt.tj = null;
-      var fd = new FormData();
-      fd.append('audio', wav16(job.chunks, job.rate), 'a.wav');
+      var fd = new FormData(), wav = wav16(job.chunks, job.rate);
+      fd.append('audio', wav, 'a.wav');
       fd.append('surah', s); fd.append('ayah', job.a); fd.append('to', last.ayah); fd.append('lang', o.lang || 'ar');
       fetch(API + '/tajweed', { method: 'POST', body: fd }).then(function (x) { return x.ok ? x.json() : null; })
         .then(function (d) { if (d && o.onTajweed) o.onTajweed(p0, s, d); }).catch(noop);
+      // the masters' standard (the closing evaluation): the same verses measured — how long each madd and ghunna was
+      // held. The page gathers the numbers verse by verse and asks for the evaluation when the reader stops
+      if (o.measure && o.measure()) {
+        var fd2 = new FormData();
+        fd2.append('audio', wav, 'a.wav'); fd2.append('surah', s); fd2.append('ayah', job.a); fd2.append('to', last.ayah);
+        if (o.onMeasure) o.onMeasure(p0, s, null, true);                // one more on its way
+        fetch(API + '/measure', { method: 'POST', body: fd2 }).then(function (x) { return x.ok ? x.json() : null; })
+          .then(function (d) { if (o.onMeasure) o.onMeasure(p0, s, d || {}); }).catch(function () { if (o.onMeasure) o.onMeasure(p0, s, {}); });
+      }
     }
     function pump() {
       if (!R || R.busy) return;

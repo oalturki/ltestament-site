@@ -82,15 +82,24 @@ def measure(labels, share, times, ref_phonemes, heard, spans, units, words, step
     return out
 
 
-def beat(heard, times, least=20):
-    """the reader's pace: seconds from one plain sound (not held, not a madd letter) to the next, the mean of the
-    quicker four fifths (so stops and breaths do not count); None when the passage is too short to tell"""
+def plain(heard, times):
+    """seconds from each plain sound (not held, not a madd letter) to the next: what the pace is worked out from"""
     b = [(c, len(list(g))) for c, g in itertools.groupby(heard)]; hb = list(itertools.accumulate([0] + [n for _, n in b]))
-    v = sorted(times[hb[j + 1]] - times[hb[j]] for j in range(len(b) - 1) if b[j][1] == 1 and b[j][0] not in MAD and hb[j + 1] < len(times))
-    v = [x for x in v if x > 0]
+    return [round(times[hb[j + 1]] - times[hb[j]], 3) for j in range(len(b) - 1) if b[j][1] == 1 and b[j][0] not in MAD and hb[j + 1] < len(times)]
+
+
+def beat_of(iv, least=20):
+    """the pace from those intervals: the mean of the quicker four fifths (so stops and breaths do not count); None
+    when there are too few to tell. Intervals of several verses heard apart can be put together"""
+    v = sorted(x for x in iv if x > 0)
     if len(v) < least: return None
     v = v[:max(1, int(len(v) * 0.8))]
     return round(sum(v) / len(v), 4)
+
+
+def beat(heard, times, least=20):
+    """the reader's pace: seconds from one plain sound to the next (plain, beat_of)"""
+    return beat_of(plain(heard, times), least)
 
 
 def allowed(kind, pace, std, margin=0.0):
