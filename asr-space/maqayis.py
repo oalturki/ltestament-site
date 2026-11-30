@@ -109,15 +109,24 @@ def allowed(kind, pace, std, margin=0.0):
     return lo * (1 - margin), hi * (1 + margin)
 
 
-def evaluate(units, pace, std, level):
+def level_settings(level, over=None):
+    """a level's settings, with the admin's own numbers over the file's (margin 0..1, pass 0..1, even yes/no)"""
+    L = dict(_SET['levels'][level]); o = (over or {}).get(level) or {}
+    for k in ('margin', 'pass'):
+        if isinstance(o.get(k), (int, float)) and not isinstance(o.get(k), bool): L[k] = min(1.0, max(0.0, float(o[k])))
+    if isinstance(o.get('even'), bool): L['even'] = o['even']
+    return L
+
+
+def evaluate(units, pace, std, level, over=None):
     """the closing evaluation of a passage at one level of strictness: every judged place against the masters' range
     for the reader's pace -> {tajweed, pace, kinds: {kind: {n, ok, short, long, lo, hi, median, uneven, even}}, places,
     judged, score (the places within range, each kind weighed by its places up to a cap, out of 100), pass}"""
-    L = _SET['levels'][level]
+    L = level_settings(level, over)
     if not L.get('tajweed'): return {'level': level, 'tajweed': False}
     B = std.get('beat') or {}; where = None
     if pace and B: where = 'faster' if pace < min(B.values()) else 'slower' if pace > max(B.values()) else 'within'
-    out = {'level': level, 'tajweed': True, 'beat': pace, 'pace': where, 'kinds': {}, 'places': []}; tot = ok = 0; wsum = 0
+    out = {'level': level, 'tajweed': True, 'margin': L['margin'], 'need': round(100 * L['pass']), 'beat': pace, 'pace': where, 'kinds': {}, 'places': []}; tot = ok = 0; wsum = 0
     for k, K in std['kinds'].items():
         if not K.get('judge'): continue
         v = [u for u in units if u['kind'] == k]

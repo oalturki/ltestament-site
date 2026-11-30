@@ -15,7 +15,7 @@ import tempfile
 import unicodedata
 
 import numpy as np
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 SR, N_FFT, HOP, N_MELS = 16000, 512, 160, 80
@@ -1030,8 +1030,31 @@ def _mq_std():
     return _MQ_STD
 
 
+def _mq_over(levels):
+    """the admin's own level settings sent with a request (JSON text or a dict), or None"""
+    if not levels: return None
+    try:
+        o = json.loads(levels) if isinstance(levels, str) else levels
+        return o if isinstance(o, dict) else None
+    except Exception:
+        return None
+
+
+@app.post("/evaluate")
+def evaluate_again(body: dict = Body(...)):
+    """the closing evaluation worked out again from numbers already measured (no audio): {units, beat, levels?}"""
+    import maqayis
+    units = body.get("units"); pace = body.get("beat")
+    if not isinstance(units, list) or len(units) > 5000: raise HTTPException(400, "units")
+    units = [{"kind": str(u.get("kind")), "sec": float(u.get("sec") or 0), "loc": u.get("loc"), "word": u.get("word"), "pos": u.get("pos")} for u in units if isinstance(u, dict)]
+    pace = float(pace) if isinstance(pace, (int, float)) and pace > 0 else None
+    over = _mq_over(body.get("levels")); std = _mq_std()
+    return {"eval": {lv: maqayis.evaluate(units, pace, std, lv, over) for lv in ("hifz", "lenient", "middle", "strict")},
+            "defaults": {lv: maqayis.level_settings(lv) for lv in ("lenient", "middle", "strict")}}
+
+
 @app.post("/measure")
-def measure(audio: UploadFile = File(...), surah: int = Form(...), ayah: int = Form(...), to: int = Form(None)):
+def measure(audio: UploadFile = File(...), surah: int = Form(...), ayah: int = Form(...), to: int = Form(None), levels: str = Form(None)):
     import maqayis
     from quran_transcript import Aya
     inf, im = tajweed_engine()
@@ -1058,7 +1081,8 @@ def measure(audio: UploadFile = File(...), surah: int = Form(...), ayah: int = F
         units = maqayis.measure(labels, share, times, ref["phonemes"], heard, ref["spans"], ref.get("units"), ref["words"], step, lead)
         for u in units or []: u["loc"] = where[u["word"]] if 0 <= u["word"] < len(where) else None; u["text"] = words[u["word"]] if 0 <= u["word"] < len(words) else None
         pace = maqayis.beat(heard, times); std = _mq_std()
-        ev = {lv: maqayis.evaluate(units or [], pace, std, lv) for lv in ("hifz", "lenient", "middle", "strict")} if units is not None else None
+        over = _mq_over(levels)
+        ev = {lv: maqayis.evaluate(units or [], pace, std, lv, over) for lv in ("hifz", "lenient", "middle", "strict")} if units is not None else None
         return {"surah": surah, "ayah": ayah, "to": to, "sec": round(len(wav) / SR, 2), "as_written": units is not None, "units": units or [],
                 "beat": pace, "eval": ev, "heard": heard, "due": ref["phonemes"]}
     except HTTPException:

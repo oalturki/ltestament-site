@@ -38,8 +38,11 @@
       S.c.from('rec_evals').select('id, clip_id, engine, detected, false_alarms, unreached, result, created_at').order('created_at'),
       S.c.rpc('rec_reader_names'),  // who recorded each clip: the profile's name, or «دعوة: …» for an invite
       S.c.from('rec_refs').select('*').order('created_at'),
-      fetch('/data/maqayis/standard.json').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; })
+      fetch('/data/maqayis/standard.json').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; }),
+      S.c.from('mq_settings').select('levels').eq('id', 1).maybeSingle(),
+      fetch('/data/maqayis/refs.json').then(function (x) { return x.ok ? x.json() : null; }).catch(function () { return null; })
     ]).then(function (r) {
+      S.over = (r[5] && r[5].data && r[5].data.levels) || {}; S.outside = (r[6] && r[6].refs) || [];
       if (r[0].error) throw r[0].error; if (r[1].error) throw r[1].error;
       S.clips = r[0].data; S.evals = {}; S.names = {};
       S.refs = (r[3] && r[3].data) || []; S.std = r[4] || null;
@@ -81,6 +84,7 @@
           '<td class="ev-said">' + (e ? said(e.result) : '') + '</td><td><button class="rc-link ev-play">▶</button> <button class="rc-link ev-one">قِس</button></td></tr>';
       }).join('') + '</tbody></table></div>';
     drawRef();
+    drawSet();
     document.getElementById('evSpeed').value = String(S.speed);
     document.getElementById('evSpeed').onchange = function () { S.speed = +this.value; };
     document.getElementById('evRun').onclick = function () { run(S.clips.filter(function (c) { return !last(c); })); };
@@ -122,7 +126,7 @@
       var c = todo[i++]; now.textContent = 'معيار المشايخ: ' + num(i) + ' / ' + num(todo.length) + '…';
       S.c.storage.from('recitations').download(c.path).then(function (r) {
         if (r.error) throw r.error;
-        var fd = new FormData(); fd.append('audio', r.data, 'clip.wav'); fd.append('surah', c.surah); fd.append('ayah', c.ayah); fd.append('to', c.ayah_to);
+        var fd = new FormData(); fd.append('audio', r.data, 'clip.wav'); fd.append('surah', c.surah); fd.append('ayah', c.ayah); fd.append('to', c.ayah_to); fd.append('levels', JSON.stringify(S.over || {}));
         return fetch('https://ltestament-tasmee.hf.space/measure', { method: 'POST', body: fd });
       }).then(function (x) {
         if (!x.ok) return x.text().then(function (t) { throw new Error(x.status + ' ' + t.slice(0, 200)); });
@@ -187,7 +191,7 @@
       if (!(s >= 1 && s <= 114 && a >= 1 && b >= a)) { now.textContent = 'حدّد السورة والآيات.'; return; }
       if (f.size > 12e6) { now.textContent = 'الملف أكبر من ١٢ ميغابايت؛ اقتطع منه السورة المطلوبة.'; return; }
       var btn = this; btn.disabled = true; now.textContent = 'جارٍ القياس…';
-      var fd = new FormData(); fd.append('audio', f, f.name || 'ref'); fd.append('surah', s); fd.append('ayah', a); fd.append('to', b);
+      var fd = new FormData(); fd.append('audio', f, f.name || 'ref'); fd.append('surah', s); fd.append('ayah', a); fd.append('to', b); fd.append('levels', JSON.stringify(S.over || {}));
       fetch('https://ltestament-tasmee.hf.space/measure', { method: 'POST', body: fd }).then(function (x) {
         if (!x.ok) return x.text().then(function (t) { throw new Error(x.status + ' ' + t.slice(0, 160)); });
         return x.json();
@@ -198,6 +202,73 @@
         if (r.error) throw r.error;
         S.refs = (S.refs || []).concat([r.data]); draw(); document.getElementById('rfNow').textContent = 'قيست وحُفظت أرقامها.';
       }).catch(function (e) { btn.disabled = false; now.textContent = 'تعذّر القياس: ' + (e && e.message || e); });
+    };
+  }
+  // The standard's settings (mq_settings): the admin's own numbers for each level of strictness, over the defaults
+  // in asr-space/maqayis_settings.json — the margin beyond the masters' lowest and highest, the share of places that
+  // must be within range, and whether like places must be as even as a master's. The evaluation itself stays in the
+  // service (/evaluate works it out again from the numbers measured; no audio is sent).
+  var SV = 'https://ltestament-tasmee.hf.space', LVS = ['lenient', 'middle', 'strict'], LVN = { lenient: 'متساهل', middle: 'متوسط', strict: 'متشدد' };
+  function evalAgain(units, beat) {
+    return fetch(SV + '/evaluate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ units: units, beat: beat, levels: S.over || {} }) })
+      .then(function (x) { if (!x.ok) throw new Error(x.status); return x.json(); });
+  }
+  function drawSet() {
+    var d = document.createElement('div'); d.className = 'rc-card'; d.id = 'evSet';
+    d.innerHTML = '<h2 class="rc-h">إعدادات معيار المشايخ</h2>' +
+      '<p class="rc-muted">الهامش: كم يُقبل دون أدنى المشايخ أو فوق أعلاهم. حد النجاح: نسبة المواضع التي يجب أن تكون داخل المدى ليُعدّ القارئ ملتزماً. التساوي: أن تتقارب مواضع القارئ المتشابهة فيما بينها كما عند المشايخ.</p>' +
+      '<table class="ev-t"><thead><tr><th>المستوى</th><th>الهامش ٪</th><th>حد النجاح من ١٠٠</th><th>شرط التساوي</th></tr></thead><tbody id="stRows"><tr><td colspan="4" class="rc-muted">جارٍ التحميل…</td></tr></tbody></table>' +
+      '<div class="rc-actions" style="justify-content:flex-start;gap:8px"><button class="fb-submit" id="stSave">احفظ وأعد التقويم</button><button class="rc-link" id="stReset">القيم الأصلية</button></div>' +
+      '<p class="rc-muted" id="stNow"></p>' +
+      '<table class="ev-t"><thead><tr><th>القارئ</th><th>متساهل</th><th>متوسط</th><th>متشدد</th></tr></thead><tbody id="stRes"></tbody></table>';
+    app.appendChild(d);
+    var now = document.getElementById('stNow'), defs = null;
+    var list = (S.outside || []).map(function (r) { return { label: r.label, units: r.units, beat: r.beat }; })
+      .concat((S.refs || []).map(function (r) { return { label: r.label, units: (r.result || {}).units || [], beat: (r.result || {}).beat }; }));
+    var rows = function () {
+      document.getElementById('stRows').innerHTML = LVS.map(function (l) {
+        var o = (S.over || {})[l] || {}, df = defs[l];
+        var m = o.margin != null ? o.margin : df.margin, p = o.pass != null ? o.pass : df.pass, ev = o.even != null ? o.even : !!df.even;
+        return '<tr data-l="' + l + '"><td>' + LVN[l] + '</td><td><input type="number" class="st-m" min="0" max="100" step="1" value="' + Math.round(m * 100) + '" style="width:80px"></td>' +
+          '<td><input type="number" class="st-p" min="0" max="100" step="1" value="' + Math.round(p * 100) + '" style="width:80px"></td>' +
+          '<td><input type="checkbox" class="st-e"' + (ev ? ' checked' : '') + '></td></tr>';
+      }).join('');
+    };
+    var results = function () {
+      var body = document.getElementById('stRes'); if (!list.length) { body.innerHTML = ''; return Promise.resolve(); }
+      now.textContent = 'جارٍ التقويم…';
+      return Promise.all(list.map(function (r) { return evalAgain(r.units, r.beat); })).then(function (all) {
+        body.innerHTML = all.map(function (a, i) {
+          return '<tr><td>' + esc(list[i].label) + '</td>' + LVS.map(function (l) {
+            var e = a.eval[l]; return '<td>' + (e.score == null ? '—' : '<span class="' + (e.pass ? 'ev-y' : 'ev-n') + '">' + num(e.score) + ' ' + (e.pass ? '✓' : '✗') + '</span>') + '</td>';
+          }).join('') + '</tr>';
+        }).join(''); now.textContent = '';
+      });
+    };
+    evalAgain([], null).then(function (a) { defs = a.defaults; rows(); return results(); })
+      .catch(function (e) { now.textContent = 'تعذّر الاتصال بخادم التقويم: ' + (e && e.message || e); });
+    document.getElementById('stSave').onclick = function () {
+      if (!defs) return;
+      var o = {};
+      d.querySelectorAll('#stRows tr').forEach(function (tr) {
+        var m = Math.min(100, Math.max(0, +tr.querySelector('.st-m').value || 0)), p = Math.min(100, Math.max(0, +tr.querySelector('.st-p').value || 0));
+        o[tr.dataset.l] = { margin: m / 100, pass: p / 100, even: tr.querySelector('.st-e').checked };
+      });
+      now.textContent = 'جارٍ الحفظ…';
+      S.c.from('mq_settings').upsert({ id: 1, levels: o, updated_at: new Date().toISOString() }).then(function (r) {
+        if (r.error) throw r.error;
+        S.over = o; rows(); return results();
+      }).then(function () { now.textContent = 'حُفظت الإعدادات وأُعيد التقويم.'; })
+        .catch(function (e) { now.textContent = 'تعذّر الحفظ: ' + (e && e.message || e); });
+    };
+    document.getElementById('stReset').onclick = function () {
+      if (!defs) return;
+      now.textContent = 'جارٍ الحفظ…';
+      S.c.from('mq_settings').upsert({ id: 1, levels: {}, updated_at: new Date().toISOString() }).then(function (r) {
+        if (r.error) throw r.error;
+        S.over = {}; rows(); return results();
+      }).then(function () { now.textContent = 'أُعيدت القيم الأصلية.'; })
+        .catch(function (e) { now.textContent = 'تعذّر الحفظ: ' + (e && e.message || e); });
     };
   }
   function said(r) {

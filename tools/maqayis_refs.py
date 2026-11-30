@@ -101,6 +101,9 @@ def main():
             import traceback; out["errors"].append(f"{r['id']}: {type(ex).__name__}: {str(ex)[:300]} | {traceback.format_exc()[-400:]}")
     os.makedirs("tools/data/maqayis", exist_ok=True)
     json.dump(out, open("tools/data/maqayis/refs.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    slim = {"made": out["made"], "refs": [{"id": r["id"], "label": r["label"], "parts": r["parts"], "sec": r["sec"], "beat": r["beat"],
+                                             "units": [{"kind": u["kind"], "sec": u["sec"], "loc": u.get("loc")} for u in r["units"]]} for r in out["refs"]]}
+    os.makedirs("data/maqayis", exist_ok=True); json.dump(slim, open("data/maqayis/refs.json", "w"), ensure_ascii=False, separators=(",", ":"))   # the admin page's copy: numbers only
     print("errors:", out["errors"])
 
 
