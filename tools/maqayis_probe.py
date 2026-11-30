@@ -36,6 +36,22 @@ def decode(raw):
 
 
 FEAT = {}
+_S = {}
+
+
+def frames(inf, wav):
+    """per model frame (about 20 ms): the likeliest sound leaving the blank aside, how sure, and the blank's share"""
+    import onnxruntime as ort
+    from faster_whisper.feature_extractor import FeatureExtractor
+    if not _S:
+        _S["meta"] = json.load(open(os.path.join(inf.HERE, "config.json")))
+        _S["sess"] = ort.InferenceSession(os.path.join(inf.HERE, "onnx/model-int8.onnx"), providers=["CPUExecutionProvider"])
+    au = np.concatenate([np.zeros(inf.LEAD, np.float32), wav.astype(np.float32), np.zeros(inf.LEAD, np.float32)])
+    m = FeatureExtractor(feature_size=80)(au, padding=0); m = m[:, : min(3000, m.shape[1] // 2 * 2)]
+    lp = _S["sess"].run(None, {"mel": m[None].astype(np.float32), "riwaya": np.array([_S["meta"]["riwayat"].index("hafs")], np.int64)})[0][0]
+    pr = np.exp(lp); nb = pr[:, 1:]; top = nb.argmax(1)
+    share = nb[np.arange(len(top)), top] / np.maximum(nb.sum(1), 1e-9)
+    return np.stack([top + 1, np.round(share * 255), np.round(pr[:, 0] * 255)], 1).astype(np.uint8), len(au) / SR / lp.shape[0]
 _MEL = None
 
 
@@ -95,6 +111,7 @@ def main():
                 try:
                     wav = decode(get(f"{BASE}{folder}/{s:03d}{a:03d}.mp3"))
                     FEAT[f"{name}_{s:03d}{a:03d}"] = mel(wav)
+                    fr, step = frames(inf, wav[: 30 * SR]); FEAT[f"fr_{name}_{s:03d}{a:03d}"] = fr; out["step"] = round(step, 5); out["lead"] = inf.LEAD / SR; out["phonemes"] = _S["meta"]["phonemes"]
                     e = {"sec": round(len(wav) / SR, 2)}
                     cut = wav[: 30 * SR]; e["cut"] = len(wav) > len(cut)
                     words = Aya(s, a).get().uthmani.split()
