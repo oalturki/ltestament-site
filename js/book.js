@@ -4355,6 +4355,26 @@
         var mq = { on: false, over: {}, units: [], iv: [], ayahs: 0, sent: 0, missed: [], wait: 0 }; root.__mq = mq;
         // asked when the page has settled and again as listening starts (the account script may load after this one)
         var MK = { tabii: 'المد الطبيعي', muttasil: 'المد المتصل', lazim: 'المد اللازم', ghunnah: 'الغنة المشددة', ikhfa: 'الإخفاء' };
+        // the alert card: what went outside the masters' range in the verse just read, and «hear the reciter» — the
+        // recorded reciter says the phrase holding the place (the microphone muted meanwhile), then the reader says
+        // it again after him (the owner, Dec 1 2026)
+        var mqPop = function (said, loc) {
+          var old = document.querySelector('.bk-othpop'); if (old) old.remove();
+          var d = document.createElement('div'); d.className = 'bk-othpop'; d.dir = 'rtl';
+          d.innerHTML = '<b>تنبيه التجويد</b><small>' + said.slice(0, 3).map(function (x) { return '<span lang="ar" style="display:block">' + esc(x) + '</span>'; }).join('') + (said.length > 3 ? '…' : '') + '</small>' +
+            '<div style="display:flex;gap:8px"><button type="button" class="mq-hear" style="flex:1">استمع من القارئ</button><button type="button" class="mq-go" style="flex:1;background:transparent;border:1px solid currentColor">تابع</button></div>';
+          document.body.appendChild(d);
+          var t = setTimeout(function () { d.remove(); }, 12000), shut = function () { clearTimeout(t); d.remove(); };
+          d.querySelector('.mq-go').onclick = shut;
+          d.querySelector('.mq-hear').onclick = function () {
+            clearTimeout(t);
+            if (!C.__playWord || !loc) return shut();
+            var hb = d.querySelector('.mq-hear'); hb.disabled = true; hb.textContent = '…';
+            var pr = new Promise(function (res) { C.__playWord(loc, null, res, true); setTimeout(res, 15000); });
+            if (live && live.hold) live.hold(pr);
+            pr.then(function () { hb.remove(); d.querySelector('small').innerHTML = 'أعد قراءة الآية مقلّدًا القارئ، ثم تابع.'; t = setTimeout(function () { d.remove(); }, 8000); });
+          };
+        };
         var mqGate = function () {
           if (mq.asked || !window.Fam || !window.Fam.signedIn || !window.Fam.signedIn()) return;
           mq.asked = true;
@@ -4500,15 +4520,16 @@
                 fetch('https://ltestament-tasmee.hf.space/evaluate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ units: d.units, iv: mq.iv, levels: mq.over || {} }) })
                   .then(function (x) { return x.ok ? x.json() : null; }).then(function (a) {
                     var e = a && a.eval && a.eval[lv]; if (!e || !e.places) return;
-                    var said = [];
+                    var said = [], firstLoc = null;
                     e.places.forEach(function (pl) {
                       if (pl.verdict === 'ok' || !pl.loc) return;
                       var msg = (MK[pl.kind] || pl.kind) + ': ' + (pl.gone ? 'لم يُمدّ' : (pl.verdict === 'short' ? 'قصير' : 'طويل') + ' (' + N2(pl.sec.toFixed(2)) + ' ث)') + '، والمدى ' + N2(pl.lo.toFixed(2)) + '–' + N2(pl.hi.toFixed(2)) + ' ث';
                       tjNotes[pl.loc] = (tjNotes[pl.loc] || []).concat([msg]);
                       root.querySelectorAll('.bk-mpage [data-l="' + pl.loc + '"]').forEach(function (el) { el.classList.add('tw-tjn'); });
                       said.push((pl.text || '') + ' — ' + (MK[pl.kind] || pl.kind) + ' ' + (pl.gone ? 'لم يُمدّ' : pl.verdict === 'short' ? 'قصير' : 'طويل'));
+                      firstLoc = firstLoc || pl.loc;
                     });
-                    if (said.length) toast(said.slice(0, 2).join(' · ') + (said.length > 2 ? ' …' : ''));
+                    if (said.length) mqPop(said, firstLoc);
                   }).catch(function () {});
               }
             },
@@ -4661,7 +4682,7 @@
                   .map(function (n) { var m = n.msg || {}; return m[C.lang] || m.ar || m.en || ''; }).filter(Boolean);
                 if (!ns.length) return;
                 var loc = sN + ':' + a + ':' + (j + 1);
-                tjNotes[loc] = ns;
+                tjNotes[loc] = ns.concat((tjNotes[loc] || []).filter(function (m) { return ns.indexOf(m) < 0 && /والمدى/.test(m); }));   // the masters' standard may have written its line first
                 root.querySelectorAll('.bk-mpage [data-l="' + loc + '"]').forEach(function (e) { e.classList.add('tw-tjn'); });
               });
             }));
