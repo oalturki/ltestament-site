@@ -333,7 +333,7 @@
         var src = actx.createMediaStreamSource(stream), node = actx.createScriptProcessor(4096, 1, 1);
         begin(actx.sampleRate, src, node);
         R.dbg = { t0: t0, n: 0, mx: 0, tr: tr, ax: ax, last: 0 };
-        revive(R, 0);
+        R.ct0 = actx.currentTime; R.ax0 = actx; revive(R, 0);
       }).catch(function (e) { dbg('gumErr', { name: e && e.name, msg: String(e && e.message || e) }); o.onState('denied'); });
     }
     // the iPhone, the second session after a long one: context running, microphone live and not muted — and not one
@@ -343,6 +343,7 @@
     function revive(r0, k) {
       setTimeout(function () {
         if (R !== r0 || r0.input || (r0.dbg && r0.dbg.n > 0) || k > 1) return;
+        if (k === 0) { r0.ax0 = actx; }
         var dbg = o.onDebug || function () {};
         try { r0.node.onaudioprocess = null; r0.node.disconnect(); r0.src.disconnect(); } catch (e) {}
         var join = function (stream) {
@@ -351,7 +352,7 @@
           node.onaudioprocess = r0.proc; r0.src = src; r0.node = node;
           src.connect(node); node.connect(actx.destination);
           if (r0.dbg) { r0.dbg.ax = actx; r0.dbg.tr = stream.getAudioTracks()[0]; }
-          dbg('revive', { k: k, ctx: actx.state, rate: actx.sampleRate });
+          dbg('revive', { k: k, ctx: actx.state, rate: actx.sampleRate, ct: Math.round(actx.currentTime * 100) / 100, oldCt: r0.ct0 != null ? Math.round((r0.ax0.currentTime - r0.ct0) * 100) / 100 : null });
           revive(r0, k + 1);
         };
         if (k === 0 && MIC) { join(MIC); return; }
