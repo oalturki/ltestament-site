@@ -60,6 +60,7 @@
   // phone's cleaning can cut the faint tail of a ghunna and flatten the burst of a qalqala; for measuring tajweed the
   // sound itself is wanted (the owner, Dec 1 2026: the inputs are ours to choose, from the start)
   var MIC = null, micT = 0;
+  function sessInfo() { var S = navigator.audioSession; return S ? { type: S.type, state: S.state } : null; }
   function getMic(raw) {
     clearTimeout(micT);
     raw = !!raw;
@@ -322,7 +323,7 @@
       // the trial's own report of the microphone, step by step (optional o.onDebug: the page keeps it for the admin) —
       // the iPhone's second session heard nothing and the cause could not be seen from here (Dec 1 2026)
       var dbg = o.onDebug || function () {}, t0 = Date.now(), ax = actx;
-      dbg('start', { ctx: ax.state, rate: ax.sampleRate, session: navigator.audioSession ? navigator.audioSession.type : null, mic: !!MIC, raw: !!(o.rawMic && o.rawMic()) });
+      dbg('start', { ctx: ax.state, rate: ax.sampleRate, session: navigator.audioSession ? navigator.audioSession.type : null, ss: sessInfo(), mic: !!MIC, raw: !!(o.rawMic && o.rawMic()) });
       ax.onstatechange = function () { dbg('ctx', { state: ax.state, ms: Date.now() - t0 }); };
       o.onState('mic');
       getMic(o.rawMic && o.rawMic()).then(function (stream) {
@@ -342,7 +343,7 @@
     // and a new microphone. Each step is written to the log, so what worked is known
     function revive(r0, k) {
       setTimeout(function () {
-        if (R !== r0 || r0.input || (r0.dbg && r0.dbg.n > 0) || k > 1) return;
+        if (R !== r0 || r0.input || (r0.dbg && r0.dbg.n > 0) || k > 2) return;
         if (k === 0) { r0.ax0 = actx; }
         var dbg = o.onDebug || function () {};
         try { r0.node.onaudioprocess = null; r0.node.disconnect(); r0.src.disconnect(); } catch (e) {}
@@ -352,12 +353,14 @@
           node.onaudioprocess = r0.proc; r0.src = src; r0.node = node;
           src.connect(node); node.connect(actx.destination);
           if (r0.dbg) { r0.dbg.ax = actx; r0.dbg.tr = stream.getAudioTracks()[0]; }
-          dbg('revive', { k: k, ctx: actx.state, rate: actx.sampleRate, ct: Math.round(actx.currentTime * 100) / 100, oldCt: r0.ct0 != null ? Math.round((r0.ax0.currentTime - r0.ct0) * 100) / 100 : null });
+          dbg('revive', { k: k, ctx: actx.state, rate: actx.sampleRate, ss: sessInfo(), ct: Math.round(actx.currentTime * 100) / 100, oldCt: r0.ct0 != null ? Math.round((r0.ax0.currentTime - r0.ct0) * 100) / 100 : null });
           revive(r0, k + 1);
         };
         if (k === 0 && MIC) { join(MIC); return; }
         var AC = window.AudioContext || window.webkitAudioContext, old = actx;
-        try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+        // the context's clock stood at 0 though «running» (Dec 1 2026): the phone's sound session itself was stuck. The
+        // second try leaves the session's kind to the phone («auto»), the third asks again for recording
+        try { if (navigator.audioSession) navigator.audioSession.type = k === 1 ? 'auto' : 'play-and-record'; } catch (e) {}
         try { old.close(); } catch (e) {}
         actx = new AC(); if (actx.state !== 'running') actx.resume();
         if (actx.sampleRate !== r0.rate) r0.rate = actx.sampleRate;
@@ -456,11 +459,12 @@
       // (not while the page plays a sound — the alert tone, a word recited: on a phone it may hold the input a moment)
       // the microphone gives blocks, but every one of them silent (not a faint voice: nothing at all) — the page says so,
       // once, rather than run its clock over nothing
-      if (R && !R.input && !R.mute && !document.hidden && !R.toldSilent && Date.now() - (R.lastLive || R.t0) > 5000) { R.toldSilent = true; o.onState('silent'); if (o.onDebug) o.onDebug('silent', { blocks: R.dbg && R.dbg.n, ctx: actx && actx.state, muted: R.dbg && R.dbg.tr && R.dbg.tr.muted, ready: R.dbg && R.dbg.tr && R.dbg.tr.readyState }); }
+      if (R && !R.input && !R.mute && !document.hidden && !R.toldSilent && Date.now() - (R.lastLive || R.t0) > 5000) { R.toldSilent = true; o.onState('silent'); if (o.onDebug) o.onDebug('silent', { ss: sessInfo(), ct: actx && Math.round(actx.currentTime * 100) / 100, blocks: R.dbg && R.dbg.n, ctx: actx && actx.state, muted: R.dbg && R.dbg.tr && R.dbg.tr.muted, ready: R.dbg && R.dbg.tr && R.dbg.tr.readyState }); }
       if (R && !R.input && !R.mute && !document.hidden && R.lastT && Date.now() - R.lastT > 3000) { R.lastT = Date.now(); if (actx.state !== 'running') actx.resume(); rehook(true); }
     }, 1500);
     function stop(release, st) {
       if (!R) { if (release) dropMic(); return; }
+      if (o.onDebug && !R.input) o.onDebug('stop', { ss0: sessInfo(), sec: Math.round((Date.now() - R.t0) / 1000), ct: actx ? Math.round(actx.currentTime) : null, ctx: actx && actx.state });
       var r0 = R;
       if (r0.seg.length && r0.segLen > 0.4) r0.queue.push(r0.seg);
       r0.seg = []; r0.speaking = false;
