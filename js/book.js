@@ -4544,8 +4544,34 @@
           if (live && live.running) { live.stop(); return; }
           // the tajweed Mushaf is for practice and learning (the owner, Dec 1 2026): the reader recites looking at the
           // text and its coloured rules, so it stays shown; he can still hide it from the bar. Elsewhere: from memory
-          if (!root.classList.contains('bk-hide') && !document.body.classList.contains('bk-tajweed')) hset(true);
+          if (document.body.classList.contains('bk-tajweed')) return tjHow();
+          if (!root.classList.contains('bk-hide')) hset(true);
           mic.onclick({ stopPropagation: function () {} });
+        };
+        // the tajweed Mushaf: applying tajweed has two ways (the owner, Dec 1 2026) — looking at the text and its
+        // coloured rules (practice and learning), or from memory with the text hidden. The reader picks as he starts;
+        // his last choice comes first
+        var TJH = { ar: ['تطبيق التجويد', 'نظرًا', 'النص وأحكامه أمامك', 'حفظًا', 'النص مخفي'],
+                    ur: ['تجوید کی مشق', 'دیکھ کر', 'متن اور احکام سامنے', 'زبانی', 'متن چھپا ہوا'],
+                    en: ['Tajweed practice', 'Reading', 'The text and its rules in front of you', 'From memory', 'The text hidden'],
+                    fr: ['Pratique du tajwid', 'En lisant', 'Le texte et ses règles sous les yeux', 'De mémoire', 'Le texte masqué'],
+                    es: ['Práctica de tajwid', 'Leyendo', 'El texto y sus reglas a la vista', 'De memoria', 'El texto oculto'],
+                    ru: ['Практика таджвида', 'По тексту', 'Текст и правила перед глазами', 'По памяти', 'Текст скрыт'] };
+        var tjHow = function () {
+          var T = TJH[C.lang] || TJH.en, last = load('lt_tj_how') === 'hifz' ? 'hifz' : 'nazar';
+          var ov = document.createElement('div'); ov.className = 'bk-tjkey bk-famsheet';
+          var bx = document.createElement('div'); bx.className = 'bk-tjbox'; bx.dir = (C.lang === 'ar' || C.lang === 'ur') ? 'rtl' : 'ltr';
+          var one = function (k, i) { return '<button type="button" data-k="' + k + '"' + (k === last ? '' : ' style="background:transparent;border:1px solid #c9a227"') + '>' + esc(T[i]) + '<br><small style="font-weight:400">' + esc(T[i + 1]) + '</small></button>'; };
+          bx.innerHTML = '<b>' + esc(T[0]) + '</b>' + (last === 'hifz' ? one('hifz', 3) + one('nazar', 1) : one('nazar', 1) + one('hifz', 3));
+          ov.appendChild(bx); document.body.appendChild(ov);
+          ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+          bx.querySelectorAll('[data-k]').forEach(function (b) {
+            b.onclick = function () {
+              var k = b.getAttribute('data-k'); store('lt_tj_how', k); ov.remove();
+              if (root.classList.contains('bk-hide') !== (k === 'hifz')) hset(k === 'hifz');
+              mic.onclick({ stopPropagation: function () {} });
+            };
+          });
         };
         // phones: while listening, the bottom bar becomes the recitation bar — time, show/hide the verses, stop, mistakes
         var LBL = { ar: ['إظهار النص', 'إخفاء النص', 'أوقف', 'الأخطاء', 'لا أخطاء، بارك الله فيك.', 'المس الكلمة لتسمعها ضمن مقطعها'],
