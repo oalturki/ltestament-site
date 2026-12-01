@@ -3608,7 +3608,9 @@
         var AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         wCtx = new AC();
-        try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}   // iPhone: sound even on silent, as <audio>
+        // iPhone: sound even on silent, as <audio> — but never while the microphone listens: «playback» set then cuts the
+        // recording off (the track ended mid-session, Dec 1 2026)
+        try { if (navigator.audioSession && !(window.LiveRecite && LiveRecite.active)) navigator.audioSession.type = 'playback'; } catch (e) {}
       }
       return wCtx;
     };
@@ -3626,6 +3628,15 @@
     var wParts = function (loc) {
       var p3 = loc.split(':'), s = +p3[0], a = +p3[1], r = wRec();
       return { s: s, a: a, w: +p3[2], r: r, url: srcOf(r, s, a) };
+    };
+    // the listening begins: this page's own sound context is let go (made again when a word is to be heard). On the
+    // iPhone, after a long session, no sound reached the microphone's new context at all — not even a new context with
+    // a new microphone; only a reload helped. A context of the page's own, left over, is the one thing a reload clears
+    // (Dec 1 2026). -> its state before, for the trial's log
+    C.__wFree = function () {
+      var st = wCtx ? wCtx.state : null;
+      if (wCtx) { try { if (wSrc) wSrc.stop(); } catch (e) {} try { wCtx.close(); } catch (e) {} wCtx = null; wSrc = null; wBuf = {}; wOrder = []; }
+      return st;
     };
     C.__prepWord = function (loc) {                    // the sheet opened: get the ayah ready
       if (!window.fetch || !wCtxGet()) return;
@@ -3702,6 +3713,7 @@
     };
     C.__playWord = RECS.some(function (r) { return r.timed && r.kind === 'ayah' && !r.meaningOnly; }) ? function (loc, btn, done, seg) {
       var P = wParts(loc), ctx = wCtxGet();
+      if (window.__micLog) window.__micLog('word', { ctx: ctx && ctx.state });
       if (playing) stopAudio();
       soundOn('word', function () { if (wSrc) { var x = wSrc; wSrc = null; try { if (x.onended) x.onended(); x.onended = null; x.stop(); } catch (e) {} } });
       if (!ctx || !window.fetch) return;
@@ -4299,10 +4311,11 @@
         lwrap.appendChild(mic); lwrap.appendChild(eo);
         document.body.appendChild(lwrap);
         // a short soft tone (two notes), made here: no file to load
-        var toneCtx = null;
+        var toneCtx = null, micDbg = null;
         var tone = function () {
           var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return Promise.resolve();
           toneCtx = toneCtx || new AC(); if (toneCtx.state !== 'running') toneCtx.resume();
+          if (window.__micLog) window.__micLog('tone', { ctx: toneCtx.state });
           var t = toneCtx.currentTime + 0.02;
           [[660, 0], [520, 0.13]].forEach(function (n) {
             var o2 = toneCtx.createOscillator(), g = toneCtx.createGain();
@@ -4574,12 +4587,13 @@
             // the admin's trial: what each stretch was heard as, so a session that does not move tells why
             onResult: function (res) { mqDiag(res); },
             // the microphone's own report (the admin's trial): kept in «mic_log» so its steps can be read afterwards
-            onDebug: function (ev, d) {
+            onDebug: (micDbg = function (ev, d) {
               if (!mq.on || !window.Fam) return;
+              if (ev === 'start') { d = d || {}; d.freed = mq.freed; }
               if (ev === 'start') mq.sess = Math.random().toString(36).slice(2, 8);
               d = d || {}; d.ua = navigator.userAgent.slice(0, 160); d.n = (mq.nStart = (mq.nStart || 0) + (ev === 'start' ? 1 : 0));
               window.Fam.ready().then(function (c) { if (c) c.from('mic_log').insert({ sess: mq.sess, ev: ev, data: d }).then(function () {}); }).catch(function () {});
-            },
+            }),
             onState: function (st) {
               if (ext && ext.onState) ext.onState(st);
               if (st === 'listening' && !livePaused) { famT0 = Date.now(); famAll = { done: {}, errs: {} }; }
@@ -4601,6 +4615,11 @@
               return tone();
             }
           });
+          window.__micLog = function (ev, d) { if (micDbg && window.LiveRecite && LiveRecite.active) micDbg(ev, d); };
+          // the page's other sound contexts are let go before the microphone opens (see C.__wFree) — and noted
+          var aud0 = document.querySelector('audio');
+          mq.freed = { word: C.__wFree ? C.__wFree() : null, tone: toneCtx ? toneCtx.state : null, audio: aud0 ? (aud0.paused ? 'paused' : 'playing') : null };
+          if (toneCtx) { try { toneCtx.close(); } catch (e) {} toneCtx = null; }
           live.__parts = parts; window.__bkLive = live; live.__raw = mq.on && !ext ? (document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0') : null;
           live.start();
         };
