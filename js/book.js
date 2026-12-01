@@ -878,6 +878,7 @@
       goNext = sN; repPicked = false;
       return show(page, 0).then(function () {
         goNext = 0; recState = null; lastRec = null;
+        if (root.__placeHdr) root.__placeHdr();         // the head shows the surah chosen (the page may be the one already open)
         if (was && !playing) startAudio();
         else if (root.__pcFill) root.__pcFill();
       });
@@ -1711,7 +1712,9 @@
               hdr.classList.remove('bk-h2top');
             }
           }
-          var first = MAP.pages[cur - 1][0], jz0 = MAP.juz[cur - 1];
+          // the surah the reader chose (from the index or the surah list), not the page's first one: the page may open
+          // on the end of the surah before, and the head would tell him he is there (the owner, Dec 1 2026)
+          var first = goSurah && visible().indexOf(surahStart[goSurah - 1]) >= 0 ? goSurah : MAP.pages[cur - 1][0], jz0 = MAP.juz[cur - 1];
           cPg.firstChild.textContent = uiNum(cur);
           // the page number in a plain gold oval of two lines (not the ayah-end medallion: it must not read as an ayah's number)
           if (C.lang === 'ar' || C.lang === 'ur') { cPg.firstChild.className = 'bk-h2pm bk-h2stk'; cPg.firstChild.innerHTML = '<span>' + arNum(cur) + '</span><em aria-hidden="true">ص</em>'; }   // the page's number over a drawn-out «ص» (as in books)
@@ -4317,7 +4320,10 @@
         };
         var pagePartsNow = function () {
           var vp = visible(), f = MAP.pages[vp[0] - 1], l = MAP.pages[vp[vp.length - 1] - 1], out = [];
-          for (var sN = f[0]; sN <= l[2]; sN++) out.push({ s: sN, a: sN === f[0] ? f[1] : 1, b: sN === l[2] ? l[3] : MAP.verses[sN - 1] });
+          // the surah the reader chose begins on this page: the following begins there (the surah before it, whose end
+          // opens the page, is left out), as the head shows it
+          var s0 = goSurah && vp.indexOf(surahStart[goSurah - 1]) >= 0 ? goSurah : f[0];
+          for (var sN = s0; sN <= l[2]; sN++) out.push({ s: sN, a: sN === f[0] ? f[1] : 1, b: sN === l[2] ? l[3] : MAP.verses[sN - 1] });
           return out;
         };
         var wordEls = function (w, p) { var pt = live && live.__parts ? live.__parts[p] : null; return pt ? root.querySelectorAll('.bk-mpage [data-l="' + pt.s + ':' + w.ayah + ':' + w.n + '"]') : []; };
