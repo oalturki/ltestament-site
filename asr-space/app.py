@@ -1046,7 +1046,7 @@ def evaluate_again(body: dict = Body(...)):
     import maqayis
     units = body.get("units"); pace = body.get("beat")
     if not isinstance(units, list) or len(units) > 5000: raise HTTPException(400, "units")
-    units = [{"kind": str(u.get("kind")), "sec": float(u.get("sec") or 0), "loc": u.get("loc"), "word": u.get("word"), "pos": u.get("pos"), "text": u.get("text")} for u in units if isinstance(u, dict)]
+    units = [{"kind": str(u.get("kind")), "sec": float(u.get("sec") or 0), "loc": u.get("loc"), "word": u.get("word"), "pos": u.get("pos"), "text": u.get("text"), "gone": bool(u.get("gone"))} for u in units if isinstance(u, dict)]
     pace = float(pace) if isinstance(pace, (int, float)) and pace > 0 else None
     iv = body.get("iv")                                   # verses heard apart (the Mushaf): their intervals together give the pace
     if pace is None and isinstance(iv, list) and len(iv) <= 100000: pace = maqayis.beat_of([float(x) for x in iv if isinstance(x, (int, float))])
@@ -1080,12 +1080,13 @@ def measure(audio: UploadFile = File(...), surah: int = Form(...), ayah: int = F
             n0 = len(labels); heard += h; times += [(n0 + (t + lead) / st) * 0.02 - lead for t in tm]; labels += lab; share += sh
         step = 0.02
         ref = _plain(im.recited(words, heard, riwaya="hafs"))
-        units = maqayis.measure(labels, share, times, ref["phonemes"], heard, ref["spans"], ref.get("units"), ref["words"], step, lead)
-        for u in units or []: u["loc"] = where[u["word"]] if 0 <= u["word"] < len(where) else None; u["text"] = words[u["word"]] if 0 <= u["word"] < len(words) else None
+        missed = []
+        units = maqayis.measure(labels, share, times, ref["phonemes"], heard, ref["spans"], ref.get("units"), ref["words"], step, lead, missed)
+        for u in (units or []) + missed: u["loc"] = where[u["word"]] if 0 <= u["word"] < len(where) else None; u["text"] = words[u["word"]] if 0 <= u["word"] < len(words) else None
         pace = maqayis.beat(heard, times); std = _mq_std()
         over = _mq_over(levels)
         ev = {lv: maqayis.evaluate(units or [], pace, std, lv, over) for lv in ("hifz", "lenient", "middle", "strict")} if units is not None else None
-        return {"surah": surah, "ayah": ayah, "to": to, "sec": round(len(wav) / SR, 2), "as_written": units is not None, "units": units or [],
+        return {"surah": surah, "ayah": ayah, "to": to, "sec": round(len(wav) / SR, 2), "as_written": units is not None, "units": units or [], "missed": missed,
                 "beat": pace, "iv": maqayis.plain(heard, times), "eval": ev, "heard": heard, "due": ref["phonemes"]}
     except HTTPException:
         raise

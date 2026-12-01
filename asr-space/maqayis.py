@@ -33,14 +33,17 @@ def span(labels, share, t, ok, step, lead, gap=60, strays=0):
     return (walk(f, 1) - walk(f, -1) + 1) * step
 
 
-def kinds(ref_phonemes, heard, spans, units, words):
+def kinds(ref_phonemes, heard, spans, units, words, missed=None):
     """each madd and nasal unit due from the text: (kind, place in the script due, place in what was heard, sounds, word index);
-    None when what was heard is not the text's sounds (lengths aside)"""
+    None when what was heard is not the text's sounds (lengths aside). missed (a list, optional) is given the units due
+    that could not be placed in what was heard: (kind, place due, word index, gone) — gone: the sounds on both sides
+    were heard next to each other with the madd letter not between them, i.e. the madd was not said long at all"""
     rp, h = ref_phonemes, heard
     a = [(c, len(list(g))) for c, g in itertools.groupby(rp)]; b = [(c, len(list(g))) for c, g in itertools.groupby(h)]
     ra = list(itertools.accumulate([0] + [n for _, n in a])); hb = list(itertools.accumulate([0] + [n for _, n in b]))
     # which sound heard answers each sound due: where the two run alike (a reader strays here and there; the rest still counts)
     ca, cb = [c for c, _ in a], [c for c, _ in b]; to = {}
+    to0 = None
     if ca == cb: to = {i: i for i in range(len(a))}
     else:
         import difflib
@@ -48,6 +51,7 @@ def kinds(ref_phonemes, heard, spans, units, words):
             for k in range(n): to[x + k] = y + k
         if len(to) < 0.5 * len(a): return None
         # a held sound counts only between two sounds that also answer (its edges are then the text's own)
+        to0 = dict(to)
         to = {i: j for i, j in to.items() if (i == 0 or to.get(i - 1) == j - 1) and (i == len(a) - 1 or to.get(i + 1) == j + 1)}
     word = lambda p: next((wi for wi, (x, y) in enumerate(spans) if x <= p < y), -1)
     out = []; lastm = max((i for i, (c, n) in enumerate(a) if c in MAD), default=-1)
@@ -61,20 +65,31 @@ def kinds(ref_phonemes, heard, spans, units, words):
         elif i == lastm and len(after) <= 1: k = 'end2'
         else: k = 'tabii'
         if i in to: out.append((k, ra[i], hb[to[i]], {c, MAD[c]}, word(ra[i])))
+        elif missed is not None:
+            gone = bool(to0) and i not in to0 and 0 < i < len(a) - 1 and i - 1 in to0 and i + 1 in to0 and to0[i + 1] == to0[i - 1] + 1
+            missed.append((k, ra[i], word(ra[i]), gone))
     for u in units or []:
         if u.get('kind') in ('ghunnah', 'ikhfa', 'idgham'):
             gi = max(i for i in range(len(a)) if ra[i] <= u['s'])
             ok = set(rp[u['s']:u['e']]) | (NASAL if u['kind'] != 'idgham' else set())
             w = u.get('word')
             if gi in to: out.append((u['kind'], u['s'], hb[to[gi]], ok, w if isinstance(w, int) else word(u['s'])))
+            elif missed is not None: missed.append((u['kind'], u['s'], w if isinstance(w, int) else word(u['s']), False))
     return out
 
 
-def measure(labels, share, times, ref_phonemes, heard, spans, units, words, step, lead):
-    """the lengths, in seconds, of every madd and nasal unit of a passage: [{kind, word, pos, sec}]"""
-    ks = kinds(ref_phonemes, heard, spans, units, words)
+def measure(labels, share, times, ref_phonemes, heard, spans, units, words, step, lead, missed=None):
+    """the lengths, in seconds, of every madd and nasal unit of a passage: [{kind, word, pos, sec}]. With missed (a
+    list): a madd not said long at all (its neighbours heard side by side) is given as sec 0 with gone: True — among
+    the careful reciters that happens to 0–3 natural madds in a thousand and to no long madd — and the other units
+    due that could not be placed in what was heard are put in missed: [{kind, word, pos}]"""
+    mm = [] if missed is not None else None
+    ks = kinds(ref_phonemes, heard, spans, units, words, mm)
     if ks is None: return None
     out = []
+    for k, rpos, w, gone in mm or []:
+        if gone: out.append({'kind': k, 'word': w, 'pos': rpos, 'sec': 0.0, 'gone': True})
+        else: missed.append({'kind': k, 'word': w, 'pos': rpos})
     for k, rpos, hpos, ok, w in ks:
         if hpos >= len(times): continue
         v = span(labels, share, times[hpos], ok, step, lead, gap=setting(k, 'gap'), strays=setting(k, 'strays'))

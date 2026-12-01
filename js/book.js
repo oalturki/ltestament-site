@@ -4343,7 +4343,7 @@
           if (root.__focus) root.__focus('live', on);
           if (!on && otherPop && otherPop.shut) { otherPop.shut(); otherPop.shut = null; }
           // paused (the page left): no summary yet, and going on keeps this session's words
-          if (on) { if (!livePaused) { sumW = {}; sumT0 = Date.now(); tjNotes = {}; mq.units = []; mq.iv = []; mq.ayahs = 0; } livePaused = false; }
+          if (on) { if (!livePaused) { sumW = {}; sumT0 = Date.now(); tjNotes = {}; mq.units = []; mq.iv = []; mq.ayahs = 0; mq.sent = 0; mq.missed = []; } livePaused = false; }
           else if (pause) livePaused = true;
           else if (root.__liveSummary) { livePaused = false; root.__liveSummary(sumW, sumT0); }
           if (!on) { curMark.style.display = 'none'; mic.style.boxShadow = ''; }
@@ -4352,7 +4352,7 @@
         // the masters' standard (the closing evaluation of tajweed): on trial, for the admin alone until it is reviewed.
         // The verses recited whole are measured as the reader goes (js/live.js -> /measure); when he stops, the
         // numbers gathered are evaluated (/evaluate) with the admin's settings and shown in the summary
-        var mq = { on: false, over: {}, units: [], iv: [], ayahs: 0, wait: 0 }; root.__mq = mq;
+        var mq = { on: false, over: {}, units: [], iv: [], ayahs: 0, sent: 0, missed: [], wait: 0 }; root.__mq = mq;
         // asked when the page has settled and again as listening starts (the account script may load after this one)
         var mqGate = function () {
           if (mq.asked || !window.Fam || !window.Fam.signedIn || !window.Fam.signedIn()) return;
@@ -4487,9 +4487,9 @@
             onTajweed: function (p, sN, d) { tjTake(sN, d); if (ext && ext.onTajweed) ext.onTajweed(sN, d); },
             measure: function () { return mq.on && !ext; },
             onMeasure: function (p, sN, d, coming) {
-              if (coming) { mq.wait++; return; }
+              if (coming) { mq.wait++; mq.sent += (d.to || d.ayah) - d.ayah + 1; return; }
               mq.wait = Math.max(0, mq.wait - 1);
-              if (d && d.as_written && d.units) { mq.units = mq.units.concat(d.units); mq.iv = mq.iv.concat(d.iv || []); mq.ayahs += (d.to || d.ayah) - d.ayah + 1; }
+              if (d && d.as_written && d.units) { mq.units = mq.units.concat(d.units); mq.iv = mq.iv.concat(d.iv || []); mq.missed = mq.missed.concat(d.missed || []); mq.ayahs += (d.to || d.ayah) - d.ayah + 1; }
             },
             onDone: function () {                             // the page is recited: the next one, and go on listening
               famFlush(true);
@@ -4527,7 +4527,7 @@
           e.stopPropagation();
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=14'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=15'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4535,7 +4535,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=14'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=15'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
@@ -4689,7 +4689,8 @@
           var N = function (v) { return arNum(String(v)); };
           var d = document.createElement('div'); d.className = 'sm-mq'; d.dir = 'rtl';
           d.style.cssText = 'margin-top:12px;padding:12px;border:1px dashed #c9b676;border-radius:14px;font-size:.92rem;line-height:1.8';
-          d.innerHTML = '<b>الالتزام بالتجويد</b> <small style="color:#8a7a50">(تجريبي، يظهر للمشرف فقط)</small><div class="mq-b">جارٍ التقويم…</div>';
+          var IN = 'display:inline;margin:0;font-size:inherit;color:inherit';      // the sheet's own <b> is a block heading
+          d.innerHTML = '<b style="' + IN + ';color:#6d5214">الالتزام بالتجويد</b> <small style="color:#8a7a50">(تجريبي، يظهر للمشرف فقط)</small><div class="mq-b">جارٍ التقويم…</div>';
           bx.insertBefore(d, bx.querySelector('.sm-b'));
           var body = d.querySelector('.mq-b'), res = null;
           var draw = function () {
@@ -4699,15 +4700,23 @@
             body.innerHTML = '<div style="display:flex;gap:6px;margin:6px 0">' + ML.map(function (m) {
                 return '<button type="button" data-lv="' + m[0] + '" style="flex:1;padding:5px 4px;border-radius:999px;border:1px solid #c9b676;background:' + (m[0] === lv ? '#c9a544;color:#fff' : 'transparent;color:inherit') + ';font:inherit">' + m[1] + '</button>';
               }).join('') + '</div>' +
-              '<div style="font-size:1.15rem"><b>' + N(e.score) + '</b> من ١٠٠ — <b style="color:' + (e.pass ? '#2e7d4f' : '#b3472f') + '">' + (e.pass ? 'ملتزم' : 'غير ملتزم') + '</b> <small>(حد النجاح ' + N(e.need) + '، الهامش ' + N(Math.round(e.margin * 100)) + '٪)</small></div>' +
+              '<div style="font-size:1.15rem"><b style="' + IN + '">' + N(e.score) + '</b> من ١٠٠ — <b style="' + IN + ';color:' + (e.pass ? '#2e7d4f' : '#b3472f') + '">' + (e.pass ? 'ملتزم' : 'غير ملتزم') + '</b></div>' +
+              '<div><small>حد النجاح ' + N(e.need) + '، الهامش ' + N(Math.round(e.margin * 100)) + '٪</small></div>' +
+              (e.judged < 20 ? '<div><small style="color:#b3472f">المواضع المحكوم فيها قليلة (' + N(e.judged) + ')، فالنسبة تقريبية.</small></div>' : '') +
               Object.keys(e.kinds).map(function (k) {
                 var v = e.kinds[k];
                 return '<div>' + (MK[k] || k) + ': ' + N(v.n) + ' موضعاً' + (v.short ? '، ' + N(v.short) + ' قصير' : '') + (v.long ? '، ' + N(v.long) + ' طويل' : '') + (!v.short && !v.long ? '، كلها داخل المدى' : '') + (v.even === false ? '، متفاوتة' : '') + '</div>';
               }).join('') +
+              (function () {                              // places due that were not heard clearly enough to measure: said, not hidden
+                var ms = mq.missed.filter(function (m) { return MK[m.kind]; }); if (!ms.length) return '';
+                return '<details><summary>مواضع لم تُسمع بوضوح فلم تُقَس (' + N(ms.length) + ')</summary>' + ms.slice(0, 40).map(function (m) {
+                  return '<div><span lang="ar">' + esc(m.text || '') + '</span> <small>' + esc(m.loc || '') + ' · ' + MK[m.kind] + '</small></div>';
+                }).join('') + '</details>';
+              })() +
               (off.length ? '<details><summary>المواضع الخارجة عن المدى (' + N(off.length) + ')</summary>' + off.slice(0, 40).map(function (p) {
-                return '<div><span lang="ar">' + esc(p.text || '') + '</span> <small>' + esc(p.loc || '') + ' · ' + (MK[p.kind] || p.kind) + ' · ' + (p.verdict === 'short' ? 'قصير' : 'طويل') + ': ' + N(p.sec.toFixed(2)) + ' ث، والمدى ' + N(p.lo.toFixed(2)) + '–' + N(p.hi.toFixed(2)) + '</small></div>';
+                return '<div><span lang="ar">' + esc(p.text || '') + '</span> <small>' + esc(p.loc || '') + ' · ' + (MK[p.kind] || p.kind) + ' · ' + (p.gone ? 'لم يُمدّ' : (p.verdict === 'short' ? 'قصير' : 'طويل') + ': ' + N(p.sec.toFixed(2)) + ' ث') + '، والمدى ' + N(p.lo.toFixed(2)) + '–' + N(p.hi.toFixed(2)) + '</small></div>';
               }).join('') + '</details>' : '') +
-              '<small style="color:#8a7a50">قيست ' + N(mq.ayahs) + ' آية قُرئت كاملة بلا خطأ' + (e.pace === 'faster' ? ' · سرعتك أعلى من سرعات المشايخ المقيسين، فالمدى موزون بالتقدير' : e.pace === 'slower' ? ' · سرعتك أدنى من سرعات المشايخ المقيسين، فالمدى موزون بالتقدير' : '') + '.</small>';
+              '<small style="color:#8a7a50">قيست ' + N(mq.ayahs) + ' آية قُرئت كاملة بلا خطأ' + (mq.sent > mq.ayahs ? '، و' + N(mq.sent - mq.ayahs) + ' لم يتضح صوتها فلم تُقَس' : '') + (e.pace === 'faster' ? ' · سرعتك أعلى من سرعات المشايخ المقيسين، فالمدى موزون بالتقدير' : e.pace === 'slower' ? ' · سرعتك أدنى من سرعات المشايخ المقيسين، فالمدى موزون بالتقدير' : '') + '.</small>';
             body.querySelectorAll('[data-lv]').forEach(function (b) { b.onclick = function () { lv = b.getAttribute('data-lv'); store('lt_mq_level', lv); draw(); }; });
           };
           var t0 = Date.now(), go = function () {

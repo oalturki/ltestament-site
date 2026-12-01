@@ -233,7 +233,7 @@
       if (o.measure && o.measure()) {
         var fd2 = new FormData();
         fd2.append('audio', wav, 'a.wav'); fd2.append('surah', s); fd2.append('ayah', job.a); fd2.append('to', last.ayah);
-        if (o.onMeasure) o.onMeasure(p0, s, null, true);                // one more on its way
+        if (o.onMeasure) o.onMeasure(p0, s, { ayah: job.a, to: last.ayah }, true);   // one more on its way
         fetch(API + '/measure', { method: 'POST', body: fd2 }).then(function (x) { return x.ok ? x.json() : null; })
           .then(function (d) { if (o.onMeasure) o.onMeasure(p0, s, d || {}); }).catch(function () { if (o.onMeasure) o.onMeasure(p0, s, {}); });
       }
