@@ -146,9 +146,41 @@
     function sought(pt, res) {
       if (res.sought && !pt.started && pt.pos === 0) { pt.pos = res.sought; pt.started = true; if (o.onSought) o.onSought(P, pt.words[res.sought]); }
     }
+    // the reader began in another surah of the page (the page opens on the end of one surah and he begins the next):
+    // nothing recited yet anywhere, and what was heard is not the passage's first surah — look for it in the other
+    // surahs of the page; found, the passage starts there (the surahs before it set aside) and the stretch is heard
+    // again against it. Before this the whole page was «not clear» to him (the owner, Dec 1 2026)
+    function rehome(res) {
+      if (!R || R.rehomed === res.chunks || !res.chunks || !res.heard) return false;
+      if (parts.some(function (x) { return x.started || x.pos > 0; })) return false;
+      var hs = res.heard.split(/\s+/).filter(Boolean).map(sk).filter(function (w) { return w !== sk('بسم') && w; });
+      var bas = ['بسم', 'الله', 'الرحمن', 'الرحيم'].map(sk);
+      while (hs.length && bas.indexOf(hs[0]) >= 0) hs.shift();
+      if (!hs.length) return false;
+      var want = Math.min(3, hs.length), hits = [];
+      parts.forEach(function (x, q) {
+        var ws = x.words.map(function (w) { return sk(w.text); });
+        for (var k = 0; k + want <= ws.length; k++) {
+          var ok = true; for (var j = 0; j < want; j++) if (ws[k + j] !== hs[j]) { ok = false; break; }
+          if (ok) hits.push({ q: q, k: k });
+        }
+      });
+      if (hits.length !== 1 || (want === 1 && hs[0].length < 4)) return false;
+      var h = hits[0];
+      if (h.q === 0 && h.k === 0) return false;
+      for (var q = 0; q < h.q; q++) { parts[q].pos = parts[q].words.length; parts[q].started = true; }
+      P = h.q; parts[P].pos = h.k; parts[P].started = true;
+      R.rehomed = res.chunks;
+      var c = res.chunks; c.sent = 0; c.sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      R.queue.unshift(c);
+      if (o.onSought) o.onSought(P, parts[P].words[h.k]);
+      cursor();
+      return true;
+    }
     function commit(res) {
       var pt = parts[res.part]; if (!pt || res.part !== P) return;
       if ((res.epoch || 0) !== (pt.epoch || 0)) return;   // sent before the reader chose to say a verse again (restartAt)
+      if ((res.unclear || !res.words.length) && rehome(res)) return;
       if (o.onResult) o.onResult(res);                    // optional: each stretch as the service judged it (the measure keeps it)
       if (res.unclear && o.onUnclear) o.onUnclear(res.part);  // a whole stretch said, nothing of the passage made out: «say it again, clearer»
       sought(pt, res);
