@@ -4603,7 +4603,7 @@
           var y = ae.getAttribute('data-l').split(':').map(Number);
           startAt = { s: y[0], a: y[1] };
           root.querySelectorAll('.bk-mpage .ae.bk-start').forEach(function (x) { x.classList.remove('bk-start'); });
-          root.querySelectorAll('.bk-mpage .ae[data-l="' + y[0] + ':' + y[1] + '"]').forEach(function (x) { x.classList.add('bk-start'); });
+          root.querySelectorAll('.bk-mpage .ae[data-l^="' + y[0] + ':' + y[1] + ':"]').forEach(function (x) { x.classList.add('bk-start'); });
           if (root.__placeHdr) root.__placeHdr();
           var nm = C.lang === 'ar' || C.lang === 'ur' ? 'سورة ' + C.arabicNames[y[0] - 1] + '، الآية ' + arNum(String(y[1])) : (C.uiNames || C.arabicNames)[y[0] - 1] + ' ' + y[1];
           toast((C.lang === 'ar' ? 'البداية من ' : C.lang === 'ur' ? 'آغاز: ' : 'Starting at ') + nm);
