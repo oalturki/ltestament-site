@@ -333,7 +333,36 @@
         var src = actx.createMediaStreamSource(stream), node = actx.createScriptProcessor(4096, 1, 1);
         begin(actx.sampleRate, src, node);
         R.dbg = { t0: t0, n: 0, mx: 0, tr: tr, ax: ax, last: 0 };
+        revive(R, 0);
       }).catch(function (e) { dbg('gumErr', { name: e && e.name, msg: String(e && e.message || e) }); o.onState('denied'); });
+    }
+    // the iPhone, the second session after a long one: context running, microphone live and not muted — and not one
+    // block of sound ever reached the page (the log, Dec 1 2026: blocks 0). If none has come 1.5 s after the
+    // microphone opened, the listening is joined again: first the same microphone to a new node, then a new context
+    // and a new microphone. Each step is written to the log, so what worked is known
+    function revive(r0, k) {
+      setTimeout(function () {
+        if (R !== r0 || r0.input || (r0.dbg && r0.dbg.n > 0) || k > 1) return;
+        var dbg = o.onDebug || function () {};
+        try { r0.node.onaudioprocess = null; r0.node.disconnect(); r0.src.disconnect(); } catch (e) {}
+        var join = function (stream) {
+          if (R !== r0) return;
+          var src = actx.createMediaStreamSource(stream), node = actx.createScriptProcessor(4096, 1, 1);
+          node.onaudioprocess = r0.proc; r0.src = src; r0.node = node;
+          src.connect(node); node.connect(actx.destination);
+          if (r0.dbg) { r0.dbg.ax = actx; r0.dbg.tr = stream.getAudioTracks()[0]; }
+          dbg('revive', { k: k, ctx: actx.state, rate: actx.sampleRate });
+          revive(r0, k + 1);
+        };
+        if (k === 0 && MIC) { join(MIC); return; }
+        var AC = window.AudioContext || window.webkitAudioContext, old = actx;
+        try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+        try { old.close(); } catch (e) {}
+        actx = new AC(); if (actx.state !== 'running') actx.resume();
+        if (actx.sampleRate !== r0.rate) r0.rate = actx.sampleRate;
+        MIC && MIC.getTracks().forEach(function (t) { t.stop(); }); MIC = null;
+        getMic(o.rawMic && o.rawMic()).then(join).catch(function (e) { dbg('reviveErr', { k: k, msg: String(e && e.message || e) }); });
+      }, 1500);
     }
     function begin(rate, src, node) {
       R = { node: node, src: src, rate: rate, seg: [], pre: [], speaking: false, quiet: 0, segLen: 0, input: !src,
