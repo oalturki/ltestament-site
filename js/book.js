@@ -4823,7 +4823,7 @@
               (e.judged < 20 ? '<div><small style="color:#b3472f">المواضع المحكوم فيها قليلة (' + N(e.judged) + ')، فالنسبة تقريبية.</small></div>' : '') +
               Object.keys(e.kinds).map(function (k) {
                 var v = e.kinds[k];
-                return '<div>' + (MK[k] || k) + ': ' + N(v.n) + ' موضعاً' + (v.short ? '، ' + N(v.short) + ' أقصر' : '') + (v.long ? '، ' + N(v.long) + ' أطول' : '') + (!v.short && !v.long ? '، كلها في المدى الافتراضي' : '') + (v.even === false ? '، متفاوتة' : '') + '</div>';
+                return '<div>' + (MK[k] || k) + ': ' + (v.n === 1 ? 'موضع واحد' : v.n === 2 ? 'موضعان' : N(v.n) + (v.n <= 10 ? ' مواضع' : ' موضعاً')) + (v.short ? '، ' + N(v.short) + ' أقصر' : '') + (v.long ? '، ' + N(v.long) + ' أطول' : '') + (!v.short && !v.long ? '، كلها في المدى الافتراضي' : '') + (v.even === false ? '، متفاوتة' : '') + '</div>';
               }).join('') +
               (function () {                              // places due that were not heard clearly enough to measure: said, not hidden
                 var ms = mq.missed.filter(function (m) { return MK[m.kind]; }); if (!ms.length) return '';
@@ -4834,7 +4834,7 @@
               (off.length ? '<details open><summary>مواضع خارج المدى الافتراضي (' + N(off.length) + ')</summary><div class="lv-words">' + off.slice(0, 40).map(function (p) {
                 return mqRow(p.loc, p.text, (MK[p.kind] || p.kind) + ': ' + (p.gone ? 'لم يُمدّ' : (p.verdict === 'short' ? 'أقصر' : 'أطول') + ' من المدى الافتراضي (' + N(p.sec.toFixed(2)) + ' ث)') + '، ومداه ' + N(p.lo.toFixed(2)) + '–' + N(p.hi.toFixed(2)) + ' ث');
               }).join('') + '</div></details>' : '') +
-              '<small style="color:#8a7a50">' + (live && live.__raw != null ? (live.__raw ? 'الالتقاط: خام' : 'الالتقاط: منقّى') + (mq.rate ? '، ' + N(Math.round(mq.rate / 1000)) + ' ألف عيّنة في الثانية' : '') + ' · ' : '') + 'قيست ' + N(mq.ayahs) + ' آية قُرئت كاملة بلا خطأ' + (mq.sent > mq.ayahs ? '، و' + N(mq.sent - mq.ayahs) + ' لم يتضح صوتها فلم تُقَس' : '') + (e.pace === 'faster' ? ' · سرعتك أعلى من السرعة الافتراضية، فوُزن المدى بسرعتك' : e.pace === 'slower' ? ' · سرعتك أدنى من السرعة الافتراضية، فوُزن المدى بسرعتك' : '') + '.</small>';
+              '<small style="color:#8a7a50">' + (live && live.__raw != null ? (live.__raw ? 'الالتقاط: خام' : 'الالتقاط: منقّى') + (mq.rate ? '، ' + N(Math.round(mq.rate / 1000)) + ' ألف عيّنة في الثانية' : '') + ' · ' : '') + (mq.ayahs === 1 ? 'قيست آية واحدة قُرئت كاملة بلا خطأ' : mq.ayahs === 2 ? 'قيست آيتان قُرئتا كاملتين بلا خطأ' : 'قيست ' + N(mq.ayahs) + (mq.ayahs <= 10 ? ' آيات قُرئت' : ' آية قُرئت') + ' كاملة بلا خطأ') + (mq.sent > mq.ayahs ? '، و' + N(mq.sent - mq.ayahs) + ' لم يتضح صوتها فلم تُقَس' : '') + (e.pace === 'faster' ? ' · سرعتك أعلى من السرعة الافتراضية، فوُزن المدى بسرعتك' : e.pace === 'slower' ? ' · سرعتك أدنى من السرعة الافتراضية، فوُزن المدى بسرعتك' : '') + '.</small>';
             body.querySelectorAll('[data-lv]').forEach(function (b) { b.onclick = function () { lv = b.getAttribute('data-lv'); store('lt_mq_level', lv); draw(); }; });
             body.querySelectorAll('.lv-words button[data-l]').forEach(function (b) { b.onclick = function () { if (C.__playWord) C.__playWord(b.dataset.l, b, null, true); }; });
           };
