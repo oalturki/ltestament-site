@@ -4601,7 +4601,7 @@
           e.stopPropagation();
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=21'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=22'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4609,7 +4609,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=21'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=22'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
@@ -4753,7 +4753,9 @@
           locs.forEach(function (l) {
             var c = W[l], x = l.split(':');
             if (c === 'ok') n.ok++; else if (c === 'fixed') n.fixed++; else if (c === 'unclear') n.unclear++; else if (c === 'skip') skL.push(l); else { n.err++; errL.push(l); }
-            sMin = +x[0]; aMin = Math.min(aMin, +x[1]); aMax = Math.max(aMax, +x[1]);
+            // the first and the last verse recited, by surah and verse (a session may cross from one surah to the next:
+            // «سورة الشرح · الآيات ١–١١» was shown for the Duha and the Sharh, Dec 1 2026)
+            var k = +x[0] * 1000 + +x[1]; if (k < aMin) aMin = k; if (k > aMax) aMax = k;
           });
           // the share right counts the words recited; each place passed over takes the grade down a step
           var runs = skipRuns(skL); n.skip = runs.length;
@@ -4767,8 +4769,10 @@
           var N = function (v) { return C.lang === 'ar' ? arNum(String(v)) : String(v); };
           var ov5 = document.createElement('div'); ov5.className = 'bk-tjkey bk-famsheet bk-sumov';
           var bx = document.createElement('div'); bx.className = 'bk-tjbox bk-sum'; bx.dir = (C.lang === 'ar' || C.lang === 'ur') ? 'rtl' : 'ltr';
-          bx.innerHTML = '<div class="sm-h"><div><b>' + esc(SM[0]) + '</b><small>' + esc(SM[1]) + ' ' + esc(C.uiNames[sMin - 1] || '') + ' · ' +
-              (aMin === aMax ? esc(SM[14]) + ' ' + N(aMin) : esc(SM[2]) + ' ' + N(aMin) + '–' + N(aMax)) + '</small></div><span class="sm-t">⏱ ' + N(Math.floor(secs / 60)) + ':' + N(('0' + secs % 60).slice(-2)) + '</span></div>' +
+          var s1 = Math.floor(aMin / 1000), a1 = aMin % 1000, s2 = Math.floor(aMax / 1000), a2 = aMax % 1000;
+          var where = s1 === s2 ? esc(SM[1]) + ' ' + esc(C.uiNames[s1 - 1] || '') + ' · ' + (a1 === a2 ? esc(SM[14]) + ' ' + N(a1) : esc(SM[2]) + ' ' + N(a1) + '–' + N(a2))
+            : esc(C.uiNames[s1 - 1] || '') + ' ' + N(a1) + ' – ' + esc(C.uiNames[s2 - 1] || '') + ' ' + N(a2);
+          bx.innerHTML = '<div class="sm-h"><div><b>' + esc(SM[0]) + '</b><small>' + where + '</small></div><span class="sm-t">⏱ ' + N(Math.floor(secs / 60)) + ':' + N(('0' + secs % 60).slice(-2)) + '</span></div>' +
             '<div class="sm-g ' + grade[1] + '"><svg viewBox="0 0 36 36" width="76" height="76" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="3"/>' +
               '<circle cx="18" cy="18" r="15.9" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="' + pct + ' 100" stroke-linecap="round" transform="rotate(-90 18 18)"/></svg>' +
               '<span class="sm-p">' + N(pct) + '٪</span><div><b>' + esc(grade[0]) + '</b>' + (n.err ? '<small>' + esc(SM[16]) + ': ' + N(n.err) + '</small>' : '') + (n.skipA ? '<small>' + esc(SM[19]) + ': ' + N(n.skipA) + '</small>' : '') + (n.skipP ? '<small>' + esc(SM[20]) + ': ' + N(n.skipP) + '</small>' : '') + (nTj ? '<small class="sm-tj">' + esc(TJN[0]) + ': ' + N(nTj) + '</small>' : '') + '</div></div>' +

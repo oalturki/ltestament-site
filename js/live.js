@@ -312,10 +312,13 @@
       // a fresh audio context for every session, made inside the tap. The iPhone: a context kept from the session before,
       // joined to a microphone opened anew, can hear nothing at all — the second session ran its clock and marked not a
       // word, the first had worked (the owner, Dec 1 2026)
+      // and the phone told it will record BEFORE the context is made: when the microphone is let go the page sets
+      // «playback» (so sound plays on silent), and a context made while that holds is an output-only route — the
+      // second session heard nothing even with a fresh context (Dec 1 2026)
+      try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
       if (actx) { try { actx.close(); } catch (e) {} }
       actx = new AC();
       if (actx.state !== 'running') actx.resume();
-      try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
       o.onState('mic');
       getMic(o.rawMic && o.rawMic()).then(function (stream) {
         var src = actx.createMediaStreamSource(stream), node = actx.createScriptProcessor(4096, 1, 1);

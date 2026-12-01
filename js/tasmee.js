@@ -208,9 +208,12 @@
     warm();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { st.textContent = 'المتصفح لا يدعم التسجيل.'; return; }
     var AC = window.AudioContext || window.webkitAudioContext;
-    actx = actx || new AC();
-    if (actx.state !== 'running') actx.resume();
+    // the phone told it will record before the audio context is made, and a fresh context each time (as js/live.js:
+    // a context made while «playback» holds hears nothing — the second session was silent on the iPhone, Dec 1 2026)
     try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
+    if (actx) { try { actx.close(); } catch (e) {} }
+    actx = new AC();
+    if (actx.state !== 'running') actx.resume();
     draw();
     box.classList.add('live');
     st.textContent = 'جارٍ تشغيل الميكروفون…';
