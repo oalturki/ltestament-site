@@ -427,7 +427,7 @@
     // back on the page after another app or tab: the phone may have cut the microphone off meanwhile (the session goes
     // on, nothing heard) — open it again and join it to the same listening
     function rehook(force) {
-      if (!R || R.input) return;
+      if (!R || R.input || R.stopped) return;      // stopped: only its last stretches are being sent
       var r0 = R;
       // the page left (another app or tab, the screen locked): the recitation pauses and the microphone is let go at
       // once — for privacy, and because a phone will not open it again without a tap. Back on the page, the reader taps
@@ -459,11 +459,18 @@
       // (not while the page plays a sound — the alert tone, a word recited: on a phone it may hold the input a moment)
       // the microphone gives blocks, but every one of them silent (not a faint voice: nothing at all) — the page says so,
       // once, rather than run its clock over nothing
+      if (R && R.stopped) return;
       if (R && !R.input && !R.mute && !document.hidden && !R.toldSilent && Date.now() - (R.lastLive || R.t0) > 5000) { R.toldSilent = true; o.onState('silent'); if (o.onDebug) o.onDebug('silent', { ss: sessInfo(), ct: actx && Math.round(actx.currentTime * 100) / 100, blocks: R.dbg && R.dbg.n, ctx: actx && actx.state, muted: R.dbg && R.dbg.tr && R.dbg.tr.muted, ready: R.dbg && R.dbg.tr && R.dbg.tr.readyState }); }
       if (R && !R.input && !R.mute && !document.hidden && R.lastT && Date.now() - R.lastT > 3000) { R.lastT = Date.now(); if (actx.state !== 'running') actx.resume(); rehook(true); }
     }, 1500);
     function stop(release, st) {
       if (!R) { if (release) dropMic(); return; }
+      // stopped already, its last stretches still being sent: nothing more. The cause of the iPhone's dead second
+      // session (Dec 1 2026): after a long session the sending takes a while, the record stayed, and the watch that
+      // re-opens a microphone gone quiet found it quiet — it re-opened the microphone every three seconds after the
+      // stop, outside any tap, and stopped it again, until the phone's sound stood still for the whole page
+      if (R.stopped) { if (release) dropMic(); return; }
+      R.stopped = true;
       if (o.onDebug && !R.input) o.onDebug('stop', { ss0: sessInfo(), sec: Math.round((Date.now() - R.t0) / 1000), ct: actx ? Math.round(actx.currentTime) : null, ctx: actx && actx.state });
       var r0 = R;
       if (r0.seg.length && r0.segLen > 0.4) r0.queue.push(r0.seg);
