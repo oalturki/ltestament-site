@@ -4600,7 +4600,7 @@
           e.stopPropagation();
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=19'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=20'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4608,7 +4608,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=19'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=20'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
@@ -4823,7 +4823,7 @@
               (e.judged < 20 ? '<div><small style="color:#b3472f">المواضع المحكوم فيها قليلة (' + N(e.judged) + ')، فالنسبة تقريبية.</small></div>' : '') +
               Object.keys(e.kinds).map(function (k) {
                 var v = e.kinds[k];
-                return '<div>' + (MK[k] || k) + ': ' + (v.n === 1 ? 'موضع واحد' : v.n === 2 ? 'موضعان' : N(v.n) + (v.n <= 10 ? ' مواضع' : ' موضعاً')) + (v.short ? '، ' + N(v.short) + ' أقصر' : '') + (v.long ? '، ' + N(v.long) + ' أطول' : '') + (!v.short && !v.long ? '، كلها في المدى الافتراضي' : '') + (v.even === false ? '، متفاوتة' : '') + '</div>';
+                return '<div>' + (MK[k] || k) + ': ' + (v.n === 1 ? 'موضع واحد' : v.n === 2 ? 'موضعان' : N(v.n) + (v.n <= 10 ? ' مواضع' : ' موضعاً')) + (v.short ? '، ' + N(v.short) + ' أقصر' : '') + (v.long ? '، ' + N(v.long) + ' أطول' : '') + (!v.short && !v.long ? (v.n === 1 ? '، في المدى الافتراضي' : v.n === 2 ? '، كلاهما في المدى الافتراضي' : '، كلها في المدى الافتراضي') : '') + (v.even === false ? '، متفاوتة' : '') + '</div>';
               }).join('') +
               (function () {                              // places due that were not heard clearly enough to measure: said, not hidden
                 var ms = mq.missed.filter(function (m) { return MK[m.kind]; }); if (!ms.length) return '';

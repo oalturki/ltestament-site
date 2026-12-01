@@ -261,18 +261,26 @@
       pt.tj.chunks = pt.tj.chunks.concat(res.chunks);
       pt.tj.secs += res.chunks.reduce(function (n, c) { return n + c.length; }, 0) / res.rate;
       pt.tj.next = last.k + 1; pt.tj.rate = res.rate;
-      if (pt.tj.secs > 28) { pt.tj = null; return; }
+      // a recitation without pauses at the verses' ends (a reciter played aloud, a reader who joins verses) gives
+      // stretches that cross them: the verses gather until a stretch ends where a verse ends. The tajweed notes take
+      // 28 seconds at most; the masters' standard cuts longer sound itself (/measure, up to 100 seconds here: the file stays under the service's 12 MB at 48 kHz) — before,
+      // past 28 seconds all was dropped, and of the Duha played aloud 3 verses of 11 were measured (Dec 1 2026)
+      var mqOn = o.measure && o.measure();
+      if (pt.tj.secs > (mqOn ? 100 : 28)) { pt.tj = null; return; }
       var nx = pt.words[last.k + 1];
       if (nx && nx.ayah === last.ayah) return;              // the verse goes on in the next stretch
       var job = pt.tj, s = pt.s, p0 = parts.indexOf(pt); pt.tj = null;
-      var fd = new FormData(), wav = wav16(job.chunks, job.rate);
-      fd.append('audio', wav, 'a.wav');
-      fd.append('surah', s); fd.append('ayah', job.a); fd.append('to', last.ayah); fd.append('lang', o.lang || 'ar');
-      fetch(API + '/tajweed', { method: 'POST', body: fd }).then(function (x) { return x.ok ? x.json() : null; })
-        .then(function (d) { if (d && o.onTajweed) o.onTajweed(p0, s, d); }).catch(noop);
+      var wav = wav16(job.chunks, job.rate);
+      if (job.secs <= 28) {
+        var fd = new FormData();
+        fd.append('audio', wav, 'a.wav');
+        fd.append('surah', s); fd.append('ayah', job.a); fd.append('to', last.ayah); fd.append('lang', o.lang || 'ar');
+        fetch(API + '/tajweed', { method: 'POST', body: fd }).then(function (x) { return x.ok ? x.json() : null; })
+          .then(function (d) { if (d && o.onTajweed) o.onTajweed(p0, s, d); }).catch(noop);
+      }
       // the masters' standard (the closing evaluation): the same verses measured — how long each madd and ghunna was
       // held. The page gathers the numbers verse by verse and asks for the evaluation when the reader stops
-      if (o.measure && o.measure()) {
+      if (mqOn) {
         var fd2 = new FormData();
         fd2.append('audio', o.fullRate && o.fullRate() && job.rate > 16000 ? wav16(job.chunks, job.rate, job.rate) : wav, 'a.wav'); fd2.append('surah', s); fd2.append('ayah', job.a); fd2.append('to', last.ayah);
         if (o.onMeasure) o.onMeasure(p0, s, { ayah: job.a, to: last.ayah }, true);   // one more on its way
