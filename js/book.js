@@ -4518,10 +4518,14 @@
             tajweed: function () { return document.body.classList.contains('bk-tajweed'); },
             onTajweed: function (p, sN, d) { tjTake(sN, d); if (ext && ext.onTajweed) ext.onTajweed(sN, d); },
             measure: function () { return mq.on && !ext; },
+            // the trial of the masters' standard (the admin): the microphone uncleaned and the measured verses at its own
+            // rate, in the tajweed Mushaf; «lt_mq_raw» = '0' (the settings on /record/eval/) keeps the old capture, to compare
+            rawMic: function () { return mq.on && !ext && document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0'; },
+            fullRate: function () { return mq.on && !ext && load('lt_mq_raw') !== '0'; },
             onMeasure: function (p, sN, d, coming) {
               if (coming) { mq.wait++; mq.sent += (d.to || d.ayah) - d.ayah + 1; return; }
               mq.wait = Math.max(0, mq.wait - 1);
-              if (d && d.as_written && d.units) { mq.units = mq.units.concat(d.units); mq.iv = mq.iv.concat(d.iv || []); mq.missed = mq.missed.concat(d.missed || []); mq.ayahs += (d.to || d.ayah) - d.ayah + 1; }
+              if (d && d.as_written && d.units) { mq.units = mq.units.concat(d.units); mq.iv = mq.iv.concat(d.iv || []); mq.missed = mq.missed.concat(d.missed || []); mq.ayahs += (d.to || d.ayah) - d.ayah + 1; if (d.rate) mq.rate = d.rate; }
               // the alert as he goes (the owner, Dec 1 2026: flagged at the moment, as a slip of memory is): the verse
               // just measured is weighed at his level with his pace so far, and each place outside the masters' range
               // is marked on its word, with a short line saying what and by how much. It comes when the verse ends
@@ -4573,14 +4577,14 @@
               return tone();
             }
           });
-          live.__parts = parts; window.__bkLive = live;
+          live.__parts = parts; window.__bkLive = live; live.__raw = mq.on && !ext ? (document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0') : null;
           live.start();
         };
         mic.onclick = function (e) {
           e.stopPropagation();
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=17'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=18'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4588,7 +4592,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=17'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=18'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
@@ -4814,7 +4818,7 @@
               (off.length ? '<details open><summary>مواضع خارج المدى الافتراضي (' + N(off.length) + ')</summary><div class="lv-words">' + off.slice(0, 40).map(function (p) {
                 return mqRow(p.loc, p.text, (MK[p.kind] || p.kind) + ': ' + (p.gone ? 'لم يُمدّ' : (p.verdict === 'short' ? 'أقصر' : 'أطول') + ' من المدى الافتراضي (' + N(p.sec.toFixed(2)) + ' ث)') + '، ومداه ' + N(p.lo.toFixed(2)) + '–' + N(p.hi.toFixed(2)) + ' ث');
               }).join('') + '</div></details>' : '') +
-              '<small style="color:#8a7a50">قيست ' + N(mq.ayahs) + ' آية قُرئت كاملة بلا خطأ' + (mq.sent > mq.ayahs ? '، و' + N(mq.sent - mq.ayahs) + ' لم يتضح صوتها فلم تُقَس' : '') + (e.pace === 'faster' ? ' · سرعتك أعلى من السرعة الافتراضية، فوُزن المدى بسرعتك' : e.pace === 'slower' ? ' · سرعتك أدنى من السرعة الافتراضية، فوُزن المدى بسرعتك' : '') + '.</small>';
+              '<small style="color:#8a7a50">' + (live && live.__raw != null ? (live.__raw ? 'الالتقاط: خام' : 'الالتقاط: منقّى') + (mq.rate ? '، ' + N(Math.round(mq.rate / 1000)) + ' ألف عيّنة في الثانية' : '') + ' · ' : '') + 'قيست ' + N(mq.ayahs) + ' آية قُرئت كاملة بلا خطأ' + (mq.sent > mq.ayahs ? '، و' + N(mq.sent - mq.ayahs) + ' لم يتضح صوتها فلم تُقَس' : '') + (e.pace === 'faster' ? ' · سرعتك أعلى من السرعة الافتراضية، فوُزن المدى بسرعتك' : e.pace === 'slower' ? ' · سرعتك أدنى من السرعة الافتراضية، فوُزن المدى بسرعتك' : '') + '.</small>';
             body.querySelectorAll('[data-lv]').forEach(function (b) { b.onclick = function () { lv = b.getAttribute('data-lv'); store('lt_mq_level', lv); draw(); }; });
             body.querySelectorAll('.lv-words button[data-l]').forEach(function (b) { b.onclick = function () { if (C.__playWord) C.__playWord(b.dataset.l, b, null, true); }; });
           };

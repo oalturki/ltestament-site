@@ -1065,6 +1065,9 @@ def measure(audio: UploadFile = File(...), surah: int = Form(...), ayah: int = F
     if not (1 <= surah <= 114 and 1 <= ayah <= to <= len(QURAN[str(surah)]) and to - ayah < 60): raise HTTPException(400, "ayah range")
     raw = audio.file.read()
     if len(raw) > 12_000_000: raise HTTPException(413, "audio too long")
+    # the rate it came at (a page measuring tajweed sends the microphone's own, e.g. 48 kHz): the model hears it at 16 kHz
+    # (ffmpeg resamples), and the rate is told back. Measures from the sound itself, above 8 kHz, will use the rest
+    in_rate = int.from_bytes(raw[24:28], "little") if raw[:4] == b"RIFF" and raw[8:12] == b"WAVE" else None
     wav = pcm_wav(raw)
     if wav is None: wav = decode_audio(raw)
     if len(wav) / SR > 300: raise HTTPException(413, "audio too long (5 minutes at most)")
@@ -1087,7 +1090,7 @@ def measure(audio: UploadFile = File(...), surah: int = Form(...), ayah: int = F
         over = _mq_over(levels)
         ev = {lv: maqayis.evaluate(units or [], pace, std, lv, over) for lv in ("hifz", "lenient", "middle", "strict")} if units is not None else None
         return {"surah": surah, "ayah": ayah, "to": to, "sec": round(len(wav) / SR, 2), "as_written": units is not None, "units": units or [], "missed": missed,
-                "beat": pace, "iv": maqayis.plain(heard, times), "eval": ev, "heard": heard, "due": ref["phonemes"]}
+                "beat": pace, "iv": maqayis.plain(heard, times), "rate": in_rate, "eval": ev, "heard": heard, "due": ref["phonemes"]}
     except HTTPException:
         raise
     except Exception as e:

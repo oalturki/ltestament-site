@@ -219,10 +219,13 @@
       '<p class="rc-muted">الهامش: كم يُقبل دون أدنى المشايخ أو فوق أعلاهم. حد النجاح: نسبة المواضع التي يجب أن تكون داخل المدى ليُعدّ القارئ ملتزماً. التساوي: أن تتقارب مواضع القارئ المتشابهة فيما بينها كما عند المشايخ.</p>' +
       '<table class="ev-t"><thead><tr><th>المستوى</th><th>الهامش ٪</th><th>حد النجاح من ١٠٠</th><th>شرط التساوي</th></tr></thead><tbody id="stRows"><tr><td colspan="4" class="rc-muted">جارٍ التحميل…</td></tr></tbody></table>' +
       '<div class="rc-actions" style="justify-content:flex-start;gap:8px"><button class="fb-submit" id="stSave">احفظ وأعد التقويم</button><button class="rc-link" id="stReset">القيم الأصلية</button></div>' +
+      '<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="stRaw"> التقاط خام في مصحف التجويد (بلا تنقية ولا ضبط آلي للمستوى، وبدقة الجهاز الكاملة). على هذا الجهاز.</label>' +
       '<p class="rc-muted" id="stNow"></p>' +
       '<table class="ev-t"><thead><tr><th>القارئ</th><th>متساهل</th><th>متوسط</th><th>متشدد</th></tr></thead><tbody id="stRes"></tbody></table>';
     app.appendChild(d);
-    var now = document.getElementById('stNow'), defs = null;
+    var now = document.getElementById('stNow'), defs = null, rw = document.getElementById('stRaw');
+    try { rw.checked = localStorage.getItem('lt_mq_raw') !== '0'; } catch (e) {}
+    rw.onchange = function () { try { localStorage.setItem('lt_mq_raw', rw.checked ? '1' : '0'); } catch (e) {} now.textContent = rw.checked ? 'الالتقاط الخام مفعّل على هذا الجهاز.' : 'الالتقاط المنقّى (السابق) على هذا الجهاز.'; };
     var list = (S.outside || []).map(function (r) { return { label: r.label, units: r.units, beat: r.beat }; })
       .concat((S.refs || []).map(function (r) { return { label: r.label, units: (r.result || {}).units || [], beat: (r.result || {}).beat }; }));
     var rows = function () {

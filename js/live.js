@@ -13,6 +13,7 @@
      onLevel(x)                                   // 0..1, the voice level (to show that it hears)
      onOther(p, w, text)                          // optional: words not from the Quran were heard; say it again from w
      onUnclear(p)                                 // optional: a stretch was said but nothing of the passage could be made out
+     rawMic() -> bool, fullRate() -> bool          // optional: the microphone uncleaned; the measured verses sent at its own rate
      measure() -> bool, onMeasure(p, s, d, coming)  // optional: whole verses measured for the masters' standard (POST /measure); coming: one was just sent
      onState(s, detail)                           // 'mic' | 'listening' | 'stopped' | 'paused' (the page left) | 'denied' | 'lost' | 'error' | 'waking'
      say(p, w) -> Promise                         // optional: the reciter says the word (the engine stops listening meanwhile)
@@ -31,10 +32,13 @@
   function sk(w) { return w.replace(/[ً-ٰٟۖ-ۭـ]/g, '').replace(/[أإآٱ]/g, 'ا'); }
   function mushafNo(ayahWords, i) { var n = 1; for (var j = 0; j < i; j++) if (!YA.test(sk(ayahWords[j]))) n++; return n; }
 
-  function wav16(chunks, rate) {
+  // a 16-bit mono WAV at 16 kHz (what the recognisers take), or at the microphone's own rate (out = rate: nothing
+  // above 8 kHz is lost — the masters' standard measures the sound itself, and the hiss of س ص ز lies up there)
+  function wav16(chunks, rate, out) {
+    out = out || 16000;
     var len = 0; chunks.forEach(function (c) { len += c.length; });
     var all = new Float32Array(len), o = 0; chunks.forEach(function (c) { all.set(c, o); o += c.length; });
-    var ratio = rate / 16000, n = Math.floor(len / ratio), pcm = new Int16Array(n);
+    var ratio = rate / out, n = Math.floor(len / ratio), pcm = new Int16Array(n);
     for (var i = 0; i < n; i++) {
       var a = Math.floor(i * ratio), b = Math.min(len, Math.floor((i + 1) * ratio)), s = 0;
       for (var j = a; j < b; j++) s += all[j];
@@ -43,7 +47,7 @@
     var buf = new ArrayBuffer(44 + n * 2), d = new DataView(buf);
     var w = function (o2, s2) { for (var k = 0; k < s2.length; k++) d.setUint8(o2 + k, s2.charCodeAt(k)); };
     w(0, 'RIFF'); d.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); d.setUint32(16, 16, true);
-    d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 16000, true); d.setUint32(28, 32000, true);
+    d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, out, true); d.setUint32(28, out * 2, true);
     d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36, 'data'); d.setUint32(40, n * 2, true);
     new Int16Array(buf, 44).set(pcm);
     return new Blob([buf], { type: 'audio/wav' });
@@ -51,12 +55,17 @@
 
   // the microphone is let go as soon as listening stops, as in other apps (the owner, Nov 29 2026: the permission is
   // given once in the settings, so a new start does not ask again)
+  // raw: the sound as the microphone gives it — no noise suppression, no automatic level, no echo cancelling. The
+  // phone's cleaning can cut the faint tail of a ghunna and flatten the burst of a qalqala; for measuring tajweed the
+  // sound itself is wanted (the owner, Dec 1 2026: the inputs are ours to choose, from the start)
   var MIC = null, micT = 0;
-  function getMic() {
+  function getMic(raw) {
     clearTimeout(micT);
-    if (MIC && MIC.getAudioTracks().some(function (t) { return t.readyState === 'live'; })) return Promise.resolve(MIC);
-    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
-      .then(function (m) { MIC = m; return m; });
+    raw = !!raw;
+    if (MIC && MIC.__raw === raw && MIC.getAudioTracks().some(function (t) { return t.readyState === 'live'; })) return Promise.resolve(MIC);
+    if (MIC) { MIC.getTracks().forEach(function (t) { t.stop(); }); MIC = null; }
+    return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: !raw, noiseSuppression: !raw, autoGainControl: !raw } })
+      .then(function (m) { m.__raw = raw; MIC = m; return m; });
   }
   function dropMic() {
     clearTimeout(micT); if (MIC) { MIC.getTracks().forEach(function (t) { t.stop(); }); MIC = null; }
@@ -264,7 +273,7 @@
       // held. The page gathers the numbers verse by verse and asks for the evaluation when the reader stops
       if (o.measure && o.measure()) {
         var fd2 = new FormData();
-        fd2.append('audio', wav, 'a.wav'); fd2.append('surah', s); fd2.append('ayah', job.a); fd2.append('to', last.ayah);
+        fd2.append('audio', o.fullRate && o.fullRate() && job.rate > 16000 ? wav16(job.chunks, job.rate, job.rate) : wav, 'a.wav'); fd2.append('surah', s); fd2.append('ayah', job.a); fd2.append('to', last.ayah);
         if (o.onMeasure) o.onMeasure(p0, s, { ayah: job.a, to: last.ayah }, true);   // one more on its way
         fetch(API + '/measure', { method: 'POST', body: fd2 }).then(function (x) { return x.ok ? x.json() : null; })
           .then(function (d) { if (o.onMeasure) o.onMeasure(p0, s, d || {}); }).catch(function () { if (o.onMeasure) o.onMeasure(p0, s, {}); });
@@ -295,7 +304,7 @@
       if (actx.state !== 'running') actx.resume();
       try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
       o.onState('mic');
-      getMic().then(function (stream) {
+      getMic(o.rawMic && o.rawMic()).then(function (stream) {
         var src = actx.createMediaStreamSource(stream), node = actx.createScriptProcessor(4096, 1, 1);
         begin(actx.sampleRate, src, node);
       }).catch(function () { o.onState('denied'); });
@@ -348,7 +357,7 @@
       var live_ = MIC && MIC.getAudioTracks().some(function (t) { return t.readyState === 'live' && !t.muted; });
       if (live_ && force !== true) return;
       MIC = null;
-      getMic().then(function (stream) {
+      getMic(o.rawMic && o.rawMic()).then(function (stream) {
         if (R !== r0) return;
         try { r0.node.disconnect(); r0.src.disconnect(); } catch (e) {}
         var src = actx.createMediaStreamSource(stream), node = actx.createScriptProcessor(4096, 1, 1);
