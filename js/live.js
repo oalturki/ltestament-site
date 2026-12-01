@@ -14,6 +14,7 @@
      onOther(p, w, text)                          // optional: words not from the Quran were heard; say it again from w
      onUnclear(p)                                 // optional: a stretch was said but nothing of the passage could be made out
      rawMic() -> bool, fullRate() -> bool          // optional: the microphone uncleaned; the measured verses sent at its own rate
+     autoGain() -> bool                           // optional: a gain of our own, set between stretches (the raw microphone has none)
      measure() -> bool, onMeasure(p, s, d, coming)  // optional: whole verses measured for the masters' standard (POST /measure); coming: one was just sent
      onState(s, detail)                           // 'mic' | 'listening' | 'stopped' | 'paused' (the page left) | 'denied' | 'lost' | 'error' | 'waking'
      say(p, w) -> Promise                         // optional: the reciter says the word (the engine stops listening meanwhile)
@@ -311,13 +312,27 @@
     }
     function begin(rate, src, node) {
       R = { node: node, src: src, rate: rate, seg: [], pre: [], speaking: false, quiet: 0, segLen: 0, input: !src,
-            noise: 0.004, lvl: 0, busy: false, queue: [], fresh: false, mute: false, tick: 0 };
+            noise: 0.004, lvl: 0, busy: false, queue: [], fresh: false, mute: false, tick: 0,
+            // the raw microphone has no automatic level: a voice far or soft comes in faint (5% was seen, Dec 1 2026) and
+            // the following lost it. A gain of our own: one number for the whole sound, changed only between stretches
+            // (never inside one), so every length and every shape the standard measures stays as it was said
+            gain: 1, auto: !!(o.autoGain && o.autoGain()), pk: 0 };
       LiveRecite.active = true;
       R.proc = function (ev) {
         if (!R) return;
         R.lastT = Date.now();
         var x = new Float32Array(ev.inputBuffer.getChannelData(0)), blk = x.length / R.rate;
         if (R.mute) x.fill(0);
+        if (R.auto) {
+          var e0 = 0; for (var i0 = 0; i0 < x.length; i0++) e0 += x[i0] * x[i0];
+          var r0 = Math.sqrt(e0 / x.length);
+          R.pk = Math.max(r0, R.pk * Math.pow(0.5, blk / 3));        // the loudest of the last few seconds, as heard
+          if (!R.speaking && R.pk > 0.0005) {                          // between stretches only: set the gain for what comes
+            var want = Math.max(1, Math.min(24, 0.08 / R.pk));
+            R.gain += (want - R.gain) * Math.min(1, blk / 1.5);
+          }
+          if (R.gain !== 1) for (var i1 = 0; i1 < x.length; i1++) x[i1] = Math.max(-1, Math.min(1, x[i1] * R.gain));
+        }
         var e = 0; for (var i = 0; i < x.length; i++) e += x[i] * x[i];
         var rms = Math.sqrt(e / x.length), thr = Math.max(0.01, R.noise * 3.2);
         R.lvl = R.lvl * 0.6 + Math.min(1, rms / 0.12) * 0.4; o.onLevel(R.lvl);

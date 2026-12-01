@@ -4536,6 +4536,7 @@
             // rate, in the tajweed Mushaf; «lt_mq_raw» = '0' (the settings on /record/eval/) keeps the old capture, to compare
             rawMic: function () { return mq.on && !ext && document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0'; },
             fullRate: function () { return mq.on && !ext && load('lt_mq_raw') !== '0'; },
+            autoGain: function () { return mq.on && !ext && document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0'; },
             onMeasure: function (p, sN, d, coming) {
               if (coming) { mq.wait++; mq.sent += (d.to || d.ayah) - d.ayah + 1; return; }
               mq.wait = Math.max(0, mq.wait - 1);
@@ -4600,7 +4601,7 @@
           e.stopPropagation();
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=18'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=19'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4608,7 +4609,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=18'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=19'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
