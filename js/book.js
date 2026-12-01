@@ -4352,10 +4352,9 @@
           if (!on && otherPop && otherPop.shut) { otherPop.shut(); otherPop.shut = null; }
           // paused (the page left): no summary yet, and going on keeps this session's words
           if (on) { if (!livePaused) { sumW = {}; sumT0 = Date.now(); tjNotes = {}; mq.units = []; mq.iv = []; mq.ayahs = 0; mq.sent = 0; mq.missed = []; mqDn = 0; if (mqD) mqD.__last = ''; } livePaused = false; }
-          if (!on && mqD) mqD.style.display = 'none';
           else if (pause) livePaused = true;
           else if (root.__liveSummary) { livePaused = false; root.__liveSummary(sumW, sumT0); }
-          if (!on) { curMark.style.display = 'none'; mic.style.boxShadow = ''; }
+          if (!on) { curMark.style.display = 'none'; mic.style.boxShadow = ''; if (mqD) mqD.style.display = 'none'; }
         };
         // the student record: per page, the words recited and the mistakes, sent to the current profile's record
         // the masters' standard (the closing evaluation of tajweed): on trial, for the admin alone until it is reviewed.
