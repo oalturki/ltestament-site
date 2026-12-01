@@ -4351,7 +4351,8 @@
           if (root.__focus) root.__focus('live', on);
           if (!on && otherPop && otherPop.shut) { otherPop.shut(); otherPop.shut = null; }
           // paused (the page left): no summary yet, and going on keeps this session's words
-          if (on) { if (!livePaused) { sumW = {}; sumT0 = Date.now(); tjNotes = {}; mq.units = []; mq.iv = []; mq.ayahs = 0; mq.sent = 0; mq.missed = []; } livePaused = false; }
+          if (on) { if (!livePaused) { sumW = {}; sumT0 = Date.now(); tjNotes = {}; mq.units = []; mq.iv = []; mq.ayahs = 0; mq.sent = 0; mq.missed = []; mqDn = 0; if (mqD) mqD.__last = ''; } livePaused = false; }
+          if (!on && mqD) mqD.style.display = 'none';
           else if (pause) livePaused = true;
           else if (root.__liveSummary) { livePaused = false; root.__liveSummary(sumW, sumT0); }
           if (!on) { curMark.style.display = 'none'; mic.style.boxShadow = ''; }
@@ -4384,6 +4385,19 @@
           };
         };
         root.__mqPop = function (a, l) { mqPop(a, l); };
+        // a line at the foot of the screen while listening (the admin alone): the voice level, the stretches sent, and the
+        // last one as the service heard it and where it was placed — the trial's own report (when the following does not
+        // move, it says whether nothing was heard, or heard and not found)
+        var mqD = null, mqDn = 0, mqDl = 0, mqDt = 0;
+        var mqDiag = function (res, lvl) {
+          if (!mq.on) return;
+          if (!mqD) { mqD = document.createElement('div'); mqD.dir = 'rtl'; mqD.style.cssText = 'position:fixed;z-index:9500;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);background:rgba(27,42,58,.88);color:#fff;font-size:.72rem;line-height:1.5;padding:4px 8px;border-radius:8px;pointer-events:none'; document.body.appendChild(mqD); }
+          if (lvl != null) { mqDl = Math.max(mqDl * 0.9, lvl); if (Date.now() - mqDt < 400) return; }
+          mqDt = Date.now();
+          if (res) { mqDn++; mqD.__last = (res.unclear ? 'لم يتضح' : res.words && res.words.length ? 'وُجد' : 'لم يوجد') + ': «' + String(res.heard || '').slice(0, 60) + '»' + (live && live.__parts && live.__parts[res.part] ? ' · سورة ' + live.__parts[res.part].s : ''); }
+          mqD.textContent = 'تشخيص: الصوت ' + Math.round(mqDl * 100) + '٪ · مقاطع ' + mqDn + (mqD.__last ? ' · ' + mqD.__last : '') + (live && live.__raw != null ? ' · ' + (live.__raw ? 'خام' : 'منقّى') : '');
+          mqD.style.display = live && live.running ? 'block' : 'none';
+        };
         var mqGate = function () {
           if (mq.asked || !window.Fam || !window.Fam.signedIn || !window.Fam.signedIn()) return;
           mq.asked = true;
@@ -4556,7 +4570,9 @@
               show(cur + (visible().length > 1 ? 2 : 1), 1);
               setTimeout(function () { liveTurning = false; if (live) { live.__parts = pagePartsNow(); live.setParts(live.__parts); } }, 700);
             },
-            onLevel: function (x) { mic.style.boxShadow = '0 0 0 ' + Math.round(3 + x * 18) + 'px rgba(200,70,60,' + (0.15 + x * 0.3).toFixed(2) + ')'; },
+            onLevel: function (x) { mic.style.boxShadow = '0 0 0 ' + Math.round(3 + x * 18) + 'px rgba(200,70,60,' + (0.15 + x * 0.3).toFixed(2) + ')'; mqDiag(null, x); },
+            // the admin's trial: what each stretch was heard as, so a session that does not move tells why
+            onResult: function (res) { mqDiag(res); },
             onState: function (st) {
               if (ext && ext.onState) ext.onState(st);
               if (st === 'listening' && !livePaused) { famT0 = Date.now(); famAll = { done: {}, errs: {} }; }
