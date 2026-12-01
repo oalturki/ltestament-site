@@ -310,14 +310,11 @@
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { o.onState('error', 'no microphone'); return; }
       warm(API);
       var AC = window.AudioContext || window.webkitAudioContext;
-      // a fresh audio context for every session, made inside the tap. The iPhone: a context kept from the session before,
-      // joined to a microphone opened anew, can hear nothing at all — the second session ran its clock and marked not a
-      // word, the first had worked (the owner, Dec 1 2026)
-      // and the phone told it will record BEFORE the context is made: when the microphone is let go the page sets
-      // «playback» (so sound plays on silent), and a context made while that holds is an output-only route — the
-      // second session heard nothing even with a fresh context (Dec 1 2026)
+      // each session: the phone told it will record, then its own sound context and microphone, made inside the tap;
+      // the stop closes both (see stop). The iPhone's dead second session (Dec 1 2026) came from the watch below
+      // re-opening the microphone after a stop — not from the context — so nothing else is worked around here
       try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
-      if (actx) { try { actx.close(); } catch (e) {} }
+      if (actx) { try { actx.close(); } catch (e) {} }      // (none left by a stopped session)
       actx = new AC();
       if (actx.state !== 'running') actx.resume();
       // the trial's own report of the microphone, step by step (optional o.onDebug: the page keeps it for the admin) —
@@ -334,39 +331,7 @@
         var src = actx.createMediaStreamSource(stream), node = actx.createScriptProcessor(4096, 1, 1);
         begin(actx.sampleRate, src, node);
         R.dbg = { t0: t0, n: 0, mx: 0, tr: tr, ax: ax, last: 0 };
-        R.ct0 = actx.currentTime; R.ax0 = actx; revive(R, 0);
       }).catch(function (e) { dbg('gumErr', { name: e && e.name, msg: String(e && e.message || e) }); o.onState('denied'); });
-    }
-    // the iPhone, the second session after a long one: context running, microphone live and not muted — and not one
-    // block of sound ever reached the page (the log, Dec 1 2026: blocks 0). If none has come 1.5 s after the
-    // microphone opened, the listening is joined again: first the same microphone to a new node, then a new context
-    // and a new microphone. Each step is written to the log, so what worked is known
-    function revive(r0, k) {
-      setTimeout(function () {
-        if (R !== r0 || r0.input || (r0.dbg && r0.dbg.n > 0) || k > 2) return;
-        if (k === 0) { r0.ax0 = actx; }
-        var dbg = o.onDebug || function () {};
-        try { r0.node.onaudioprocess = null; r0.node.disconnect(); r0.src.disconnect(); } catch (e) {}
-        var join = function (stream) {
-          if (R !== r0) return;
-          var src = actx.createMediaStreamSource(stream), node = actx.createScriptProcessor(4096, 1, 1);
-          node.onaudioprocess = r0.proc; r0.src = src; r0.node = node;
-          src.connect(node); node.connect(actx.destination);
-          if (r0.dbg) { r0.dbg.ax = actx; r0.dbg.tr = stream.getAudioTracks()[0]; }
-          dbg('revive', { k: k, ctx: actx.state, rate: actx.sampleRate, ss: sessInfo(), ct: Math.round(actx.currentTime * 100) / 100, oldCt: r0.ct0 != null ? Math.round((r0.ax0.currentTime - r0.ct0) * 100) / 100 : null });
-          revive(r0, k + 1);
-        };
-        if (k === 0 && MIC) { join(MIC); return; }
-        var AC = window.AudioContext || window.webkitAudioContext, old = actx;
-        // the context's clock stood at 0 though «running» (Dec 1 2026): the phone's sound session itself was stuck. The
-        // second try leaves the session's kind to the phone («auto»), the third asks again for recording
-        try { if (navigator.audioSession) navigator.audioSession.type = k === 1 ? 'auto' : 'play-and-record'; } catch (e) {}
-        try { old.close(); } catch (e) {}
-        actx = new AC(); if (actx.state !== 'running') actx.resume();
-        if (actx.sampleRate !== r0.rate) r0.rate = actx.sampleRate;
-        MIC && MIC.getTracks().forEach(function (t) { t.stop(); }); MIC = null;
-        getMic(o.rawMic && o.rawMic()).then(join).catch(function (e) { dbg('reviveErr', { k: k, msg: String(e && e.message || e) }); });
-      }, 1500);
     }
     function begin(rate, src, node) {
       R = { node: node, src: src, rate: rate, seg: [], pre: [], speaking: false, quiet: 0, segLen: 0, input: !src,
@@ -476,6 +441,9 @@
       if (r0.seg.length && r0.segLen > 0.4) r0.queue.push(r0.seg);
       r0.seg = []; r0.speaking = false;
       try { r0.node.disconnect(); r0.src.disconnect(); } catch (e) {}
+      // the session's sound context ends with it: each session opens its own in the tap and closes it at the stop —
+      // nothing of one is left for the next (what is still to be sent needs no sound)
+      if (actx && !r0.input) { try { actx.close(); } catch (e) {} actx = null; }
       if (release) dropMic(); else releaseMic();
       o.onLevel(0);
       var drain = function () {

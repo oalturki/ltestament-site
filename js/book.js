@@ -3629,15 +3629,6 @@
       var p3 = loc.split(':'), s = +p3[0], a = +p3[1], r = wRec();
       return { s: s, a: a, w: +p3[2], r: r, url: srcOf(r, s, a) };
     };
-    // the listening begins: this page's own sound context is let go (made again when a word is to be heard). On the
-    // iPhone, after a long session, no sound reached the microphone's new context at all — not even a new context with
-    // a new microphone; only a reload helped. A context of the page's own, left over, is the one thing a reload clears
-    // (Dec 1 2026). -> its state before, for the trial's log
-    C.__wFree = function () {
-      var st = wCtx ? wCtx.state : null;
-      if (wCtx) { try { if (wSrc) wSrc.stop(); } catch (e) {} try { wCtx.close(); } catch (e) {} wCtx = null; wSrc = null; wBuf = {}; wOrder = []; }
-      return st;
-    };
     C.__prepWord = function (loc) {                    // the sheet opened: get the ayah ready
       if (!window.fetch || !wCtxGet()) return;
       var P = wParts(loc); wDecode(P.url); wordTimes(P.r, P.s, P.a);
@@ -4589,7 +4580,6 @@
             // the microphone's own report (the admin's trial): kept in «mic_log» so its steps can be read afterwards
             onDebug: (micDbg = function (ev, d) {
               if (!mq.on || !window.Fam) return;
-              if (ev === 'start') { d = d || {}; d.freed = mq.freed; }
               if (ev === 'start') mq.sess = Math.random().toString(36).slice(2, 8);
               d = d || {}; d.ua = navigator.userAgent.slice(0, 160); d.n = (mq.nStart = (mq.nStart || 0) + (ev === 'start' ? 1 : 0));
               window.Fam.ready().then(function (c) { if (c) c.from('mic_log').insert({ sess: mq.sess, ev: ev, data: d }).then(function () {}); }).catch(function () {});
@@ -4616,10 +4606,6 @@
             }
           });
           window.__micLog = function (ev, d) { if (micDbg && window.LiveRecite && LiveRecite.active) micDbg(ev, d); };
-          // the page's other sound contexts are let go before the microphone opens (see C.__wFree) — and noted
-          var aud0 = document.querySelector('audio');
-          mq.freed = { word: C.__wFree ? C.__wFree() : null, tone: toneCtx ? toneCtx.state : null, audio: aud0 ? (aud0.paused ? 'paused' : 'playing') : null };
-          if (toneCtx) { try { toneCtx.close(); } catch (e) {} toneCtx = null; }
           live.__parts = parts; window.__bkLive = live; live.__raw = mq.on && !ext ? (document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0') : null;
           live.start();
         };
@@ -4627,7 +4613,7 @@
           e.stopPropagation();
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=27'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=28'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4635,7 +4621,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=27'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=28'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
