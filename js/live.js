@@ -319,11 +319,21 @@
       if (actx) { try { actx.close(); } catch (e) {} }
       actx = new AC();
       if (actx.state !== 'running') actx.resume();
+      // the trial's own report of the microphone, step by step (optional o.onDebug: the page keeps it for the admin) —
+      // the iPhone's second session heard nothing and the cause could not be seen from here (Dec 1 2026)
+      var dbg = o.onDebug || function () {}, t0 = Date.now(), ax = actx;
+      dbg('start', { ctx: ax.state, rate: ax.sampleRate, session: navigator.audioSession ? navigator.audioSession.type : null, mic: !!MIC, raw: !!(o.rawMic && o.rawMic()) });
+      ax.onstatechange = function () { dbg('ctx', { state: ax.state, ms: Date.now() - t0 }); };
       o.onState('mic');
       getMic(o.rawMic && o.rawMic()).then(function (stream) {
+        var tr = stream.getAudioTracks()[0], st = {};
+        try { st = tr.getSettings ? tr.getSettings() : {}; } catch (e) {}
+        dbg('gum', { ms: Date.now() - t0, ready: tr && tr.readyState, muted: tr && tr.muted, enabled: tr && tr.enabled, settings: st, ctx: ax.state });
+        if (tr) { tr.onmute = function () { dbg('trk', { e: 'mute', ms: Date.now() - t0 }); }; tr.onunmute = function () { dbg('trk', { e: 'unmute', ms: Date.now() - t0 }); }; tr.onended = function () { dbg('trk', { e: 'ended', ms: Date.now() - t0 }); }; }
         var src = actx.createMediaStreamSource(stream), node = actx.createScriptProcessor(4096, 1, 1);
         begin(actx.sampleRate, src, node);
-      }).catch(function () { o.onState('denied'); });
+        R.dbg = { t0: t0, n: 0, mx: 0, tr: tr, ax: ax, last: 0 };
+      }).catch(function (e) { dbg('gumErr', { name: e && e.name, msg: String(e && e.message || e) }); o.onState('denied'); });
     }
     function begin(rate, src, node) {
       R = { node: node, src: src, rate: rate, seg: [], pre: [], speaking: false, quiet: 0, segLen: 0, input: !src,
@@ -339,6 +349,12 @@
         var x = new Float32Array(ev.inputBuffer.getChannelData(0)), blk = x.length / R.rate;
         if (R.mute) x.fill(0);
         else { for (var iz = 0; iz < x.length; iz += 64) if (x[iz] !== 0) { R.lastLive = Date.now(); break; } }
+        if (R.dbg) {
+          var D = R.dbg; D.n++; for (var id = 0; id < x.length; id += 16) { var av = Math.abs(x[id]); if (av > D.mx) D.mx = av; }
+          var el = Date.now() - D.t0;
+          if (D.n === 1) (o.onDebug || function () {})('proc1', { ms: el, ctx: D.ax.state, len: x.length });
+          if (el < 15000 && el - D.last >= 2000) { D.last = el; (o.onDebug || function () {})('tick', { ms: el, blocks: D.n, max: Math.round(D.mx * 1e5) / 1e5, ctx: D.ax.state, muted: D.tr && D.tr.muted, ready: D.tr && D.tr.readyState, gain: Math.round((R.gain || 1) * 10) / 10 }); D.mx = 0; }
+        }
         if (R.auto) {
           var e0 = 0; for (var i0 = 0; i0 < x.length; i0++) e0 += x[i0] * x[i0];
           var r0 = Math.sqrt(e0 / x.length);
@@ -410,7 +426,7 @@
       // (not while the page plays a sound — the alert tone, a word recited: on a phone it may hold the input a moment)
       // the microphone gives blocks, but every one of them silent (not a faint voice: nothing at all) — the page says so,
       // once, rather than run its clock over nothing
-      if (R && !R.input && !R.mute && !document.hidden && !R.toldSilent && Date.now() - (R.lastLive || R.t0) > 5000) { R.toldSilent = true; o.onState('silent'); }
+      if (R && !R.input && !R.mute && !document.hidden && !R.toldSilent && Date.now() - (R.lastLive || R.t0) > 5000) { R.toldSilent = true; o.onState('silent'); if (o.onDebug) o.onDebug('silent', { blocks: R.dbg && R.dbg.n, ctx: actx && actx.state, muted: R.dbg && R.dbg.tr && R.dbg.tr.muted, ready: R.dbg && R.dbg.tr && R.dbg.tr.readyState }); }
       if (R && !R.input && !R.mute && !document.hidden && R.lastT && Date.now() - R.lastT > 3000) { R.lastT = Date.now(); if (actx.state !== 'running') actx.resume(); rehook(true); }
     }, 1500);
     function stop(release, st) {

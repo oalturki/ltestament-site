@@ -4573,6 +4573,13 @@
             onLevel: function (x) { mic.style.boxShadow = '0 0 0 ' + Math.round(3 + x * 18) + 'px rgba(200,70,60,' + (0.15 + x * 0.3).toFixed(2) + ')'; mqDiag(null, x); },
             // the admin's trial: what each stretch was heard as, so a session that does not move tells why
             onResult: function (res) { mqDiag(res); },
+            // the microphone's own report (the admin's trial): kept in «mic_log» so its steps can be read afterwards
+            onDebug: function (ev, d) {
+              if (!mq.on || !window.Fam) return;
+              if (ev === 'start') mq.sess = Math.random().toString(36).slice(2, 8);
+              d = d || {}; d.ua = navigator.userAgent.slice(0, 160); d.n = (mq.nStart = (mq.nStart || 0) + (ev === 'start' ? 1 : 0));
+              window.Fam.ready().then(function (c) { if (c) c.from('mic_log').insert({ sess: mq.sess, ev: ev, data: d }).then(function () {}); }).catch(function () {});
+            },
             onState: function (st) {
               if (ext && ext.onState) ext.onState(st);
               if (st === 'listening' && !livePaused) { famT0 = Date.now(); famAll = { done: {}, errs: {} }; }
@@ -4601,7 +4608,7 @@
           e.stopPropagation();
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=22'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=23'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4609,7 +4616,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=22'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=23'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
