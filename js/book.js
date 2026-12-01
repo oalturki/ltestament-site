@@ -4778,15 +4778,22 @@
               }).join('') +
               (function () {                              // places due that were not heard clearly enough to measure: said, not hidden
                 var ms = mq.missed.filter(function (m) { return MK[m.kind]; }); if (!ms.length) return '';
-                return '<details><summary>مواضع لم تُسمع بوضوح فلم تُقَس (' + N(ms.length) + ')</summary>' + ms.slice(0, 40).map(function (m) {
-                  return '<div><span lang="ar">' + esc(m.text || '') + '</span> <small>' + esc(m.loc || '') + ' · ' + MK[m.kind] + '</small></div>';
-                }).join('') + '</details>';
+                return '<details><summary>مواضع لم تُسمع بوضوح فلم تُقَس (' + N(ms.length) + ')</summary><div class="lv-words">' + ms.slice(0, 40).map(function (m) {
+                  return mqRow(m.loc, m.text, MK[m.kind]);
+                }).join('') + '</div></details>';
               })() +
-              (off.length ? '<details><summary>المواضع الخارجة عن المدى (' + N(off.length) + ')</summary>' + off.slice(0, 40).map(function (p) {
-                return '<div><span lang="ar">' + esc(p.text || '') + '</span> <small>' + esc(p.loc || '') + ' · ' + (MK[p.kind] || p.kind) + ' · ' + (p.gone ? 'لم يُمدّ' : (p.verdict === 'short' ? 'قصير' : 'طويل') + ': ' + N(p.sec.toFixed(2)) + ' ث') + '، والمدى ' + N(p.lo.toFixed(2)) + '–' + N(p.hi.toFixed(2)) + '</small></div>';
-              }).join('') + '</details>' : '') +
+              (off.length ? '<details open><summary>المواضع الخارجة عن المدى (' + N(off.length) + ')</summary><div class="lv-words">' + off.slice(0, 40).map(function (p) {
+                return mqRow(p.loc, p.text, (MK[p.kind] || p.kind) + ': ' + (p.gone ? 'لم يُمدّ' : (p.verdict === 'short' ? 'قصير' : 'طويل') + ' (' + N(p.sec.toFixed(2)) + ' ث)') + '، والمدى ' + N(p.lo.toFixed(2)) + '–' + N(p.hi.toFixed(2)) + ' ث');
+              }).join('') + '</div></details>' : '') +
               '<small style="color:#8a7a50">قيست ' + N(mq.ayahs) + ' آية قُرئت كاملة بلا خطأ' + (mq.sent > mq.ayahs ? '، و' + N(mq.sent - mq.ayahs) + ' لم يتضح صوتها فلم تُقَس' : '') + (e.pace === 'faster' ? ' · سرعتك أعلى من سرعات المشايخ المقيسين، فالمدى موزون بالتقدير' : e.pace === 'slower' ? ' · سرعتك أدنى من سرعات المشايخ المقيسين، فالمدى موزون بالتقدير' : '') + '.</small>';
             body.querySelectorAll('[data-lv]').forEach(function (b) { b.onclick = function () { lv = b.getAttribute('data-lv'); store('lt_mq_level', lv); draw(); }; });
+            body.querySelectorAll('.lv-words button[data-l]').forEach(function (b) { b.onclick = function () { if (C.__playWord) C.__playWord(b.dataset.l, b, null, true); }; });
+          };
+          // one row of the table: the word (tap: hear it in its phrase) and, beside it, what was found
+          var mqRow = function (loc, text, why) {
+            var x = String(loc || '').split(':');
+            return '<button type="button" data-l="' + esc(loc || '') + '"><span class="lv-w"><span lang="ar">' + esc(text || '…') + '</span><small>' + N(x[0] || '') + ':' + N(x[1] || '') + '</small></span>' +
+              '<span class="lv-x"><em class="lv-hd lv-tjm">' + esc(why) + '</em></span></button>';
           };
           var t0 = Date.now(), go = function () {
             if (mq.wait > 0 && Date.now() - t0 < 25000) return setTimeout(go, 400);     // verses still being measured
