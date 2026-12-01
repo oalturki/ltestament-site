@@ -4354,6 +4354,7 @@
         // numbers gathered are evaluated (/evaluate) with the admin's settings and shown in the summary
         var mq = { on: false, over: {}, units: [], iv: [], ayahs: 0, sent: 0, missed: [], wait: 0 }; root.__mq = mq;
         // asked when the page has settled and again as listening starts (the account script may load after this one)
+        var MK = { tabii: 'المد الطبيعي', muttasil: 'المد المتصل', lazim: 'المد اللازم', ghunnah: 'الغنة المشددة', ikhfa: 'الإخفاء' };
         var mqGate = function () {
           if (mq.asked || !window.Fam || !window.Fam.signedIn || !window.Fam.signedIn()) return;
           mq.asked = true;
@@ -4490,6 +4491,26 @@
               if (coming) { mq.wait++; mq.sent += (d.to || d.ayah) - d.ayah + 1; return; }
               mq.wait = Math.max(0, mq.wait - 1);
               if (d && d.as_written && d.units) { mq.units = mq.units.concat(d.units); mq.iv = mq.iv.concat(d.iv || []); mq.missed = mq.missed.concat(d.missed || []); mq.ayahs += (d.to || d.ayah) - d.ayah + 1; }
+              // the alert as he goes (the owner, Dec 1 2026: flagged at the moment, as a slip of memory is): the verse
+              // just measured is weighed at his level with his pace so far, and each place outside the masters' range
+              // is marked on its word, with a short line saying what and by how much. It comes when the verse ends
+              // (the measuring takes a second or two), not in the middle of the word
+              if (d && d.as_written && d.units && d.units.length) {
+                var lv = load('lt_mq_level') || 'middle', N2 = function (v) { return arNum(String(v)); };
+                fetch('https://ltestament-tasmee.hf.space/evaluate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ units: d.units, iv: mq.iv, levels: mq.over || {} }) })
+                  .then(function (x) { return x.ok ? x.json() : null; }).then(function (a) {
+                    var e = a && a.eval && a.eval[lv]; if (!e || !e.places) return;
+                    var said = [];
+                    e.places.forEach(function (pl) {
+                      if (pl.verdict === 'ok' || !pl.loc) return;
+                      var msg = (MK[pl.kind] || pl.kind) + ': ' + (pl.gone ? 'لم يُمدّ' : (pl.verdict === 'short' ? 'قصير' : 'طويل') + ' (' + N2(pl.sec.toFixed(2)) + ' ث)') + '، والمدى ' + N2(pl.lo.toFixed(2)) + '–' + N2(pl.hi.toFixed(2)) + ' ث';
+                      tjNotes[pl.loc] = (tjNotes[pl.loc] || []).concat([msg]);
+                      root.querySelectorAll('.bk-mpage [data-l="' + pl.loc + '"]').forEach(function (el) { el.classList.add('tw-tjn'); });
+                      said.push((pl.text || '') + ' — ' + (MK[pl.kind] || pl.kind) + ' ' + (pl.gone ? 'لم يُمدّ' : pl.verdict === 'short' ? 'قصير' : 'طويل'));
+                    });
+                    if (said.length) toast(said.slice(0, 2).join(' · ') + (said.length > 2 ? ' …' : ''));
+                  }).catch(function () {});
+              }
             },
             onDone: function () {                             // the page is recited: the next one, and go on listening
               famFlush(true);
@@ -4551,12 +4572,12 @@
         // the tajweed Mushaf: applying tajweed has two ways (the owner, Dec 1 2026) — looking at the text and its
         // coloured rules (practice and learning), or from memory with the text hidden. The reader picks as he starts;
         // his last choice comes first
-        var TJH = { ar: ['تطبيق التجويد', 'نظرًا', 'النص وأحكامه أمامك', 'حفظًا', 'النص مخفي'],
-                    ur: ['تجوید کی مشق', 'دیکھ کر', 'متن اور احکام سامنے', 'زبانی', 'متن چھپا ہوا'],
-                    en: ['Tajweed practice', 'Reading', 'The text and its rules in front of you', 'From memory', 'The text hidden'],
-                    fr: ['Pratique du tajwid', 'En lisant', 'Le texte et ses règles sous les yeux', 'De mémoire', 'Le texte masqué'],
-                    es: ['Práctica de tajwid', 'Leyendo', 'El texto y sus reglas a la vista', 'De memoria', 'El texto oculto'],
-                    ru: ['Практика таджвида', 'По тексту', 'Текст и правила перед глазами', 'По памяти', 'Текст скрыт'] };
+        var TJH = { ar: ['مصحف التجويد', 'تطبيق (نظرًا)', 'تقرأ والنص وأحكامه أمامك، ويُنبَّه على الحكم عند الخلل', 'تسميع (حفظًا)', 'النص مخفي'],
+                    ur: ['مصحفِ تجوید', 'مشق (دیکھ کر)', 'متن اور احکام سامنے؛ حکم میں کمی پر نشان دہی', 'تسمیع (زبانی)', 'متن چھپا ہوا'],
+                    en: ['Tajweed Mushaf', 'Practice (reading)', 'The text and its rules in front of you; a fault in a rule is flagged', 'Recite (from memory)', 'The text hidden'],
+                    fr: ['Mushaf du tajwid', 'Pratique (en lisant)', 'Le texte et ses règles sous les yeux ; une faute de règle est signalée', 'Récitation (de mémoire)', 'Le texte masqué'],
+                    es: ['Mushaf de tajwid', 'Práctica (leyendo)', 'El texto y sus reglas a la vista; se señala la falta en una regla', 'Recitación (de memoria)', 'El texto oculto'],
+                    ru: ['Мусхаф таджвида', 'Практика (по тексту)', 'Текст и правила перед глазами; ошибка в правиле отмечается', 'Чтение (по памяти)', 'Текст скрыт'] };
         var tjHow = function () {
           var T = TJH[C.lang] || TJH.en, last = load('lt_tj_how') === 'hifz' ? 'hifz' : 'nazar';
           var ov = document.createElement('div'); ov.className = 'bk-tjkey bk-famsheet';
@@ -4712,7 +4733,6 @@
         // the closing evaluation in the summary (the admin's trial): the share of madds and ghunnas held within the
         // masters' range for this reader's pace, at the level of strictness he picks
         var mqCard = function (bx) {
-          var MK = { tabii: 'المد الطبيعي', muttasil: 'المد المتصل', lazim: 'المد اللازم', ghunnah: 'الغنة المشددة', ikhfa: 'الإخفاء' };
           var ML = [['lenient', 'متساهل'], ['middle', 'متوسط'], ['strict', 'متشدد']], lv = load('lt_mq_level') || 'middle';
           var N = function (v) { return arNum(String(v)); };
           var d = document.createElement('div'); d.className = 'sm-mq'; d.dir = 'rtl';
