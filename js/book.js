@@ -4360,11 +4360,11 @@
         // it again after him (the owner, Dec 1 2026)
         var mqPop = function (said, loc) {
           var old = document.querySelector('.bk-othpop'); if (old) old.remove();
-          var d = document.createElement('div'); d.className = 'bk-othpop'; d.dir = 'rtl';
+          var d = document.createElement('div'); d.className = 'bk-othpop bk-mqpop'; d.dir = 'rtl';
           d.innerHTML = '<b>تنبيه التجويد</b><small>' + said.slice(0, 3).map(function (x) { return '<span lang="ar" style="display:block">' + esc(x) + '</span>'; }).join('') + (said.length > 3 ? '…' : '') + '</small>' +
-            '<div style="display:flex;gap:8px"><button type="button" class="mq-hear" style="flex:1">استمع من القارئ</button><button type="button" class="mq-go" style="flex:1;background:transparent;border:1px solid currentColor">تابع</button></div>';
+            '<div class="mq-bs"><button type="button" class="mq-hear">استمع من القارئ</button><button type="button" class="mq-go">تابع</button></div>';
           document.body.appendChild(d);
-          var t = setTimeout(function () { d.remove(); }, 12000), shut = function () { clearTimeout(t); d.remove(); };
+          var t = setTimeout(function () { d.remove(); }, 20000), shut = function () { clearTimeout(t); d.remove(); };
           d.querySelector('.mq-go').onclick = shut;
           d.querySelector('.mq-hear').onclick = function () {
             clearTimeout(t);
@@ -4375,6 +4375,7 @@
             pr.then(function () { hb.remove(); d.querySelector('small').innerHTML = 'أعد قراءة الآية مقلّدًا القارئ، ثم تابع.'; t = setTimeout(function () { d.remove(); }, 8000); });
           };
         };
+        root.__mqPop = function (a, l) { mqPop(a, l); };
         var mqGate = function () {
           if (mq.asked || !window.Fam || !window.Fam.signedIn || !window.Fam.signedIn()) return;
           mq.asked = true;
