@@ -309,7 +309,11 @@
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { o.onState('error', 'no microphone'); return; }
       warm(API);
       var AC = window.AudioContext || window.webkitAudioContext;
-      actx = actx || new AC();
+      // a fresh audio context for every session, made inside the tap. The iPhone: a context kept from the session before,
+      // joined to a microphone opened anew, can hear nothing at all — the second session ran its clock and marked not a
+      // word, the first had worked (the owner, Dec 1 2026)
+      if (actx) { try { actx.close(); } catch (e) {} }
+      actx = new AC();
       if (actx.state !== 'running') actx.resume();
       try { if (navigator.audioSession) navigator.audioSession.type = 'play-and-record'; } catch (e) {}
       o.onState('mic');
@@ -324,13 +328,14 @@
             // the raw microphone has no automatic level: a voice far or soft comes in faint (5% was seen, Dec 1 2026) and
             // the following lost it. A gain of our own: one number for the whole sound, changed only between stretches
             // (never inside one), so every length and every shape the standard measures stays as it was said
-            gain: 1, auto: !!(o.autoGain && o.autoGain()), pk: 0 };
+            gain: 1, auto: !!(o.autoGain && o.autoGain()), pk: 0, t0: Date.now() };
       LiveRecite.active = true;
       R.proc = function (ev) {
         if (!R) return;
         R.lastT = Date.now();
         var x = new Float32Array(ev.inputBuffer.getChannelData(0)), blk = x.length / R.rate;
         if (R.mute) x.fill(0);
+        else { for (var iz = 0; iz < x.length; iz += 64) if (x[iz] !== 0) { R.lastLive = Date.now(); break; } }
         if (R.auto) {
           var e0 = 0; for (var i0 = 0; i0 < x.length; i0++) e0 += x[i0] * x[i0];
           var r0 = Math.sqrt(e0 / x.length);
@@ -400,6 +405,9 @@
     // and if no sound at all reaches the page for three seconds while it is shown, the same
     setInterval(function () {
       // (not while the page plays a sound — the alert tone, a word recited: on a phone it may hold the input a moment)
+      // the microphone gives blocks, but every one of them silent (not a faint voice: nothing at all) — the page says so,
+      // once, rather than run its clock over nothing
+      if (R && !R.input && !R.mute && !document.hidden && !R.toldSilent && Date.now() - (R.lastLive || R.t0) > 5000) { R.toldSilent = true; o.onState('silent'); }
       if (R && !R.input && !R.mute && !document.hidden && R.lastT && Date.now() - R.lastT > 3000) { R.lastT = Date.now(); if (actx.state !== 'running') actx.resume(); rehook(true); }
     }, 1500);
     function stop(release, st) {
