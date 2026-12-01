@@ -4804,8 +4804,8 @@
           if (!ls.length) return '';
           return '<b class="lv-tjh">' + esc(TJN[0]) + '</b><p class="fs-l small">' + esc(TJN[1]) + '</p><div class="lv-words lv-tjw">' + ls.map(function (l) {
             var x = l.split(':');
-            return '<button type="button" data-l="' + l + '"><span lang="ar">' + esc(WTXT[l] || '…') + '</span><small>' + nmb(x[0]) + ':' + nmb(x[1]) + '</small>' +
-              tjNotes[l].map(function (m) { return '<em class="lv-hd lv-tjm">' + esc(m) + '</em>'; }).join('') + '</button>';
+            return '<button type="button" data-l="' + l + '"><span class="lv-w"><span lang="ar">' + esc(WTXT[l] || '…') + '</span><small>' + nmb(x[0]) + ':' + nmb(x[1]) + '</small></span>' +
+              '<span class="lv-x">' + tjNotes[l].map(function (m) { return '<em class="lv-hd lv-tjm">' + esc(m) + '</em>'; }).join('') + '</span></button>';
           }).join('') + '</div>';
         };
         var errSheet = function (locs) {
@@ -4820,17 +4820,17 @@
             var l = it[0], x = l.split(':');
             if (it.length > 1 || sk.indexOf(l) >= 0) {
               var a1 = +x[1], a2 = +it[it.length - 1].split(':')[1];
-              return '<button type="button" class="lv-skip" data-l="' + l + '" data-a="' + x[0] + ':' + a1 + '"><em class="lv-hd">' + (wholeAyah(it) ? esc(SKL[0]) + ' · ' : esc(SKL[3]) + ' ') +
-                esc(a1 === a2 ? SKL[1] + ' ' + nmb(a1) : SKL[2] + ' ' + nmb(a1) + '–' + nmb(a2)) + '</em><span lang="ar">' +
-                esc(it.map(function (y) { return WTXT[y] || ''; }).join(' ')) + '</span></button>';
+              return '<button type="button" class="lv-skip" data-l="' + l + '" data-a="' + x[0] + ':' + a1 + '"><span class="lv-w"><em class="lv-hd">' + (wholeAyah(it) ? esc(SKL[0]) + ' · ' : esc(SKL[3]) + ' ') +
+                esc(a1 === a2 ? SKL[1] + ' ' + nmb(a1) : SKL[2] + ' ' + nmb(a1) + '–' + nmb(a2)) + '</em></span><span class="lv-x"><span lang="ar">' +
+                esc(it.map(function (y) { return WTXT[y] || ''; }).join(' ')) + '</span></span></button>';
             }
             // what was heard in its place: the reader (or the parent) sees the mistake, or that the model misheard
             // («wrong»: heard as something else; «missing»: not said — or other words said in its place)
             var hd = famHeard[l], HL = C.lang === 'ar' ? ['سُمعت:', 'قُرئ مكانها:', 'لم تُقرأ', 'تجاوزها القارئ'] : ['Heard as:', 'Said instead:', 'Not recited', 'Passed over'];
             var hx = !hd ? '' : hd[2] ? esc(HL[3]) : hd[0] === 'wrong' && hd[1] ? esc(HL[0]) + ' <span lang="ar">' + esc(hd[1]) + '</span>'
                    : hd[1] ? esc(HL[1]) + ' <span lang="ar">' + esc(hd[1]) + '</span>' : esc(HL[2]);
-            return '<button type="button" data-l="' + l + '"><span lang="ar">' + esc(WTXT[l] || '…') + '</span><small>' + nmb(x[0]) + ':' + nmb(x[1]) + '</small>' +
-              (hx ? '<em class="lv-hd">' + hx + '</em>' : '') + '</button>';
+            return '<button type="button" data-l="' + l + '"><span class="lv-w"><span lang="ar">' + esc(WTXT[l] || '…') + '</span><small>' + nmb(x[0]) + ':' + nmb(x[1]) + '</small></span>' +
+              '<span class="lv-x">' + (hx ? '<em class="lv-hd">' + hx + '</em>' : '') + '</span></button>';
           }).join('') + '</div>' : '<p>' + esc(LB[4]) + '</p>') + tjSection() + '<button type="button" class="fs-close">' + esc((MOB[C.lang] || MOB.en).close) + '</button>';
           ov3.appendChild(bx); document.body.appendChild(ov3);
           ov3.onclick = function (e) { if (e.target === ov3) ov3.remove(); };
