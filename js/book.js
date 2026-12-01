@@ -4524,10 +4524,10 @@
                     var said = [], firstLoc = null;
                     e.places.forEach(function (pl) {
                       if (pl.verdict === 'ok' || !pl.loc) return;
-                      var msg = (MK[pl.kind] || pl.kind) + ': ' + (pl.gone ? 'لم يُمدّ' : (pl.verdict === 'short' ? 'أقصر' : 'أطول') + ' من مدى التطبيق (' + N2(pl.sec.toFixed(2)) + ' ث)') + '، ومداه ' + N2(pl.lo.toFixed(2)) + '–' + N2(pl.hi.toFixed(2)) + ' ث';
+                      var msg = (MK[pl.kind] || pl.kind) + ': ' + (pl.gone ? 'لم يُمدّ' : (pl.verdict === 'short' ? 'أقصر' : 'أطول') + ' من المدى الافتراضي (' + N2(pl.sec.toFixed(2)) + ' ث)') + '، ومداه ' + N2(pl.lo.toFixed(2)) + '–' + N2(pl.hi.toFixed(2)) + ' ث';
                       tjNotes[pl.loc] = (tjNotes[pl.loc] || []).concat([msg]);
                       root.querySelectorAll('.bk-mpage [data-l="' + pl.loc + '"]').forEach(function (el) { el.classList.add('tw-tjn'); });
-                      said.push((pl.text || '') + ' — ' + (MK[pl.kind] || pl.kind) + ' ' + (pl.gone ? 'لم يُمدّ' : pl.verdict === 'short' ? 'أقصر من مدى التطبيق' : 'أطول من مدى التطبيق'));
+                      said.push((pl.text || '') + ' — ' + (MK[pl.kind] || pl.kind) + ' ' + (pl.gone ? 'لم يُمدّ' : pl.verdict === 'short' ? 'أقصر من المدى الافتراضي' : 'أطول من المدى الافتراضي'));
                       firstLoc = firstLoc || pl.loc;
                     });
                     if (said.length) mqPop(said, firstLoc);
@@ -4683,7 +4683,7 @@
                   .map(function (n) { var m = n.msg || {}; return m[C.lang] || m.ar || m.en || ''; }).filter(Boolean);
                 if (!ns.length) return;
                 var loc = sN + ':' + a + ':' + (j + 1);
-                tjNotes[loc] = ns.concat((tjNotes[loc] || []).filter(function (m) { return ns.indexOf(m) < 0 && /مدى التطبيق|ومداه/.test(m); }));   // the masters' standard may have written its line first
+                tjNotes[loc] = ns.concat((tjNotes[loc] || []).filter(function (m) { return ns.indexOf(m) < 0 && /المدى الافتراضي|ومداه/.test(m); }));   // the masters' standard may have written its line first
                 root.querySelectorAll('.bk-mpage [data-l="' + loc + '"]').forEach(function (e) { e.classList.add('tw-tjn'); });
               });
             }));
@@ -4775,7 +4775,7 @@
               (e.judged < 20 ? '<div><small style="color:#b3472f">المواضع المحكوم فيها قليلة (' + N(e.judged) + ')، فالنسبة تقريبية.</small></div>' : '') +
               Object.keys(e.kinds).map(function (k) {
                 var v = e.kinds[k];
-                return '<div>' + (MK[k] || k) + ': ' + N(v.n) + ' موضعاً' + (v.short ? '، ' + N(v.short) + ' أقصر' : '') + (v.long ? '، ' + N(v.long) + ' أطول' : '') + (!v.short && !v.long ? '، كلها في مدى التطبيق' : '') + (v.even === false ? '، متفاوتة' : '') + '</div>';
+                return '<div>' + (MK[k] || k) + ': ' + N(v.n) + ' موضعاً' + (v.short ? '، ' + N(v.short) + ' أقصر' : '') + (v.long ? '، ' + N(v.long) + ' أطول' : '') + (!v.short && !v.long ? '، كلها في المدى الافتراضي' : '') + (v.even === false ? '، متفاوتة' : '') + '</div>';
               }).join('') +
               (function () {                              // places due that were not heard clearly enough to measure: said, not hidden
                 var ms = mq.missed.filter(function (m) { return MK[m.kind]; }); if (!ms.length) return '';
@@ -4783,10 +4783,10 @@
                   return mqRow(m.loc, m.text, MK[m.kind]);
                 }).join('') + '</div></details>';
               })() +
-              (off.length ? '<details open><summary>مواضع خارج مدى التطبيق (' + N(off.length) + ')</summary><div class="lv-words">' + off.slice(0, 40).map(function (p) {
-                return mqRow(p.loc, p.text, (MK[p.kind] || p.kind) + ': ' + (p.gone ? 'لم يُمدّ' : (p.verdict === 'short' ? 'أقصر' : 'أطول') + ' من مدى التطبيق (' + N(p.sec.toFixed(2)) + ' ث)') + '، ومداه ' + N(p.lo.toFixed(2)) + '–' + N(p.hi.toFixed(2)) + ' ث');
+              (off.length ? '<details open><summary>مواضع خارج المدى الافتراضي (' + N(off.length) + ')</summary><div class="lv-words">' + off.slice(0, 40).map(function (p) {
+                return mqRow(p.loc, p.text, (MK[p.kind] || p.kind) + ': ' + (p.gone ? 'لم يُمدّ' : (p.verdict === 'short' ? 'أقصر' : 'أطول') + ' من المدى الافتراضي (' + N(p.sec.toFixed(2)) + ' ث)') + '، ومداه ' + N(p.lo.toFixed(2)) + '–' + N(p.hi.toFixed(2)) + ' ث');
               }).join('') + '</div></details>' : '') +
-              '<small style="color:#8a7a50">قيست ' + N(mq.ayahs) + ' آية قُرئت كاملة بلا خطأ' + (mq.sent > mq.ayahs ? '، و' + N(mq.sent - mq.ayahs) + ' لم يتضح صوتها فلم تُقَس' : '') + (e.pace === 'faster' ? ' · سرعتك أعلى من السرعة المعتادة في التطبيق، فوُزن المدى بسرعتك' : e.pace === 'slower' ? ' · سرعتك أدنى من السرعة المعتادة في التطبيق، فوُزن المدى بسرعتك' : '') + '.</small>';
+              '<small style="color:#8a7a50">قيست ' + N(mq.ayahs) + ' آية قُرئت كاملة بلا خطأ' + (mq.sent > mq.ayahs ? '، و' + N(mq.sent - mq.ayahs) + ' لم يتضح صوتها فلم تُقَس' : '') + (e.pace === 'faster' ? ' · سرعتك أعلى من السرعة الافتراضية، فوُزن المدى بسرعتك' : e.pace === 'slower' ? ' · سرعتك أدنى من السرعة الافتراضية، فوُزن المدى بسرعتك' : '') + '.</small>';
             body.querySelectorAll('[data-lv]').forEach(function (b) { b.onclick = function () { lv = b.getAttribute('data-lv'); store('lt_mq_level', lv); draw(); }; });
             body.querySelectorAll('.lv-words button[data-l]').forEach(function (b) { b.onclick = function () { if (C.__playWord) C.__playWord(b.dataset.l, b, null, true); }; });
           };
