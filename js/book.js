@@ -4770,7 +4770,7 @@
             body.innerHTML = '<div style="display:flex;gap:6px;margin:6px 0">' + ML.map(function (m) {
                 return '<button type="button" data-lv="' + m[0] + '" style="flex:1;padding:5px 4px;border-radius:999px;border:1px solid #c9b676;background:' + (m[0] === lv ? '#c9a544;color:#fff' : 'transparent;color:inherit') + ';font:inherit">' + m[1] + '</button>';
               }).join('') + '</div>' +
-              '<div style="font-size:1.15rem"><b style="' + IN + '">' + N(e.score) + '</b> من ١٠٠ — <b style="' + IN + ';color:' + (e.pass ? '#2e7d4f' : '#b3472f') + '">' + (e.pass ? 'ملتزم' : 'غير ملتزم') + '</b></div>' +
+              '<div style="font-size:1.15rem"><b style="' + IN + '">' + N(e.score) + '</b> من ١٠٠ — <b style="' + IN + ';color:' + (e.pass ? '#2e7d4f' : '#b3472f') + '">' + (e.pass ? 'موافق للمدى الافتراضي' : 'غير موافق للمدى الافتراضي') + '</b></div>' +
               '<div><small>حد النجاح ' + N(e.need) + '، الهامش ' + N(Math.round(e.margin * 100)) + '٪</small></div>' +
               (e.judged < 20 ? '<div><small style="color:#b3472f">المواضع المحكوم فيها قليلة (' + N(e.judged) + ')، فالنسبة تقريبية.</small></div>' : '') +
               Object.keys(e.kinds).map(function (k) {
