@@ -849,7 +849,7 @@
     function blankLike(el) { var c = document.createElement('section'); c.className = el.className.replace(/bk-(ar|tr)page|bk-mpage/g, ''); return c; }
     function place(n, b) { n.style.left = b.left + 'px'; n.style.top = b.top + 'px'; n.style.width = b.width + 'px'; n.style.height = b.height + 'px'; }
     // a surah chosen from the index: recitation starts at its first ayah, even mid-page
-    var goSurah = 0, goNext = 0;
+    var goSurah = 0, goNext = 0, startAt = null;   // startAt: the ayah the reader chose to begin reciting from (tasmee: a tap on its number)
     // «back to where I was»: a jump (index, search, juz, page number, a link) — not a page turn — remembers the page
     // left; a small button brings the reader back to it (several jumps: back one at a time)
     var backStack = [], shownOnce = false, backEl = null;
@@ -888,7 +888,7 @@
       if (window.__ltZoomReset) window.__ltZoomReset();
       p = norm(p);
       if (shownOnce && !auto && !back && Math.abs(p - cur) > step()) { backStack.push(cur); if (backStack.length > 10) backStack.shift(); }
-      if (!auto) { goSurah = goNext; goNext = 0; }
+      if (!auto) { goSurah = goNext; goNext = 0; startAt = null; }
       if (!auto) stopAudio();          // the reader turned the page: stop the recitation
       if (busy) return Promise.resolve(false);
       busy = true;
@@ -1714,7 +1714,7 @@
           }
           // the surah the reader chose (from the index or the surah list), not the page's first one: the page may open
           // on the end of the surah before, and the head would tell him he is there (the owner, Dec 1 2026)
-          var first = goSurah && visible().indexOf(surahStart[goSurah - 1]) >= 0 ? goSurah : MAP.pages[cur - 1][0], jz0 = MAP.juz[cur - 1];
+          var first = startAt && visible().indexOf(pageOf(startAt.s, startAt.a)) >= 0 ? startAt.s : goSurah && visible().indexOf(surahStart[goSurah - 1]) >= 0 ? goSurah : MAP.pages[cur - 1][0], jz0 = MAP.juz[cur - 1];
           cPg.firstChild.textContent = uiNum(cur);
           // the page number in a plain gold oval of two lines (not the ayah-end medallion: it must not read as an ayah's number)
           if (C.lang === 'ar' || C.lang === 'ur') { cPg.firstChild.className = 'bk-h2pm bk-h2stk'; cPg.firstChild.innerHTML = '<span>' + arNum(cur) + '</span><em aria-hidden="true">ص</em>'; }   // the page's number over a drawn-out «ص» (as in books)
@@ -4322,8 +4322,10 @@
           var vp = visible(), f = MAP.pages[vp[0] - 1], l = MAP.pages[vp[vp.length - 1] - 1], out = [];
           // the surah the reader chose begins on this page: the following begins there (the surah before it, whose end
           // opens the page, is left out), as the head shows it
-          var s0 = goSurah && vp.indexOf(surahStart[goSurah - 1]) >= 0 ? goSurah : f[0];
-          for (var sN = s0; sN <= l[2]; sN++) out.push({ s: sN, a: sN === f[0] ? f[1] : 1, b: sN === l[2] ? l[3] : MAP.verses[sN - 1] });
+          // or the ayah he chose by tapping its number: from it
+          var at = startAt && vp.indexOf(pageOf(startAt.s, startAt.a)) >= 0 ? startAt : null;
+          var s0 = at ? at.s : goSurah && vp.indexOf(surahStart[goSurah - 1]) >= 0 ? goSurah : f[0];
+          for (var sN = s0; sN <= l[2]; sN++) out.push({ s: sN, a: at && sN === at.s ? at.a : sN === f[0] ? f[1] : 1, b: sN === l[2] ? l[3] : MAP.verses[sN - 1] });
           return out;
         };
         var wordEls = function (w, p) { var pt = live && live.__parts ? live.__parts[p] : null; return pt ? root.querySelectorAll('.bk-mpage [data-l="' + pt.s + ':' + w.ayah + ':' + w.n + '"]') : []; };
@@ -4590,6 +4592,23 @@
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
+        // reciting (tasmee): a tap on an ayah's number chooses where to begin — the head shows its surah, the number is
+        // marked, and the following begins there (at once, if already listening). The owner, Dec 1 2026: a page may hold
+        // two surahs, and he may want to test himself on one passage
+        root.addEventListener('click', function (e) {
+          if (!root.classList.contains('bk-mt')) return;
+          var ae = e.target.closest && e.target.closest('.bk-mpage .ae[data-l]');
+          if (!ae) return;
+          e.stopPropagation(); e.preventDefault();
+          var y = ae.getAttribute('data-l').split(':').map(Number);
+          startAt = { s: y[0], a: y[1] };
+          root.querySelectorAll('.bk-mpage .ae.bk-start').forEach(function (x) { x.classList.remove('bk-start'); });
+          root.querySelectorAll('.bk-mpage .ae[data-l="' + y[0] + ':' + y[1] + '"]').forEach(function (x) { x.classList.add('bk-start'); });
+          if (root.__placeHdr) root.__placeHdr();
+          var nm = C.lang === 'ar' || C.lang === 'ur' ? 'سورة ' + C.arabicNames[y[0] - 1] + '، الآية ' + arNum(String(y[1])) : (C.uiNames || C.arabicNames)[y[0] - 1] + ' ' + y[1];
+          toast((C.lang === 'ar' ? 'البداية من ' : C.lang === 'ur' ? 'آغاز: ' : 'Starting at ') + nm);
+          if (live && live.running) { live.__parts = pagePartsNow(); live.setParts(live.__parts); }
+        }, true);
         // the recite button in the phone bar: hides the verses and starts listening in one tap (a second tap stops)
         root.__liveToggle = function () {
           if (live && live.running) { live.stop(); return; }

@@ -2579,3 +2579,6 @@ body.bk-pairsc .bk-trpage .bk-head{ padding-inline:16px; }
 .bk-mqpop .mq-bs{ display:flex; gap:8px; margin-top:8px; }
 .bk-mqpop .mq-bs button{ flex:1; grid-column:auto; grid-row:auto; }
 .bk-mqpop .mq-bs .mq-go{ background:transparent; color:#8a5a14; border:1px solid #8a5a14; }
+
+/* reciting: the ayah chosen to begin from (a tap on its number) */
+.bk-mpage .ae.bk-start{ border-radius:50%; box-shadow:0 0 0 3px rgba(201,162,39,.85); background:rgba(201,162,39,.22); }
