@@ -4472,8 +4472,10 @@
             onClear: function () {
               root.querySelectorAll('.bk-mpage .tw-ti').forEach(function (e) { e.classList.remove('tw-ti'); if (!e.classList.contains('tw-done')) e.classList.remove('rv'); });
             },
-            onCursor: function (p, w) {
-              placeCur(w ? wordEls(w, p) : null);
+            onCursor: function (p, w, begun) {
+              // before he begins, no mark: he may begin anywhere on the page, and a mark on its first line (the end of
+              // the surah before) told him the following was there (the owner, Dec 1 2026)
+              placeCur(w && begun !== false ? wordEls(w, p) : null);
               var pt = live && live.__parts ? live.__parts[p] : null;
               if (pt && w) { warmStops(pt.s, w.ayah); warmStops(pt.s, w.ayah + 1); }
             },
@@ -4547,7 +4549,7 @@
               if (ext && ext.onState) ext.onState(st);
               if (st === 'listening' && !livePaused) { famT0 = Date.now(); famAll = { done: {}, errs: {} }; }
               if (st === 'stopped') famFlush(false);
-              if (st === 'listening') { liveSet(true); toast(LV[5]); }
+              if (st === 'listening') { liveSet(true); toast(tjHowNow === 'nazar' && document.body.classList.contains('bk-tajweed') ? 'اقرأ ناظرًا من أي آية في الصفحة… تتبعك المتابعة من حيث تبدأ' + (mq.on ? '، ويُنبَّه على الحكم عند الخلل.' : '.') : LV[5]); }
               else if (st === 'stopped') liveSet(false);
               else if (st === 'paused') { famFlush(false); liveSet(false, true); }
               else if (st === 'denied') { liveSet(false); micHelp(); }
@@ -4570,7 +4572,7 @@
           e.stopPropagation();
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=16'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=17'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4578,7 +4580,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=16'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=17'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
@@ -4600,6 +4602,7 @@
                     fr: ['Mushaf du tajwid', 'Pratique (en lisant)', 'Le texte et ses règles sous les yeux ; une faute de règle est signalée', 'Récitation (de mémoire)', 'Le texte masqué'],
                     es: ['Mushaf de tajwid', 'Práctica (leyendo)', 'El texto y sus reglas a la vista; se señala la falta en una regla', 'Recitación (de memoria)', 'El texto oculto'],
                     ru: ['Мусхаф таджвида', 'Практика (по тексту)', 'Текст и правила перед глазами; ошибка в правиле отмечается', 'Чтение (по памяти)', 'Текст скрыт'] };
+        var tjHowNow = null;
         var tjHow = function () {
           var T = TJH[C.lang] || TJH.en, last = load('lt_tj_how') === 'hifz' ? 'hifz' : 'nazar';
           var ov = document.createElement('div'); ov.className = 'bk-tjkey bk-famsheet';
@@ -4610,7 +4613,7 @@
           ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
           bx.querySelectorAll('[data-k]').forEach(function (b) {
             b.onclick = function () {
-              var k = b.getAttribute('data-k'); store('lt_tj_how', k); ov.remove();
+              var k = b.getAttribute('data-k'); store('lt_tj_how', k); tjHowNow = k; ov.remove();
               if (root.classList.contains('bk-hide') !== (k === 'hifz')) hset(k === 'hifz');
               mic.onclick({ stopPropagation: function () {} });
             };

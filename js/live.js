@@ -8,7 +8,7 @@
      api, parts: [{s, a, b}],                     // surah, first and last ayah of each part, in order
      onWord(p, w, cls)                            // w = {k, ayah, i, text, skip}; cls: 'ti' (heard, not final) | 'ok' | 'fixed' | 'wrong' | 'missing' (skip: passed over)
      onClear(p)                                   // drop the tentative marks of part p
-     onCursor(p, k)                               // the next word expected
+     onCursor(p, k, begun)                        // the next word expected; begun: false until the reader's place on the page is known
      onPartDone(p), onDone()                      // a part / the whole passage recited
      onLevel(x)                                   // 0..1, the voice level (to show that it hears)
      onOther(p, w, text)                          // optional: words not from the Quran were heard; say it again from w
@@ -102,7 +102,7 @@
     function cursor() {
       var pt = parts[P]; if (!pt || !R) return;
       var k = pt.pos; while (k < pt.words.length && pt.words[k].ti) k++;
-      o.onCursor(P, k < pt.words.length ? pt.words[k] : null);
+      o.onCursor(P, k < pt.words.length ? pt.words[k] : null, parts.some(function (x) { return x.started || x.pos > 0; }));
     }
     function send(seg, final, again) {
       var pt = parts[P], fd = new FormData(), from = seg.sent || 0;
