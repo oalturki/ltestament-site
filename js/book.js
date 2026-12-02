@@ -4649,6 +4649,7 @@
         }, true);
         // the recite button in the phone bar: hides the verses and starts listening in one tap (a second tap stops)
         root.__liveToggle = function () {
+          if (live && live.finishing) return mic.onclick({ stopPropagation: function () {} });   // says «لحظة…»
           if (live && live.running) { live.stop(); return; }
           // the tajweed Mushaf is for practice and learning (the owner, Dec 1 2026): the reader recites looking at the
           // text and its coloured rules, so it stays shown; he can still hide it from the bar. Elsewhere: from memory
