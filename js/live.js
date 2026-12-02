@@ -187,6 +187,38 @@
       cursor();
       return true;
     }
+    // the reader went on past what was heard (a word missed while the page sounded a tone, or a stretch not caught):
+    // what he says now is clearly further on — later in this surah, or in a surah after it. The following goes there;
+    // the words between are «not heard» — neither right nor wrong, we know nothing of them — shown so and in the
+    // summary (the owner, Dec 2 2026). The stretch is heard again from there
+    function ahead(res) {
+      if (!R || R.rehomed === res.chunks || !res.chunks || !res.heard) return false;
+      var hs = res.heard.split(/\s+/).filter(Boolean).map(sk).filter(function (w) { return w; });
+      var bas = ['بسم', 'الله', 'الرحمن', 'الرحيم'].map(sk);
+      while (hs.length && bas.indexOf(hs[0]) >= 0) hs.shift();
+      if (hs.length < 3) return false;
+      var hits = [];
+      for (var q = P; q < parts.length; q++) {
+        var x = parts[q], ws = x.words.map(function (w) { return sk(w.text); });
+        for (var k = q === P ? x.pos + 1 : 0; k + 3 <= ws.length; k++) {
+          if (ws[k] === hs[0] && ws[k + 1] === hs[1] && ws[k + 2] === hs[2]) hits.push({ q: q, k: k });
+        }
+      }
+      if (hits.length !== 1) return false;
+      var h = hits[0];
+      for (var q2 = P; q2 <= h.q; q2++) {
+        var pt = parts[q2], to = q2 === h.q ? h.k : pt.words.length;
+        for (var j = pt.pos; j < to; j++) { var w = pt.words[j]; if (!w.done) { w.done = 'unclear'; o.onWord(q2, w, 'unclear'); } }
+        pt.pos = to; pt.started = true; pt.pend = null;
+        if (q2 < h.q) o.onPartDone(q2);
+      }
+      P = h.q;
+      R.rehomed = res.chunks;
+      var c = res.chunks; c.sent = 0; c.sid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      R.queue.unshift(c);
+      cursor();
+      return true;
+    }
     function commit(res) {
       var pt = parts[res.part]; if (!pt || res.part !== P) return;
       if ((res.epoch || 0) !== (pt.epoch || 0)) return;   // sent before the reader chose to say a verse again (restartAt)
@@ -209,6 +241,7 @@
         }
       }
       if ((res.unclear || !res.words.length) && rehome(res)) return;
+      if (!res.words.some(function (x) { return x.k >= pt.pos && (x.status === 'ok' || x.status === 'unclear'); }) && ahead(res)) return;
       if (o.onResult) o.onResult(res);                    // optional: each stretch as the service judged it (the measure keeps it)
       if (res.unclear && o.onUnclear) o.onUnclear(res.part);  // a whole stretch said, nothing of the passage made out: «say it again, clearer»
       sought(pt, res);
