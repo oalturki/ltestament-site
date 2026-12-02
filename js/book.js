@@ -4407,6 +4407,18 @@
             return c.rpc('is_admin').then(function (a) {
               if (!a.data) return;
               mq.on = true;
+              // the capture, chosen where he recites (the owner, Dec 2 2026): it was only on /record/eval/, kept per browser —
+              // the installed app never saw it. In the recitation settings, for the admin alone
+              var rs = root.__sheetBody;
+              if (rs && !rs.querySelector('.bk-mqraw')) {
+                var rr = document.createElement('div'); rr.className = 'bk-msrow bk-mqraw';
+                var rl = document.createElement('span'); rl.textContent = 'التقاط الميكروفون (للمشرف):';
+                var rsel = document.createElement('select'); rsel.className = 'bk-ctl';
+                rsel.innerHTML = '<option value="1">خام، بلا تنقية</option><option value="0">عادي، منقّى</option>';
+                rsel.value = load('lt_mq_raw') === '0' ? '0' : '1';
+                rsel.onchange = function () { try { localStorage.setItem('lt_mq_raw', rsel.value); } catch (e) {} toast(rsel.value === '0' ? 'الالتقاط العادي المنقّى، من الجلسة القادمة.' : 'الالتقاط الخام، من الجلسة القادمة.'); };
+                rr.appendChild(rl); rr.appendChild(rsel); rs.appendChild(rr);
+              }
               return c.from('mq_settings').select('levels').eq('id', 1).maybeSingle().then(function (r) { mq.over = (r.data && r.data.levels) || {}; });
             });
           }).catch(function () { mq.asked = false; });
