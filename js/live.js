@@ -193,19 +193,29 @@
     // summary (the owner, Dec 2 2026). The stretch is heard again from there
     function ahead(res) {
       if (!R || R.rehomed === res.chunks || !res.chunks || !res.heard) return false;
-      var hs = res.heard.split(/\s+/).filter(Boolean).map(sk).filter(function (w) { return w; });
+      // the first hearing only (after «‖» comes a second one, prompted with the words expected here — it leans to them)
+      var hs = res.heard.split('‖')[0].split(/\s+/).filter(Boolean).map(sk).filter(function (w) { return w; });
       var bas = ['بسم', 'الله', 'الرحمن', 'الرحيم'].map(sk);
       while (hs.length && bas.indexOf(hs[0]) >= 0) hs.shift();
       if (hs.length < 3) return false;
-      var hits = [];
-      for (var q = P; q < parts.length; q++) {
-        var x = parts[q], ws = x.words.map(function (w) { return sk(w.text); });
-        for (var k = q === P ? x.pos + 1 : 0; k + 3 <= ws.length; k++) {
-          if (ws[k] === hs[0] && ws[k + 1] === hs[1] && ws[k + 2] === hs[2]) hits.push({ q: q, k: k });
+      // any three words in a row heard rightly, found at one place only further on; the stretch began that many words
+      // before them (a word or two at its start may have been misheard)
+      var h = null;
+      for (var i = 0; i + 3 <= hs.length && !h; i++) {
+        var hits = [];
+        for (var q = P; q < parts.length; q++) {
+          var x = parts[q], ws = x.words.map(function (w) { return sk(w.text); });
+          for (var k = q === P ? x.pos + 1 : 0; k + 3 <= ws.length; k++) {
+            if (ws[k] === hs[i] && ws[k + 1] === hs[i + 1] && ws[k + 2] === hs[i + 2]) hits.push({ q: q, k: k });
+          }
+        }
+        if (hits.length === 1) {
+          h = hits[0];
+          var lo = h.q === P ? parts[P].pos : 0;
+          h.k = Math.max(lo, h.k - i);
         }
       }
-      if (hits.length !== 1) return false;
-      var h = hits[0];
+      if (!h || (h.q === P && h.k <= parts[P].pos)) return false;
       for (var q2 = P; q2 <= h.q; q2++) {
         var pt = parts[q2], to = q2 === h.q ? h.k : pt.words.length;
         for (var j = pt.pos; j < to; j++) { var w = pt.words[j]; if (!w.done) { w.done = 'unclear'; o.onWord(q2, w, 'unclear'); } }
@@ -228,7 +238,10 @@
       // stretch is heard again from where that leaves him
       if (pt.pend) {
         var pd = pt.pend; pt.pend = null;
-        var first = res.words.filter(function (x) { return x.k >= pd.from && x.status !== 'missing'; })[0];
+        // said again = a word from there on clearly said (right or wrong). «Not made out» there proves nothing: the
+        // service, told to listen from that word, calls what it cannot match «unclear» — taken for a repeat, it asked
+        // again and again while he went on (Dec 2 2026, five times in one passage)
+        var first = res.words.filter(function (x) { return x.k >= pd.from && (x.status === 'ok' || x.status === 'wrong'); })[0];
         if (!first || first.k > pd.k) {
           o.onClear(P);
           var errs0 = mark(pt, pd.words, pd.from);
@@ -241,7 +254,8 @@
         }
       }
       if ((res.unclear || !res.words.length) && rehome(res)) return;
-      if (!res.words.some(function (x) { return x.k >= pt.pos && (x.status === 'ok' || x.status === 'unclear'); }) && ahead(res)) return;
+      // nothing here heard rightly (only «not made out», wrong or missing) while the words heard stand further on
+      if (!res.words.some(function (x) { return x.k >= pt.pos && x.status === 'ok'; }) && ahead(res)) return;
       if (o.onResult) o.onResult(res);                    // optional: each stretch as the service judged it (the measure keeps it)
       if (res.unclear && o.onUnclear) o.onUnclear(res.part);  // a whole stretch said, nothing of the passage made out: «say it again, clearer»
       sought(pt, res);
