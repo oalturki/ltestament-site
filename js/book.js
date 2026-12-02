@@ -3704,7 +3704,6 @@
     };
     C.__playWord = RECS.some(function (r) { return r.timed && r.kind === 'ayah' && !r.meaningOnly; }) ? function (loc, btn, done, seg) {
       var P = wParts(loc), ctx = wCtxGet();
-      if (window.__micLog) window.__micLog('word', { ctx: ctx && ctx.state });
       if (playing) stopAudio();
       soundOn('word', function () { if (wSrc) { var x = wSrc; wSrc = null; try { if (x.onended) x.onended(); x.onended = null; x.stop(); } catch (e) {} } });
       if (!ctx || !window.fetch) return;
@@ -4302,11 +4301,10 @@
         lwrap.appendChild(mic); lwrap.appendChild(eo);
         document.body.appendChild(lwrap);
         // a short soft tone (two notes), made here: no file to load
-        var toneCtx = null, micDbg = null;
+        var toneCtx = null;
         var tone = function () {
           var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return Promise.resolve();
           toneCtx = toneCtx || new AC(); if (toneCtx.state !== 'running') toneCtx.resume();
-          if (window.__micLog) window.__micLog('tone', { ctx: toneCtx.state });
           var t = toneCtx.currentTime + 0.02;
           [[660, 0], [520, 0.13]].forEach(function (n) {
             var o2 = toneCtx.createOscillator(), g = toneCtx.createGain();
@@ -4577,13 +4575,6 @@
             onLevel: function (x) { mic.style.boxShadow = '0 0 0 ' + Math.round(3 + x * 18) + 'px rgba(200,70,60,' + (0.15 + x * 0.3).toFixed(2) + ')'; mqDiag(null, x); },
             // the admin's trial: what each stretch was heard as, so a session that does not move tells why
             onResult: function (res) { mqDiag(res); },
-            // the microphone's own report (the admin's trial): kept in «mic_log» so its steps can be read afterwards
-            onDebug: (micDbg = function (ev, d) {
-              if (!mq.on || !window.Fam) return;
-              if (ev === 'start') mq.sess = Math.random().toString(36).slice(2, 8);
-              d = d || {}; d.ua = navigator.userAgent.slice(0, 160); d.n = (mq.nStart = (mq.nStart || 0) + (ev === 'start' ? 1 : 0));
-              window.Fam.ready().then(function (c) { if (c) c.from('mic_log').insert({ sess: mq.sess, ev: ev, data: d }).then(function () {}); }).catch(function () {});
-            }),
             onState: function (st) {
               if (ext && ext.onState) ext.onState(st);
               if (st === 'listening' && !livePaused) { famT0 = Date.now(); famAll = { done: {}, errs: {} }; }
@@ -4605,15 +4596,17 @@
               return tone();
             }
           });
-          window.__micLog = function (ev, d) { if (micDbg && window.LiveRecite && LiveRecite.active) micDbg(ev, d); };
           live.__parts = parts; window.__bkLive = live; live.__raw = mq.on && !ext ? (document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0') : null;
           live.start();
         };
         mic.onclick = function (e) {
           e.stopPropagation();
+          // the last session still sends its last stretches: say so — the tap was taken for a stop before, and nothing
+          // showed (Dec 2 2026)
+          if (live && live.finishing) { toast(({ ar: 'لحظة، تُختم الجلسة السابقة. ابدأ بعد ظهور ملخصها.', en: 'One moment: the last session is being finished. Start again once its summary shows.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']); return; }
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=28'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=29'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4621,7 +4614,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=28'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=29'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
