@@ -381,7 +381,7 @@
   var LIVE = null;
   function liveLib() {
     if (window.LiveRecite) return Promise.resolve();
-    return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = '/js/live.js?v=29'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+    return new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = '/js/live.js?v=30'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
   }
   function liveStop() { if (LIVE) { try { LIVE.stop(); } catch (e) {} LIVE = null; } }
   // a short tone at a mistake (as in the Mushaf's recitation check)

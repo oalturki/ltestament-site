@@ -190,6 +190,24 @@
     function commit(res) {
       var pt = parts[res.part]; if (!pt || res.part !== P) return;
       if ((res.epoch || 0) !== (pt.epoch || 0)) return;   // sent before the reader chose to say a verse again (restartAt)
+      // asked to say a word again, what he said was kept aside (the owner, Dec 2 2026: «يسجل في الخلفية؛ فإن أعاد ولو
+      // بعد ثوانٍ يمسح ويعتمد الجديد، وإن استمر اعتمد ما سجل»). The next stretch tells which: said again from the
+      // word (or before it) -> the new one counts, as usual; carried on past it -> what was kept counts, and this
+      // stretch is heard again from where that leaves him
+      if (pt.pend) {
+        var pd = pt.pend; pt.pend = null;
+        var first = res.words.filter(function (x) { return x.k >= pd.from && x.status !== 'missing'; })[0];
+        if (!first || first.k > pd.k) {
+          o.onClear(P);
+          var errs0 = mark(pt, pd.words, pd.from);
+          pt.pos = Math.max(pt.pos, pd.next);
+          cursor();
+          if (errs0.length && o.say && R) { R.mute = true; Promise.resolve(o.say(P, errs0[0])).catch(noop).then(function () { setTimeout(function () { if (R) R.mute = false; }, 250); }); }
+          partDone(pt);
+          if (res.chunks && R) { res.chunks.sent = 0; R.queue.unshift(res.chunks); }
+          return;
+        }
+      }
       if ((res.unclear || !res.words.length) && rehome(res)) return;
       if (o.onResult) o.onResult(res);                    // optional: each stretch as the service judged it (the measure keeps it)
       if (res.unclear && o.onUnclear) o.onUnclear(res.part);  // a whole stretch said, nothing of the passage made out: «say it again, clearer»
@@ -220,21 +238,13 @@
           // else from the reader's own pause (the stretch's first word)
           var fk = o.againFrom ? o.againFrom(P, pt.words[unc.k], { s: pt.s, words: pt.words }) : null;
           askAt = { from: fk != null && fk <= unc.k ? fk : Math.min.apply(null, ks), k: unc.k };
+          pt.pend = { from: askAt.from, k: unc.k, next: res.next, words: res.words.filter(function (x) { return x.k >= askAt.from; }) };
           // the words heard before that stop are kept (judged as usual); he says it again from the stop
           res.words = res.words.filter(function (x) { return x.k < askAt.from; }); res.next = askAt.from;
           if (askAt.from < pt.pos) pt.pos = askAt.from;   // the stop is further back than where he had reached: back to it
         }
       }
-      res.words.forEach(function (x) {
-        var w = pt.words[x.k]; if (!w) return;
-        var was = w.done === 'wrong' || w.done === 'missing';
-        // said again (the reader went back over what he had recited): a mistake then put right counts as corrected;
-        // a word already right stays as it was (not marked again, nor turned into a mistake)
-        if (x.k < pos0 && w.done && !(was && (x.status === 'ok' || x.status === 'unclear'))) return;
-        if (x.status === 'ok') { w.done = was ? 'fixed' : 'ok'; o.onWord(P, w, w.done); }
-        else if (x.status === 'unclear') { w.done = was ? 'fixed' : 'unclear'; o.onWord(P, w, w.done); }   // not clearly heard: shown, not a mistake
-        else { w.done = x.status; w.heard = x.heard; w.skip = !!x.skip; o.onWord(P, w, x.status); if (!x.skip || !errs.length) errs.push(w); }
-      });
+      errs = mark(pt, res.words, pos0);
       pt.pos = Math.max(pt.pos, res.next);
       cursor();
       if (again && o.onOther) { o.onOther(P, pt.words[oth.k], oth.text); errs = []; }
@@ -244,10 +254,28 @@
         R.mute = true;
         Promise.resolve(o.say(P, errs[0])).catch(noop).then(function () { setTimeout(function () { if (R) R.mute = false; }, 250); });
       }
-      if (pt.pos >= pt.words.length) {
-        o.onPartDone(P);
-        if (P + 1 < parts.length) { P++; cursor(); } else { o.onDone(); }
-      }
+      partDone(pt);
+    }
+    // the words of a stretch, marked on the page (errs: the mistakes, for the reciter to say the first)
+    function mark(pt, words, pos0) {
+      var errs = [];
+      words.forEach(function (x) {
+        var w = pt.words[x.k]; if (!w) return;
+        var was = w.done === 'wrong' || w.done === 'missing';
+        // said again (the reader went back over what he had recited): a mistake then put right counts as corrected;
+        // a word already right stays as it was (not marked again, nor turned into a mistake)
+        if (x.k < pos0 && w.done && !(was && (x.status === 'ok' || x.status === 'unclear'))) return;
+        if (x.status === 'ok') { w.done = was ? 'fixed' : 'ok'; o.onWord(P, w, w.done); }
+        else if (x.status === 'unclear') { w.done = was ? 'fixed' : 'unclear'; o.onWord(P, w, w.done); }   // not clearly heard: shown, not a mistake
+        else { w.done = x.status; w.heard = x.heard; w.skip = !!x.skip; o.onWord(P, w, x.status); if (!x.skip || !errs.length) errs.push(w); }
+      });
+      return errs;
+    }
+    function partDone(pt) {
+      if (pt.pos < pt.words.length) return null;
+      o.onPartDone(P);
+      if (P + 1 < parts.length) { P++; cursor(); return 'next'; }
+      o.onDone(); return 'done';
     }
     // the tajweed Mushaf: the recitation of whole verses (from a verse's first word to its last, in one go or over a
     // few stretches) is sent on to be heard for its tajweed; what comes back is given to the page (o.onTajweed)
@@ -449,7 +477,7 @@
           var k0 = null;
           pt.words.forEach(function (w) { if (w.ayah >= a) { if (k0 === null) k0 = w.k; w.done = null; w.ti = false; w.heard = null; w.skip = false; } });
           if (k0 === null) return false;
-          pt.epoch = (pt.epoch || 0) + 1;
+          pt.epoch = (pt.epoch || 0) + 1; pt.pend = null;
           pt.pos = k0; pt.tiTo = -1; pt.started = true; pt.uncAt = {}; pt.otherAt = {}; pt.tj = null;
           P = i;
           if (R) { R.seg = []; R.speaking = false; R.queue = []; }
