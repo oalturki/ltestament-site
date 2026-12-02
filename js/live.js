@@ -503,8 +503,12 @@
       if (actx && !r0.input) { try { actx.close(); } catch (e) {} actx = null; }
       if (release) dropMic(); else releaseMic();
       o.onLevel(0);
+      // the last stretches are sent, but a wait has its bound: past 30 s (the service not answering, a stretch heard
+      // again and again) what is left is let go and the session ends — its summary is not held back for ever
+      var tEnd = Date.now() + 30000;
       var drain = function () {
-        if (r0.busy || r0.queue.length) { pump(); return (o.tick || setTimeout)(drain, 300); }   // o.tick: the measure's own timer (a hidden tab slows setTimeout)
+        if ((r0.busy || r0.queue.length) && Date.now() < tEnd) { pump(); return (o.tick || setTimeout)(drain, 300); }
+        r0.queue.length = 0;   // o.tick: the measure's own timer (a hidden tab slows setTimeout)
         if (R === r0) R = null;
         LiveRecite.active = false;
         o.onState(st || 'stopped');
