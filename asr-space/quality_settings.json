@@ -1,0 +1,14 @@
+{
+  "_": "Limits of the recording-quality gate (quality.py). All are first estimates, not yet measured on the test-set recordings; tune them here. gate: false = the verdict is reported with the answer and blocks nothing; true = a sound that fails is not judged. min_sec: shorter than this is not measured. clip_at / clip_share: a sample at or above clip_at counts as clipped; more than clip_share of the samples clipped = 'clipped'. low_db: the voice's level (the loudest tenth of 20 ms frames, dB below full scale) under this = 'low'. snr_db: the voice's level above the room's (the quietest tenth) under this = 'noisy'; read only when the stretch has a pause: its quietest frames repeat like a voice less than voiced (0..1). dead_db: a 10 ms frame under this is dead (digital silence); a dead stretch of drop_ms at most with the voice (within voice_db of its level) on both sides is a dropout; drops of them = 'choppy'.",
+  "gate": false,
+  "min_sec": 1.0,
+  "clip_at": 0.985,
+  "clip_share": 0.002,
+  "low_db": -40.0,
+  "snr_db": 12.0,
+  "voiced": 0.5,
+  "dead_db": -80.0,
+  "voice_db": 20.0,
+  "drop_ms": 200,
+  "drops": 2
+}

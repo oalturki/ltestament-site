@@ -19,6 +19,10 @@ for a whole verse passed over), and `other` when what was said is not the passag
 `POST /tajweed` (multipart, the tajweed Mushaf): whole verses recited (`surah`, `ayah`, `to`), at most 30 s —
 word by word, notes on madd, ghunna, ikhfa / iqlab / idgham, qalqala, letters and vowels.
 
+`/tajweed` and `/measure` also answer `quality`: the recording-quality gate's reading of the sound itself, before any
+model (`quality.py`, limits in `quality_settings.json`) — `flags` of `short`, `low`, `clipped`, `noisy`, `choppy`, with the
+numbers behind them. Reported only for now (`gate: false`); the limits are first estimates until measured on the test set.
+
 Every model here may be used for any purpose, paid use included (no non-profit-only licences):
 - Words heard: [tarteel-ai/whisper-base-ar-quran](https://huggingface.co/tarteel-ai/whisper-base-ar-quran) — Apache-2.0
   (on OpenAI Whisper, MIT), run with CTranslate2 (int8).

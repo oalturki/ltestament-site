@@ -718,6 +718,15 @@ def speech_between(spans, hyp, heard, exp, where, surah, wav):
     return None
 
 
+def recording_quality(wav):
+    """the recording-quality gate's reading of a sound (quality.py), told with the answer; it never fails an answer"""
+    try:
+        import quality
+        return quality.check(wav, SR)
+    except Exception as e:
+        return {"ok": None, "gate": False, "flags": [], "error": type(e).__name__}
+
+
 def speech_level(wav):
     """how loud the reader is: the level (RMS) of the loudest tenth of the stretch's 20 ms frames — to tell, once
     measured on the test set, a voice too low to judge («ارفع صوتك») from one heard well"""
@@ -979,7 +988,7 @@ def _tajweed_run(inf, im, wav, surah, ayah, to, lang, t0):
     lg = lang if lang in ("ar", "en", "fr") else "en"
     res = [_plain(r) for r in im.listen(ref, heard, heard_probs=prob, heard_times=times, min_prob=0.3, min_prob_jali=0.7, langs=(lg,))]
     return {"surah": surah, "ayah": ayah, "to": to, "counts": counts, "words": res, "heard": _plain(heard) if isinstance(heard, str) else str(type(heard)),
-            "hear_out": len(out) if isinstance(out, (tuple, list)) else 1, "ms": int((time.time() - t0) * 1000)}
+            "hear_out": len(out) if isinstance(out, (tuple, list)) else 1, "quality": recording_quality(wav), "ms": int((time.time() - t0) * 1000)}
 
 
 # ---------------- the reciters' standard (maqayis): lengths of the held sounds of a passage ----------------
@@ -1090,7 +1099,8 @@ def measure(audio: UploadFile = File(...), surah: int = Form(...), ayah: int = F
         over = _mq_over(levels)
         ev = {lv: maqayis.evaluate(units or [], pace, std, lv, over) for lv in ("hifz", "lenient", "middle", "strict")} if units is not None else None
         return {"surah": surah, "ayah": ayah, "to": to, "sec": round(len(wav) / SR, 2), "as_written": units is not None, "units": units or [], "missed": missed,
-                "beat": pace, "iv": maqayis.plain(heard, times), "rate": in_rate, "eval": ev, "heard": heard, "due": ref["phonemes"]}
+                "beat": pace, "iv": maqayis.plain(heard, times), "rate": in_rate, "eval": ev, "heard": heard, "due": ref["phonemes"],
+                "quality": recording_quality(wav)}
     except HTTPException:
         raise
     except Exception as e:
