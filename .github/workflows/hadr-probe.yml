@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: which ffmpeg || (sudo timeout 240 apt-get update -qq; sudo timeout 300 apt-get install -y -qq ffmpeg)
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -q "huggingface_hub>=0.26,<1.0" "numpy>=1.24" "transformers>=4.40,<5" "faster-whisper>=1.0" "onnxruntime>=1.17" "quran-transcript>=0.6" "levenshtein>=0.27" "fastapi>=0.110" "python-multipart>=0.0.9"
       - run: HADR_SURAHS=${{ inputs.surahs || '78,67' }} python3 tools/${{ inputs.what == 'sounds' && 'hadr_probe2.py' || 'hadr_probe.py' }}
