@@ -187,6 +187,9 @@ class Follow:
                 a = (ends[i - 1] + 1) if i else max(0, (starts[i] or 0) - 10)
                 b = starts[i + 1] if (i + 1 < n and starts[i + 1] is not None) else ends[i] + 1
                 w["heard"] = heard_as(lp, a, b, self.idmap)
+                # nothing said in its place (no room between the word before and the word after, or no sound there): the
+                # word was left out, not said wrongly — told apart, each has its colour on the page (the owner, Dec 5 2026)
+                if b - a < 8 or len(w["heard"]) < 2: w["status"] = "missing"; w.pop("heard", None)
             out.append(w)
         # never end what is told on a word not right: whether it was said is only known once a right word follows it
         # (when he has stopped, nothing follows: it is told as it is)

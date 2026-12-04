@@ -4604,10 +4604,10 @@
               if (!replay && (cls === 'ok' || cls === 'fixed' || cls === 'unclear')) rsWord(w.text, pageOf(live.__parts[p].s, w.ayah));   // recited right
               if (ext && ext.onWord && cls !== 'ti') ext.onWord(live.__parts[p].s, w, cls, replay);
               wordEls(w, p).forEach(function (e) {
-                e.classList.remove('tw-ti', 'tw-err', 'tw-fix', 'tw-unc', 'tw-skip');
+                e.classList.remove('tw-ti', 'tw-err', 'tw-fix', 'tw-unc', 'tw-skip', 'tw-miss');
                 e.classList.add('rv');
                 if (cls === 'ti') e.classList.add('tw-ti');
-                else { e.classList.add('tw-done'); if (cls === 'wrong' || cls === 'missing') e.classList.add('tw-err'); if (w.skip) e.classList.add('tw-skip'); if (cls === 'fixed') e.classList.add('tw-fix'); if (cls === 'unclear') e.classList.add('tw-unc'); }
+                else { e.classList.add('tw-done'); if (cls === 'wrong' || cls === 'missing') e.classList.add('tw-err'); if (cls === 'missing') e.classList.add('tw-miss'); if (w.skip) e.classList.add('tw-skip'); if (cls === 'fixed') e.classList.add('tw-fix'); if (cls === 'unclear') e.classList.add('tw-unc'); }
               });
             },
             onClear: function () {
@@ -4933,7 +4933,7 @@
           bx.querySelector('.sm-re').onclick = function () {
             shut();
             root.querySelectorAll('.bk-mpage .tw-done, .bk-mpage .tw-ti, .bk-mpage .tw-hint, .bk-mpage .tw-tjn').forEach(function (e) {
-              e.classList.remove('rv', 'tw-done', 'tw-err', 'tw-fix', 'tw-unc', 'tw-ti', 'tw-hint', 'tw-skip', 'tw-tjn');
+              e.classList.remove('rv', 'tw-done', 'tw-err', 'tw-miss', 'tw-fix', 'tw-unc', 'tw-ti', 'tw-hint', 'tw-skip', 'tw-tjn');
             });
             var f0 = locs.map(function (l) { return l.split(':').map(Number); }).sort(function (x, y) { return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; })[0];
             var pg = pageOf(f0[0], f0[1]);
@@ -5245,7 +5245,7 @@
           root.querySelectorAll('.bk-mpage [data-l]').forEach(function (x) {
             var q = x.getAttribute('data-l').split(':');
             if (+q[0] !== sA || +q[1] < aA) return;
-            x.classList.remove('rv', 'rva', 'rv-ayah', 'tw-done', 'tw-err', 'tw-fix', 'tw-unc', 'tw-skip', 'tw-ti', 'tw-hint', 'tw-tjn');
+            x.classList.remove('rv', 'rva', 'rv-ayah', 'tw-done', 'tw-err', 'tw-miss', 'tw-fix', 'tw-unc', 'tw-skip', 'tw-ti', 'tw-hint', 'tw-tjn');
           });
           var lw2 = window.__bkLive; if (lw2 && lw2.restartAt) lw2.restartAt(sA, aA);
           toast(({ ar: 'إعادة الآية ' + arNum(aA) + '.', en: 'Verse ' + aA + ' again.' })[C.lang === 'ur' ? 'ar' : C.lang] || 'Verse ' + aA + ' again.');

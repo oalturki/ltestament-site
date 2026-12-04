@@ -472,9 +472,13 @@ body.bk-mob.bk-hide:not(.bk-chrome-off) .bk-livewrap{ bottom:150px; }
 .bk-hide .bk-mpage .ml > span[data-l].tw-ti{ opacity:.45; }
 .bk-hide .bk-mpage .ml > span[data-l].tw-err{ background:rgba(200,60,50,.22); border-radius:6px; color:#a3241b; }
 .bk-hide .bk-mpage .ml > span[data-l].tw-fix{ background:rgba(201,162,39,.25); border-radius:6px; }
-/* not clearly heard: a colour of its own (a calm blue), so the reader sees it as he reads and says the word again — the
-   dotted line alone went unnoticed (the owner, Dec 5 2026). Red: wrong; yellow: put right by saying again; blue: not heard */
-.bk-hide .bk-mpage .ml > span[data-l].tw-unc{ background:rgba(64,120,190,.20); border-radius:6px; }
+/* the marks of a recitation, each its own colour (the owner, Dec 5 2026): red — said wrongly; orange — left out (a word,
+   or verses passed over: these with a dashed edge); light yellow — not clearly heard (to be said again; the dotted line
+   alone went unnoticed); light green — put right by saying again */
+.bk-hide .bk-mpage .ml > span[data-l].tw-err.tw-miss{ background:rgba(232,130,28,.24); color:#a4560a; }
+.bk-hide .bk-mpage .ml > span[data-l].tw-err.tw-miss.tw-skip{ background:rgba(232,130,28,.10); outline:1.5px dashed rgba(214,120,30,.8); outline-offset:-1px; }
+.bk-hide .bk-mpage .ml > span[data-l].tw-unc{ background:rgba(246,222,96,.42); border-radius:6px; }
+.bk-hide .bk-mpage .ml > span[data-l].tw-fix{ background:rgba(96,170,96,.24); border-radius:6px; }
 .bk-twcur{ display:none; position:absolute; z-index:5; height:3px; border-radius:2px; background:#c9a227; pointer-events:none;
   animation:bkTwCur 1s ease-in-out infinite alternate; }
 @keyframes bkTwCur{ from{ opacity:.3; } to{ opacity:1; } }
@@ -2592,7 +2596,8 @@ body.bk-pairsc .bk-trpage .bk-head{ padding-inline:16px; }
    final, wrong — so he sees the following on the page (hidden text shows them by appearing) */
 .bk-living:not(.bk-hide) .bk-mpage .ml > span[data-l].tw-ti{ background:rgba(201,162,39,.16); border-radius:6px; }
 .bk-living:not(.bk-hide) .bk-mpage .ml > span[data-l].tw-done{ background:rgba(46,125,79,.13); border-radius:6px; }
-.bk-living:not(.bk-hide) .bk-mpage .ml > span[data-l].tw-done.tw-unc{ background:rgba(64,120,190,.20); border-radius:6px; }
+.bk-living:not(.bk-hide) .bk-mpage .ml > span[data-l].tw-done.tw-unc{ background:rgba(246,222,96,.42); border-radius:6px; }
+.bk-living:not(.bk-hide) .bk-mpage .ml > span[data-l].tw-err.tw-miss{ background:rgba(232,130,28,.24); border-radius:6px; }
 .bk-living:not(.bk-hide) .bk-mpage .ml > span[data-l].tw-err{ background:rgba(200,60,50,.22); border-radius:6px; }
 /* the kinds of «التسميع», beside its entry in the list of modes (which stays as it is) */
 .bk-gpbox.md.bk-gpsub .bk-gpit{ padding:10px 10px; gap:6px; } .bk-gpbox.md.bk-gpsub .bk-gpit i{ flex:0 0 22px; }
