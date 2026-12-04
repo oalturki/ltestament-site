@@ -4422,8 +4422,9 @@
         // The verses recited whole are measured as the reader goes (js/live.js -> /measure); when he stops, the
         // numbers gathered are evaluated (/evaluate) with the admin's settings and shown in the summary
         var mq = { on: false, over: {}, units: [], iv: [], ayahs: 0, sent: 0, missed: [], wait: 0 }; root.__mq = mq;
-        // who may choose «التسميع بالحدر» for now: the admin, and a device that opened the trial link (/book/?hadr=1)
-        root.__hadrOK = function () { try { return mq.on || localStorage.getItem('lt_hadr_trial') === '1'; } catch (e) { return mq.on; } };
+        // «التسميع بالحدر» is shown to everyone (the owner, Dec 5 2026, after his own trials: «معقولة بنسبة كبيرة»); it was
+        // the admin's and the trial link's (/book/?hadr=1) for its first day
+        root.__hadrOK = function () { return true; };
         // asked when the page has settled and again as listening starts (the account script may load after this one)
         var MK = { tabii: 'المد الطبيعي', muttasil: 'المد المتصل', lazim: 'المد اللازم', ghunnah: 'الغنة المشددة', ikhfa: 'الإخفاء' };
         // the alert card: what went outside the masters' range in the verse just read, and «hear the reciter» — the
