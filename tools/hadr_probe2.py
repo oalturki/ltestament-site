@@ -13,6 +13,7 @@ import app as A
 
 SR = 16000
 SURAHS = [int(x) for x in os.environ.get("HADR_SURAHS", "78,67").split(",")]
+TAG = os.environ.get("HADR_TAG", "")
 
 
 def main():
@@ -27,7 +28,7 @@ def main():
         while t < dur:                                         # the whole surah, in stretches of 25 s
             t0 = time.time(); lp = A.ctc_lp(x[int(t * SR):int(min(dur, t + 25) * SR)]); ms["whole"].append(int((time.time() - t0) * 1000))
             out[f"whole_{k}"] = lp.astype(np.float16); k += 1; t += 25
-        if n == 0:                                             # as it arrives: the last 6 s, every second
+        if n == 0 and not TAG:                                             # as it arrives: the last 6 s, every second
             t = 1.0
             while True:
                 te = min(t, dur); a = max(0.0, te - 6)
@@ -35,10 +36,10 @@ def main():
                 out[f"win6_{int(round(te * 100))}"] = lp.astype(np.float16)
                 if te >= dur: break
                 t += 1.0
-        np.savez_compressed(os.path.join(HERE, "data", "hadr", f"lp_{s}.npz"), **out)
+        np.savez_compressed(os.path.join(HERE, "data", "hadr", f"lp_{s}{TAG}.npz"), **out)
         info["surahs"][str(s)] = {"seconds": round(dur, 2), "ms": ms, "frames_whole": [int(out[f"whole_{i}"].shape[0]) for i in range(k)]}
         print(s, round(dur, 1), "s; sounds heard in", ms["whole"], "ms per 25 s;", "6 s window: median", int(np.median(ms["win6"])) if ms["win6"] else None, "ms")
-    json.dump(info, open(os.path.join(HERE, "data", "hadr", "lp_info.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    json.dump(info, open(os.path.join(HERE, "data", "hadr", f"lp_info{TAG}.json"), "w", encoding="utf-8"), ensure_ascii=False)
 
 
 if __name__ == "__main__":

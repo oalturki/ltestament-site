@@ -7,6 +7,9 @@ on:
       surahs:
         description: "surah numbers, comma-separated"
         default: "78,67"
+      everyayah:
+        description: "an everyayah.com reciter folder instead (sounds only), e.g. Minshawy_Murattal_128kbps"
+        default: ""
       what:
         description: "words (what the word model hears) or sounds (the sound model's table)"
         default: words
@@ -21,7 +24,7 @@ jobs:
       - run: which ffmpeg || (sudo timeout 240 apt-get update -qq; sudo timeout 300 apt-get install -y -qq ffmpeg)
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -q "huggingface_hub>=0.26,<1.0" "numpy>=1.24" "transformers>=4.40,<5" "faster-whisper>=1.0" "onnxruntime>=1.17" "quran-transcript>=0.6" "levenshtein>=0.27" "fastapi>=0.110" "python-multipart>=0.0.9"
-      - run: HADR_SURAHS=${{ inputs.surahs || '78,67' }} python3 tools/${{ inputs.what == 'sounds' && 'hadr_probe2.py' || 'hadr_probe.py' }}
+      - run: HADR_EVERYAYAH=${{ inputs.everyayah }} HADR_TAG=${{ inputs.everyayah && '_m' || '' }} HADR_SURAHS=${{ inputs.surahs || '78,67' }} python3 tools/${{ inputs.what == 'sounds' && 'hadr_probe2.py' || 'hadr_probe.py' }}
       - run: |
           git config user.name "ltestament hadr"; git config user.email "hadr@ltestament.com"
           git add -A tools/data/hadr

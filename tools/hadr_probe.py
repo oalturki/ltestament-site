@@ -23,6 +23,17 @@ def get(url):
 
 
 def audio(s):
+    # HADR_EVERYAYAH=<folder>: a reciter of everyayah.com instead (one file per ayah, joined with their own silences
+    # trimmed to a breath) — a murattal at an ordinary pace, to set the limits beside the fast one
+    ea = os.environ.get("HADR_EVERYAYAH")
+    if ea:
+        n = len(json.load(open(os.path.join(os.path.dirname(__file__), "..", "asr-space", "quran-simple.json"), encoding="utf-8"))["s"][str(s)])
+        out = []
+        for a in range(1, n + 1):
+            raw = get(f"https://everyayah.com/data/{ea}/{s:03d}{a:03d}.mp3")
+            p = subprocess.run(["ffmpeg", "-v", "error", "-i", "pipe:0", "-af", "silenceremove=start_periods=1:start_threshold=-45dB:stop_periods=-1:stop_duration=0.25:stop_threshold=-45dB", "-ac", "1", "-ar", str(SR), "-f", "f32le", "pipe:1"], input=raw, capture_output=True)
+            out.append(np.frombuffer(p.stdout, dtype=np.float32))
+        return np.concatenate(out)
     raw = None
     for u in (f"https://archive.org/download/{ITEM}/{s:03d}.mp3", f"https://ia803000.us.archive.org/20/items/{ITEM}/{s:03d}.mp3"):
         try: raw = get(u); break
