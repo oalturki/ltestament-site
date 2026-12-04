@@ -1,0 +1,26 @@
+# Hadr recitation check, first look: what the live model hears of a fast recitation, second by second (text and
+# timings only, never the audio). The matching is then tried on these numbers without any model.
+name: Hadr probe
+on:
+  workflow_dispatch:
+    inputs:
+      surahs:
+        description: "surah numbers, comma-separated"
+        default: "78,67"
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q "huggingface_hub>=0.26,<1.0" "numpy>=1.24" "transformers>=4.40,<5" "faster-whisper>=1.0"
+      - run: HADR_SURAHS=${{ inputs.surahs || '78,67' }} python3 tools/hadr_probe.py
+      - run: |
+          git config user.name "ltestament hadr"; git config user.email "hadr@ltestament.com"
+          git add -A tools/data/hadr
+          git commit -m "Hadr probe: what the live model hears of a fast recitation (${{ inputs.surahs || '78,67' }})" || exit 0
+          git pull --rebase -q origin main && git push origin HEAD:main
