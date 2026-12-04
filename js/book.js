@@ -4663,7 +4663,7 @@
           if (live && live.finishing) { toast(({ ar: 'لحظة، تُختم الجلسة السابقة. ابدأ بعد ظهور ملخصها.', en: 'One moment: the last session is being finished. Start again once its summary shows.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']); return; }
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=35'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=36'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4671,7 +4671,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=35'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=36'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
@@ -4736,13 +4736,20 @@
                     es: ['Mostrar el texto', 'Ocultar el texto', 'Parar', 'Errores', 'Sin errores, bien hecho.', 'Toca una palabra para oírla'],
                     ru: ['Показать текст', 'Скрыть текст', 'Стоп', 'Ошибки', 'Ошибок нет — молодец.', 'Коснитесь слова, чтобы услышать'] };
         var LB = LBL[C.lang] || LBL.en, nmb = function (x) { return C.lang === 'ar' ? arNum(x) : String(x); };
+        var REDO = C.lang === 'ar' || C.lang === 'ur' ? 'إعادة الآية' : 'Verse again';
         var lbar = document.createElement('div'); lbar.className = 'bk-mlive';
         var eyeSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
         lbar.innerHTML = '<div class="lv-side"><span class="lv-time">٠٠:٠٠</span>' +
           '<button type="button" class="lv-eye" aria-label="' + esc(LB[0]) + '" title="' + esc(LB[0]) + '">' + eyeSvg + '</button></div>' +
           '<button type="button" class="lv-stop" aria-label="' + esc(LB[2]) + '" title="' + esc(LB[2]) + '"><i></i></button>' +
-          '<div class="lv-side"><button type="button" class="lv-err"><span>' + esc(LB[3]) + '</span><b>' + nmb(0) + '</b></button></div>';
+          '<div class="lv-side"><button type="button" class="lv-redo" aria-label="' + esc(REDO) + '" title="' + esc(REDO) + '">' +
+            '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button>' +
+            '<button type="button" class="lv-err"><span>' + esc(LB[3]) + '</span><b>' + nmb(0) + '</b></button></div>';
         document.body.appendChild(lbar);
+        lbar.querySelector('.lv-redo').onclick = function () {
+          var lw3 = window.__bkLive, at = lw3 && lw3.running && lw3.ayahNow && lw3.ayahNow();
+          if (at) root.__redoAyah(at.s, at.a);
+        };
         lbar.addEventListener('click', function (e) { e.stopPropagation(); });
         var lvT0 = 0, lvTick = 0;
         var lvUpdate = function () {
@@ -4807,7 +4814,7 @@
         lbar.querySelector('.lv-err').onclick = function () { errSheet(Object.keys(famAll.errs)); };
         // after a recitation, as in recitation apps: how it went — the share recited right, the words right, corrected,
         // not clearly heard and still wrong, the time, and the mistakes a tap away
-        var SUM = { ar: ['ملخص الجلسة', 'سورة', 'الآيات', 'صحيحة', 'صُحّحت', 'لم تُسمع بوضوح', 'أخطاء', 'مقروءة', 'أحسنت — تلاوة متقنة', 'جيد — راجع الأخطاء', 'واصل التمرين', 'تم', 'الأخطاء', 'كلمات لم تُصحَّح بعد', 'الآية', 'أعد التسميع', 'أخطاء الكلمات', 'مواضع التجاوز', 'تجاوز', 'تجاوز آيات', 'تجاوز مقاطع'],
+        var SUM = { ar: ['ملخص الجلسة', 'سورة', 'الآيات', 'صحيحة', 'صُحّحت بالإعادة', 'لم تُسمع بوضوح', 'أخطاء', 'مقروءة', 'أحسنت — تلاوة متقنة', 'جيد — راجع الأخطاء', 'واصل التمرين', 'تم', 'الأخطاء', 'كلمات لم تُصحَّح بعد', 'الآية', 'أعد التسميع', 'أخطاء الكلمات', 'مواضع التجاوز', 'تجاوز', 'تجاوز آيات', 'تجاوز مقاطع'],
                     en: ['Session summary', 'Surah', 'verses', 'right', 'corrected', 'not clear', 'mistakes', 'recited', 'Well done — a sound recitation', 'Good — go over the mistakes', 'Keep practising', 'Done', 'Mistakes', 'words not corrected yet', 'verse', 'Recite it again', 'Word mistakes', 'Places passed over', 'Passed over', 'Verses passed over', 'Passages passed over'] };
         var SM = SUM[C.lang] || SUM.en;
         root.__liveSummary = function (W, t0) {
@@ -4826,6 +4833,12 @@
           var all = locs.length - skL.length;
           if (all < 1) return;
           var pct = Math.round(n.ok * 100 / all), secs = Math.round((Date.now() - (t0 || Date.now())) / 1000);
+          // two results when he said verses again («إعادة الآية», or gone back by himself): the first reading as it
+          // was — every word he got wrong, put right later or not — and the reading with what he put right. The ring
+          // and the grade stay the first reading's (the memorising as it is); the record keeps both (the owner, Dec 4 2026)
+          var pct2 = Math.round((n.ok + n.fixed) * 100 / all);
+          var S2 = C.lang === 'ar' || C.lang === 'ur' ? ['القراءة الأولى', 'بعد التصحيح', 'أخطاء القراءة الأولى', 'صُحّحت بالإعادة', 'بقيت دون تصحيح']
+            : ['First reading', 'after correction', 'Mistakes in the first reading', 'Put right by saying again', 'Left uncorrected'];
           var GR = [[SM[8], 'g'], [SM[9], 'm'], [SM[10], 'o']], nTj = Object.keys(tjNotes).length;
           var grade = GR[Math.min(2, (pct >= 95 ? 0 : pct >= 80 ? 1 : 2) + n.skip)];
           errL = errL.concat(skL);
@@ -4838,7 +4851,8 @@
           bx.innerHTML = '<div class="sm-h"><div><b>' + esc(SM[0]) + '</b><small>' + where + '</small></div><span class="sm-t">⏱ ' + N(Math.floor(secs / 60)) + ':' + N(('0' + secs % 60).slice(-2)) + '</span></div>' +
             '<div class="sm-g ' + grade[1] + '"><svg viewBox="0 0 36 36" width="76" height="76" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="3"/>' +
               '<circle cx="18" cy="18" r="15.9" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="' + pct + ' 100" stroke-linecap="round" transform="rotate(-90 18 18)"/></svg>' +
-              '<span class="sm-p">' + N(pct) + '٪</span><div><b>' + esc(grade[0]) + '</b>' + (n.err ? '<small>' + esc(SM[16]) + ': ' + N(n.err) + '</small>' : '') + (n.skipA ? '<small>' + esc(SM[19]) + ': ' + N(n.skipA) + '</small>' : '') + (n.skipP ? '<small>' + esc(SM[20]) + ': ' + N(n.skipP) + '</small>' : '') + (nTj ? '<small class="sm-tj">' + esc(TJN[0]) + ': ' + N(nTj) + '</small>' : '') + '</div></div>' +
+              '<span class="sm-p">' + N(pct) + '٪</span><div><b>' + esc(grade[0]) + '</b>' + (n.fixed ? '<small>' + esc(S2[0]) + ': ' + N(pct) + '٪ · ' + esc(S2[1]) + ': ' + N(pct2) + '٪</small><small>' + esc(S2[2]) + ': ' + N(n.err + n.fixed) + '</small><small>' + esc(S2[3]) + ': ' + N(n.fixed) + '</small><small>' + esc(S2[4]) + ': ' + N(n.err) + '</small>'
+                : n.err ? '<small>' + esc(SM[16]) + ': ' + N(n.err) + '</small>' : '') + (n.skipA ? '<small>' + esc(SM[19]) + ': ' + N(n.skipA) + '</small>' : '') + (n.skipP ? '<small>' + esc(SM[20]) + ': ' + N(n.skipP) + '</small>' : '') + (nTj ? '<small class="sm-tj">' + esc(TJN[0]) + ': ' + N(nTj) + '</small>' : '') + '</div></div>' +
             '<div class="sm-n"><span class="g"><b>' + N(n.ok) + '</b>' + esc(SM[3]) + '</span><span class="m"><b>' + N(n.fixed) + '</b>' + esc(SM[4]) + '</span>' +
               '<span class="u"><b>' + N(n.unclear) + '</b>' + esc(SM[5]) + '</span><span><b>' + N(all) + '</b>' + esc(SM[7]) + '</span></div>' +
             '<div class="sm-b">' + (errL.length ? '<button type="button" class="sm-e">' + esc(SM[12]) + ' <small>' + N(n.err + n.skip) + '</small></button>'
@@ -5158,6 +5172,17 @@
         };
         // a family signed in on this device: load the record now, so the profile shows and the recitations are kept
         try { if (localStorage.getItem('sb-nikwwjswwlwcqekbnpzq-auth-token') || localStorage.getItem('lt_profile')) famLoad().then(function () { famShow(); planGet(); }); } catch (e) {}
+        // «إعادة الآية» (the verse's number tapped, or the bar's button): the verse and what follows it are hidden again
+        // and the listening goes on from its first word. An option of the reader's, not something asked of him
+        root.__redoAyah = function (sA, aA) {
+          root.querySelectorAll('.bk-mpage [data-l]').forEach(function (x) {
+            var q = x.getAttribute('data-l').split(':');
+            if (+q[0] !== sA || +q[1] < aA) return;
+            x.classList.remove('rv', 'rva', 'rv-ayah', 'tw-done', 'tw-err', 'tw-fix', 'tw-unc', 'tw-skip', 'tw-ti', 'tw-hint', 'tw-tjn');
+          });
+          var lw2 = window.__bkLive; if (lw2 && lw2.restartAt) lw2.restartAt(sA, aA);
+          toast(({ ar: 'إعادة الآية ' + arNum(aA) + '.', en: 'Verse ' + aA + ' again.' })[C.lang === 'ur' ? 'ar' : C.lang] || 'Verse ' + aA + ' again.');
+        };
         // hiding off: stop listening
         hb.addEventListener('click', function () { if (!root.classList.contains('bk-hide') && live && live.running) live.stop(); });
         root.addEventListener('click', function (e) {
@@ -5171,14 +5196,7 @@
             // it and what follows it are hidden, and the listening goes on from its first word (the owner, Nov 2026)
             var said = [].some.call(root.querySelectorAll('[data-l^="' + pr + '"]'), function (x) { return x.classList.contains('tw-done') || (x.classList.contains('rv') && !x.classList.contains('rva')); });
             if (said && !shown) {
-              var sA = +l.split(':')[0], aA = +l.split(':')[1];
-              root.querySelectorAll('.bk-mpage [data-l]').forEach(function (x) {
-                var q = x.getAttribute('data-l').split(':');
-                if (+q[0] !== sA || +q[1] < aA) return;
-                x.classList.remove('rv', 'rva', 'rv-ayah', 'tw-done', 'tw-err', 'tw-fix', 'tw-unc', 'tw-skip', 'tw-ti', 'tw-hint', 'tw-tjn');
-              });
-              var lw2 = window.__bkLive; if (lw2 && lw2.restartAt) lw2.restartAt(sA, aA);
-              toast(({ ar: 'أعد التسميع من الآية ' + arNum(aA) + '.', en: 'Recite again from verse ' + aA + '.' })[C.lang === 'ur' ? 'ar' : C.lang] || 'Recite again from verse ' + aA + '.');
+              root.__redoAyah(+l.split(':')[0], +l.split(':')[1]);
               e.stopPropagation(); e.preventDefault(); return;
             }
             root.querySelectorAll('[data-l^="' + pr + '"]').forEach(function (x) {

@@ -147,6 +147,7 @@ class Follow:
         self.cfg = dict(DEFAULTS, **(cfg or {}))
         self.pos = pos
         self.idle = 0.0                                 # seconds of sound heard since a word was last told
+        self.paused = False                             # he stopped (a pause): he may begin again from the verse's start
         self.dropped = False                            # sound let go with nothing found in it, since the last word told
         self.fits = []                                  # the scores of his last words told (his level)
         self.starts = [k for k in range(len(phon)) if k == 0 or ayah_of[k] != ayah_of[k - 1]]
@@ -213,6 +214,11 @@ class Follow:
         return j, a0, sub, best
 
     def step(self, lp, final=False):
+        r = self._step(lp, final)
+        if final: self.paused = True
+        return r
+
+    def _step(self, lp, final=False):
         c = self.cfg
         T = lp.shape[0]
         lead = int(LEAD / FRAME)
@@ -225,6 +231,30 @@ class Follow:
         n, scores, ends = lay(lp, due, self.idmap, c["bonus"], sounds=snd, starts=sts)
         # the passage's last words have no word after them to wait for: told once their sound has ended
         if n and self.pos + n >= len(self.phon) and T - lead - 1 - ends[n - 1] >= 8: hold = 0
+        # after a pause many begin the verse again from its start (or the verse before): looked for there first — the
+        # words then told lie before his place, and the page counts a mistake put right as corrected (the owner, Dec 4
+        # 2026: «قد يتوقف في نصف الآية ثم يعيد من البداية»). Only where the sound begins with that verse's first words
+        # and does not begin with the words due
+        if self.paused and secs >= 2.0:
+            lv = self.level(); need = c["seek_n"] + (1 if lv < -2 else 0)
+            due_now = n >= need and sts and sts[0] is not None and sts[0] <= lead + 50 and min([x for x in scores[:need] if x is not None] or [-99]) >= lv - c["ok"]
+            if not due_now:
+                here = self.ayah_of[min(self.pos, len(self.phon) - 1)]
+                back = [k for k in self.starts if k < self.pos and self.ayah_of[k] >= here - 1]
+                best = None
+                for k0 in back:
+                    snd2, sts2 = [], []
+                    n2, s2, e2 = lay(lp, self.phon[k0:k0 + c["ahead"]], self.idmap, c["bonus"], sounds=snd2, starts=sts2)
+                    if n2 < need or sts2[0] is None or sts2[0] > lead + 50: continue
+                    head = [x for x in s2[:need] if x is not None]
+                    if len(head) < need or min(head) < lv - c["ok"]: continue
+                    gain = float(np.sum([x - (lv - c["bad"]) for x in s2 if x is not None]))
+                    if best is None or gain > best[0]: best = (gain, k0, n2, s2, e2, snd2, sts2)
+                if best:
+                    _, k0, n, scores, ends, snd, sts = best
+                    res["moved"] = {"from": self.pos, "to": k0}
+                    self.pos = k0
+            if due_now or secs >= 5 or res["moved"]: self.paused = False
         lo = self._left_out(lp, n, scores, ends, snd, sts, final) if n >= 2 else None
         if lo:
             j, a0, sub, (_, k0, n2, s2, e2, snd2, sts2) = lo

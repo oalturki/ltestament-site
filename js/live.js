@@ -309,7 +309,7 @@
       var errs = [];
       words.forEach(function (x) {
         var w = pt.words[x.k]; if (!w) return;
-        var was = w.done === 'wrong' || w.done === 'missing';
+        var was = w.done === 'wrong' || w.done === 'missing' || (!w.done && w.was);
         // said again (the reader went back over what he had recited): a mistake then put right counts as corrected;
         // a word already right stays as it was (not marked again, nor turned into a mistake)
         if (x.k < pos0 && w.done && !(was && (x.status === 'ok' || x.status === 'unclear'))) return;
@@ -592,12 +592,21 @@
       feed: function (x) { if (R && R.input) R.proc({ inputBuffer: { getChannelData: function () { return x; } } }); },
       // the reader wants to say a verse again (he tapped its number): its words and those after it in the passage are
       // as if not yet recited (the page hides them), and the listening goes on from its first word. -> true if found
+      // «إعادة الآية»: the verse he is in (or, between two verses, the one he has just ended) -> { s, a } or null
+      ayahNow: function () {
+        var pt = parts[P]; if (!pt || !pt.words.length) return null;
+        var w = pt.words[Math.min(pt.pos, pt.words.length - 1)];
+        if (pt.pos > 0 && (pt.pos >= pt.words.length || w.i === 0)) w = pt.words[pt.pos - 1];
+        return w ? { s: pt.s, a: w.ayah } : null;
+      },
       restartAt: function (s, a) {
         for (var i = 0; i < parts.length; i++) {
           var pt = parts[i];
           if (pt.s !== s || a < pt.a || a > pt.b || !pt.words.length) continue;
           var k0 = null;
-          pt.words.forEach(function (w) { if (w.ayah >= a) { if (k0 === null) k0 = w.k; w.done = null; w.ti = false; w.heard = null; w.skip = false; } });
+          // a word he got wrong the first time keeps that (w.was): said right now, it is «corrected by saying it again»,
+          // and the first mistake stays on the record — it is not wiped as if it had never been (the owner, Dec 4 2026)
+          pt.words.forEach(function (w) { if (w.ayah >= a) { if (k0 === null) k0 = w.k; if (w.done === 'wrong' || w.done === 'missing' || w.done === 'fixed') w.was = true; w.done = null; w.ti = false; w.heard = null; w.skip = false; } });
           if (k0 === null) return false;
           pt.epoch = (pt.epoch || 0) + 1; pt.pend = null;
           pt.pos = k0; pt.tiTo = -1; pt.started = true; pt.uncAt = {}; pt.otherAt = {}; pt.tj = null;
