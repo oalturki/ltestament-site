@@ -1202,11 +1202,26 @@
           var old = document.querySelector('.bk-gpov'); if (old) old.remove();
           var ov = document.createElement('div'); ov.className = 'bk-gpov';
           var box = document.createElement('div'); box.className = 'bk-gpbox md';
-          var r = modeBtn.getBoundingClientRect(), w = Math.min(window.innerWidth - 20, 260);
+          var r = modeBtn.getBoundingClientRect(), w = Math.min(window.innerWidth - 20, C.lang === 'ar' ? 176 : 260);
           box.style.top = Math.round(r.bottom + 6) + 'px'; box.style.width = w + 'px';
           box.style.left = Math.round(Math.max(10, Math.min(window.innerWidth - w - 10, r.left + r.width / 2 - w / 2))) + 'px';
-          var kinds = function () {                       // the three kinds of «التسميع», in the same list
-            box.innerHTML = '';
+          // the three kinds of «التسميع» come out beside its entry, in a list of their own: the list of modes stays as
+          // it is, so the reader sees where he is (the owner, Dec 5 2026). A second tap on «تسميع» puts them away
+          var box2 = null;
+          var kinds = function (row) {
+            if (box2) { box2.remove(); box2 = null; row.classList.remove('open'); return; }
+            box2 = document.createElement('div'); box2.className = 'bk-gpbox md bk-gpsub';
+            var mr = box.getBoundingClientRect(), rr = row.getBoundingClientRect();
+            var w2 = Math.min(200, window.innerWidth - 8 - (mr.right + 6));
+            if (w2 < 168) {                                // a narrow phone: the list of modes moves to the edge to make room
+              box.style.left = '8px'; mr = box.getBoundingClientRect(); rr = row.getBoundingClientRect();
+              w2 = Math.max(150, Math.min(200, window.innerWidth - 8 - (mr.right + 6)));
+            }
+            box2.style.width = w2 + 'px'; box2.style.left = Math.round(Math.min(window.innerWidth - w2 - 6, mr.right + 6)) + 'px';
+            box2.style.top = Math.round(rr.top - 6) + 'px';
+            box2.onclick = function (ev) { ev.stopPropagation(); };
+            row.classList.add('open');
+            ov.appendChild(box2);
             var now = curMode() === 'silent' ? 'silent' : curMode() === 'tasmee' ? (hadrOn() ? 'hadr' : 'tartil') : '';
             (hadrCan() ? ['hadr', 'tartil', 'silent'] : ['tartil', 'silent']).forEach(function (kd) {
               var it = document.createElement('button'); it.type = 'button'; it.className = 'bk-gpit' + (kd === now ? ' on' : '');
@@ -1219,7 +1234,7 @@
                 if (curMode() === 'tasmee') { if (window.__bkLive && window.__bkLive.running) window.__bkLive.stop(); modeSync(); }
                 else setMode('tasmee');
               };
-              box.appendChild(it);
+              box2.appendChild(it);
             });
           };
           MODES.forEach(function (m) {
@@ -1227,7 +1242,7 @@
             var grp = C.lang === 'ar' && m === 'tasmee', on = m === curMode() || (grp && curMode() === 'silent');
             var it = document.createElement('button'); it.type = 'button'; it.className = 'bk-gpit' + (on ? ' on' : '');
             it.innerHTML = '<i>' + (on ? '✓' : '') + '</i><b class="g ht">' + esc(modeName(m)) + (grp ? ' ‹' : '') + '</b>';
-            it.onclick = function (ev) { ev.stopPropagation(); if (grp) return kinds(); ov.remove(); setMode(m); };
+            it.onclick = function (ev) { ev.stopPropagation(); if (grp) return kinds(it); ov.remove(); setMode(m); };
             box.appendChild(it);
           });
           if (C.lang === 'ar') {
