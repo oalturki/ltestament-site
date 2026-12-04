@@ -182,7 +182,7 @@ class Follow:
             if w["status"] == "wrong" and snd and snd[i]:
                 hid = self.idmap.get("ه"); har = {self.idmap.get(x) for x in "\u064e\u064f\u0650"}
                 rest = [v for j, (d, v) in enumerate(snd[i]) if d != hid and not (d in har and j and snd[i][j - 1][0] == hid)]
-                if len(rest) >= 2 and len(rest) < len(snd[i]) and float(np.mean(rest)) >= lv - c["ok"]: w["status"] = "unclear"
+                if rest and len(rest) < len(snd[i]) and float(np.mean(rest)) >= lv - c["ok"]: w["status"] = "unclear"
             if w["status"] == "wrong" and lp is not None and starts:
                 a = (ends[i - 1] + 1) if i else max(0, (starts[i] or 0) - 10)
                 b = starts[i + 1] if (i + 1 < n and starts[i + 1] is not None) else ends[i] + 1
@@ -319,8 +319,13 @@ class Follow:
                     # sound was let go unheard before he was found again: the words between are «not heard» — neither
                     # right nor wrong, nothing is known of them (the owner, Dec 2 2026)
                     res["words"] += [{"k": k, "status": "unclear", "fit": None} for k in range(self.pos, k0)]
-                elif k0 > self.pos:                       # passed over: by the verses' ends
-                    res["words"] += [{"k": k, "status": "missing", "skip": True, "fit": None} for k in range(self.pos, k0)]
+                elif k0 > self.pos:                       # passed over
+                    # (the words just before where he is found, if they are the very words said last before the gap —
+                    # «وجعلنا» of the verse passed over and of the next — were said once: his, not passed over)
+                    g = self.pos; m = 0
+                    while m < 3 and g - 1 - m >= 0 and k0 - 1 - m >= g and self.phon[k0 - 1 - m][1] == self.phon[g - 1 - m][1]: m += 1
+                    res["words"] += [{"k": k, "status": "missing", "skip": True, "fit": None} for k in range(g, k0 - m)]
+                    res["words"] += [{"k": k, "status": "ok", "fit": None} for k in range(k0 - m, k0)]
                 res["moved"] = {"from": self.pos, "to": k0}
                 self.pos = k0
                 told, end = self._tell(k0, n2, s2, e2, hold, snd2, sts2, lp, final)
