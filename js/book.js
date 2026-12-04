@@ -4951,7 +4951,7 @@
             // what was heard in its place: the reader (or the parent) sees the mistake, or that the model misheard
             // («wrong»: heard as something else; «missing»: not said — or other words said in its place)
             var hd = famHeard[l], HL = C.lang === 'ar' ? ['سُمعت:', 'قُرئ مكانها:', 'لم تُقرأ', 'تجاوزها القارئ'] : ['Heard as:', 'Said instead:', 'Not recited', 'Passed over'];
-            var hx = !hd ? '' : hd[2] ? esc(HL[3]) : hd[0] === 'wrong' && hd[1] ? esc(HL[0]) + ' <span lang="ar">' + esc(hd[1]) + '</span>'
+            var hx = !hd ? '' : hd[2] ? esc(HL[3]) : hd[0] === 'wrong' && hd[1] ? esc(HL[0]) + ' <span lang="ar">(' + esc(hd[1]) + ')</span>'
                    : hd[1] ? esc(HL[1]) + ' <span lang="ar">' + esc(hd[1]) + '</span>' : esc(HL[2]);
             return '<button type="button" data-l="' + l + '"><span class="lv-w"><span lang="ar">' + esc(WTXT[l] || '…') + '</span><small>' + nmb(x[0]) + ':' + nmb(x[1]) + '</small></span>' +
               '<span class="lv-x">' + (hx ? '<em class="lv-hd">' + hx + '</em>' : '') + '</span></button>';
