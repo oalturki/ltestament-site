@@ -48,6 +48,7 @@
   })();
   var QE = 'https://quranenc.com/api/v1/translation/sura/';
   var TOTAL = 604;
+  var PAGE_LINGER = 2500;     // a recitation that reaches the page's end: its last words stay in sight this long before the page turns
   var TURN_MS = 760;                      // page-turn duration (both halves)
   var ONE_MS = 260;                       // one page (phones): a quick turn, for reading at a pace
   var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
@@ -1334,7 +1335,14 @@
           if (root.__fam) root.__fam.flush(true);
           if (cur + step() > TOTAL) { silStop(); return; }
           SIL.seq = null;
-          show(cur + step(), 1).then(function () { setTimeout(function () { if (SIL.on) silBuild().then(function (q) { SIL.seq = q; SIL.i = 0; SIL.pages = visible().join(','); silTick(); }); }, 700); });
+          // the page's last words stay in sight a moment before it turns: turned at once, the reader could not see
+          // whether the last word was as he said it («عزيز حكيم» / «غفور رحيم» at a verse's end) and had to go back to
+          // the page to make sure (the owner, Dec 5 2026)
+          var pg0 = cur;
+          setTimeout(function () {
+            if (!SIL.on || cur !== pg0) return;                 // stopped, or he turned the page himself meanwhile
+            show(cur + step(), 1).then(function () { setTimeout(function () { if (SIL.on) silBuild().then(function (q) { SIL.seq = q; SIL.i = 0; SIL.pages = visible().join(','); silTick(); }); }, 700); });
+          }, PAGE_LINGER);
           return;
         }
         if (SIL.sound) return silAudioGo();
@@ -4698,9 +4706,15 @@
               famFlush(true);
               if (ext) { var e0 = ext; ext = null; live.stop(); if (e0.onDone) e0.onDone(); return; }   // the test's passage: done
               if (cur >= TOTAL) { live.stop(); return; }
-              liveTurning = true;
-              show(cur + (visible().length > 1 ? 2 : 1), 1);
-              setTimeout(function () { liveTurning = false; if (live) { live.__parts = pagePartsNow(); live.setParts(live.__parts); } }, 700);
+              // the page's last words stay in sight a moment before it turns (see PAGE_LINGER). His reading may go on
+              // meanwhile: the service keeps the last seconds of sound, and finds the next page's first words in them
+              var pg1 = cur, lv1 = live;
+              setTimeout(function () {
+                if (live !== lv1 || !live || !live.running || cur !== pg1) return;   // stopped, or the page turned by hand meanwhile
+                liveTurning = true;
+                show(cur + (visible().length > 1 ? 2 : 1), 1);
+                setTimeout(function () { liveTurning = false; if (live) { live.__parts = pagePartsNow(); live.setParts(live.__parts); } }, 700);
+              }, PAGE_LINGER);
             },
             onLevel: function (x) { mic.style.boxShadow = '0 0 0 ' + Math.round(3 + x * 18) + 'px rgba(200,70,60,' + (0.15 + x * 0.3).toFixed(2) + ')'; mqDiag(null, x); },
             // the admin's trial: what each stretch was heard as, so a session that does not move tells why
