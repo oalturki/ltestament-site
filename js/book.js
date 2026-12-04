@@ -1135,7 +1135,16 @@
                   es: ['Recitación en silencio', 'Silencio', 'Empezar', 'Pausa', 'Velocidad', 'Aleya', 'Palabra', 'Atrás', 'Adelante', 'Simulación', 'Hadr (ágil)', 'Tartil', 'Sonido', 'Sonido no disponible para este recitador'],
                   ru: ['Беззвучная проверка', 'Беззвучно', 'Старт', 'Пауза', 'Скорость', 'Аят', 'Слово', 'Назад', 'Вперёд', 'Имитация', 'Хадр (быстро)', 'Тартиль', 'Звук', 'Звук недоступен для этого чтеца'] };
       var SL = SLL[C.lang] || SLL.en;
-      var modeName = function (m, short) { return m === 'silent' ? SL[short ? 1 : 0] : MD[MODES.indexOf(m)]; };
+      // «التسميع» is one entry of the list, with three kinds under it (the owner, Dec 4 2026): by hadr (a fast reading
+      // without pauses, the sounds matched as he reads — js/live.js, POST /hadr), by tartil (the check as it has been:
+      // by his pauses), and silent. Hadr is shown to the admin and to whoever opened the trial link (?hadr=1) until it
+      // is approved for all; never in the tajweed Mushaf (it judges no tajweed)
+      var TSK = { hadr: 'التسميع بالحدر', tartil: 'التسميع بالترتيل', silent: 'التسميع الصامت' };
+      try { var hq = /[?&]hadr=([01])\b/.exec(location.search); if (hq) { if (hq[1] === '1') localStorage.setItem('lt_hadr_trial', '1'); else { localStorage.removeItem('lt_hadr_trial'); localStorage.setItem('lt_live_hadr', '0'); } } } catch (e) {}
+      var hadrCan = function () { return !!(root.__hadrOK && root.__hadrOK()) && !document.body.classList.contains('bk-tajweed'); };
+      var hadrOn = function () { try { return hadrCan() && localStorage.getItem('lt_live_hadr') === '1'; } catch (e) { return false; } };
+      root.__hadrOn = hadrOn;
+      var modeName = function (m, short) { return m === 'silent' ? SL[short ? 1 : 0] : (m === 'tasmee' && short && C.lang === 'ar' && hadrOn()) ? 'حدر' : MD[MODES.indexOf(m)]; };
       var modeSel = document.createElement('select'); modeSel.className = 'bk-mover'; modeSel.setAttribute('aria-label', MD[3]);
       modeSel.innerHTML = MODES.map(function (m) { return '<option value="' + m + '">' + esc(modeName(m)) + '</option>'; }).join('') +
         (C.lang === 'ar' ? '<option value="exam">الاختبارات</option>' : '');
@@ -1196,10 +1205,29 @@
           var r = modeBtn.getBoundingClientRect(), w = Math.min(window.innerWidth - 20, 260);
           box.style.top = Math.round(r.bottom + 6) + 'px'; box.style.width = w + 'px';
           box.style.left = Math.round(Math.max(10, Math.min(window.innerWidth - w - 10, r.left + r.width / 2 - w / 2))) + 'px';
+          var kinds = function () {                       // the three kinds of «التسميع», in the same list
+            box.innerHTML = '';
+            var now = curMode() === 'silent' ? 'silent' : curMode() === 'tasmee' ? (hadrOn() ? 'hadr' : 'tartil') : '';
+            (hadrCan() ? ['hadr', 'tartil', 'silent'] : ['tartil', 'silent']).forEach(function (kd) {
+              var it = document.createElement('button'); it.type = 'button'; it.className = 'bk-gpit' + (kd === now ? ' on' : '');
+              it.innerHTML = '<i>' + (kd === now ? '✓' : '') + '</i><b class="g ht">' + esc(TSK[kd]) + '</b>';
+              it.onclick = function (ev) {
+                ev.stopPropagation(); ov.remove();
+                if (kd === 'silent') return setMode('silent');
+                try { localStorage.setItem('lt_live_hadr', kd === 'hadr' ? '1' : '0'); } catch (e) {}
+                // already in «التسميع»: the kind changes from the next listening (a session going on is ended)
+                if (curMode() === 'tasmee') { if (window.__bkLive && window.__bkLive.running) window.__bkLive.stop(); modeSync(); }
+                else setMode('tasmee');
+              };
+              box.appendChild(it);
+            });
+          };
           MODES.forEach(function (m) {
-            var it = document.createElement('button'); it.type = 'button'; it.className = 'bk-gpit' + (m === curMode() ? ' on' : '');
-            it.innerHTML = '<i>' + (m === curMode() ? '✓' : '') + '</i><b class="g ht">' + esc(modeName(m)) + '</b>';
-            it.onclick = function (ev) { ev.stopPropagation(); ov.remove(); setMode(m); };
+            if (C.lang === 'ar' && m === 'silent') return;   // under «تسميع»
+            var grp = C.lang === 'ar' && m === 'tasmee', on = m === curMode() || (grp && curMode() === 'silent');
+            var it = document.createElement('button'); it.type = 'button'; it.className = 'bk-gpit' + (on ? ' on' : '');
+            it.innerHTML = '<i>' + (on ? '✓' : '') + '</i><b class="g ht">' + esc(modeName(m)) + (grp ? ' ‹' : '') + '</b>';
+            it.onclick = function (ev) { ev.stopPropagation(); if (grp) return kinds(); ov.remove(); setMode(m); };
             box.appendChild(it);
           });
           if (C.lang === 'ar') {
@@ -4394,6 +4422,8 @@
         // The verses recited whole are measured as the reader goes (js/live.js -> /measure); when he stops, the
         // numbers gathered are evaluated (/evaluate) with the admin's settings and shown in the summary
         var mq = { on: false, over: {}, units: [], iv: [], ayahs: 0, sent: 0, missed: [], wait: 0 }; root.__mq = mq;
+        // who may choose «التسميع بالحدر» for now: the admin, and a device that opened the trial link (/book/?hadr=1)
+        root.__hadrOK = function () { try { return mq.on || localStorage.getItem('lt_hadr_trial') === '1'; } catch (e) { return mq.on; } };
         // asked when the page has settled and again as listening starts (the account script may load after this one)
         var MK = { tabii: 'المد الطبيعي', muttasil: 'المد المتصل', lazim: 'المد اللازم', ghunnah: 'الغنة المشددة', ikhfa: 'الإخفاء' };
         // the alert card: what went outside the masters' range in the verse just read, and «hear the reciter» — the
@@ -4449,16 +4479,6 @@
                 rsel.value = load('lt_mq_raw') === '0' ? '0' : '1';
                 rsel.onchange = function () { try { localStorage.setItem('lt_mq_raw', rsel.value); } catch (e) {} toast(rsel.value === '0' ? 'الالتقاط العادي المنقّى، من الجلسة القادمة.' : 'الالتقاط الخام، من الجلسة القادمة.'); };
                 rr.appendChild(rl); rr.appendChild(rsel); rs.appendChild(rr);
-              }
-              // the way of the check, for the admin alone for now: tartil (as it is, by the reader's pauses) or hadr
-              if (rs && !rs.querySelector('.bk-hadr')) {
-                var hr = document.createElement('div'); hr.className = 'bk-msrow bk-hadr';
-                var hl = document.createElement('span'); hl.textContent = 'طريقة التسميع (تجريبي للمشرف):';
-                var hsel = document.createElement('select'); hsel.className = 'bk-ctl';
-                hsel.innerHTML = '<option value="0">ترتيل، بالوقفات (الحالي)</option><option value="1">حدر، قراءة سريعة متصلة</option>';
-                hsel.value = load('lt_live_hadr') === '1' ? '1' : '0';
-                hsel.onchange = function () { try { localStorage.setItem('lt_live_hadr', hsel.value); } catch (e) {} toast(hsel.value === '1' ? 'تسميع الحدر، من الجلسة القادمة.' : 'تسميع الترتيل، من الجلسة القادمة.'); };
-                hr.appendChild(hl); hr.appendChild(hsel); rs.appendChild(hr);
               }
               return c.from('mq_settings').select('levels').eq('id', 1).maybeSingle().then(function (r) { mq.over = (r.data && r.data.levels) || {}; });
             });
@@ -4591,7 +4611,7 @@
             // «تسميع الحدر» (a trial, for the admin alone until its wording and limits are approved): a fast recitation
             // without pauses — the sound sent every second, the words told as their sounds are found (js/live.js, POST
             // /hadr). The memorising alone, so not in the tajweed Mushaf, nor in a test (its own passage and ends)
-            hadr: function () { return mq.on && !ext && !document.body.classList.contains('bk-tajweed') && load('lt_live_hadr') === '1'; },
+            hadr: function () { return !ext && !!(root.__hadrOn && root.__hadrOn()); },
             rawMic: function () { return mq.on && !ext && document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0'; },
             fullRate: function () { return mq.on && !ext && load('lt_mq_raw') !== '0'; },
             autoGain: function () { return mq.on && !ext && document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0'; },
