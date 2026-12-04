@@ -384,6 +384,8 @@
         fd.append('sid', h.sid); fd.append('part', myP + '.' + myE);
         fd.append('surah', pt.s); fd.append('start', pt.a); fd.append('end', pt.b);
         fd.append('pos', pt.pos); fd.append('final', final ? 'true' : 'false');
+        // a verse he chose to say again: the sound the service kept (his first saying of it) must not be heard as the new one
+        if (h.fresh) { fd.append('fresh', 'true'); h.fresh = false; }
         return fetch(API + '/hadr', { method: 'POST', body: fd });
       }).then(function (x) {
         if (!x.ok) return x.text().then(function (t) { throw new Error(x.status + ' ' + t); });
@@ -600,7 +602,7 @@
           pt.epoch = (pt.epoch || 0) + 1; pt.pend = null;
           pt.pos = k0; pt.tiTo = -1; pt.started = true; pt.uncAt = {}; pt.otherAt = {}; pt.tj = null;
           P = i;
-          if (R) { R.seg = []; R.speaking = false; R.queue = []; if (R.h) { R.h.buf = []; R.h.len = 0; R.h.wantFinal = false; } }
+          if (R) { R.seg = []; R.speaking = false; R.queue = []; if (R.h) { R.h.buf = []; R.h.len = 0; R.h.wantFinal = false; R.h.fresh = true; } }
           cursor();
           return true;
         }

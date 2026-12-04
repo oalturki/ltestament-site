@@ -921,7 +921,8 @@ def hadr_status():
 
 @app.post("/hadr")
 def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int = Form(1), end: int = Form(None),
-              pos: int = Form(0), final: bool = Form(False), sid: str = Form(...), part: str = Form("")):
+              pos: int = Form(0), final: bool = Form(False), sid: str = Form(...), part: str = Form(""),
+              fresh: bool = Form(False)):
     import time
     t0 = time.time()
     if not 1 <= surah <= 114: raise HTTPException(400, "surah")
@@ -951,6 +952,7 @@ def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int 
             s_["f"] = _hadr.Follow(ph, [a for a, _ in where], _cx["id"], pos=pos, cfg=HADR_CFG)
             s_["part"] = key
         f = s_["f"]
+        if fresh: s_["pcm"] = np.zeros(0, np.float32)     # he chose to say a verse again: what was kept is his first saying
         pcm = np.concatenate([s_["pcm"], wav.astype(np.float32)])
         most = int(SR * (f.cfg["keep"] + 3))
         if len(pcm) > most: pcm = pcm[-most:]
