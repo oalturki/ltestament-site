@@ -4495,8 +4495,11 @@
         // last one as the service heard it and where it was placed — the trial's own report (when the following does not
         // move, it says whether nothing was heard, or heard and not found)
         var mqD = null, mqDn = 0, mqDl = 0, mqDt = 0;
+        // (a measuring aid, the admin's alone — and it covers the page's last line, so it is shown only when he asks
+        // for it: /book/?diag=1 on, ?diag=0 off. The owner, Dec 5 2026)
+        try { var dq = /[?&]diag=([01])\b/.exec(location.search); if (dq) localStorage.setItem('lt_mq_diag', dq[1]); } catch (e) {}
         var mqDiag = function (res, lvl) {
-          if (!mq.on) return;
+          if (!mq.on || load('lt_mq_diag') !== '1') return;
           if (!mqD) { mqD = document.createElement('div'); mqD.dir = 'rtl'; mqD.style.cssText = 'position:fixed;z-index:9500;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);background:rgba(27,42,58,.88);color:#fff;font-size:.72rem;line-height:1.5;padding:4px 8px;border-radius:8px;pointer-events:none'; document.body.appendChild(mqD); }
           if (lvl != null) { mqDl = Math.max(mqDl * 0.9, lvl); if (Date.now() - mqDt < 400) return; }
           mqDt = Date.now();
