@@ -4608,7 +4608,10 @@
               if (ext && ext.onWord && cls !== 'ti') ext.onWord(live.__parts[p].s, w, cls, replay);
               wordEls(w, p).forEach(function (e) {
                 e.classList.remove('tw-ti', 'tw-err', 'tw-fix', 'tw-unc', 'tw-skip', 'tw-miss');
-                e.classList.add('rv');
+                // a word not clearly heard is not written: its place stays blank among the words recited — plain to see
+                // that it was not heard, and the word itself is not given away, so he recalls it and says the verse
+                // again (the owner, Dec 5 2026; and his rule of Nov 27: a word not understood is not shown)
+                if (cls !== 'unclear') e.classList.add('rv');
                 if (cls === 'ti') e.classList.add('tw-ti');
                 else { e.classList.add('tw-done'); if (cls === 'wrong' || cls === 'missing') e.classList.add('tw-err'); if (cls === 'missing') e.classList.add('tw-miss'); if (w.skip) e.classList.add('tw-skip'); if (cls === 'fixed') e.classList.add('tw-fix'); if (cls === 'unclear') e.classList.add('tw-unc'); }
               });

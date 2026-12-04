@@ -477,7 +477,8 @@ body.bk-mob.bk-hide:not(.bk-chrome-off) .bk-livewrap{ bottom:150px; }
    alone went unnoticed); light green — put right by saying again */
 .bk-hide .bk-mpage .ml > span[data-l].tw-err.tw-miss{ background:rgba(232,130,28,.24); color:#a4560a; }
 .bk-hide .bk-mpage .ml > span[data-l].tw-err.tw-miss.tw-skip{ background:rgba(232,130,28,.10); outline:1.5px dashed rgba(214,120,30,.8); outline-offset:-1px; }
-.bk-hide .bk-mpage .ml > span[data-l].tw-unc{ background:rgba(246,222,96,.42); border-radius:6px; }
+.bk-hide .bk-mpage .ml > span[data-l].tw-unc.rv{ background:rgba(246,222,96,.42); border-radius:6px; }
+.bk-hide:not(.bk-peek) .bk-mpage .ml > span[data-l].tw-unc:not(.rv){ text-decoration:none; }
 .bk-hide .bk-mpage .ml > span[data-l].tw-fix{ background:rgba(96,170,96,.24); border-radius:6px; }
 .bk-twcur{ display:none; position:absolute; z-index:5; height:3px; border-radius:2px; background:#c9a227; pointer-events:none;
   animation:bkTwCur 1s ease-in-out infinite alternate; }

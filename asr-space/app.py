@@ -951,6 +951,7 @@ def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int 
             if len(ph) != len(where): raise HTTPException(503, "no sounds for this passage")
             s_["f"] = _hadr.Follow(ph, [a for a, _ in where], _cx["id"], pos=pos, cfg=HADR_CFG)
             s_["part"] = key
+            s_["told"] = {}
         f = s_["f"]
         if fresh: s_["pcm"] = np.zeros(0, np.float32)     # he chose to say a verse again: what was kept is his first saying
         pcm = np.concatenate([s_["pcm"], wav.astype(np.float32)])
@@ -964,6 +965,14 @@ def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int 
                 raise HTTPException(500, f"hadr: {type(e).__name__}: {e}"[:300])
             words, moved = r["words"], r["moved"]
             pcm = pcm[int(r["cut"] * SR):]
+        # an answer lost on its way (the network dropping for a moment) left its words unmarked on the page — a blank
+        # in the middle of a verse recited (the owner, Dec 5 2026, al-Baqarah 238). The page says where it is (pos): the
+        # words told before and not marked there are told again with this answer
+        log = s_.setdefault("told", {})
+        new_k = {w["k"] for w in words}
+        again = [dict(log[k]) for k in sorted(log) if pos <= k < f.pos and k not in new_k]
+        for w in words: log[w["k"]] = dict(w)
+        words = again + words
         s_["pcm"] = np.zeros(0, np.float32) if final else pcm   # he stopped: what comes next is a new breath
         nxt = f.pos
     for w in words: w["ayah"], w["i"] = where[w["k"]][0], where[w["k"]][1]
