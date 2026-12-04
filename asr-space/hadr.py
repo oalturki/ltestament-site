@@ -176,6 +176,13 @@ class Follow:
                 if gap >= 12 or at_end or (final and i == n - 1):
                     sc = max(sc, round(float(np.mean([v for _, v in snd[i][:-2]])), 2))
             w = {"k": base + i, "status": verdict(sc, lv, c), "fit": sc}
+            # the هاء is the faintest of the sounds and a fast reader all but drops it («بِهِ» in «لنخرج به حبا» was
+            # marked wrong for three readers who said it, Dec 4-5 2026 — its other sounds all there). A word whose
+            # only sounds not found are a هاء and the vowel after it is not called wrong: «not clear»
+            if w["status"] == "wrong" and snd and snd[i]:
+                hid = self.idmap.get("ه"); har = {self.idmap.get(x) for x in "\u064e\u064f\u0650"}
+                rest = [v for j, (d, v) in enumerate(snd[i]) if d != hid and not (d in har and j and snd[i][j - 1][0] == hid)]
+                if len(rest) >= 2 and len(rest) < len(snd[i]) and float(np.mean(rest)) >= lv - c["ok"]: w["status"] = "unclear"
             if w["status"] == "wrong" and lp is not None and starts:
                 a = (ends[i - 1] + 1) if i else max(0, (starts[i] or 0) - 10)
                 b = starts[i + 1] if (i + 1 < n and starts[i + 1] is not None) else ends[i] + 1
