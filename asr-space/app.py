@@ -905,6 +905,70 @@ def ctc_check(wav, surah, where, ks, spans=None):
     return ctc_words(lp, words, spans)
 
 
+# ---- تسميع الحدر (POST /hadr): a fast recitation that does not pause. The page sends the microphone's sound about
+# every second; the sounds of the words due are looked for in the last few seconds (hadr.py) and the words found are
+# told at once. The memorising alone: no tajweed, no lengths. Beside /live, which stays as it is for tartil.
+import hadr as _hadr
+_hs = {}
+_hs_lock = threading.Lock()
+HADR_CFG = {k: type(v)(os.environ[f"HADR_{k.upper()}"]) for k, v in _hadr.DEFAULTS.items() if os.environ.get(f"HADR_{k.upper()}")}
+
+
+@app.get("/hadr")
+def hadr_status():
+    return {"ready": ctc_model() is not None, "error": _cx["err"], "settings": dict(_hadr.DEFAULTS, **HADR_CFG)}
+
+
+@app.post("/hadr")
+def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int = Form(1), end: int = Form(None),
+              pos: int = Form(0), final: bool = Form(False), sid: str = Form(...), part: str = Form("")):
+    import time
+    t0 = time.time()
+    if not 1 <= surah <= 114: raise HTTPException(400, "surah")
+    ayahs = QURAN[str(surah)]
+    end = end or start
+    if not (1 <= start <= end <= len(ayahs)): raise HTTPException(400, "ayah range")
+    if ctc_model() is None: raise HTTPException(503, "sound model not available: " + str(_cx["err"]))
+    raw = audio.file.read()
+    if len(raw) > 1_000_000: raise HTTPException(413, "audio too long (a piece of a few seconds at most)")
+    wav = pcm_wav(raw)
+    if wav is None: wav = decode_audio(raw) if len(raw) > 44 else np.zeros(0, np.float32)
+    where = [(a, k) for a in range(start, end + 1) for k in range(len(ayahs[a - 1].split()))]
+    if not 0 <= pos <= len(where): raise HTTPException(400, "pos")
+    now = time.time()
+    with _hs_lock:
+        for k in [k for k, v in _hs.items() if now - v["t"] > 120]: _hs.pop(k, None)
+        s_ = _hs.get(sid)
+        if s_ is None: s_ = _hs[sid] = {"pcm": np.zeros(0, np.float32), "part": None, "f": None, "t": now, "lock": threading.Lock()}
+        s_["t"] = now
+    with s_["lock"]:                                    # one reader's pieces are heard one after another
+        key = f"{surah}:{start}:{end}:{part}"
+        if s_["part"] != key:
+            # a new passage (the next surah of the page, the next page, a verse he chose to say again): the reader's
+            # place is the page's; the sound kept goes on — he did not pause between them
+            ph = ctc_phonemes(surah, where, list(range(len(where))), waqf_last=False)
+            if len(ph) != len(where): raise HTTPException(503, "no sounds for this passage")
+            s_["f"] = _hadr.Follow(ph, [a for a, _ in where], _cx["id"], pos=pos, cfg=HADR_CFG)
+            s_["part"] = key
+        f = s_["f"]
+        pcm = np.concatenate([s_["pcm"], wav.astype(np.float32)])
+        most = int(SR * (f.cfg["keep"] + 3))
+        if len(pcm) > most: pcm = pcm[-most:]
+        words, moved = [], None
+        if len(pcm) >= SR * 0.3:
+            try:
+                r = f.step(ctc_lp(pcm), final=final)
+            except Exception as e:
+                raise HTTPException(500, f"hadr: {type(e).__name__}: {e}"[:300])
+            words, moved = r["words"], r["moved"]
+            pcm = pcm[int(r["cut"] * SR):]
+        s_["pcm"] = np.zeros(0, np.float32) if final else pcm   # he stopped: what comes next is a new breath
+        nxt = f.pos
+    for w in words: w["ayah"], w["i"] = where[w["k"]][0], where[w["k"]][1]
+    return {"words": words, "next": nxt, "moved": moved, "final": final, "kept": round(len(s_["pcm"]) / SR, 2),
+            "ms": int((time.time() - t0) * 1000)}
+
+
 # ---- tajweed notes (the tajweed Mushaf only: the ordinary Mushaf's check is about the memorising, this one about
 # how it is said). HisnLabs/tajweed-v2 hears the phonetic script of a passage it is told; its rule engine (imam.py)
 # sets it beside the passage as it should be said and gives, word by word, what was off: madd length, ghunna,

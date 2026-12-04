@@ -4450,6 +4450,16 @@
                 rsel.onchange = function () { try { localStorage.setItem('lt_mq_raw', rsel.value); } catch (e) {} toast(rsel.value === '0' ? 'الالتقاط العادي المنقّى، من الجلسة القادمة.' : 'الالتقاط الخام، من الجلسة القادمة.'); };
                 rr.appendChild(rl); rr.appendChild(rsel); rs.appendChild(rr);
               }
+              // the way of the check, for the admin alone for now: tartil (as it is, by the reader's pauses) or hadr
+              if (rs && !rs.querySelector('.bk-hadr')) {
+                var hr = document.createElement('div'); hr.className = 'bk-msrow bk-hadr';
+                var hl = document.createElement('span'); hl.textContent = 'طريقة التسميع (تجريبي للمشرف):';
+                var hsel = document.createElement('select'); hsel.className = 'bk-ctl';
+                hsel.innerHTML = '<option value="0">ترتيل، بالوقفات (الحالي)</option><option value="1">حدر، قراءة سريعة متصلة</option>';
+                hsel.value = load('lt_live_hadr') === '1' ? '1' : '0';
+                hsel.onchange = function () { try { localStorage.setItem('lt_live_hadr', hsel.value); } catch (e) {} toast(hsel.value === '1' ? 'تسميع الحدر، من الجلسة القادمة.' : 'تسميع الترتيل، من الجلسة القادمة.'); };
+                hr.appendChild(hl); hr.appendChild(hsel); rs.appendChild(hr);
+              }
               return c.from('mq_settings').select('levels').eq('id', 1).maybeSingle().then(function (r) { mq.over = (r.data && r.data.levels) || {}; });
             });
           }).catch(function () { mq.asked = false; });
@@ -4578,6 +4588,10 @@
             measure: function () { return mq.on && !ext; },
             // the trial of the masters' standard (the admin): the microphone uncleaned and the measured verses at its own
             // rate, in the tajweed Mushaf; «lt_mq_raw» = '0' (the settings on /record/eval/) keeps the old capture, to compare
+            // «تسميع الحدر» (a trial, for the admin alone until its wording and limits are approved): a fast recitation
+            // without pauses — the sound sent every second, the words told as their sounds are found (js/live.js, POST
+            // /hadr). The memorising alone, so not in the tajweed Mushaf, nor in a test (its own passage and ends)
+            hadr: function () { return mq.on && !ext && !document.body.classList.contains('bk-tajweed') && load('lt_live_hadr') === '1'; },
             rawMic: function () { return mq.on && !ext && document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0'; },
             fullRate: function () { return mq.on && !ext && load('lt_mq_raw') !== '0'; },
             autoGain: function () { return mq.on && !ext && document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0'; },
@@ -4649,7 +4663,7 @@
           if (live && live.finishing) { toast(({ ar: 'لحظة، تُختم الجلسة السابقة. ابدأ بعد ظهور ملخصها.', en: 'One moment: the last session is being finished. Start again once its summary shows.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']); return; }
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=33'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=34'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4657,7 +4671,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=33'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=34'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };

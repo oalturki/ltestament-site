@@ -13,6 +13,7 @@
      onLevel(x)                                   // 0..1, the voice level (to show that it hears)
      onOther(p, w, text)                          // optional: words not from the Quran were heard; say it again from w
      onUnclear(p)                                 // optional: a stretch was said but nothing of the passage could be made out
+     hadr() -> bool                               // optional: «تسميع الحدر» — a fast recitation without pauses: the sound sent every second, the words told as found (POST /hadr)
      rawMic() -> bool, fullRate() -> bool          // optional: the microphone uncleaned; the measured verses sent at its own rate
      autoGain() -> bool                           // optional: a gain of our own, set between stretches (the raw microphone has none)
      measure() -> bool, onMeasure(p, s, d, coming)  // optional: whole verses measured for the masters' standard (POST /measure); coming: one was just sent
@@ -363,7 +364,72 @@
           .then(function (d) { if (o.onMeasure) o.onMeasure(p0, s, d || {}); }).catch(function () { if (o.onMeasure) o.onMeasure(p0, s, {}); });
       }
     }
+    /* ---- «تسميع الحدر»: the reader does not pause, so nothing waits for a pause. The sound goes to the service about
+       every second (only what is new); it looks for the sounds of the words due in the last few seconds and tells the
+       words it found, which are marked at once. He stops (a second and a half of quiet, or the stop button): the last
+       words, held until then in case their end was not yet said, are told. No tajweed, no «say it again» card, no
+       reciter cutting in: the memorising alone, at his pace ---- */
+    function hsend(final) {
+      var h = R && R.h; if (!h) return;
+      if (R.busy) { if (final) h.wantFinal = true; return; }
+      var chunks = h.buf; h.buf = []; h.len = 0;
+      if (!chunks.length && !final) return;
+      if (final) h.wantFinal = false;
+      var pt = parts[P]; if (!pt) return;
+      var myP = P, myE = pt.epoch || 0, r0 = R;
+      R.busy = true;
+      pt.ready.then(function () {
+        var fd = new FormData();
+        fd.append('audio', wav16(chunks, r0.rate), 'a.wav');
+        fd.append('sid', h.sid); fd.append('part', myP + '.' + myE);
+        fd.append('surah', pt.s); fd.append('start', pt.a); fd.append('end', pt.b);
+        fd.append('pos', pt.pos); fd.append('final', final ? 'true' : 'false');
+        return fetch(API + '/hadr', { method: 'POST', body: fd });
+      }).then(function (x) {
+        if (!x.ok) return x.text().then(function (t) { throw new Error(x.status + ' ' + t); });
+        return x.json();
+      }).then(function (res) {
+        r0.busy = false;
+        if (R !== r0) return;
+        res.part = myP; res.epoch = myE; res.hadr = true;
+        hcommit(res);
+      }, function (e) { r0.busy = false; if (R === r0 && !r0.stopped) fail(e); })
+        .then(function () { if (R === r0) hkick(); });
+    }
+    // what waits is sent: the last words when he has stopped, or the sound gathered while the service was answering
+    function hkick() {
+      var h = R && R.h; if (!h || R.busy) return;
+      if (h.wantFinal) hsend(true);
+      else if (h.len >= 1) hsend(false);
+    }
+    function hcommit(res) {
+      var pt = parts[res.part]; if (!pt || res.part !== P) return;
+      if ((res.epoch || 0) !== (pt.epoch || 0)) return;
+      if (o.onResult) o.onResult(res);
+      if (!res.words || !res.words.length) return;
+      pt.started = true;
+      // gone back to say again: the words told lie before his place and are judged as said again (mark); his place stays
+      mark(pt, res.words, pt.pos);
+      pt.pos = Math.max(pt.pos, res.next);
+      cursor();
+      partDone(pt);
+    }
+    function hblock(x, blk, rms, thr) {
+      var h = R.h, loud = rms > thr && !R.mute;
+      if (h.idle) {
+        R.noise = R.noise * 0.95 + Math.min(rms, 0.05) * 0.05;
+        h.pre.push(x); if (h.pre.length > 4) h.pre.shift();
+        if (!loud) return;
+        h.idle = false; h.quiet = 0; h.buf = h.buf.concat(h.pre); h.len += h.pre.length * blk; h.pre = [];
+        return;
+      }
+      h.buf.push(x); h.len += blk;
+      h.quiet = loud ? 0 : h.quiet + blk;
+      if (h.quiet >= 1.5) { h.idle = true; h.quiet = 0; hsend(true); return; }
+      if (h.len >= 1) hsend(false);
+    }
     function pump() {
+      if (R && R.h) { hkick(); return; }
       if (!R || R.busy) return;
       if (R.queue.length) {
         var c = R.queue.shift();
@@ -404,6 +470,7 @@
             // the following lost it. A gain of our own: one number for the whole sound, changed only between stretches
             // (never inside one), so every length and every shape the standard measures stays as it was said
             gain: 1, auto: !!(o.autoGain && o.autoGain()), pk: 0, t0: Date.now() };
+      if (o.hadr && o.hadr()) R.h = { buf: [], len: 0, pre: [], idle: true, quiet: 0, wantFinal: false, sid: Math.random().toString(36).slice(2) + Date.now().toString(36) };
       LiveRecite.active = true;
       R.proc = function (ev) {
         if (!R) return;
@@ -424,6 +491,7 @@
         var e = 0; for (var i = 0; i < x.length; i++) e += x[i] * x[i];
         var rms = Math.sqrt(e / x.length), thr = Math.max(0.01, R.noise * 3.2);
         R.lvl = R.lvl * 0.6 + Math.min(1, rms / 0.12) * 0.4; o.onLevel(R.lvl);
+        if (R.h) { hblock(x, blk, rms, thr); return; }
         if (!R.speaking) {
           R.noise = R.noise * 0.95 + Math.min(rms, 0.05) * 0.05;
           R.pre.push(x); if (R.pre.length > 4) R.pre.shift();
@@ -497,6 +565,7 @@
       var r0 = R;
       if (r0.seg.length && r0.segLen > 0.4) r0.queue.push(r0.seg);
       r0.seg = []; r0.speaking = false;
+      if (r0.h) { r0.h.idle = true; r0.h.wantFinal = true; hkick(); }   // hadr: the words held back are told
       try { r0.node.disconnect(); r0.src.disconnect(); } catch (e) {}
       // the session's sound context ends with it: each session opens its own in the tap and closes it at the stop —
       // nothing of one is left for the next (what is still to be sent needs no sound)
@@ -507,7 +576,7 @@
       // again and again) what is left is let go and the session ends — its summary is not held back for ever
       var tEnd = Date.now() + 30000;
       var drain = function () {
-        if ((r0.busy || r0.queue.length) && Date.now() < tEnd) { pump(); return (o.tick || setTimeout)(drain, 300); }
+        if ((r0.busy || r0.queue.length || (r0.h && r0.h.wantFinal)) && Date.now() < tEnd) { pump(); return (o.tick || setTimeout)(drain, 300); }
         r0.queue.length = 0;   // o.tick: the measure's own timer (a hidden tab slows setTimeout)
         if (R === r0) R = null;
         LiveRecite.active = false;
@@ -531,7 +600,7 @@
           pt.epoch = (pt.epoch || 0) + 1; pt.pend = null;
           pt.pos = k0; pt.tiTo = -1; pt.started = true; pt.uncAt = {}; pt.otherAt = {}; pt.tj = null;
           P = i;
-          if (R) { R.seg = []; R.speaking = false; R.queue = []; }
+          if (R) { R.seg = []; R.speaking = false; R.queue = []; if (R.h) { R.h.buf = []; R.h.len = 0; R.h.wantFinal = false; } }
           cursor();
           return true;
         }
@@ -547,6 +616,7 @@
       // stop listening while something plays (a word said on request), so the microphone does not take it for the reader
       hold: function (pr) { if (!R) return; R.mute = true; Promise.resolve(pr).catch(noop).then(function () { setTimeout(function () { if (R) R.mute = false; }, 250); }); },
       get running() { return !!R; },
+      get hadr() { return !!(R && R.h); },
       // stopped, its last stretches still being sent (its summary still to come)
       get finishing() { return !!R && !!R.stopped; }
     };

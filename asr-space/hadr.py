@@ -1,0 +1,165 @@
+"""تسميع الحدر — the check for a fast recitation that does not pause (most who review read so).
+
+The page sends the microphone's sound about every second, without waiting for a pause. Here the sounds of the words DUE
+from the reader's place on are looked for in what was just heard (the sound model's table, frame by frame): «are this
+word's sounds there?» — never «what was said?» (the word model, taught on tartil, hears about half the words of a hadr
+at 3 words a second, and writes a third of a long stretch; measured Dec 4 2026, tools/hadr_probe.py). Words found are
+told at once and the sound before them let go, so each hearing is of a few seconds however long he reads on.
+
+No tajweed: a sound held long or short is one sound (madd, ghunna, shadda are not judged), and the verdict is of the
+memorising alone — right / wrong (its sounds are clearly not there) / not clear (neither: shown, never counted).
+Pure functions over the table; the service (app.py, POST /hadr) keeps the session and hears the sound."""
+import numpy as np
+
+NEG = -1e9
+FRAME = 0.02            # seconds a frame of the table covers
+LEAD = 0.4              # silence the service puts before and after the sound it hears (ctc_lp)
+
+DEFAULTS = {
+    "bonus": 6.0,       # what a due sound laid on the audio earns, against the best sound of its frame (0 when it is the best)
+    "ok": -5.0,         # a word whose sounds score at least this (mean of each sound's best frame): said
+    "bad": -8.5,        # at most this: its sounds are not there — wrong (between the two: not clear)
+    "hold": 2,          # the last words laid are not told yet: their end may not have been said
+    "ahead": 40,        # words due looked for in one hearing
+    "keep": 9.0,        # seconds of sound kept at most
+    "stall": 3.5,       # seconds of speech with nothing found before he is looked for elsewhere
+    "seek_n": 4,        # words in a row that must be found there
+    "seek_ok": -4.5,    # and their mean score at least this
+}
+
+
+def ids_of(words, idmap):
+    ids, owner, wend = [], [], []
+    for n_, (key, ph) in enumerate(words):
+        prev = None
+        for ch in ph:
+            i = idmap.get(ch)
+            if i is None or i == prev: continue        # a sound held (madd, shadda, ghunna) is one sound
+            ids.append(i); owner.append(n_); prev = i
+        wend.append(len(ids))
+    return ids, owner, wend
+
+
+def lay(lp, words, idmap, bonus):
+    """The words due (in order, from the first) laid along the sounds heard; the laying may begin anywhere in the sound
+    and stops after the last word worth taking. Returns (n, scores, ends): how many words it holds, each one's score
+    (mean over its sounds of the best frame's log-likelihood) and the frame its last sound ends at."""
+    ids, owner, wend = ids_of(words, idmap)
+    U = len(ids)
+    if not U or not len(lp): return 0, [], []
+    lpn = lp - lp.max(1, keepdims=True)
+    T = lpn.shape[0]
+    ext = np.zeros(2 * U + 1, np.int64); ext[1::2] = ids
+    S = len(ext)
+    skip_ok = np.zeros(S, bool)
+    skip_ok[2:] = (ext[2:] != 0) & (ext[2:] != ext[:-2])
+    is_lab = ext != 0
+    end_ok = np.zeros(S, bool)
+    for e_ in wend:
+        if e_ > 0: end_ok[2 * e_ - 1] = True; end_ok[2 * e_] = True
+    step1 = np.where(is_lab, bonus, 0.0)
+    dp = np.full(S, NEG); bp = np.zeros((T, S), np.int8)
+    best_end, best_t, best_s = NEG, -1, -1
+    idx = np.arange(S)
+    for t in range(T):
+        e = lpn[t, ext]
+        one = np.empty(S); one[0] = NEG; one[1:] = dp[:-1]; one += step1
+        two = np.empty(S); two[:2] = NEG; two[2:] = dp[:-2]; two += bonus; two[~skip_ok] = NEG
+        enter = np.full(S, NEG); enter[0] = 0.0; enter[1] = bonus
+        cand = np.stack([dp, one, two, enter])
+        k = cand.argmax(0); dp = cand[k, idx] + e; bp[t] = k
+        m = np.where(end_ok, dp, NEG); s_ = int(m.argmax())
+        if m[s_] > best_end: best_end, best_t, best_s = m[s_], t, s_
+    if best_t < 0 or best_end <= 0: return 0, [], []
+    n = owner[(best_s - 1) // 2] + 1 if best_s % 2 else owner[best_s // 2 - 1] + 1
+    best, last = {}, {}
+    s_, t = best_s, best_t
+    while t >= 0:
+        if ext[s_] != 0:
+            u = (s_ - 1) // 2
+            v = float(lp[t, ext[s_]])
+            if v > best.get(u, NEG): best[u] = v
+            if owner[u] not in last: last[owner[u]] = t
+        k = bp[t, s_]
+        if k == 3: break
+        s_ -= int(k); t -= 1
+    sc = [[] for _ in range(n)]
+    for u in range(U):
+        if owner[u] < n: sc[owner[u]].append(best.get(u, -20.0))
+    scores = [round(float(np.mean(v)), 2) if v else None for v in sc]
+    ends = [last.get(i) for i in range(n)]
+    for i in range(n):                                  # a word with no sound of its own on the path: its neighbour's end
+        if ends[i] is None: ends[i] = ends[i - 1] if i else 0
+    return n, scores, ends
+
+
+def verdict(score, cfg):
+    if score is None: return "unclear"
+    return "ok" if score >= cfg["ok"] else "wrong" if score <= cfg["bad"] else "unclear"
+
+
+class Follow:
+    """One reader's place in one passage. phon: [(k, sounds)] for every word of the passage, in order; ayah_of[k].
+    step(lp, seconds, final) is given the table of the sound kept so far (self.buf seconds of it) and answers the
+    words now told: [{k, status, fit}], and how many seconds of sound may be let go (self.cut)."""
+
+    def __init__(self, phon, ayah_of, idmap, pos=0, cfg=None):
+        self.phon, self.ayah_of, self.idmap = phon, ayah_of, idmap
+        self.cfg = dict(DEFAULTS, **(cfg or {}))
+        self.pos = pos
+        self.idle = 0.0                                 # seconds of sound heard since a word was last told
+        self.starts = [k for k in range(len(phon)) if k == 0 or ayah_of[k] != ayah_of[k - 1]]
+
+    def _tell(self, base, n, scores, ends, hold):
+        c = self.cfg
+        m = n - hold
+        out = [{"k": base + i, "status": verdict(scores[i], c), "fit": scores[i]} for i in range(max(0, m))]
+        # never end what is told on a word not right: whether it was said is only known once a right word follows it
+        while out and out[-1]["status"] != "ok": out.pop()
+        return out, (ends[len(out) - 1] if out else None)
+
+    def step(self, lp, final=False):
+        c = self.cfg
+        T = lp.shape[0]
+        lead = int(LEAD / FRAME)
+        secs = max(0.0, (T - 2 * lead) * FRAME)
+        res = {"words": [], "cut": 0.0, "moved": None}
+        if self.pos >= len(self.phon): return res
+        hold = 0 if final else c["hold"]
+        due = self.phon[self.pos:self.pos + c["ahead"]]
+        n, scores, ends = lay(lp, due, self.idmap, c["bonus"])
+        # the passage's last words have no word after them to wait for: told once their sound has ended
+        if n and self.pos + n >= len(self.phon) and T - lead - 1 - ends[n - 1] >= 8: hold = 0
+        told, end = self._tell(self.pos, n, scores, ends, hold)
+        # he is not where he was due (nothing found for a while, or what was found is poor): look for him at the start
+        # of the verses after (verses passed over) and of this one and the ones before (gone back to say again)
+        if not told and (secs >= c["stall"] or final) and secs >= 1.5:
+            here = self.ayah_of[self.pos]
+            cands = [k for k in self.starts if k != self.pos and here - 3 <= self.ayah_of[k] <= here + 6]
+            best = None
+            for k0 in cands:
+                d2 = self.phon[k0:k0 + c["ahead"]]
+                n2, s2, e2 = lay(lp, d2, self.idmap, c["bonus"])
+                if n2 < c["seek_n"] + (0 if final else c["hold"]): continue
+                head = [x for x in s2[:c["seek_n"]] if x is not None]
+                if len(head) < c["seek_n"] or float(np.mean(head)) < c["seek_ok"]: continue
+                gain = float(np.sum([x - c["bad"] for x in s2 if x is not None]))
+                if best is None or gain > best[0]: best = (gain, k0, n2, s2, e2)
+            # only when far better than staying: the words due here, laid as far as they go, weigh against it
+            stay = float(np.sum([x - c["bad"] for x in scores if x is not None])) if n else 0.0
+            if best and best[0] > stay + 6:
+                _, k0, n2, s2, e2 = best
+                if k0 > self.pos:                         # passed over: by the verses' ends
+                    res["words"] += [{"k": k, "status": "missing", "skip": True, "fit": None} for k in range(self.pos, k0)]
+                res["moved"] = {"from": self.pos, "to": k0}
+                self.pos = k0
+                told, end = self._tell(k0, n2, s2, e2, hold)
+        if told:
+            res["words"] += told
+            self.pos = told[-1]["k"] + 1
+            self.idle = 0.0
+            res["cut"] = max(0.0, (end + 1 - lead) * FRAME)   # the sound up to the last word told is let go
+        else:
+            self.idle = secs
+            if secs > c["keep"]: res["cut"] = secs - c["keep"] * 0.6
+        return res

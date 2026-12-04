@@ -16,6 +16,13 @@ short_description: Checks a memorised recitation word by word (Hafs)
 `final`, `level` (easy / normal / strict). Answers, word by word: `ok`, `unclear`, `wrong`, `missing` (with `skip`
 for a whole verse passed over), and `other` when what was said is not the passage at all.
 
+`POST /hadr` (multipart, «تسميع الحدر»): a fast recitation that does not pause. The page sends the new sound about
+every second (`sid`, `part`, `surah`, `start`, `end`, `pos`, `final`); the sounds of the words due are looked for in
+the last few seconds (`hadr.py`, the sound model alone — no guessing of words) and the words found are told at once:
+`ok`, `wrong` (its sounds clearly not there), `unclear` (neither: shown, never counted), `missing` with `skip` for
+verses passed over. The memorising alone: no tajweed, no lengths. Settings: `HADR_*` (see `hadr.DEFAULTS`).
+Tried without the service on a kept table of sounds: `tools/hadr_sim.py`.
+
 `POST /tajweed` (multipart, the tajweed Mushaf): whole verses recited (`surah`, `ayah`, `to`), at most 30 s —
 word by word, notes on madd, ghunna, ikhfa / iqlab / idgham, qalqala, letters and vowels.
 
