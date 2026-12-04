@@ -193,7 +193,10 @@ class Follow:
             out.append(w)
         # never end what is told on a word not right: whether it was said is only known once a right word follows it
         # (when he has stopped, nothing follows: it is told as it is)
-        while out and out[-1]["status"] != "ok" and not final and upto is None: out.pop()
+        # (when he has stopped nothing follows — but words laid on what he did not say must not be told then either:
+        # he stopped near a page's end to go back to a verse, and words of the verse below were written that he never
+        # said, the owner Dec 5 2026. Only the passage's own last two words are told as they are when he stops)
+        while out and out[-1]["status"] != "ok" and upto is None and not (final and out[-1]["k"] >= len(self.phon) - 2): out.pop()
         return out, (ends[len(out) - 1] if out else None)
 
     def _left_out(self, lp, n, scores, ends, snd, sts, final):
@@ -250,7 +253,7 @@ class Follow:
             due_now = n >= need and sts and sts[0] is not None and sts[0] <= lead + 50 and min([x for x in scores[:need] if x is not None] or [-99]) >= lv - c["ok"]
             if not due_now:
                 here = self.ayah_of[min(self.pos, len(self.phon) - 1)]
-                back = [k for k in self.starts if k < self.pos and self.ayah_of[k] >= here - 1]
+                back = [k for k in self.starts if k < self.pos and self.ayah_of[k] >= here - 3]
                 best = None
                 for k0 in back:
                     snd2, sts2 = [], []

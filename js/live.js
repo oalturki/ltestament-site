@@ -415,9 +415,12 @@
       if (!res.words || !res.words.length) return;
       pt.started = true;
       // gone back to say again: the words told lie before his place and are judged as said again (mark); his place stays
-      mark(pt, res.words, pt.pos);
+      var errs = mark(pt, res.words, pt.pos);
       pt.pos = Math.max(pt.pos, res.next);
       cursor();
+      // the alert on a mistake, as the reader chose — but his reading goes on: the microphone is not closed for it,
+      // and the page gives a tone only, never the reciter's voice over his own (o.say's third argument)
+      if (errs.length && o.say && R) Promise.resolve(o.say(P, errs[0], true)).catch(noop);
       partDone(pt);
     }
     function hblock(x, blk, rms, thr) {

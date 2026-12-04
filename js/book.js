@@ -1139,12 +1139,17 @@
       // without pauses, the sounds matched as he reads — js/live.js, POST /hadr), by tartil (the check as it has been:
       // by his pauses), and silent. Hadr is shown to the admin and to whoever opened the trial link (?hadr=1) until it
       // is approved for all; never in the tajweed Mushaf (it judges no tajweed)
-      var TSK = { hadr: 'التسميع بالحدر', tartil: 'التسميع بالترتيل', silent: 'التسميع الصامت' };
+      // Dec 5 2026 (the owner, after reciting at several paces): the check by sounds serves a slow, clear reading as
+      // well as a fast one, so hadr and tartil are one «التسميع»; the list under «تسميع» keeps its place for a third
+      // kind (tajweed from memory) when that is done. The check by pauses stays in the tajweed Mushaf alone (its
+      // tajweed notes are built on it) and for whoever asks for it: /book/?tartil=1 (and ?tartil=0 back)
+      var TSK = { hadr: 'التسميع', silent: 'التسميع الصامت' };
+      try { var tq = /[?&]tartil=([01])\b/.exec(location.search); if (tq) localStorage.setItem('lt_live_old', tq[1]); } catch (e) {}
       try { var hq = /[?&]hadr=([01])\b/.exec(location.search); if (hq) { if (hq[1] === '1') localStorage.setItem('lt_hadr_trial', '1'); else { localStorage.removeItem('lt_hadr_trial'); localStorage.setItem('lt_live_hadr', '0'); } } } catch (e) {}
       var hadrCan = function () { return !!(root.__hadrOK && root.__hadrOK()) && !document.body.classList.contains('bk-tajweed'); };
-      var hadrOn = function () { try { return hadrCan() && localStorage.getItem('lt_live_hadr') === '1'; } catch (e) { return false; } };
+      var hadrOn = function () { try { return hadrCan() && localStorage.getItem('lt_live_old') !== '1'; } catch (e) { return hadrCan(); } };
       root.__hadrOn = hadrOn;
-      var modeName = function (m, short) { return m === 'silent' ? SL[short ? 1 : 0] : (m === 'tasmee' && short && C.lang === 'ar' && hadrOn()) ? 'حدر' : MD[MODES.indexOf(m)]; };
+      var modeName = function (m, short) { return m === 'silent' ? SL[short ? 1 : 0] : MD[MODES.indexOf(m)]; };
       var modeSel = document.createElement('select'); modeSel.className = 'bk-mover'; modeSel.setAttribute('aria-label', MD[3]);
       modeSel.innerHTML = MODES.map(function (m) { return '<option value="' + m + '">' + esc(modeName(m)) + '</option>'; }).join('') +
         (C.lang === 'ar' ? '<option value="exam">الاختبارات</option>' : '');
@@ -1222,8 +1227,8 @@
             box2.onclick = function (ev) { ev.stopPropagation(); };
             row.classList.add('open');
             ov.appendChild(box2);
-            var now = curMode() === 'silent' ? 'silent' : curMode() === 'tasmee' ? (hadrOn() ? 'hadr' : 'tartil') : '';
-            (hadrCan() ? ['hadr', 'tartil', 'silent'] : ['tartil', 'silent']).forEach(function (kd) {
+            var now = curMode() === 'silent' ? 'silent' : curMode() === 'tasmee' ? 'hadr' : '';
+            ['hadr', 'silent'].forEach(function (kd) {
               var it = document.createElement('button'); it.type = 'button'; it.className = 'bk-gpit' + (kd === now ? ' on' : '');
               // (sizes set here, not in the stylesheet alone: the names must fit beside the list on a phone — they were
               // cut at the list's size, the owner Dec 5 2026)
@@ -1233,10 +1238,7 @@
               it.onclick = function (ev) {
                 ev.stopPropagation(); ov.remove();
                 if (kd === 'silent') return setMode('silent');
-                try { localStorage.setItem('lt_live_hadr', kd === 'hadr' ? '1' : '0'); } catch (e) {}
-                // already in «التسميع»: the kind changes from the next listening (a session going on is ended)
-                if (curMode() === 'tasmee') { if (window.__bkLive && window.__bkLive.running) window.__bkLive.stop(); modeSync(); }
-                else setMode('tasmee');
+                setMode('tasmee');
               };
               box2.appendChild(it);
             });
@@ -4718,10 +4720,10 @@
               else if (st === 'waking') toast(LV[3]);
               else if (st === 'error') toast(LV[4]);
             },
-            say: function (p, w) {                          // on a mistake, as the reader chose
+            say: function (p, w, flow) {                    // on a mistake, as the reader chose (flow: his reading goes on — a tone, never the reciter's voice over it)
               var pt = live.__parts[p], how = eo.value;
               if (how === 'none') return Promise.resolve();
-              if (how === 'say' && C.__playWord) return new Promise(function (res) { C.__playWord(pt.s + ':' + w.ayah + ':' + w.n, null, res); setTimeout(res, 8000); });
+              if (how === 'say' && C.__playWord && !flow) return new Promise(function (res) { C.__playWord(pt.s + ':' + w.ayah + ':' + w.n, null, res); setTimeout(res, 8000); });
               if (how === 'ayah') root.querySelectorAll('.bk-mpage [data-l^="' + pt.s + ':' + w.ayah + ':"]').forEach(function (e) { if (!e.classList.contains('rv')) e.classList.add('rv', 'tw-hint'); });
               return tone();
             }
@@ -4736,7 +4738,7 @@
           if (live && live.finishing) { toast(({ ar: 'لحظة، تُختم الجلسة السابقة. ابدأ بعد ظهور ملخصها.', en: 'One moment: the last session is being finished. Start again once its summary shows.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']); return; }
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=37'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=38'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4744,7 +4746,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=37'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=38'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
