@@ -1213,7 +1213,7 @@
             box2 = document.createElement('div'); box2.className = 'bk-gpbox md bk-gpsub';
             var mr = box.getBoundingClientRect(), rr = row.getBoundingClientRect();
             var w2 = Math.min(200, window.innerWidth - 8 - (mr.right + 6));
-            if (w2 < 168) {                                // a narrow phone: the list of modes moves to the edge to make room
+            if (w2 < 196) {                                // a narrow phone: the list of modes moves to the edge to make room
               box.style.left = '8px'; mr = box.getBoundingClientRect(); rr = row.getBoundingClientRect();
               w2 = Math.max(150, Math.min(200, window.innerWidth - 8 - (mr.right + 6)));
             }
@@ -1225,7 +1225,10 @@
             var now = curMode() === 'silent' ? 'silent' : curMode() === 'tasmee' ? (hadrOn() ? 'hadr' : 'tartil') : '';
             (hadrCan() ? ['hadr', 'tartil', 'silent'] : ['tartil', 'silent']).forEach(function (kd) {
               var it = document.createElement('button'); it.type = 'button'; it.className = 'bk-gpit' + (kd === now ? ' on' : '');
-              it.innerHTML = '<i>' + (kd === now ? '✓' : '') + '</i><b class="g ht">' + esc(TSK[kd]) + '</b>';
+              // (sizes set here, not in the stylesheet alone: the names must fit beside the list on a phone — they were
+              // cut at the list's size, the owner Dec 5 2026)
+              it.style.padding = '9px 8px'; it.style.gap = '4px';
+              it.innerHTML = '<i style="flex:0 0 20px;font-size:13px">' + (kd === now ? '✓' : '') + '</i><b class="g ht" style="font-size:' + (w2 < 180 ? 15 : 17) + 'px;white-space:nowrap">' + esc(TSK[kd]) + '</b>';
               it.onclick = function (ev) {
                 ev.stopPropagation(); ov.remove();
                 if (kd === 'silent') return setMode('silent');
