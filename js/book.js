@@ -2002,11 +2002,16 @@
       var wake = function () {
         if (!('wakeLock' in navigator)) return;
         if (wkOn && document.visibilityState === 'visible' && !wkLock) {
-          navigator.wakeLock.request('screen').then(function (l) { wkLock = l; l.addEventListener('release', function () { wkLock = null; }); }).catch(function () {});
+          // let go by the system while the Mushaf is still in front (the microphone starting, the sound's session
+          // changing, a long recitation with no touch — the screen dimmed during a hadr session, Dec 5 2026): asked again
+          navigator.wakeLock.request('screen').then(function (l) { wkLock = l; l.addEventListener('release', function () { wkLock = null; setTimeout(wake, 300); }); }).catch(function () {});
         } else if (!wkOn && wkLock) { try { wkLock.release(); } catch (e) {} wkLock = null; }
       };
       document.addEventListener('visibilitychange', wake);
       document.addEventListener('click', function once() { wake(); }, { once: true });    // some browsers want a tap first
+      // and looked at again every little while, and as a listening begins (root.__wake): a recitation is the longest
+      // time the reader does not touch the screen
+      root.__wake = wake; setInterval(wake, 15000);
       wake();
       if ('wakeLock' in navigator) {
         var wr = document.createElement('label'); wr.className = 'bk-msitem bk-mswake';
@@ -4675,6 +4680,7 @@
             onResult: function (res) { mqDiag(res); },
             onState: function (st) {
               if (ext && ext.onState) ext.onState(st);
+              if (st === 'listening' && root.__wake) root.__wake();
               if (st === 'listening' && !livePaused) { famT0 = Date.now(); famAll = { done: {}, errs: {} }; }
               if (st === 'stopped') famFlush(false);
               if (st === 'listening') { liveSet(true); toast(tjHowNow === 'nazar' && document.body.classList.contains('bk-tajweed') ? 'اقرأ من أي موضع، وسيظهر التحديد بعد قراءتك.' : LV[5]); }
