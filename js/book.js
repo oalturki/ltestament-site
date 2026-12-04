@@ -1313,9 +1313,40 @@
         root.querySelectorAll('.bk-mpage .ae[data-l^="' + x.s + ':' + x.a + ':"]').forEach(function (e) { e.classList.remove('rv', 'rva'); });
       };
       var sameA = function (p, q) { return p && q && p.s === q.s && p.a === q.a; };
+      // a step past the page's edge by hand: the page turns. Forward from its last word: the next page, its first
+      // word (or verse) shown. Back from its first word: the page before, shown whole but for its last word (or verse)
+      // — the place the reader would be at had he stepped back from there. (While it plays, the tick turns forward.)
+      var silTurn = function (dir, unit) {
+        var to = cur + dir * step();
+        if (to > TOTAL || to < 1) { if (SIL.on) silTick(); return; }
+        clearTimeout(SIL.t); silAudioStop();
+        if (dir > 0 && root.__fam) root.__fam.flush(true);
+        SIL.seq = null;
+        show(to, dir).then(function (ok) {
+          if (ok === false) return;
+          setTimeout(function () {
+            if (!hideNow() && hideBtn()) hideBtn().click();
+            silBuild().then(function (q) {
+              if (!q.length) return;
+              SIL.seq = q; SIL.pages = visible().join(',');
+              if (dir > 0) { q.forEach(silHide); SIL.i = 0; }
+              else {
+                q.forEach(function (x, n) {
+                  els(x.loc).forEach(function (e) { e.classList.add('rv', 'rva', 'sl-on'); });
+                  if (n === q.length - 1 || !sameA(x, q[n + 1])) silShowEnd(x);
+                });
+                SIL.i = q.length;
+              }
+              silJump(dir, unit);
+            });
+          }, 500);
+        });
+      };
       var silJump = function (dir, unit) {
         var go = function () {
           var q = SIL.seq, i = SIL.i, j = i;
+          if (dir > 0 && i >= q.length && !SIL.on) return silTurn(1, unit);
+          if (dir < 0 && i <= 0) return silTurn(-1, unit);
           clearTimeout(SIL.t); silAudioStop();
           if (dir < 0) {
             if (unit === 'w') j = Math.max(0, i - 1);
