@@ -2012,6 +2012,25 @@
       // and looked at again every little while, and as a listening begins (root.__wake): a recitation is the longest
       // time the reader does not touch the screen
       root.__wake = wake; setInterval(wake, 15000);
+      // where the wake lock is not given (the installed app on older iPhones) or does not hold while the microphone
+      // listens — the screen still dimmed through a hadr session, Dec 5 2026 — a tiny soundless picture is played in
+      // a loop while the listening goes on: a screen showing a film is kept on. It has no sound track at all, so the
+      // phone's sound session (the microphone) is not touched. Only during a listening, and only if he keeps the choice
+      var wkVid = null;
+      root.__awake = function (on) {
+        try {
+          if (on && wkOn) {
+            if (!wkVid) {
+              wkVid = document.createElement('video');
+              wkVid.setAttribute('playsinline', ''); wkVid.setAttribute('muted', ''); wkVid.muted = true; wkVid.loop = true;
+              wkVid.setAttribute('aria-hidden', 'true'); wkVid.src = BASE + '/img/awake.mp4';
+              wkVid.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1';
+              document.body.appendChild(wkVid);
+            }
+            var pr = wkVid.play(); if (pr && pr.catch) pr.catch(function () {});
+          } else if (wkVid) wkVid.pause();
+        } catch (e) {}
+      };
       wake();
       if ('wakeLock' in navigator) {
         var wr = document.createElement('label'); wr.className = 'bk-msitem bk-mswake';
@@ -4681,6 +4700,7 @@
             onState: function (st) {
               if (ext && ext.onState) ext.onState(st);
               if (st === 'listening' && root.__wake) root.__wake();
+              if (root.__awake && (st === 'listening' || st === 'stopped' || st === 'paused' || st === 'denied' || st === 'lost')) root.__awake(st === 'listening');
               if (st === 'listening' && !livePaused) { famT0 = Date.now(); famAll = { done: {}, errs: {} }; }
               if (st === 'stopped') famFlush(false);
               if (st === 'listening') { liveSet(true); toast(tjHowNow === 'nazar' && document.body.classList.contains('bk-tajweed') ? 'اقرأ من أي موضع، وسيظهر التحديد بعد قراءتك.' : LV[5]); }
