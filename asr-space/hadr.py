@@ -30,7 +30,8 @@ DEFAULTS = {
     "ahead": 40,        # words due looked for in one hearing
     "keep": 9.0,        # seconds of sound kept at most
     "stall": 3.5,       # seconds of speech with nothing found before he is looked for elsewhere
-    "seek_n": 4,        # words in a row that must be found there
+    "look": 30,         # words ahead he is looked for when two words in a row are not found (he left words or verses out)
+    "seek_n": 3,        # words in a row that must be found there (each of them said, by his own level)
     "seek_ok": 2.0,     # and their mean score within this of his level
 }
 
@@ -155,9 +156,10 @@ class Follow:
         if len(self.fits) < c["level_n"]: return c["level0"]
         return max(c["level_floor"], float(np.median(self.fits[-40:])))
 
-    def _tell(self, base, n, scores, ends, hold, snd=None, starts=None, lp=None, final=False):
+    def _tell(self, base, n, scores, ends, hold, snd=None, starts=None, lp=None, final=False, upto=None):
         c = self.cfg
         m = n - hold
+        if upto is not None: m = min(m, upto)
         lv = self.level()
         out = []
         for i in range(max(0, m)):
@@ -180,8 +182,35 @@ class Follow:
             out.append(w)
         # never end what is told on a word not right: whether it was said is only known once a right word follows it
         # (when he has stopped, nothing follows: it is told as it is)
-        while out and out[-1]["status"] != "ok" and not final: out.pop()
+        while out and out[-1]["status"] != "ok" and not final and upto is None: out.pop()
         return out, (ends[len(out) - 1] if out else None)
+
+    def _left_out(self, lp, n, scores, ends, snd, sts, final):
+        """Two words in a row not found among the words laid: he may have left words out — a word, a verse («وجعلنا
+        الليل لباسا» passed over, the next verse beginning with the same word: the owner's trial, Dec 4 2026, where
+        the verse after was marked wrong word by word). He is looked for at each of the next words; found where the
+        words from there lie well on the sound that follows the last word found. Returns (j, k0, laid) or None."""
+        c = self.cfg; lv = self.level()
+        st = [w["status"] for w in self._tell(self.pos, n, scores, ends, 0, snd, sts, None, final, upto=n)[0]]
+        j = next((i for i in range(len(st) - 1) if st[i] == "wrong" and st[i + 1] == "wrong"), None)
+        if j is None: return None
+        a0 = (ends[j - 1] + 1) if j else 0
+        sub = lp[a0:]
+        if len(sub) < 60: return None
+        g = self.pos + j
+        need = c["seek_n"] + (1 if lv < -2 else 0)      # one more where his sound is less clear (a fast hadr)
+        stay = float(np.sum([x - (lv - c["bad"]) for x in scores[j:n] if x is not None]))
+        best = None
+        for k0 in range(g + 1, min(len(self.phon), g + 1 + c["look"])):
+            snd2, sts2 = [], []
+            n2, s2, e2 = lay(sub, self.phon[k0:k0 + c["ahead"]], self.idmap, c["bonus"], sounds=snd2, starts=sts2)
+            if n2 < need or sts2[0] is None or sts2[0] > 100: continue
+            head = [x for x in s2[:need] if x is not None]
+            if len(head) < need or min(head) < lv - c["ok"]: continue             # each of them said, by his own level
+            gain = float(np.sum([x - (lv - c["bad"]) for x in s2 if x is not None])) - 0.5 * (k0 - g)
+            if best is None or gain > best[0]: best = (gain, k0, n2, s2, e2, snd2, sts2)
+        if best is None or best[0] <= stay + 6: return None
+        return j, a0, sub, best
 
     def step(self, lp, final=False):
         c = self.cfg
@@ -196,24 +225,54 @@ class Follow:
         n, scores, ends = lay(lp, due, self.idmap, c["bonus"], sounds=snd, starts=sts)
         # the passage's last words have no word after them to wait for: told once their sound has ended
         if n and self.pos + n >= len(self.phon) and T - lead - 1 - ends[n - 1] >= 8: hold = 0
+        lo = self._left_out(lp, n, scores, ends, snd, sts, final) if n >= 2 else None
+        if lo:
+            j, a0, sub, (_, k0, n2, s2, e2, snd2, sts2) = lo
+            g = self.pos + j
+            before, _e = self._tell(self.pos, n, scores, ends, 0, snd, sts, lp, final, upto=j)
+            # the words just before the gap, if they are the very words that end what was left out («وجعلنا» of the
+            # verse passed over and of the next), were said once: the ones before k0 are his, not left out
+            m = 0
+            while m < 3 and g - 1 - m >= 0 and k0 - 1 - m >= g and self.phon[k0 - 1 - m][1] == self.phon[g - 1 - m][1]: m += 1
+            res["words"] += before
+            res["words"] += [{"k": k, "status": "missing", "skip": True, "fit": None} for k in range(g, k0 - m)]
+            res["words"] += [{"k": k, "status": "ok", "fit": None} for k in range(k0 - m, k0)]
+            res["moved"] = {"from": g, "to": k0}
+            self.pos = k0
+            told, end = self._tell(k0, n2, s2, e2, hold, snd2, sts2, sub, final)
+            self.fits += [w["fit"] for w in before + told if w["fit"] is not None]; self.fits = self.fits[-60:]
+            res["words"] += told
+            if told: self.pos = told[-1]["k"] + 1
+            endf = a0 + (end if told else -1)
+            self.idle = 0.0; self.dropped = False
+            res["cut"] = max(0.0, (endf + 1 - lead) * FRAME)
+            return res
         told, end = self._tell(self.pos, n, scores, ends, hold, snd, sts, lp, final)
         # he is not where he was due (nothing found for a while, or what was found is poor): look for him at the start
         # of the verses after (verses passed over) and of this one and the ones before (gone back to say again)
         # (not while the words due are being found here, only few yet — a slow reader says two or three in that time)
         got = [x for x in scores[:n] if x is not None]
         here_ok = bool(got) and float(np.mean(got)) >= self.level() - c["ok"]
+        # nothing told for a while though the words laid here are good: they are whole by now (the hold was for a word
+        # whose end might not have been said) — told, so that what stops him after them is met from its own place
+        if not told and here_ok and n and secs >= c["stall"] and not final:
+            told, end = self._tell(self.pos, n, scores, ends, 0, snd, sts, lp, True)
         if not told and not here_ok and (secs >= c["stall"] or final) and secs >= 1.5:
             here = self.ayah_of[self.pos]; lv = self.level()
-            cands = [k for k in self.starts if k != self.pos and here - 3 <= self.ayah_of[k] <= here + 6]
+            # at each of the next words (words or verses left out, or other words said in their place), and at the
+            # start of this verse and the ones before (gone back to say again)
+            cands = list(range(self.pos + 1, min(len(self.phon), self.pos + 1 + c["look"])))
+            cands += [k for k in self.starts if k < self.pos and self.ayah_of[k] >= here - 3]
             best = None
             for k0 in cands:
                 d2 = self.phon[k0:k0 + c["ahead"]]
                 snd2, sts2 = [], []
                 n2, s2, e2 = lay(lp, d2, self.idmap, c["bonus"], sounds=snd2, starts=sts2)
-                if n2 < c["seek_n"] + (0 if final else c["hold"]): continue
-                head = [x for x in s2[:c["seek_n"]] if x is not None]
-                if len(head) < c["seek_n"] or float(np.mean(head)) < lv - c["seek_ok"]: continue
-                gain = float(np.sum([x - (lv - c["bad"]) for x in s2 if x is not None]))
+                need = c["seek_n"] + (1 if lv < -2 else 0)
+                if n2 < need: continue
+                head = [x for x in s2[:need] if x is not None]
+                if len(head) < need or min(head) < lv - c["ok"]: continue
+                gain = float(np.sum([x - (lv - c["bad"]) for x in s2 if x is not None])) - 0.5 * abs(k0 - self.pos)
                 if best is None or gain > best[0]: best = (gain, k0, n2, s2, e2, snd2, sts2)
             # only when far better than staying: the words due here, laid as far as they go, weigh against it
             stay = float(np.sum([x - (lv - c["bad"]) for x in scores if x is not None])) if n else 0.0
