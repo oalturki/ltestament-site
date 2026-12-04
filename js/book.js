@@ -1190,7 +1190,7 @@
         modeSel.value = m; modeBtn.querySelector('span').textContent = modeName(m, true);
         if (root.__strip) root.__strip();
       };
-      root.__setMode = setMode;
+      root.__setMode = setMode; root.__modeSync = modeSync;
       modeSel.onchange = function () { if (modeSel.value === 'exam') { modeSel.value = curMode(); return examOpen(); } setMode(modeSel.value); };
       modeSel.addEventListener('click', function (e) { e.stopPropagation(); });
       // in Arabic the mode list is the page's own, in the Mushaf's script (KFGQPC Hafs) — the phone's list cannot take
@@ -4468,6 +4468,7 @@
             return c.rpc('is_admin').then(function (a) {
               if (!a.data) return;
               mq.on = true;
+              if (root.__modeSync) root.__modeSync();     // the head's label: «حدر» when that is his kind (known only now)
               // the capture, chosen where he recites (the owner, Dec 2 2026): it was only on /record/eval/, kept per browser —
               // the installed app never saw it. In the recitation settings, for the admin alone
               var rs = root.__sheetBody;
