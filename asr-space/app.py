@@ -912,7 +912,7 @@ import hadr as _hadr
 _hs = {}
 _hs_lock = threading.Lock()
 HADR_CFG = {k: type(v)(os.environ[f"HADR_{k.upper()}"]) for k, v in _hadr.DEFAULTS.items() if os.environ.get(f"HADR_{k.upper()}") and v is not None}
-HADR_CFG.setdefault("alts", 2)                           # weighed and logged, not yet the verdict (until seen on real voices)
+HADR_CFG.setdefault("alts", 1)                           # the verdict since Dec 5 2026 (a day weighed and logged only: the two causes of false flags on the owner's voice mended)
 
 
 # HADR_CTX seconds of the sound let go after the words told can be heard again BEFORE the sound kept, as its context

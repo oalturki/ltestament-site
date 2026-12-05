@@ -38,7 +38,10 @@ DEFAULTS = {
     "hole_fr": 1,       # frames another sound must lead in the hole to count as said there
     "alts": 0,          # (see Alts) 1: the word due is weighed against the Qur'an's words one sound from it; 2: weighed and logged only
     "alt_lv": -1.5,     # only for a reader heard this clearly (his level): a fast reader's sounds are too blurred to weigh words one sound apart
-    "alt_gap": 1.0,     # such a word must fit the sound better than the word due by this much, and be «said» itself
+    # (the owner's voice, Dec 5 2026, 250 words weighed without changing the verdict: «هم» with a faint هاء fit «أمّ»
+    # at -0.8 against -1.9 — a word truly said in another's place fits at about 0: the other word must fit that well)
+    "alt_ok": 0.75,     # the other word must fit the sound within this of his level (all its sounds there)
+    "alt_gap": 1.5,     # and better than the word due by this much
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
 
@@ -60,11 +63,12 @@ class Alts:
     entries: (sounds as written for the model, the word's text)."""
 
     def __init__(self, entries, idmap):
-        self.idmap = idmap; self.words = {}; cnt = {}
+        self.idmap = idmap; self.words = {}; cnt = {}; self.texts = {}
         for ph, text in entries:
             t = tuple(ids_of([(0, ph)], idmap)[0])
             if len(t) < 2: continue
             cnt[t] = cnt.get(t, 0) + 1
+            self.texts.setdefault(t, set()).add(self.bare(text))
             if t not in self.words: self.words[t] = (ph, text)
         self.cnt = cnt; self.sub = {}; self.tail = {}
         for t in self.words:
@@ -72,6 +76,12 @@ class Alts:
             if len(t) >= 4:
                 for cut in (1, 2): self.tail.setdefault(t[:-cut], []).append(t)
         self.memo = {}
+
+    @staticmethod
+    def bare(text):
+        """a word's letters without its marks: the same written word, however its place in the verse sounds it
+        («مثلًا» before a ي is said «مثلَيْ», at a stop «مثلا» — the owner's reading, Dec 5 2026: taken for another word)"""
+        return "".join(ch for ch in text if not ("\u064b" <= ch <= "\u065f" or ch in "\u0670\u0640\u06d6\u06d7\u06d8\u06d9\u06da\u06db\u06dc\u06df\u06e0\u06e2\u06e5\u06e6\u06ed"))
 
     def same(self, t):
         """a word's sounds with what its place in the verse changes taken away (a vowel long or short, a tanween, the
@@ -96,7 +106,8 @@ class Alts:
         if len(t) >= 4:                                 # the same word with another ending, a sound longer or shorter at most
             for cut in (1, 2): out.update(x for x in self.tail.get(t[:-cut], ()) if abs(len(x) - len(t)) <= 1 and x[:len(t) - 2] == t[:-2])
         out.discard(t); me = self.same(t)
-        out = {x for x in out if self.same(x) != me}
+        mine = self.texts.get(t, set())
+        out = {x for x in out if self.same(x) != me and not (self.texts.get(x, set()) & mine)}
         r = [self.words[x] for x in sorted(out, key=lambda x: -self.cnt[x])[:most]]
         self.memo[ph] = r
         return r
@@ -113,7 +124,7 @@ def said_instead(lp, a, b, ph, sc, lv, cfg, alts, idmap):
     for aph, text in alts.of(ph):
         n1, s1, _ = lay(seg, [(0, aph)], idmap, cfg["bonus"])
         if not n1 or s1[0] is None: continue
-        if s1[0] >= lv - cfg["ok"] and s1[0] >= mine + cfg["alt_gap"] and (best is None or s1[0] > best[1]): best = (text, s1[0])
+        if s1[0] >= lv - cfg["alt_ok"] and s1[0] >= mine + cfg["alt_gap"] and (best is None or s1[0] > best[1]): best = (text, s1[0])
     return best
 
 
@@ -329,6 +340,11 @@ class Follow:
             if w["status"] == "wrong" and lp is not None and starts:
                 a = (ends[i - 1] + 1) if i else max(0, (starts[i] or 0) - 10)
                 b = starts[i + 1] if (i + 1 < n and starts[i + 1] is not None) else ends[i] + 1
+                # a word wrong by its own sounds: if one of the Qur'an's near words is what was said, it is named
+                if alt is None and c["alts"] and self.alts is not None and scores[i] is not None and lv >= c["alt_lv"]:
+                    nm = said_instead(lp, a, b + 2, self.phon[base + i][1], scores[i], lv, c, self.alts, self.idmap)
+                    if nm and "how" in w: w["how"]["alt"] = f"{nm[0]} {nm[1]:.1f}"
+                    if nm and c["alts"] == 1: w["said"] = nm[0]; alt = nm
                 w["heard"] = w.pop("said", None) or heard_as(lp, a, b, self.idmap)
                 # nothing said in its place (no room between the word before and the word after, or no sound there): the
                 # word was left out, not said wrongly — told apart, each has its colour on the page (the owner, Dec 5 2026)
