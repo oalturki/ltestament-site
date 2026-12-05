@@ -610,6 +610,33 @@ def live(audio: UploadFile = File(...), surah: int = Form(...), start: int = For
 # best moment (0 = surely said; much below = not this). A word the transcription misheard (اهدنا → «إذ جنص») but whose
 # sounds are there is right; a word left out or changed has no good place for its sounds.
 PHON = json.load(open(os.path.join(os.path.dirname(__file__), "phon-simple.json"), encoding="utf-8"))
+
+
+def _phon_mend():
+    """Two ways the sound lists part from the text's words (found Dec 6 2026, the owner's evening wird):
+    - «بعدما» is one word written and two in the sounds (بعد / ما): al-Baqarah 181, al-Anfal 6, ar-Ra'd 37 — the
+      passage had no sounds at all and the service answered «not ready» for the whole of page 27;
+    - «يا» / «ويا» / «ها» before a word: both words' sounds on the first, none on the second («يا موسى», «يا آدم»:
+      368 words, written as not heard every time). The call's own sounds (the يا and its long ا) are given back to it,
+      the rest to the word called."""
+    n1 = n2 = 0
+    for s_, rows in PHON.items():
+        for a_, row in enumerate(rows, 1):
+            tx = QURAN[s_][a_ - 1].split() if s_ in QURAN and a_ <= len(QURAN[s_]) else []
+            if len(row) == len(tx) + 1 and "بَعْدَمَا" in tx:
+                j = tx.index("بَعْدَمَا")
+                if (row[j] or "").startswith("بَعدَ") and (row[j + 1] or "").startswith("مَا"):
+                    row[j:j + 2] = [(row[j] or "") + (row[j + 1] or "")]; n1 += 1
+            if len(row) != len(tx): continue
+            for i in range(1, len(row)):
+                if row[i] or tx[i - 1] not in ("يَا", "وَيَا", "هَا"): continue
+                m = _re.match("^(وَ)?(يَ|هَ)ا+", row[i - 1] or "")
+                if m and m.end() < len(row[i - 1]):
+                    row[i - 1], row[i] = row[i - 1][:m.end()], row[i - 1][m.end():]; n2 += 1
+    return n1, n2
+
+
+_PHON_MENDED = _phon_mend()
 CTC_OK = float(os.environ.get("CTC_OK", "-1.5"))     # a word whose score is at least this was said
 CTC_LEAD_MIN = float(os.environ.get("CTC_LEAD_MIN", "-3.5"))   # words before where he began: each at least this, to count as said
 CTC_BAD = float(os.environ.get("CTC_BAD", "-6"))     # at most this: its sounds are not in the audio (test set: said -3.7 at worst, left out -7.9 and below)
