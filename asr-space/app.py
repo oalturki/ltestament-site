@@ -968,11 +968,20 @@ def hadr_hear(s_, f, wav, final, ctx=None):
 # and each sound's score — text and numbers, never the sound, nor who read. To see WHY a word a reader said clearly
 # was not heard (which of its sounds, how long it took), on his own voice: the recordings measured are all heard.
 import collections
-_hlog = collections.deque(maxlen=1500)
+_hlog = collections.deque(maxlen=40000)            # (a long wird — al-Baqarah and Aal Imran — read in one evening)
 
 
 @app.get("/hadr")
-def hadr_status(log: int = 0, all: int = 0):
+def hadr_status(log: int = 0, all: int = 0, sum: int = 0, since: str = ""):
+    if sum:
+        # a long reading at a glance: words by verdict for each surah, and the words not right in a line each —
+        # «سورة:آية:كلمة الكلمة حكمها [سُمعت البديل]» — read from the log since a time (HH:MM:SS, UTC)
+        rows = [r for r in _hlog if not since or r["t"] >= since]
+        by = {}
+        for r in rows: by.setdefault(str(r["s"]), {}).setdefault(r["st"], 0); by[str(r["s"])][r["st"]] += 1
+        bad = [f'{r["s"]}:{r["a"]}:{r["i"] + 1} {r["w"]} {r["st"]}' + (f' [{r["alt"].split()[0]}]' if r.get("alt") else "")
+               for r in rows if r["st"] in ("wrong", "missing")]
+        return {"n": len(rows), "from": rows[0]["t"] if rows else None, "to": rows[-1]["t"] if rows else None, "by": by, "wrong": bad}
     if log:
         inv = {v: k for k, v in _cx["id"].items()} if _cx.get("id") else {}
         rows = [r for r in _hlog if all or r["st"] != "ok"][-int(log):] if log > 1 else [r for r in _hlog if all or r["st"] != "ok"]
