@@ -4538,6 +4538,17 @@
                 rsel.onchange = function () { try { localStorage.setItem('lt_mq_raw', rsel.value); } catch (e) {} toast(rsel.value === '0' ? 'الالتقاط العادي المنقّى، من الجلسة القادمة.' : 'الالتقاط الخام، من الجلسة القادمة.'); };
                 rr.appendChild(rl); rr.appendChild(rsel); rs.appendChild(rr);
               }
+              // the site's version, for the admin alone (the owner, Dec 5 2026): raised by one hundredth with each update
+              // (.github/workflows/site-version.yml), so he sees on his phone whether the newest one has reached it
+              if (rs && !rs.querySelector('.bk-ver')) {
+                var vr = document.createElement('div'); vr.className = 'bk-msrow bk-ver';
+                var vl = document.createElement('span'); vl.textContent = 'إصدار الموقع:';
+                var vv = document.createElement('b'); vv.textContent = '…';
+                vr.appendChild(vl); vr.appendChild(vv); rs.appendChild(vr);
+                fetch('/js/version.json', { cache: 'no-store' }).then(function (r) { return r.json(); })
+                  .then(function (j) { vv.textContent = String(j.v || '?').replace(/[0-9]/g, function (d) { return C.lang === 'ar' || C.lang === 'ur' ? '٠١٢٣٤٥٦٧٨٩'[d] : d; }).replace('.', C.lang === 'ar' || C.lang === 'ur' ? '٫' : '.'); })
+                  .catch(function () { vv.textContent = '?'; });
+              }
               return c.from('mq_settings').select('levels').eq('id', 1).maybeSingle().then(function (r) { mq.over = (r.data && r.data.levels) || {}; });
             });
           }).catch(function () { mq.asked = false; });

@@ -1,0 +1,25 @@
+# The site's version, shown to the admin in the Mushaf's settings (the owner, Dec 5 2026): 2.01 first, one hundredth
+# more with each update pushed to main. The number lives in js/version.json; this raises it after every push and
+# commits it back (a commit of its own, marked [version], so it does not raise itself again).
+name: Site version
+on:
+  push:
+    branches: [main]
+concurrency: { group: site-version, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  bump:
+    if: ${{ !contains(github.event.head_commit.message, '[version]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - name: Raise the number by one hundredth
+        run: |
+          v=$(python3 -c "import json;print('%.2f' % (round(float(json.load(open('js/version.json'))['v'])*100+1)/100))")
+          printf '{"v": "%s"}\n' "$v" > js/version.json
+          git config user.name "ltestament version"
+          git config user.email "version@ltestament.com"
+          git add js/version.json
+          git commit -qm "site version $v [version]"
+          for i in 1 2 3; do git push -q origin HEAD:main && exit 0; git pull -q --rebase origin main; done; exit 1
