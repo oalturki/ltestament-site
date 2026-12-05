@@ -40,7 +40,7 @@ DEFAULTS = {
     "alt_lv": -1.5,     # only for a reader heard this clearly (his level): a fast reader's sounds are too blurred to weigh words one sound apart
     # (the owner's voice, Dec 5 2026, 250 words weighed without changing the verdict: «هم» with a faint هاء fit «أمّ»
     # at -0.8 against -1.9 — a word truly said in another's place fits at about 0: the other word must fit that well)
-    "alt_ok": 0.75,     # the other word must fit the sound within this of his level (all its sounds there)
+    "alt_ok": 0.3,      # the other word must fit the sound within this of his level (all its sounds there) — a word truly said fits at 0 (the owner's five swaps, Dec 5 2026, all at -0.0); «أن» heard «عن» at -0.5 was a hamza misheard. Minshawi, 30 near words said: the same 26 caught at 0.3 as at 0.75
     "alt_gap": 1.5,
     "demote": 0,        # 1: (see the end of _tell) a word wrong by its own sounds, half of them found, no near word said: not heard     # and better than the word due by this much
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
