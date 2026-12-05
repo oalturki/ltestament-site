@@ -11,8 +11,11 @@ on:
         description: "an everyayah.com reciter folder instead (sounds only), e.g. Minshawy_Murattal_128kbps"
         default: ""
       what:
-        description: "words (what the word model hears) or sounds (the sound model's table)"
+        description: "words (what the word model hears), sounds (the sound model's table) or stream (the service's hearing replayed)"
         default: words
+      ctxs:
+        description: "stream: seconds of the sound let go heard again as context, comma-separated"
+        default: "0,0.5,1.0"
 permissions:
   contents: write
 jobs:
@@ -24,8 +27,9 @@ jobs:
       - run: which ffmpeg || (sudo timeout 240 apt-get update -qq; sudo timeout 300 apt-get install -y -qq ffmpeg)
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -q "huggingface_hub>=0.26,<1.0" "numpy>=1.24" "transformers>=4.40,<5" "faster-whisper>=1.0" "onnxruntime>=1.17" "quran-transcript>=0.6" "levenshtein>=0.27" "fastapi>=0.110" "python-multipart>=0.0.9"
-      - run: HADR_EVERYAYAH=${{ inputs.everyayah }} HADR_TAG=${{ inputs.everyayah && '_m' || '' }} HADR_SURAHS=${{ inputs.surahs || '78,67' }} python3 tools/${{ inputs.what == 'sounds' && 'hadr_probe2.py' || 'hadr_probe.py' }}
-      - run: |
+      - run: HADR_EVERYAYAH=${{ inputs.everyayah }} HADR_TAG=${{ inputs.everyayah && '_m' || '' }} HADR_SURAHS=${{ inputs.surahs || '78,67' }} HADR_CTXS=${{ inputs.ctxs || '0,0.5,1.0' }} python3 tools/${{ inputs.what == 'sounds' && 'hadr_probe2.py' || inputs.what == 'stream' && 'hadr_stream.py' || 'hadr_probe.py' }}
+      - if: github.ref == 'refs/heads/main'
+        run: |
           git config user.name "ltestament hadr"; git config user.email "hadr@ltestament.com"
           git add -A tools/data/hadr
           git commit -m "Hadr probe (${{ inputs.what || 'words' }}): what the live models hear of a fast recitation (${{ inputs.surahs || '78,67' }})" || exit 0

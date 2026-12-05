@@ -914,9 +914,40 @@ _hs_lock = threading.Lock()
 HADR_CFG = {k: type(v)(os.environ[f"HADR_{k.upper()}"]) for k, v in _hadr.DEFAULTS.items() if os.environ.get(f"HADR_{k.upper()}")}
 
 
+# The sound let go after the words told is not all forgotten: its last HADR_CTX seconds are heard again BEFORE the
+# sound kept, as its context, and their frames then taken out of the table (nothing is laid on them). Without it
+# every hearing began exactly at the next word's first sound, with a made silence before it — a word cut from the
+# word it was joined to, which the sound model hears less well than the same word in its place.
+HADR_CTX = float(os.environ.get("HADR_CTX", "0"))
+
+
+def hadr_hear(s_, f, wav, final, ctx=None):
+    """a piece of sound added to what is kept of one reader (s_) and heard: (words told, moved). The service's own
+    hearing — tools/hadr_stream.py replays a recording through it."""
+    ctx = HADR_CTX if ctx is None else ctx
+    pcm = np.concatenate([s_["pcm"], wav.astype(np.float32)])
+    most = int(SR * (f.cfg["keep"] + 3))
+    if len(pcm) > most: pcm = pcm[-most:]; s_["ctx"] = None
+    before = s_.get("ctx")
+    if before is None or not ctx: before = np.zeros(0, np.float32)
+    words, moved = [], None
+    if len(pcm) >= SR * 0.3:
+        lp = ctc_lp(np.concatenate([before, pcm]))
+        nb = len(before) // 320                           # frames of the context (a frame of the table = 320 samples)
+        if nb: L = int(round(_hadr.LEAD / _hadr.FRAME)); lp = np.concatenate([lp[:L], lp[L + nb:]])
+        r = f.step(lp, final=final)
+        words, moved = r["words"], r["moved"]
+        cut = int(r["cut"] * SR)
+        if cut and ctx: s_["ctx"] = np.concatenate([before, pcm[:cut]])[-int(ctx * SR) // 320 * 320:]
+        pcm = pcm[cut:]
+    if final: pcm = np.zeros(0, np.float32); s_["ctx"] = None   # he stopped: what comes next is a new breath
+    s_["pcm"] = pcm
+    return words, moved
+
+
 @app.get("/hadr")
 def hadr_status():
-    return {"ready": ctc_model() is not None, "error": _cx["err"], "settings": dict(_hadr.DEFAULTS, **HADR_CFG)}
+    return {"ready": ctc_model() is not None, "error": _cx["err"], "settings": dict(_hadr.DEFAULTS, **HADR_CFG, ctx=HADR_CTX)}
 
 
 @app.post("/hadr")
@@ -953,18 +984,11 @@ def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int 
             s_["part"] = key
             s_["told"] = {}
         f = s_["f"]
-        if fresh: s_["pcm"] = np.zeros(0, np.float32)     # he chose to say a verse again: what was kept is his first saying
-        pcm = np.concatenate([s_["pcm"], wav.astype(np.float32)])
-        most = int(SR * (f.cfg["keep"] + 3))
-        if len(pcm) > most: pcm = pcm[-most:]
-        words, moved = [], None
-        if len(pcm) >= SR * 0.3:
-            try:
-                r = f.step(ctc_lp(pcm), final=final)
-            except Exception as e:
-                raise HTTPException(500, f"hadr: {type(e).__name__}: {e}"[:300])
-            words, moved = r["words"], r["moved"]
-            pcm = pcm[int(r["cut"] * SR):]
+        if fresh: s_["pcm"] = np.zeros(0, np.float32); s_["ctx"] = None   # he chose to say a verse again: what was kept is his first saying
+        try:
+            words, moved = hadr_hear(s_, f, wav, final)
+        except Exception as e:
+            raise HTTPException(500, f"hadr: {type(e).__name__}: {e}"[:300])
         # an answer lost on its way (the network dropping for a moment) left its words unmarked on the page — a blank
         # in the middle of a verse recited (the owner, Dec 5 2026, al-Baqarah 238). The page says where it is (pos): the
         # words told before and not marked there are told again with this answer
@@ -973,7 +997,6 @@ def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int 
         again = [dict(log[k]) for k in sorted(log) if pos <= k < f.pos and k not in new_k]
         for w in words: log[w["k"]] = dict(w)
         words = again + words
-        s_["pcm"] = np.zeros(0, np.float32) if final else pcm   # he stopped: what comes next is a new breath
         nxt = f.pos
     for w in words: w["ayah"], w["i"] = where[w["k"]][0], where[w["k"]][1]
     return {"words": words, "next": nxt, "moved": moved, "final": final, "kept": round(len(s_["pcm"]) / SR, 2),
