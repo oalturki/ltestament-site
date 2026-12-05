@@ -66,12 +66,17 @@ def hole_of(lp, S, lv, cfg, idmap, a_edge, b_edge):
     ok_ = set(due) | near
     for g in SAME:                                      # a vowel run on from the sound beside the hole («تِها» heard «تِي») is that sound
         if g & (due | near): ok_ |= g
-    heard = []
+    heard, det = [], {}
     for t in range(max(0, a), min(len(lp), b)):
         i = int(lp[t].argmax())
         ch = inv.get(i, "")
         if not i or not ch or lp[t, i] < -0.7: continue
-        if (ch in CONS or any(ch in g for g in SAME)) and ch not in ok_ and (not heard or heard[-1] != ch): heard.append(ch)
+        if (ch in CONS or any(ch in g for g in SAME)) and ch not in ok_:
+            if not heard or heard[-1] != ch: heard.append(ch)
+            d = det.setdefault(ch, [0, -99.0]); d[0] += 1; d[1] = max(d[1], float(lp[t, i]))
+    # for the log: each other sound heard, the frames it leads and its best score there («ف2:-0.1»), and the hole's
+    # frames — to learn on real voices how a sound truly said in another's place differs from one misheard
+    hole_of.last = " ".join(f"{_READ.get(h, h)}{det[h][0]}:{det[h][1]:.1f}" for h in det) + f" /{max(0, min(len(lp), b) - max(0, a))}"
     return (not heard, "".join(_READ.get(h, h) for h in heard))
 
 
@@ -234,7 +239,7 @@ class Follow:
                 h = hole_of(lp, snd[i], lv, c, self.idmap, (ends[i - 1] + 1) if i else starts[i],
                             starts[i + 1] if (i + 1 < n and starts[i + 1] is not None) else ends[i] + 1)
                 if h is not None:
-                    if "how" in w: w["how"]["hole"] = "-" if h[0] else h[1]
+                    if "how" in w: w["how"]["hole"] = "-" + hole_of.last if h[0] else hole_of.last
                     if h[0] and w["status"] == "unclear": w["status"] = "inferred"
                     # another sound clearly said in the hole's place: a word one letter off. Told wrong only for a
                     # reader heard clearly (hole_lv: his level at least this) — off until seen on real voices
