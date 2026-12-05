@@ -1,0 +1,19 @@
+# Keeps the recitation-check service's log of verdicts (text and numbers only: the word, its sounds' scores, the
+# verdict — never the sound) in tools/data/hadr/, before the service is updated (an update empties it).
+name: Save the tasmee log
+on:
+  workflow_dispatch:
+    inputs:
+      name: { description: "file name (no extension)", required: true }
+permissions: { contents: write }
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -sf --max-time 120 "https://ltestament-tasmee.hf.space/hadr?log=1&all=1&t=$(date +%s)" -o "tools/data/hadr/${{ inputs.name }}.json"
+          python3 -c "import json,sys;d=json.load(open('tools/data/hadr/${{ inputs.name }}.json'));print(len(d['words']),'words')"
+          git config user.name "ltestament log"; git config user.email "log@ltestament.com"
+          git add tools/data/hadr; git commit -qm "the tasmee log saved: ${{ inputs.name }} [version]"
+          for i in 1 2 3; do git push -q origin HEAD:main && exit 0; git pull -q --rebase origin main; done; exit 1
