@@ -35,6 +35,7 @@ DEFAULTS = {
     "seek_ok": 2.0,     # and their mean score within this of his level
     "hole": 4.0,        # a sound scoring further below his level than this, in a word otherwise found: a hole in it
     "hole_rest": 2,     # sounds of the word that must be found beside the hole (and no fewer than the hole's own)
+    "hole_fr": 1,       # frames another sound must lead in the hole to count as said there
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
 
@@ -76,6 +77,7 @@ def hole_of(lp, S, lv, cfg, idmap, a_edge, b_edge):
             d = det.setdefault(ch, [0, -99.0]); d[0] += 1; d[1] = max(d[1], float(lp[t, i]))
     # for the log: each other sound heard, the frames it leads and its best score there («ف2:-0.1»), and the hole's
     # frames — to learn on real voices how a sound truly said in another's place differs from one misheard
+    heard = [h for h in heard if det[h][0] >= cfg["hole_fr"]]
     hole_of.last = " ".join(f"{_READ.get(h, h)}{det[h][0]}:{det[h][1]:.1f}" for h in det) + f" /{max(0, min(len(lp), b) - max(0, a))}"
     return (not heard, "".join(_READ.get(h, h) for h in heard))
 
