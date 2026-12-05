@@ -13,6 +13,18 @@ on:
       what:
         description: "words (what the word model hears), sounds (the sound model's table) or stream (the service's hearing replayed)"
         default: words
+      url:
+        description: "an mp3 of many surahs in one file instead (stream): a piece of it is heard"
+        default: ""
+      ss:
+        description: "url: seconds into the file the piece begins"
+        default: "0"
+      secs:
+        description: "url: seconds of it heard"
+        default: "360"
+      tag:
+        description: "url: the result's tag"
+        default: ""
       ctxs:
         description: "stream: seconds of the sound let go heard again as context, comma-separated"
         default: "0,0.5,1.0"
@@ -27,7 +39,7 @@ jobs:
       - run: which ffmpeg || (sudo timeout 240 apt-get update -qq; sudo timeout 300 apt-get install -y -qq ffmpeg)
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -q "huggingface_hub>=0.26,<1.0" "numpy>=1.24" "transformers>=4.40,<5" "faster-whisper>=1.0" "onnxruntime>=1.17" "quran-transcript>=0.6" "levenshtein>=0.27" "fastapi>=0.110" "python-multipart>=0.0.9"
-      - run: HADR_EVERYAYAH=${{ inputs.everyayah }} HADR_TAG=${{ inputs.everyayah && (inputs.everyayah == 'Minshawy_Murattal_128kbps' && '_m' || format('_{0}', inputs.everyayah)) || '' }} HADR_SURAHS=${{ inputs.surahs || '78,67' }} HADR_CTXS=${{ inputs.ctxs || '0,0.5,1.0' }} python3 tools/${{ inputs.what == 'sounds' && 'hadr_probe2.py' || inputs.what == 'stream' && 'hadr_stream.py' || 'hadr_probe.py' }}
+      - run: HADR_URL='${{ inputs.url }}' HADR_SS=${{ inputs.ss || '0' }} HADR_T=${{ inputs.secs || '360' }} HADR_EVERYAYAH=${{ inputs.everyayah }} HADR_TAG=${{ inputs.everyayah && (inputs.everyayah == 'Minshawy_Murattal_128kbps' && '_m' || format('_{0}', inputs.everyayah)) || inputs.tag || '' }} HADR_SURAHS=${{ inputs.surahs || '78,67' }} HADR_CTXS=${{ inputs.ctxs || '0,0.5,1.0' }} python3 tools/${{ inputs.what == 'sounds' && 'hadr_probe2.py' || inputs.what == 'stream' && 'hadr_stream.py' || 'hadr_probe.py' }}
       - if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "ltestament hadr"; git config user.email "hadr@ltestament.com"

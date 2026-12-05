@@ -25,6 +25,14 @@ def get(url):
 def audio(s):
     # HADR_EVERYAYAH=<folder>: a reciter of everyayah.com instead (one file per ayah, joined with their own silences
     # trimmed to a breath) — a murattal at an ordinary pace, to set the limits beside the fast one
+    # HADR_URL=<an mp3 of many surahs in one file>: HADR_T seconds of it from HADR_SS on (read from the file where it
+    # lies, not the whole of it) — the surah asked for is then looked for in that sound from its first verse
+    url = os.environ.get("HADR_URL")
+    if url:
+        p = subprocess.run(["ffmpeg", "-v", "error", "-ss", os.environ.get("HADR_SS", "0"), "-t", os.environ.get("HADR_T", "360"), "-i", url,
+                            "-ac", "1", "-ar", str(SR), "-f", "f32le", "pipe:1"], capture_output=True, timeout=900)
+        if not p.stdout: print("no sound from the url:", p.stderr.decode("utf-8", "ignore")[-300:]); return None
+        return np.frombuffer(p.stdout, dtype=np.float32)
     ea = os.environ.get("HADR_EVERYAYAH")
     if ea:
         n = len(json.load(open(os.path.join(os.path.dirname(__file__), "..", "asr-space", "quran-simple.json"), encoding="utf-8"))["s"][str(s)])

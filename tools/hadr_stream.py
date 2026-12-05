@@ -62,8 +62,10 @@ def main():
         res[str(s)] = {"words": N, "seconds": round(len(x) / SR, 1), "ctx": {}}
         for c in CTXS:
             told, f, ms = replay(x, s, ph, ay, c)
+            if os.environ.get("HADR_URL") and told: N = max(told) + 1      # a piece of a long file: the words it reaches
             st = [told.get(k, ("unreached",))[0] for k in range(N)]
-            row = {v: st.count(v) for v in ("ok", "unclear", "wrong", "missing", "unreached")}
+            row = {v: st.count(v) for v in ("ok", "inferred", "unclear", "wrong", "missing", "unreached")}
+            row["reached"] = N; row["first"] = min(told) if told else None
             row["level"] = round(f.level(), 2); row["ms"] = int(np.median(ms)) if ms else None
             row["not_right"] = [[k, ay[k], ph[k][1], st[k], told.get(k, (0, None))[1]] for k in range(N) if st[k] != "ok"]
             if SWAPS:
