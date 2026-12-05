@@ -34,6 +34,7 @@ DEFAULTS = {
     "seek_n": 3,        # words in a row that must be found there (each of them said, by his own level)
     "seek_ok": 2.0,     # and their mean score within this of his level
     "hole": 4.0,        # a sound scoring further below his level than this, in a word otherwise found: a hole in it
+    "hole_rest": 2,     # sounds of the word that must be found beside the hole (and no fewer than the hole's own)
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
 
@@ -53,7 +54,8 @@ def hole_of(lp, S, lv, cfg, idmap, a_edge, b_edge):
     low = [j for j, x in enumerate(S) if x[1] < lv - cfg["hole"]]
     if not low or len(low) > 2 or low[-1] - low[0] != len(low) - 1: return None
     rest = [x[1] for j, x in enumerate(S) if j not in low]
-    if len(rest) < 3 or float(np.mean(rest)) < lv - cfg["ok"]: return None
+    # (a short word — «هو», «مِن» — has two sounds left beside its hole: enough when they are at least half of it)
+    if len(rest) < cfg["hole_rest"] or len(rest) < len(low) or float(np.mean(rest)) < lv - cfg["ok"]: return None
     a = (S[low[0] - 1][3] + 1) if low[0] and S[low[0] - 1][3] is not None else a_edge
     b = S[low[-1] + 1][2] if low[-1] + 1 < len(S) and S[low[-1] + 1][2] is not None else b_edge
     if a is None or b is None: return None
@@ -62,8 +64,8 @@ def hole_of(lp, S, lv, cfg, idmap, a_edge, b_edge):
     due = {inv.get(S[j][0], "") for j in low}
     near = {inv.get(S[j][0], "") for j in (low[0] - 1, low[-1] + 1) if 0 <= j < len(S)}
     ok_ = set(due) | near
-    for g in SAME:
-        if g & due: ok_ |= g
+    for g in SAME:                                      # a vowel run on from the sound beside the hole («تِها» heard «تِي») is that sound
+        if g & (due | near): ok_ |= g
     heard = []
     for t in range(max(0, a), min(len(lp), b)):
         i = int(lp[t].argmax())
