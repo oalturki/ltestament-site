@@ -114,6 +114,12 @@ class Alts:
         if len(t) >= 4:                                 # the same word with another ending, a sound longer or shorter at most
             for cut in (1, 2): out.update(x for x in self.tail.get(t[:-cut], ()) if abs(len(x) - len(t)) <= 1 and x[:len(t) - 2] == t[:-2])
         out.discard(t)
+        # (the owner's page 6, Dec 5 2026: «في» (فِ, two sounds) taken for «إن», «على» for «ألّا», and on page 5 «أن» for
+        # «عن»: a word of two sounds has near words the sound fits by chance, and the sound model hears ء for ع —
+        # neither is weighed)
+        if len(self.norm(t)) < 3: out = set()
+        g = self.idmap.get; AE = {g("ء"), g("ع")}
+        out = {x for x in out if not (len(x) == len(t) and all(p == q or {p, q} <= AE for p, q in zip(x, t)))}
         mine = self.texts.get(t, set())
         out = {x for x in out if not self.same(x, t) and not (self.texts.get(x, set()) & mine)}
         r = [self.words[x] for x in sorted(out, key=lambda x: -self.cnt[x])[:most]]
