@@ -315,10 +315,12 @@
         // (a word not clearly heard the first time and said again: now heard — it takes its true mark, right or wrong;
         // it was never judged, so nothing is «corrected». The owner, Dec 5 2026: the reader says such words again as he
         // does the ones he got wrong)
-        var unheard = w.done === 'unclear' && x.status !== 'unclear';
-        if (x.k < pos0 && w.done && !unheard && !(was && (x.status === 'ok' || x.status === 'unclear'))) return;
+        // (a word «inferred» — all its sounds found but one, nothing else said in that one's place — is written, told
+        // apart from a word matched, and like the word not heard takes its true mark when said again and heard)
+        var unheard = (w.done === 'unclear' || w.done === 'inferred') && x.status !== 'unclear' && x.status !== w.done;
+        if (x.k < pos0 && w.done && !unheard && !(was && (x.status === 'ok' || x.status === 'unclear' || x.status === 'inferred'))) return;
         if (x.status === 'ok') { w.done = was ? 'fixed' : 'ok'; o.onWord(P, w, w.done); }
-        else if (x.status === 'unclear') { w.done = was ? 'fixed' : 'unclear'; o.onWord(P, w, w.done); }   // not clearly heard: shown, not a mistake
+        else if (x.status === 'unclear' || x.status === 'inferred') { w.done = was ? 'fixed' : x.status; o.onWord(P, w, w.done); }   // not clearly heard / inferred: not a mistake
         else { w.done = x.status; w.heard = x.heard; w.skip = !!x.skip; o.onWord(P, w, x.status); if (!x.skip || !errs.length) errs.push(w); }
       });
       return errs;
@@ -385,7 +387,7 @@
       pt.ready.then(function () {
         var fd = new FormData();
         fd.append('audio', wav16(chunks, r0.rate), 'a.wav');
-        fd.append('sid', h.sid); fd.append('part', myP + '.' + myE);
+        fd.append('sid', h.sid); fd.append('part', myP + '.' + myE); fd.append('inf', 'true');
         fd.append('surah', pt.s); fd.append('start', pt.a); fd.append('end', pt.b);
         fd.append('pos', pt.pos); fd.append('final', final ? 'true' : 'false');
         // a verse he chose to say again: the sound the service kept (his first saying of it) must not be heard as the new one

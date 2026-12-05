@@ -4612,18 +4612,18 @@
           live = LiveRecite({
             parts: parts,
             onWord: function (p, w, cls, replay) {
-              if ((cls === 'ok' || cls === 'unclear') && otherPop && otherPop.shut) { otherPop.shut(); otherPop.shut = null; }
+              if ((cls === 'ok' || cls === 'unclear' || cls === 'inferred') && otherPop && otherPop.shut) { otherPop.shut(); otherPop.shut = null; }
               if (cls !== 'ti' && !replay) { famWord(live.__parts[p].s, w, cls); sumW[live.__parts[p].s + ':' + w.ayah + ':' + w.n] = w.skip && (cls === 'missing' || cls === 'wrong') ? 'skip' : cls; }
-              if (!replay && (cls === 'ok' || cls === 'fixed' || cls === 'unclear')) rsWord(w.text, pageOf(live.__parts[p].s, w.ayah));   // recited right
+              if (!replay && (cls === 'ok' || cls === 'fixed' || cls === 'unclear' || cls === 'inferred')) rsWord(w.text, pageOf(live.__parts[p].s, w.ayah));   // recited right
               if (ext && ext.onWord && cls !== 'ti') ext.onWord(live.__parts[p].s, w, cls, replay);
               wordEls(w, p).forEach(function (e) {
-                e.classList.remove('tw-ti', 'tw-err', 'tw-fix', 'tw-unc', 'tw-skip', 'tw-miss');
+                e.classList.remove('tw-ti', 'tw-err', 'tw-fix', 'tw-unc', 'tw-skip', 'tw-miss', 'tw-inf');
                 // a word not clearly heard is not written: its place stays blank among the words recited — plain to see
                 // that it was not heard, and the word itself is not given away, so he recalls it and says the verse
                 // again (the owner, Dec 5 2026; and his rule of Nov 27: a word not understood is not shown)
                 if (cls !== 'unclear') e.classList.add('rv');
                 if (cls === 'ti') e.classList.add('tw-ti');
-                else { e.classList.add('tw-done'); if (cls === 'wrong' || cls === 'missing') e.classList.add('tw-err'); if (cls === 'missing') e.classList.add('tw-miss'); if (w.skip) e.classList.add('tw-skip'); if (cls === 'fixed') e.classList.add('tw-fix'); if (cls === 'unclear') e.classList.add('tw-unc'); }
+                else { e.classList.add('tw-done'); if (cls === 'wrong' || cls === 'missing') e.classList.add('tw-err'); if (cls === 'missing') e.classList.add('tw-miss'); if (w.skip) e.classList.add('tw-skip'); if (cls === 'fixed') e.classList.add('tw-fix'); if (cls === 'unclear') e.classList.add('tw-unc'); if (cls === 'inferred') e.classList.add('tw-inf'); }
               });
             },
             onClear: function () {
@@ -4752,7 +4752,7 @@
           if (live && live.finishing) { toast(({ ar: 'لحظة، تُختم الجلسة السابقة. ابدأ بعد ظهور ملخصها.', en: 'One moment: the last session is being finished. Start again once its summary shows.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']); return; }
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=38'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=39'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4760,7 +4760,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=38'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=39'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
@@ -4908,10 +4908,10 @@
         var SM = SUM[C.lang] || SUM.en;
         root.__liveSummary = function (W, t0) {
           var locs = Object.keys(W); if (locs.length < 3) return;
-          var n = { ok: 0, fixed: 0, unclear: 0, err: 0 }, errL = [], skL = [], sMin = 0, aMin = 1e9, aMax = 0;
+          var n = { ok: 0, fixed: 0, unclear: 0, inf: 0, err: 0 }, errL = [], skL = [], sMin = 0, aMin = 1e9, aMax = 0;
           locs.forEach(function (l) {
             var c = W[l], x = l.split(':');
-            if (c === 'ok') n.ok++; else if (c === 'fixed') n.fixed++; else if (c === 'unclear') n.unclear++; else if (c === 'skip') skL.push(l); else { n.err++; errL.push(l); }
+            if (c === 'ok') n.ok++; else if (c === 'fixed') n.fixed++; else if (c === 'unclear') n.unclear++; else if (c === 'inferred') n.inf++; else if (c === 'skip') skL.push(l); else { n.err++; errL.push(l); }
             // the first and the last verse recited, by surah and verse (a session may cross from one surah to the next:
             // «سورة الشرح · الآيات ١–١١» was shown for the Duha and the Sharh, Dec 1 2026)
             var k = +x[0] * 1000 + +x[1]; if (k < aMin) aMin = k; if (k > aMax) aMax = k;
@@ -4941,7 +4941,7 @@
             '<div class="sm-g ' + grade[1] + '"><svg viewBox="0 0 36 36" width="76" height="76" aria-hidden="true"><circle cx="18" cy="18" r="15.9" fill="none" stroke="rgba(0,0,0,.08)" stroke-width="3"/>' +
               '<circle cx="18" cy="18" r="15.9" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="' + pct + ' 100" stroke-linecap="round" transform="rotate(-90 18 18)"/></svg>' +
               '<span class="sm-p">' + N(pct) + '٪</span><div><b>' + esc(grade[0]) + '</b>' + (n.fixed ? '<small>' + esc(S2[0]) + ': ' + N(pct) + '٪ · ' + esc(S2[1]) + ': ' + N(pct2) + '٪</small><small>' + esc(S2[2]) + ': ' + N(n.err + n.fixed) + '</small><small>' + esc(S2[3]) + ': ' + N(n.fixed) + '</small><small>' + esc(S2[4]) + ': ' + N(n.err) + '</small>'
-                : n.err ? '<small>' + esc(SM[16]) + ': ' + N(n.err) + '</small>' : '') + (n.skipA ? '<small>' + esc(SM[19]) + ': ' + N(n.skipA) + '</small>' : '') + (n.skipP ? '<small>' + esc(SM[20]) + ': ' + N(n.skipP) + '</small>' : '') + (nTj ? '<small class="sm-tj">' + esc(TJN[0]) + ': ' + N(nTj) + '</small>' : '') + '</div></div>' +
+                : n.err ? '<small>' + esc(SM[16]) + ': ' + N(n.err) + '</small>' : '') + (n.skipA ? '<small>' + esc(SM[19]) + ': ' + N(n.skipA) + '</small>' : '') + (n.skipP ? '<small>' + esc(SM[20]) + ': ' + N(n.skipP) + '</small>' : '') + (n.inf ? '<small>' + (C.lang === 'ar' || C.lang === 'ur' ? 'كلمات مستنتَجة' : 'Words inferred') + ': ' + N(n.inf) + '</small>' : '') + (nTj ? '<small class="sm-tj">' + esc(TJN[0]) + ': ' + N(nTj) + '</small>' : '') + '</div></div>' +
             '<div class="sm-n"><span class="g"><b>' + N(n.ok) + '</b>' + esc(SM[3]) + '</span><span class="m"><b>' + N(n.fixed) + '</b>' + esc(SM[4]) + '</span>' +
               '<span class="u"><b>' + N(n.unclear) + '</b>' + esc(SM[5]) + '</span><span><b>' + N(all) + '</b>' + esc(SM[7]) + '</span></div>' +
             '<div class="sm-b">' + (errL.length ? '<button type="button" class="sm-e">' + esc(SM[12]) + ' <small>' + N(n.err + n.skip) + '</small></button>'

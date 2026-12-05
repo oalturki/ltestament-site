@@ -33,7 +33,46 @@ DEFAULTS = {
     "look": 30,         # words ahead he is looked for when two words in a row are not found (he left words or verses out)
     "seek_n": 3,        # words in a row that must be found there (each of them said, by his own level)
     "seek_ok": 2.0,     # and their mean score within this of his level
+    "hole": 4.0,        # a sound scoring further below his level than this, in a word otherwise found: a hole in it
+    "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
+
+# A word «not clear» is nearly always a word whose sounds are ALL found but one: the owner's own page (al-Baqarah
+# 25-29, Dec 5 2026, his level 0.0): 19 words not clear, their other sounds at 0 and one sound (a هاء and its vowel,
+# a hamza after فَ / وَ, a last ميم) at -6 to -17 — the mean of the word's sounds then falls out of «said». The word
+# is known (the text), so the question left is narrow: in the frames of that one sound, was ANOTHER sound said
+# (لهم / لكم — a mistake) or none that is clear (the sound faint, or run into its neighbours)? None: the word is
+# «inferred» — written, told apart from a word matched, counted neither right nor wrong (the owner's idea, Dec 5).
+CONS = "ءبتثجحخدذرزسشصضطظعغفقكلمنهوي"
+SAME = [set("َاٲ"), set("ُۥو"), set("ِۦي")]
+
+
+def hole_of(lp, S, lv, cfg, idmap, a_edge, b_edge):
+    """S: a word's sounds [(id, score, first frame, last frame)]. Returns None (no single hole in a word otherwise
+    found) or (True | False, what was heard there): True = nothing else said in the hole's place"""
+    low = [j for j, x in enumerate(S) if x[1] < lv - cfg["hole"]]
+    if not low or len(low) > 2 or low[-1] - low[0] != len(low) - 1: return None
+    rest = [x[1] for j, x in enumerate(S) if j not in low]
+    if len(rest) < 3 or float(np.mean(rest)) < lv - cfg["ok"]: return None
+    a = (S[low[0] - 1][3] + 1) if low[0] and S[low[0] - 1][3] is not None else a_edge
+    b = S[low[-1] + 1][2] if low[-1] + 1 < len(S) and S[low[-1] + 1][2] is not None else b_edge
+    if a is None or b is None: return None
+    b = min(b, a + 30)
+    inv = {v: k for k, v in idmap.items()}
+    due = {inv.get(S[j][0], "") for j in low}
+    near = {inv.get(S[j][0], "") for j in (low[0] - 1, low[-1] + 1) if 0 <= j < len(S)}
+    ok_ = set(due) | near
+    for g in SAME:
+        if g & due: ok_ |= g
+    heard = []
+    for t in range(max(0, a), min(len(lp), b)):
+        i = int(lp[t].argmax())
+        ch = inv.get(i, "")
+        if not i or not ch or lp[t, i] < -0.7: continue
+        if (ch in CONS or any(ch in g for g in SAME)) and ch not in ok_ and (not heard or heard[-1] != ch): heard.append(ch)
+    return (not heard, "".join(_READ.get(h, h) for h in heard))
+
+
 
 
 def ids_of(words, idmap):
@@ -84,13 +123,15 @@ def lay(lp, words, idmap, bonus, sounds=None, starts=None):
         if m[s_] > best_end: best_end, best_t, best_s = m[s_], t, s_
     if best_t < 0 or best_end <= 0: return 0, [], []
     n = owner[(best_s - 1) // 2] + 1 if best_s % 2 else owner[best_s // 2 - 1] + 1
-    best, last, first = {}, {}, {}
+    best, last, first, f0, f1 = {}, {}, {}, {}, {}
     s_, t = best_s, best_t
     while t >= 0:
         if ext[s_] != 0:
             u = (s_ - 1) // 2
             v = float(lp[t, ext[s_]])
             if v > best.get(u, NEG): best[u] = v
+            if u not in f1: f1[u] = t
+            f0[u] = t
             if owner[u] not in last: last[owner[u]] = t
             first[owner[u]] = t
         k = bp[t, s_]
@@ -99,10 +140,10 @@ def lay(lp, words, idmap, bonus, sounds=None, starts=None):
     sc = [[] for _ in range(n)]
     for u in range(U):
         if owner[u] < n: sc[owner[u]].append(best.get(u, -20.0))
-    if sounds is not None:                              # each word's sounds one by one: [(sound id, its best frame)]
+    if sounds is not None:        # each word's sounds one by one: [(sound id, its best frame's score, first frame, last frame)]
         sounds[:] = [[] for _ in range(n)]
         for u in range(U):
-            if owner[u] < n: sounds[owner[u]].append((ids[u], best.get(u, -20.0)))
+            if owner[u] < n: sounds[owner[u]].append((ids[u], best.get(u, -20.0), f0.get(u), f1.get(u)))
     scores = [round(float(np.mean(v)), 2) if v else None for v in sc]
     if starts is not None: starts[:] = [first.get(i) for i in range(n)]
     ends = [last.get(i) for i in range(n)]
@@ -174,19 +215,28 @@ class Follow:
                 gap = (starts[i + 1] - ends[i]) if (starts and i + 1 < n and starts[i + 1] is not None) else 99
                 at_end = k + 1 >= len(self.phon) or self.ayah_of[k + 1] != self.ayah_of[k]
                 if gap >= 12 or at_end or (final and i == n - 1):
-                    sc = max(sc, round(float(np.mean([v for _, v in snd[i][:-2]])), 2))
+                    sc = max(sc, round(float(np.mean([x[1] for x in snd[i][:-2]])), 2))
             w = {"k": base + i, "status": verdict(sc, lv, c), "fit": sc}
             # how the verdict was reached, for the service's log of words not heard (numbers only): his level, each
             # sound's best frame, the frames the word took
-            if snd: w["how"] = {"lv": round(lv, 2), "raw": scores[i], "snd": [(int(d), round(float(v), 1)) for d, v in snd[i]],
+            if snd: w["how"] = {"lv": round(lv, 2), "raw": scores[i], "snd": [(int(x[0]), round(float(x[1]), 1)) for x in snd[i]],
                                 "a": starts[i] if starts else None, "b": ends[i]}
             # the هاء is the faintest of the sounds and a fast reader all but drops it («بِهِ» in «لنخرج به حبا» was
             # marked wrong for three readers who said it, Dec 4-5 2026 — its other sounds all there). A word whose
             # only sounds not found are a هاء and the vowel after it is not called wrong: «not clear»
             if w["status"] == "wrong" and snd and snd[i]:
                 hid = self.idmap.get("ه"); har = {self.idmap.get(x) for x in "\u064e\u064f\u0650"}
-                rest = [v for j, (d, v) in enumerate(snd[i]) if d != hid and not (d in har and j and snd[i][j - 1][0] == hid)]
+                rest = [x[1] for j, x in enumerate(snd[i]) if x[0] != hid and not (x[0] in har and j and snd[i][j - 1][0] == hid)]
                 if rest and len(rest) < len(snd[i]) and float(np.mean(rest)) >= lv - c["ok"]: w["status"] = "unclear"
+            if w["status"] in ("unclear", "ok") and lp is not None and snd and snd[i] and starts and sc is not None:
+                h = hole_of(lp, snd[i], lv, c, self.idmap, (ends[i - 1] + 1) if i else starts[i],
+                            starts[i + 1] if (i + 1 < n and starts[i + 1] is not None) else ends[i] + 1)
+                if h is not None:
+                    if "how" in w: w["how"]["hole"] = "-" if h[0] else h[1]
+                    if h[0] and w["status"] == "unclear": w["status"] = "inferred"
+                    # another sound clearly said in the hole's place: a word one letter off. Told wrong only for a
+                    # reader heard clearly (hole_lv: his level at least this) — off until seen on real voices
+                    elif not h[0] and c["hole_lv"] is not None and lv >= c["hole_lv"]: w["status"] = "wrong"
             if w["status"] == "wrong" and lp is not None and starts:
                 a = (ends[i - 1] + 1) if i else max(0, (starts[i] or 0) - 10)
                 b = starts[i + 1] if (i + 1 < n and starts[i + 1] is not None) else ends[i] + 1

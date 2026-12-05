@@ -480,6 +480,8 @@ body.bk-mob.bk-hide:not(.bk-chrome-off) .bk-livewrap{ bottom:150px; }
 .bk-hide .bk-mpage .ml > span[data-l].tw-unc.rv{ background:rgba(246,222,96,.42); border-radius:6px; }
 .bk-hide:not(.bk-peek) .bk-mpage .ml > span[data-l].tw-unc:not(.rv){ text-decoration:none; }
 .bk-hide .bk-mpage .ml > span[data-l].tw-fix{ background:rgba(96,170,96,.24); border-radius:6px; }
+/* a word inferred (all its sounds found but one, nothing else said in its place): written, paler than a word matched */
+.bk-hide .bk-mpage .ml > span[data-l].tw-inf, .bk-living:not(.bk-hide) .bk-mpage .ml > span[data-l].tw-done.tw-inf{ color:#a39d90; }
 .bk-twcur{ display:none; position:absolute; z-index:5; height:3px; border-radius:2px; background:#c9a227; pointer-events:none;
   animation:bkTwCur 1s ease-in-out infinite alternate; }
 @keyframes bkTwCur{ from{ opacity:.3; } to{ opacity:1; } }

@@ -966,7 +966,7 @@ def hadr_status(log: int = 0, all: int = 0):
 @app.post("/hadr")
 def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int = Form(1), end: int = Form(None),
               pos: int = Form(0), final: bool = Form(False), sid: str = Form(...), part: str = Form(""),
-              fresh: bool = Form(False)):
+              fresh: bool = Form(False), inf: bool = Form(False)):
     import time
     t0 = time.time()
     if not 1 <= surah <= 114: raise HTTPException(400, "surah")
@@ -1009,14 +1009,16 @@ def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int 
             h = w.pop("how", None)
             if h: _hlog.append({"t": time.strftime("%H:%M:%S", time.gmtime()), "r": sid[-3:], "s": surah, "a": where[w["k"]][0], "i": where[w["k"]][1],
                                 "w": ayahs[where[w["k"]][0] - 1].split()[where[w["k"]][1]], "st": w["status"], "fit": w.get("fit"), "raw": h["raw"],
-                                "lv": h["lv"], "fr": (h["b"] - h["a"] + 1) if h["a"] is not None and h["b"] is not None else None, "snd": h["snd"]})
+                                "lv": h["lv"], "hole": h.get("hole"), "fr": (h["b"] - h["a"] + 1) if h["a"] is not None and h["b"] is not None else None, "snd": h["snd"]})
         log = s_.setdefault("told", {})
         new_k = {w["k"] for w in words}
         again = [dict(log[k]) for k in sorted(log) if pos <= k < f.pos and k not in new_k]
         for w in words: log[w["k"]] = dict(w)
         words = again + words
         nxt = f.pos
-    for w in words: w["ayah"], w["i"] = where[w["k"]][0], where[w["k"]][1]
+    for w in words:
+        w["ayah"], w["i"] = where[w["k"]][0], where[w["k"]][1]
+        if not inf and w["status"] == "inferred": w["status"] = "unclear"   # a page that does not know the mark yet
     return {"words": words, "next": nxt, "moved": moved, "final": final, "kept": round(len(s_["pcm"]) / SR, 2),
             "ms": int((time.time() - t0) * 1000)}
 
