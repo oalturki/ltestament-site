@@ -176,6 +176,10 @@ class Follow:
                 if gap >= 12 or at_end or (final and i == n - 1):
                     sc = max(sc, round(float(np.mean([v for _, v in snd[i][:-2]])), 2))
             w = {"k": base + i, "status": verdict(sc, lv, c), "fit": sc}
+            # how the verdict was reached, for the service's log of words not heard (numbers only): his level, each
+            # sound's best frame, the frames the word took
+            if snd: w["how"] = {"lv": round(lv, 2), "raw": scores[i], "snd": [(int(d), round(float(v), 1)) for d, v in snd[i]],
+                                "a": starts[i] if starts else None, "b": ends[i]}
             # the هاء is the faintest of the sounds and a fast reader all but drops it («بِهِ» in «لنخرج به حبا» was
             # marked wrong for three readers who said it, Dec 4-5 2026 — its other sounds all there). A word whose
             # only sounds not found are a هاء and the vowel after it is not called wrong: «not clear»

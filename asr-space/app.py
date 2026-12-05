@@ -914,10 +914,12 @@ _hs_lock = threading.Lock()
 HADR_CFG = {k: type(v)(os.environ[f"HADR_{k.upper()}"]) for k, v in _hadr.DEFAULTS.items() if os.environ.get(f"HADR_{k.upper()}")}
 
 
-# The sound let go after the words told is not all forgotten: its last HADR_CTX seconds are heard again BEFORE the
-# sound kept, as its context, and their frames then taken out of the table (nothing is laid on them). Without it
-# every hearing began exactly at the next word's first sound, with a made silence before it — a word cut from the
-# word it was joined to, which the sound model hears less well than the same word in its place.
+# HADR_CTX seconds of the sound let go after the words told can be heard again BEFORE the sound kept, as its context
+# (their frames then taken out of the table: nothing is laid on them) — every hearing begins exactly at the next
+# word's first sound, with a made silence before it. Tried as the cause of words not heard in a clear slow recitation
+# (the owner, Dec 5 2026) and measured (tools/hadr_stream.py, Dec 5): it is NOT the cause. Minshawi, an-Naba, through
+# this very hearing: 173 of 174 right with no context, the same with 0.5 s and 1 s; Diban (3.2 words a second): not
+# clear 33 / 35 / 39. Left off.
 HADR_CTX = float(os.environ.get("HADR_CTX", "0"))
 
 
@@ -945,8 +947,19 @@ def hadr_hear(s_, f, wav, final, ctx=None):
     return words, moved
 
 
+# The words told of late with how each verdict was reached (GET /hadr?log=1): the passage's place, the word's sounds
+# and each sound's score — text and numbers, never the sound, nor who read. To see WHY a word a reader said clearly
+# was not heard (which of its sounds, how long it took), on his own voice: the recordings measured are all heard.
+import collections
+_hlog = collections.deque(maxlen=1500)
+
+
 @app.get("/hadr")
-def hadr_status():
+def hadr_status(log: int = 0, all: int = 0):
+    if log:
+        inv = {v: k for k, v in _cx["id"].items()} if _cx.get("id") else {}
+        rows = [r for r in _hlog if all or r["st"] != "ok"][-int(log):] if log > 1 else [r for r in _hlog if all or r["st"] != "ok"]
+        return {"n": len(_hlog), "words": [dict(r, snd=" ".join(f"{inv.get(d, '?')}{v:g}" for d, v in r["snd"])) for r in rows]}
     return {"ready": ctc_model() is not None, "error": _cx["err"], "settings": dict(_hadr.DEFAULTS, **HADR_CFG, ctx=HADR_CTX)}
 
 
@@ -992,6 +1005,11 @@ def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int 
         # an answer lost on its way (the network dropping for a moment) left its words unmarked on the page — a blank
         # in the middle of a verse recited (the owner, Dec 5 2026, al-Baqarah 238). The page says where it is (pos): the
         # words told before and not marked there are told again with this answer
+        for w in words:
+            h = w.pop("how", None)
+            if h: _hlog.append({"t": time.strftime("%H:%M:%S", time.gmtime()), "r": sid[-3:], "s": surah, "a": where[w["k"]][0], "i": where[w["k"]][1],
+                                "w": ayahs[where[w["k"]][0] - 1].split()[where[w["k"]][1]], "st": w["status"], "fit": w.get("fit"), "raw": h["raw"],
+                                "lv": h["lv"], "fr": (h["b"] - h["a"] + 1) if h["a"] is not None and h["b"] is not None else None, "snd": h["snd"]})
         log = s_.setdefault("told", {})
         new_k = {w["k"] for w in words}
         again = [dict(log[k]) for k in sorted(log) if pos <= k < f.pos and k not in new_k]
