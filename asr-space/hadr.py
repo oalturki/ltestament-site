@@ -41,7 +41,8 @@ DEFAULTS = {
     # (the owner's voice, Dec 5 2026, 250 words weighed without changing the verdict: «هم» with a faint هاء fit «أمّ»
     # at -0.8 against -1.9 — a word truly said in another's place fits at about 0: the other word must fit that well)
     "alt_ok": 0.75,     # the other word must fit the sound within this of his level (all its sounds there)
-    "alt_gap": 1.5,     # and better than the word due by this much
+    "alt_gap": 1.5,
+    "demote": 0,        # 1: (see the end of _tell) a word wrong by its own sounds, half of them found, no near word said: not heard     # and better than the word due by this much
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
 
@@ -83,9 +84,17 @@ class Alts:
         («مثلًا» before a ي is said «مثلَيْ», at a stop «مثلا» — the owner's reading, Dec 5 2026: taken for another word)"""
         return "".join(ch for ch in text if not ("\u064b" <= ch <= "\u065f" or ch in "\u0670\u0640\u06d6\u06d7\u06d8\u06d9\u06da\u06db\u06dc\u06df\u06e0\u06e2\u06e5\u06e6\u06ed"))
 
-    def same(self, t):
-        """a word's sounds with what its place in the verse changes taken away (a vowel long or short, a tanween, the
-        last vowel): «قالوا / قالُ», «الذي / الذِ», «لكم / لكمُ» are one word — never «said in its place»"""
+    def same(self, t, u):
+        """one word as its place in the verse sounds it (a vowel long or short, a tanween, a vowel added at the end):
+        «قالوا / قالُ», «الذي / الذِ», «لكم / لكمُ» — never «said in its place». The last vowel's own kind is kept: it is
+        the pronoun («به / بها», «أنه / أنها», «فيها / فيه» — the owner's reading, Dec 5 2026 evening: taking it away
+        made these one word, and none of them was ever weighed)"""
+        a, b = self.norm(t), self.norm(u)
+        if a == b: return True
+        if len(a) == len(b) + 1: a, b = b, a
+        return len(b) == len(a) + 1 and b[:-1] == a and b[-1] in self._hv
+
+    def norm(self, t):
         if not hasattr(self, "_nm"):
             g = self.idmap.get
             self._nm = {g("ا"): g("َ"), g("ٲ"): g("َ"), g("ۥ"): g("ُ"), g("ۦ"): g("ِ")}
@@ -95,7 +104,6 @@ class Alts:
             i = self._nm.get(i, i)
             if i in self._dr or (o and o[-1] == i): continue
             o.append(i)
-        while o and o[-1] in self._hv: o.pop()
         return tuple(o)
 
     def of(self, ph, most=8):
@@ -105,9 +113,9 @@ class Alts:
         for j in range(len(t)): out.update(self.sub.get((len(t), j, t[:j] + t[j + 1:]), ()))
         if len(t) >= 4:                                 # the same word with another ending, a sound longer or shorter at most
             for cut in (1, 2): out.update(x for x in self.tail.get(t[:-cut], ()) if abs(len(x) - len(t)) <= 1 and x[:len(t) - 2] == t[:-2])
-        out.discard(t); me = self.same(t)
+        out.discard(t)
         mine = self.texts.get(t, set())
-        out = {x for x in out if self.same(x) != me and not (self.texts.get(x, set()) & mine)}
+        out = {x for x in out if not self.same(x, t) and not (self.texts.get(x, set()) & mine)}
         r = [self.words[x] for x in sorted(out, key=lambda x: -self.cnt[x])[:most]]
         self.memo[ph] = r
         return r
@@ -349,6 +357,12 @@ class Follow:
                 # nothing said in its place (no room between the word before and the word after, or no sound there): the
                 # word was left out, not said wrongly — told apart, each has its colour on the page (the owner, Dec 5 2026)
                 if alt is None and (b - a < 8 or len(w["heard"]) < 2): w["status"] = "missing"; w.pop("heard", None)
+                # a reader heard clearly, the word's sounds half there or more, and none of the Qur'an's near words said
+                # in its place: a word misheard more likely than said wrong (the owner's reading of page 5, Dec 5 2026:
+                # «فيها», «من», «فوقها», «وهو» read right and told wrong by their own sounds) — not heard, not wrong
+                elif alt is None and c["demote"] and self.alts is not None and lv >= c["alt_lv"] and snd and snd[i] \
+                        and 2 * sum(1 for x in snd[i] if x[1] >= lv - c["hole"]) >= len(snd[i]):
+                    w["status"] = "unclear"; w.pop("heard", None)
             out.append(w)
         # never end what is told on a word not right: whether it was said is only known once a right word follows it
         # (when he has stopped, nothing follows: it is told as it is)
