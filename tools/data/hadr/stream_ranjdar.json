@@ -1,0 +1,27 @@
+{
+"2": {
+"words": 0,
+"seconds": 420.0,
+"ctx": {
+"0.0": {
+"ok": 0,
+"inferred": 0,
+"unclear": 0,
+"wrong": 0,
+"missing": 0,
+"unreached": 0,
+"reached": 0,
+"first": null,
+"level": -1.0,
+"ms": 124,
+"not_right": [],
+"swaps": {
+"caught": 0,
+"called_right": 0,
+"not_clear": 0,
+"list": []
+}
+}
+}
+}
+}
