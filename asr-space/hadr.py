@@ -36,6 +36,9 @@ DEFAULTS = {
     "hole": 4.0,        # a sound scoring further below his level than this, in a word otherwise found: a hole in it
     "hole_rest": 2,     # sounds of the word that must be found beside the hole (and no fewer than the hole's own)
     "hole_fr": 1,       # frames another sound must lead in the hole to count as said there
+    "alts": 0,          # (see Alts) 1: the word due is weighed against the Qur'an's words one sound from it; 2: weighed and logged only
+    "alt_lv": -1.5,     # only for a reader heard this clearly (his level): a fast reader's sounds are too blurred to weigh words one sound apart
+    "alt_gap": 1.0,     # such a word must fit the sound better than the word due by this much, and be «said» itself
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
 
@@ -47,6 +50,71 @@ DEFAULTS = {
 # «inferred» — written, told apart from a word matched, counted neither right nor wrong (the owner's idea, Dec 5).
 CONS = "ءبتثجحخدذرزسشصضطظعغفقكلمنهوي"
 SAME = [set("َاٲ"), set("ُۥو"), set("ِۦي")]
+
+
+class Alts:
+    """The Qur'an's own words that differ from a word by ONE sound said in another's place, or by their last two
+    sounds (the pronoun at a word's end: «به / بها», «إليه / إليها» — the commonest slips of memorising): what a
+    reader may truly have said in a word's place. A sound heard alone in a word's hole is often misheard (the owner's
+    voice, Dec 5 2026: a stray sound of one frame in 9 right words of 264) — a stray sound seldom makes a WORD.
+    entries: (sounds as written for the model, the word's text)."""
+
+    def __init__(self, entries, idmap):
+        self.idmap = idmap; self.words = {}; cnt = {}
+        for ph, text in entries:
+            t = tuple(ids_of([(0, ph)], idmap)[0])
+            if len(t) < 2: continue
+            cnt[t] = cnt.get(t, 0) + 1
+            if t not in self.words: self.words[t] = (ph, text)
+        self.cnt = cnt; self.sub = {}; self.tail = {}
+        for t in self.words:
+            for j in range(len(t)): self.sub.setdefault((len(t), j, t[:j] + t[j + 1:]), []).append(t)
+            if len(t) >= 4:
+                for cut in (1, 2): self.tail.setdefault(t[:-cut], []).append(t)
+        self.memo = {}
+
+    def same(self, t):
+        """a word's sounds with what its place in the verse changes taken away (a vowel long or short, a tanween, the
+        last vowel): «قالوا / قالُ», «الذي / الذِ», «لكم / لكمُ» are one word — never «said in its place»"""
+        if not hasattr(self, "_nm"):
+            g = self.idmap.get
+            self._nm = {g("ا"): g("َ"), g("ٲ"): g("َ"), g("ۥ"): g("ُ"), g("ۦ"): g("ِ")}
+            self._dr = {g(x) for x in "ں۾ڇ۪ـؙۜ"}; self._hv = {g(x) for x in "َُِ"}
+        o = []
+        for i in t:
+            i = self._nm.get(i, i)
+            if i in self._dr or (o and o[-1] == i): continue
+            o.append(i)
+        while o and o[-1] in self._hv: o.pop()
+        return tuple(o)
+
+    def of(self, ph, most=8):
+        """[(sounds as written, text)] of the words one sound (or one ending) from this one, the commonest first"""
+        if ph in self.memo: return self.memo[ph]
+        t = tuple(ids_of([(0, ph)], self.idmap)[0]); out = set()
+        for j in range(len(t)): out.update(self.sub.get((len(t), j, t[:j] + t[j + 1:]), ()))
+        if len(t) >= 4:                                 # the same word with another ending, a sound longer or shorter at most
+            for cut in (1, 2): out.update(x for x in self.tail.get(t[:-cut], ()) if abs(len(x) - len(t)) <= 1 and x[:len(t) - 2] == t[:-2])
+        out.discard(t); me = self.same(t)
+        out = {x for x in out if self.same(x) != me}
+        r = [self.words[x] for x in sorted(out, key=lambda x: -self.cnt[x])[:most]]
+        self.memo[ph] = r
+        return r
+
+
+def said_instead(lp, a, b, ph, sc, lv, cfg, alts, idmap):
+    """the word of the Qur'an, one sound from the word due, that the sound between two frames fits better: (its
+    text, its score) or None"""
+    if alts is None or b - a < 3: return None
+    seg = lp[max(0, a):b]
+    n0, s0, _ = lay(seg, [(0, ph)], idmap, cfg["bonus"])
+    mine = s0[0] if n0 and s0[0] is not None else -20.0
+    best = None
+    for aph, text in alts.of(ph):
+        n1, s1, _ = lay(seg, [(0, aph)], idmap, cfg["bonus"])
+        if not n1 or s1[0] is None: continue
+        if s1[0] >= lv - cfg["ok"] and s1[0] >= mine + cfg["alt_gap"] and (best is None or s1[0] > best[1]): best = (text, s1[0])
+    return best
 
 
 def hole_of(lp, S, lv, cfg, idmap, a_edge, b_edge):
@@ -192,8 +260,9 @@ class Follow:
     step(lp, seconds, final) is given the table of the sound kept so far (self.buf seconds of it) and answers the
     words now told: [{k, status, fit}], and how many seconds of sound may be let go (self.cut)."""
 
-    def __init__(self, phon, ayah_of, idmap, pos=0, cfg=None):
+    def __init__(self, phon, ayah_of, idmap, pos=0, cfg=None, alts=None):
         self.phon, self.ayah_of, self.idmap = phon, ayah_of, idmap
+        self.alts = alts
         self.cfg = dict(DEFAULTS, **(cfg or {}))
         self.pos = pos
         self.idle = 0.0                                 # seconds of sound heard since a word was last told
@@ -237,22 +306,33 @@ class Follow:
                 hid = self.idmap.get("ه"); har = {self.idmap.get(x) for x in "\u064e\u064f\u0650"}
                 rest = [x[1] for j, x in enumerate(snd[i]) if x[0] != hid and not (x[0] in har and j and snd[i][j - 1][0] == hid)]
                 if rest and len(rest) < len(snd[i]) and float(np.mean(rest)) >= lv - c["ok"]: w["status"] = "unclear"
+            alt = None
+            if c["alts"] and self.alts is not None and w["status"] in ("unclear", "ok") and lp is not None and starts and scores[i] is not None and starts[i] is not None:
+                # only a word with a sound not found is weighed against others (a word all there is itself)
+                if snd and snd[i] and lv >= c["alt_lv"] and min(x[1] for x in snd[i]) < lv - c["hole"]:
+                    a_ = (ends[i - 1] + 1) if i else max(0, starts[i] - 2)
+                    b_ = starts[i + 1] if (i + 1 < n and starts[i + 1] is not None) else ends[i] + 3
+                    alt = said_instead(lp, a_, b_, self.phon[base + i][1], scores[i], lv, c, self.alts, self.idmap)
+                    if alt and "how" in w: w["how"]["alt"] = f"{alt[0]} {alt[1]:.1f}"
+                    if alt and c["alts"] == 1: w["status"] = "wrong"; w["said"] = alt[0]
+                    else: alt = None                      # (alts = 2: weighed and logged only, the verdict as it was)
             if w["status"] in ("unclear", "ok") and lp is not None and snd and snd[i] and starts and sc is not None:
                 h = hole_of(lp, snd[i], lv, c, self.idmap, (ends[i - 1] + 1) if i else starts[i],
                             starts[i + 1] if (i + 1 < n and starts[i + 1] is not None) else ends[i] + 1)
                 if h is not None:
                     if "how" in w: w["how"]["hole"] = "-" + hole_of.last if h[0] else hole_of.last
-                    if h[0] and w["status"] == "unclear": w["status"] = "inferred"
+                    # (with the words one sound away weighed: none of them was said — a stray sound in the hole is no word)
+                    if (h[0] or c["alts"] == 1 and self.alts is not None) and w["status"] == "unclear": w["status"] = "inferred"
                     # another sound clearly said in the hole's place: a word one letter off. Told wrong only for a
                     # reader heard clearly (hole_lv: his level at least this) — off until seen on real voices
                     elif not h[0] and c["hole_lv"] is not None and lv >= c["hole_lv"]: w["status"] = "wrong"
             if w["status"] == "wrong" and lp is not None and starts:
                 a = (ends[i - 1] + 1) if i else max(0, (starts[i] or 0) - 10)
                 b = starts[i + 1] if (i + 1 < n and starts[i + 1] is not None) else ends[i] + 1
-                w["heard"] = heard_as(lp, a, b, self.idmap)
+                w["heard"] = w.pop("said", None) or heard_as(lp, a, b, self.idmap)
                 # nothing said in its place (no room between the word before and the word after, or no sound there): the
                 # word was left out, not said wrongly — told apart, each has its colour on the page (the owner, Dec 5 2026)
-                if b - a < 8 or len(w["heard"]) < 2: w["status"] = "missing"; w.pop("heard", None)
+                if alt is None and (b - a < 8 or len(w["heard"]) < 2): w["status"] = "missing"; w.pop("heard", None)
             out.append(w)
         # never end what is told on a word not right: whether it was said is only known once a right word follows it
         # (when he has stopped, nothing follows: it is told as it is)

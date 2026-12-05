@@ -911,7 +911,8 @@ def ctc_check(wav, surah, where, ks, spans=None):
 import hadr as _hadr
 _hs = {}
 _hs_lock = threading.Lock()
-HADR_CFG = {k: type(v)(os.environ[f"HADR_{k.upper()}"]) for k, v in _hadr.DEFAULTS.items() if os.environ.get(f"HADR_{k.upper()}")}
+HADR_CFG = {k: type(v)(os.environ[f"HADR_{k.upper()}"]) for k, v in _hadr.DEFAULTS.items() if os.environ.get(f"HADR_{k.upper()}") and v is not None}
+HADR_CFG.setdefault("alts", 2)                           # weighed and logged, not yet the verdict (until seen on real voices)
 
 
 # HADR_CTX seconds of the sound let go after the words told can be heard again BEFORE the sound kept, as its context
@@ -921,6 +922,22 @@ HADR_CFG = {k: type(v)(os.environ[f"HADR_{k.upper()}"]) for k, v in _hadr.DEFAUL
 # this very hearing: 173 of 174 right with no context, the same with 0.5 s and 1 s; Diban (3.2 words a second): not
 # clear 33 / 35 / 39. Left off.
 HADR_CTX = float(os.environ.get("HADR_CTX", "0"))
+
+
+_halts = {"v": None}
+
+
+def hadr_alts():
+    """the Qur'an's words by their sounds (hadr.Alts), built once: what may have been said in a word's place"""
+    if _halts["v"] is None and _cx.get("id"):
+        ent = []
+        for s_, rows in PHON.items():
+            for a_, row in enumerate(rows):
+                tx = QURAN[s_][a_].split() if s_ in QURAN and a_ < len(QURAN[s_]) else []
+                if len(tx) != len(row): continue
+                ent += [(p.replace(" ", ""), tx[i]) for i, p in enumerate(row) if p]
+        _halts["v"] = _hadr.Alts(ent, _cx["id"])
+    return _halts["v"]
 
 
 def hadr_hear(s_, f, wav, final, ctx=None):
@@ -993,7 +1010,7 @@ def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int 
             # place is the page's; the sound kept goes on — he did not pause between them
             ph = ctc_phonemes(surah, where, list(range(len(where))), waqf_last=False)
             if len(ph) != len(where): raise HTTPException(503, "no sounds for this passage")
-            s_["f"] = _hadr.Follow(ph, [a for a, _ in where], _cx["id"], pos=pos, cfg=HADR_CFG)
+            s_["f"] = _hadr.Follow(ph, [a for a, _ in where], _cx["id"], pos=pos, cfg=HADR_CFG, alts=hadr_alts())
             s_["part"] = key
             s_["told"] = {}
         f = s_["f"]
@@ -1009,7 +1026,7 @@ def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int 
             h = w.pop("how", None)
             if h: _hlog.append({"t": time.strftime("%H:%M:%S", time.gmtime()), "r": sid[-3:], "s": surah, "a": where[w["k"]][0], "i": where[w["k"]][1],
                                 "w": ayahs[where[w["k"]][0] - 1].split()[where[w["k"]][1]], "st": w["status"], "fit": w.get("fit"), "raw": h["raw"],
-                                "lv": h["lv"], "hole": h.get("hole"), "fr": (h["b"] - h["a"] + 1) if h["a"] is not None and h["b"] is not None else None, "snd": h["snd"]})
+                                "lv": h["lv"], "hole": h.get("hole"), "alt": h.get("alt"), "fr": (h["b"] - h["a"] + 1) if h["a"] is not None and h["b"] is not None else None, "snd": h["snd"]})
         log = s_.setdefault("told", {})
         new_k = {w["k"] for w in words}
         again = [dict(log[k]) for k in sorted(log) if pos <= k < f.pos and k not in new_k]
