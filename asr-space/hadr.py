@@ -42,6 +42,8 @@ DEFAULTS = {
     # at -0.8 against -1.9 — a word truly said in another's place fits at about 0: the other word must fit that well)
     "alt_ok": 0.3,      # the other word must fit the sound within this of his level (all its sounds there) — a word truly said fits at 0 (the owner's five swaps, Dec 5 2026, all at -0.0); «أن» heard «عن» at -0.5 was a hamza misheard. Minshawi, 30 near words said: the same 26 caught at 0.3 as at 0.75
     "alt_gap": 1.5,
+    "short": 1,         # with «other»: a word of three sounds or fewer never told wrong by its sounds alone
+    "other": 0,         # (see the end of _tell) frames of another letter needed to tell a word wrong by its own sounds
     "demote": 0,        # 1: (see the end of _tell) a word wrong by its own sounds, half of them found, no near word said: not heard     # and better than the word due by this much
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
@@ -117,7 +119,11 @@ class Alts:
         # (the owner's page 6, Dec 5 2026: «في» (فِ, two sounds) taken for «إن», «على» for «ألّا», and on page 5 «أن» for
         # «عن»: a word of two sounds has near words the sound fits by chance, and the sound model hears ء for ع —
         # neither is weighed)
-        if len(self.norm(t)) < 3: out = set()
+        if len(self.norm(t)) < 4: out = set()
+        # (the owner's wird: «أو» taken for «لو» and «من», «بني» for «ابني», «على» for «ولا», «أن» for «لن» — a word's
+        # first sound is the one his voice let fall most: a near word differing only there is not weighed)
+        nt = self.norm(t)
+        out = {x for x in out if self.norm(x)[1:] != nt[1:] and self.norm(x)[-len(nt) + 1:] != nt[1:]}
         g = self.idmap.get; AE = {g("ء"), g("ع")}
         out = {x for x in out if not (len(x) == len(t) and all(p == q or {p, q} <= AE for p, q in zip(x, t)))}
         mine = self.texts.get(t, set())
@@ -132,14 +138,26 @@ def said_instead(lp, a, b, ph, sc, lv, cfg, alts, idmap):
     text, its score) or None"""
     if alts is None or b - a < 3: return None
     seg = lp[max(0, a):b]
-    n0, s0, _ = lay(seg, [(0, ph)], idmap, cfg["bonus"])
+    n0, s0, _ = lay(seg, [(0, ph)], idmap, cfg["bonus"], **lkw(cfg))
     mine = s0[0] if n0 and s0[0] is not None else -20.0
     best = None
     for aph, text in alts.of(ph):
-        n1, s1, _ = lay(seg, [(0, aph)], idmap, cfg["bonus"])
+        n1, s1, _ = lay(seg, [(0, aph)], idmap, cfg["bonus"], **lkw(cfg))
         if not n1 or s1[0] is None: continue
         if s1[0] >= lv - cfg["alt_ok"] and s1[0] >= mine + cfg["alt_gap"] and (best is None or s1[0] > best[1]): best = (text, s1[0])
     return best
+
+
+def other_heard(lp, a, b, due, idmap):
+    """frames between a and b led clearly (more likely than not) by a letter the word due does not have"""
+    inv = {v: k for k, v in idmap.items()}
+    mine = set(due) | {"ا", "و", "ي", "ٲ", "ۥ", "ۦ"}
+    n = 0
+    for t in range(max(0, a), min(len(lp), b)):
+        i = int(lp[t].argmax())
+        ch = inv.get(i, "")
+        if i and ch in CONS and ch not in mine and lp[t, i] > -0.7: n += 1
+    return n
 
 
 def hole_of(lp, S, lv, cfg, idmap, a_edge, b_edge):
@@ -189,7 +207,12 @@ def ids_of(words, idmap):
     return ids, owner, wend
 
 
-def lay(lp, words, idmap, bonus, sounds=None, starts=None):
+def lkw(c):
+    """the scoring trials (the owner's study of the words not heard, Dec 6 2026) — all off by default"""
+    return {"share": c.get("share", 0), "gop": c.get("gop", 0), "floor": c.get("floor")}
+
+
+def lay(lp, words, idmap, bonus, sounds=None, starts=None, share=0, gop=0, floor=None):
     """The words due (in order, from the first) laid along the sounds heard; the laying may begin anywhere in the sound
     and stops after the last word worth taking. Returns (n, scores, ends): how many words it holds, each one's score
     (mean over its sounds of the best frame's log-likelihood) and the frame its last sound ends at."""
@@ -239,6 +262,20 @@ def lay(lp, words, idmap, bonus, sounds=None, starts=None):
         k = bp[t, s_]
         if k == 3: break
         s_ += 1 if k == 4 else -int(k); t -= 1
+    if share or gop:
+        # share: a sound's best frame looked for this many frames past either edge of its own stretch — the end of a
+        # word said into the next one («هم فيها»: the م closed quickly into the ف) is heard on its neighbour's frames.
+        # gop: each frame's score for a sound taken against the other sounds alone, not the quiet ("blank") — in a
+        # sound a tenth of a second long the quiet takes most frames and drags it down
+        src = lp
+        if gop:
+            pb = np.clip(np.exp(lp[:, 0]), 0.0, 1.0 - 1e-6)
+            src = lp - np.log1p(-pb)[:, None]
+        for u in list(best):
+            a_, b_ = max(0, f0[u] - share), min(T, f1[u] + share + 1)
+            best[u] = float(src[a_:b_, ids[u]].max())
+    if floor is not None:
+        for u in list(best): best[u] = max(best[u], floor)
     sc = [[] for _ in range(n)]
     for u in range(U):
         if owner[u] < n: sc[owner[u]].append(best.get(u, -20.0))
@@ -369,6 +406,16 @@ class Follow:
                 elif alt is None and c["demote"] and self.alts is not None and lv >= c["alt_lv"] and snd and snd[i] \
                         and 2 * sum(1 for x in snd[i] if x[1] >= lv - c["hole"]) >= len(snd[i]):
                     w["status"] = "unclear"; w.pop("heard", None)
+                # (the owner's wird, Dec 5 2026, lying down and tired — 2,620 words, no slip of his, 46 told wrong or left
+                # out: short words, most of their sounds faint, nothing else in their place). A word is told wrong only if
+                # another letter is clearly heard where it lay, and a word of three sounds or fewer is never told wrong
+                # or left out by its sounds alone (no near word said): faint is not wrong — not heard
+                if alt is None and (c["other"] or c["short"] > 1) and w["status"] in ("wrong", "missing") and lv >= c["alt_lv"]:
+                    due = self.phon[base + i][1]
+                    short = self.alts is not None and len(self.alts.norm(tuple(ids_of([(0, due)], self.idmap)[0]))) <= 3
+                    o_ = other_heard(lp, starts[i] if starts[i] is not None else a, ends[i] + 1, due, self.idmap)
+                    if "how" in w: w["how"]["other"] = o_
+                    if (short and c["short"]) or o_ < c["other"]: w["status"] = "unclear"; w.pop("heard", None)
             out.append(w)
         # never end what is told on a word not right: whether it was said is only known once a right word follows it
         # (when he has stopped, nothing follows: it is told as it is)
@@ -396,7 +443,7 @@ class Follow:
         best = None
         for k0 in range(g + 1, min(len(self.phon), g + 1 + c["look"])):
             snd2, sts2 = [], []
-            n2, s2, e2 = lay(sub, self.phon[k0:k0 + c["ahead"]], self.idmap, c["bonus"], sounds=snd2, starts=sts2)
+            n2, s2, e2 = lay(sub, self.phon[k0:k0 + c["ahead"]], self.idmap, c["bonus"], sounds=snd2, starts=sts2, **lkw(c))
             if n2 < need or sts2[0] is None or sts2[0] > 100: continue
             head = [x for x in s2[:need] if x is not None]
             if len(head) < need or min(head) < lv - c["ok"]: continue             # each of them said, by his own level
@@ -420,7 +467,7 @@ class Follow:
         hold = 0 if final else c["hold"]
         due = self.phon[self.pos:self.pos + c["ahead"]]
         snd, sts = [], []
-        n, scores, ends = lay(lp, due, self.idmap, c["bonus"], sounds=snd, starts=sts)
+        n, scores, ends = lay(lp, due, self.idmap, c["bonus"], sounds=snd, starts=sts, **lkw(c))
         # the passage's last words have no word after them to wait for: told once their sound has ended
         if n and self.pos + n >= len(self.phon) and T - lead - 1 - ends[n - 1] >= 8: hold = 0
         # after a pause many begin the verse again from its start (or the verse before): looked for there first — the
@@ -436,7 +483,7 @@ class Follow:
                 best = None
                 for k0 in back:
                     snd2, sts2 = [], []
-                    n2, s2, e2 = lay(lp, self.phon[k0:k0 + c["ahead"]], self.idmap, c["bonus"], sounds=snd2, starts=sts2)
+                    n2, s2, e2 = lay(lp, self.phon[k0:k0 + c["ahead"]], self.idmap, c["bonus"], sounds=snd2, starts=sts2, **lkw(c))
                     if n2 < need or sts2[0] is None or sts2[0] > lead + 50: continue
                     head = [x for x in s2[:need] if x is not None]
                     if len(head) < need or min(head) < lv - c["ok"]: continue
@@ -489,7 +536,7 @@ class Follow:
             for k0 in cands:
                 d2 = self.phon[k0:k0 + c["ahead"]]
                 snd2, sts2 = [], []
-                n2, s2, e2 = lay(lp, d2, self.idmap, c["bonus"], sounds=snd2, starts=sts2)
+                n2, s2, e2 = lay(lp, d2, self.idmap, c["bonus"], sounds=snd2, starts=sts2, **lkw(c))
                 need = c["seek_n"] + (1 if lv < -2 else 0)
                 if n2 < need: continue
                 head = [x for x in s2[:need] if x is not None]

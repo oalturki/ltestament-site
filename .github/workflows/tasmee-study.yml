@@ -1,0 +1,45 @@
+# The owner's own tasmee pages (the private development set) replayed under the scoring trials (tools/tasmee_study.py).
+# The pages' sound is fetched for the run through the edge function «tasmee-clips» (it lets in only the token of the
+# Hugging Face account that runs the service), heard on this machine and let go with it: it never enters the
+# repository, and nothing of it is printed. Kept: numbers and the Qur'an's words (tools/data/hadr/study_<tag>.json).
+name: Tasmee study
+on:
+  workflow_dispatch:
+    inputs:
+      session: { description: "the session (blank: all)", default: "" }
+      tag: { description: "the result's name", required: true }
+      swaps: { description: "words changed in the text on each page", default: "12" }
+permissions: { contents: write }
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch the pages (kept off the record)
+        env: { HF_TOKEN: "${{ secrets.HF_TOKEN }}", SESSION: "${{ inputs.session }}" }
+        run: |
+          set +x
+          mkdir -p /tmp/clips
+          curl -sf --max-time 60 -X POST "https://nikwwjswwlwcqekbnpzq.supabase.co/functions/v1/tasmee-clips" \
+            -H "x-hf-token: $HF_TOKEN" -H "content-type: application/json" \
+            -d "{\"session\":\"$SESSION\"}" -o /tmp/clips.json || { echo "the edge function refused"; exit 1; }
+          python3 - <<'P'
+          import json, urllib.request
+          d = json.load(open('/tmp/clips.json'))
+          n = 0
+          for c in d['clips']:
+              if not c.get('url'): continue
+              urllib.request.urlretrieve(c['url'], f"/tmp/clips/{c['id']}.wav"); n += 1
+          print(n, 'pages fetched')
+          P
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -q "huggingface_hub>=0.26,<1.0" "numpy>=1.24" "transformers>=4.40,<5" "faster-whisper>=1.0" "onnxruntime>=1.17" "quran-transcript>=0.6" "levenshtein>=0.27" "fastapi>=0.110" "python-multipart>=0.0.9"
+      - run: HADR_CLIPS=/tmp/clips.json HADR_WAVS=/tmp/clips HADR_TAG='${{ inputs.tag }}' HADR_SWAPS='${{ inputs.swaps }}' python3 tools/tasmee_study.py
+      - if: always()
+        run: rm -rf /tmp/clips /tmp/clips.json
+      - if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "ltestament study"; git config user.email "study@ltestament.com"
+          git add tools/data/hadr; git commit -qm "Tasmee study: ${{ inputs.tag }} [version]" || exit 0
+          for i in 1 2 3; do git push -q origin HEAD:main && exit 0; git pull -q --rebase origin main; done; exit 1
