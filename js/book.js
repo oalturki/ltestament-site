@@ -4339,12 +4339,24 @@
       ov.innerHTML = '<div class="bk-wl" dir="' + (rtl ? 'rtl' : 'ltr') + '" role="dialog" aria-modal="true"><h2>' + esc(W[0]) + '</h2><p>' + esc(W[1]) + '</p>' +
         '<button type="button" data-w="read">' + esc(W[2]) + '</button><button type="button" data-w="tr">' + esc(W[3]) + '</button>' +
         (W[4] ? '<button type="button" data-w="hifz">' + esc(W[4]) + '</button><div class="bk-wlg"></div>' : '') +
-        '<a href="' + pre + 'why/">' + esc(W[5]) + '</a></div>';
+        '<a href="' + pre + 'why/">' + esc(W[5]) + '</a>' +
+        // the other languages: each its own Mushaf, with its translation
+        '<div class="bk-wllang">' + [['ar', 'العربية'], ['en', 'English'], ['fr', 'Français'], ['es', 'Español'], ['ru', 'Русский'], ['ur', 'اردو']]
+          .filter(function (x) { return x[0] !== C.lang; }).map(function (x) { return '<a href="' + (x[0] === 'ar' ? '/book/' : '/' + x[0] + '/book/') + '" lang="' + x[0] + '">' + x[1] + '</a>'; }).join('') +
+        '</div></div>';
       document.body.appendChild(ov);
       var shut = function () { ov.remove(); };
       ov.addEventListener('click', function (e) { if (e.target === ov) shut(); });
       ov.querySelector('[data-w="read"]').onclick = shut;
       ov.querySelector('[data-w="tr"]').onclick = function () {
+        // a phone shows one page: the Arabic Mushaf with the tafsir in place of it would hide the verses (the owner,
+        // Dec 6 2026). There the Mushaf stays, and the reader is told how the tafsir of a verse is opened from it
+        if (C.lang === 'ar' && window.matchMedia('(max-width:600px)').matches) {
+          var tb = ov.querySelector('[data-w="tr"]');
+          tb.outerHTML = '<div class="bk-wltip">اضغط ضغطًا مطوّلًا على <b>رقم الآية</b> لترى تفسيرها، أو على <b>كلمة</b> لترى معناها.<br><button type="button" data-w="ok">حسنًا</button></div>';
+          ov.querySelector('[data-w="ok"]').onclick = shut;
+          return;
+        }
         shut();
         var k = W[6] || C.defaultTranslation;
         if (root.__setTr) root.__setTr(k);

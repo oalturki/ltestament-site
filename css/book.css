@@ -2635,3 +2635,7 @@ a.bk-msitem{ text-decoration:none; box-sizing:border-box; }
 .bk-wl a{ display:inline-block; margin-top:10px; color:#8a6d1f; font-size:.92rem; }
 .bk-wlg{ text-align:start; font-size:.92rem; line-height:1.8; }
 .bk-wlg details{ margin:6px 0; } .bk-wlg summary{ font-weight:700; cursor:pointer; }
+.bk-wllang{ display:flex; flex-wrap:wrap; justify-content:center; gap:6px 14px; margin-top:14px; padding-top:12px; border-top:1px solid #eadfbf; font-size:.9rem; }
+.bk-wllang a{ margin:0; color:#6b5f45; text-decoration:none; }
+.bk-wltip{ margin:8px 0; padding:12px; border:1px dashed #c9a544; border-radius:14px; background:#fbf6e9; font-size:.98rem; line-height:1.9; }
+.bk-wltip button{ margin:10px auto 0; width:auto; padding:8px 26px; background:#c9a544; color:#fff; }
