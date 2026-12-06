@@ -642,5 +642,12 @@
     };
   }
   LiveRecite.active = false;
+  // everything of the phone's sound let go before a microphone that gave nothing is opened again (the iPhone, back from
+  // another app, Dec 6 2026): the microphone itself, and the phone's sound mode left to the phone ('auto', where the
+  // stop sets 'playback'). Called inside the reader's tap, just before a new session
+  LiveRecite.reset = function () {
+    dropMic();
+    try { if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch (e) {}
+  };
   window.LiveRecite = LiveRecite;
 })();
