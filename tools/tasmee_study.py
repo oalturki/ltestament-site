@@ -34,6 +34,10 @@ ALL_TRIALS = {
     "share2+gop": {"share": 2, "gop": 1},
     "gop_short": {"gop": 2},                        # the sounds weighed against each other in short words only
     "gop_short+share_short": {"gop": 2, "share": -2},
+    "sure03": {"short_sure": -0.3},
+    "sure07": {"short_sure": -0.7},
+    "sure10": {"short_sure": -1.0},
+    "gop+sure07": {"gop": 1, "short_sure": -0.7},
 }
 TRIALS = {k: ALL_TRIALS[k] for k in os.environ.get("HADR_TRIALS", ",".join(ALL_TRIALS)).split(",")}
 SESSIONS = [x for x in os.environ.get("HADR_SESSIONS", "").split(",") if x]

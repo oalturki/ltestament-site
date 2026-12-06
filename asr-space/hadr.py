@@ -45,6 +45,7 @@ DEFAULTS = {
     "short": 1,         # with «other»: a word of three sounds or fewer never told wrong by its sounds alone
     "other": 0,         # (see the end of _tell) frames of another letter needed to tell a word wrong by its own sounds
     "demote": 0,        # 1: (see the end of _tell) a word wrong by its own sounds, half of them found, no near word said: not heard     # and better than the word due by this much
+    "short_sure": None,  # (see _tell) a short word scoring below this is told «found, not sure», not right
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
 
@@ -391,6 +392,12 @@ class Follow:
                     # another sound clearly said in the hole's place: a word one letter off. Told wrong only for a
                     # reader heard clearly (hole_lv: his level at least this) — off until seen on real voices
                     elif not h[0] and c["hole_lv"] is not None and lv >= c["hole_lv"]: w["status"] = "wrong"
+            # a short word not heard clearly is not told right (the owner, Dec 6 2026, lying down: «من» passed where
+            # «أم» was due — a word of three sounds or fewer, heard faintly, fits other short words as well as its own).
+            # Told as found but not sure (pale), never as said
+            if c.get("short_sure") is not None and w["status"] == "ok" and snd and snd[i] and len(snd[i]) <= 3 \
+                    and (sc is None or sc < c["short_sure"]):
+                w["status"] = "inferred"
             if w["status"] == "wrong" and lp is not None and starts:
                 a = (ends[i - 1] + 1) if i else max(0, (starts[i] or 0) - 10)
                 b = starts[i + 1] if (i + 1 < n and starts[i + 1] is not None) else ends[i] + 1
