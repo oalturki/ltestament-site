@@ -482,6 +482,13 @@
         parts[P].ready.then(function () { return send(R.seg, false); }).then(interim).catch(noop).then(pump);
       }
     }
+    function clipOut() {
+      var c = R && R.clip; if (!c) return;
+      R.clip = null;
+      var pt = parts[c.P];
+      if (c.len < 1.5 || !pt) return;
+      try { o.onClip({ s: pt.s, a: pt.a, b: pt.b, seconds: Math.round(c.len * 10) / 10, wav: wav16(c.chunks, R.rate), at: c.t0 }); } catch (e) {}
+    }
     function fail(e) { var m = String(e && e.message || e); o.onState(/^503/.test(m) ? 'waking' : 'error', m); }
 
     function start() {
@@ -527,6 +534,13 @@
             R.goT = Date.now() + o.countdown * 1000; if (o.onCountdown) o.onCountdown(o.countdown);
           }
           if (Date.now() < R.goT) { R.lvl = 0; return; }
+        }
+        // the page's sound kept for the development set (o.onClip, the admin's own sessions, Dec 6 2026): as the
+        // microphone gave it, before any gain of ours; given out per passage, and before 9 minutes (the store takes 10)
+        if (o.onClip && !R.input && !R.mute && (!o.keepAudio || o.keepAudio())) {
+          if (!R.clip || R.clip.P !== P) { clipOut(); R.clip = { P: P, chunks: [], len: 0, t0: Date.now() }; }
+          R.clip.chunks.push(x); R.clip.len += blk;
+          if (R.clip.len >= 540) clipOut();
         }
         if (R.auto) {
           var e0 = 0; for (var i0 = 0; i0 < x.length; i0++) e0 += x[i0] * x[i0];
@@ -611,6 +625,7 @@
       // re-opens a microphone gone quiet found it quiet — it re-opened the microphone every three seconds after the
       // stop, outside any tap, and stopped it again, until the phone's sound stood still for the whole page
       if (R.stopped) { if (release) dropMic(); return; }
+      clipOut();
       R.stopped = true;
       var r0 = R;
       if (r0.seg.length && r0.segLen > 0.4) r0.queue.push(r0.seg);
@@ -674,6 +689,7 @@
         }).filter(function (r) { return r.pos > 0 || Object.keys(r.done).length; });
       },
       setParts: function (list) {
+        clipOut();
         loadParts(list); if (R) cursor();
         // a passage gone back to: its words recited so far are shown again as they were (the page drew them anew)
         parts.forEach(function (pt, i) {

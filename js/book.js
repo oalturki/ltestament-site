@@ -4610,6 +4610,22 @@
                 rsel.onchange = function () { try { localStorage.setItem('lt_mq_raw', rsel.value); } catch (e) {} toast(rsel.value === '0' ? 'الالتقاط العادي المنقّى، من الجلسة القادمة.' : 'الالتقاط الخام، من الجلسة القادمة.'); };
                 rr.appendChild(rl); rr.appendChild(rsel); rs.appendChild(rr);
               }
+              if (rs && !rs.querySelector('.bk-tsmraw')) {
+                var tr = document.createElement('div'); tr.className = 'bk-msrow bk-tsmraw';
+                var tl = document.createElement('span'); tl.textContent = 'الالتقاط في التسميع (للمشرف):';
+                var tsel = document.createElement('select'); tsel.className = 'bk-ctl';
+                tsel.innerHTML = '<option value="0">عادي، منقّى</option><option value="1">خام، بلا تنقية</option>';
+                tsel.value = load('lt_tsm_raw') === '1' ? '1' : '0';
+                tsel.onchange = function () { try { localStorage.setItem('lt_tsm_raw', tsel.value); } catch (e) {} toast(tsel.value === '1' ? 'التسميع بالالتقاط الخام، من الجلسة القادمة.' : 'التسميع بالالتقاط العادي، من الجلسة القادمة.'); };
+                tr.appendChild(tl); tr.appendChild(tsel); rs.appendChild(tr);
+                var kr = document.createElement('div'); kr.className = 'bk-msrow bk-tsmkeep';
+                var kl = document.createElement('span'); kl.textContent = 'حفظ تسجيل التسميع للتطوير:';
+                var ksel = document.createElement('select'); ksel.className = 'bk-ctl';
+                ksel.innerHTML = '<option value="1">يُحفظ</option><option value="0">لا يُحفظ</option>';
+                ksel.value = load('lt_tsm_keep') === '0' ? '0' : '1';
+                ksel.onchange = function () { try { localStorage.setItem('lt_tsm_keep', ksel.value); } catch (e) {} toast(ksel.value === '1' ? 'يُحفظ صوت صفحات التسميع للتطوير، من الجلسة القادمة.' : 'لا يُحفظ صوت التسميع.'); };
+                kr.appendChild(kl); kr.appendChild(ksel); rs.appendChild(kr);
+              }
               // the site's version, for the admin alone (the owner, Dec 5 2026): raised by one hundredth with each update
               // (.github/workflows/site-version.yml), so he sees on his phone whether the newest one has reached it
               if (rs && !rs.querySelector('.bk-ver')) {
@@ -4698,12 +4714,45 @@
           if (ms) setTimeout(function () { if (d.parentNode) d.remove(); }, ms);
           else setTimeout(function () { if (d.parentNode) d.remove(); }, 6000);     // never left if the microphone gives nothing
         };
+        // the capture (the admin's trial): in the tajweed Mushaf raw unless he chose otherwise; in tasmee as the phone
+        // cleans it unless he chose raw (the two consultants, Dec 6 2026: the phone's noise suppression and automatic
+        // level may cut faint sounds — to be measured, the same page read both ways)
+        var rawNow = function (ext) {
+          if (!mq.on || ext) return null;
+          return document.body.classList.contains('bk-tajweed') ? load('lt_mq_raw') !== '0' : load('lt_tsm_raw') === '1';
+        };
+        // the development set (the owner, Dec 6 2026: his recitations kept — some read with mistakes on purpose — for
+        // training, testing and development only, never published): each page of a tasmee session, its sound in the
+        // private store «recitations» under his folder, its words' verdicts in tasmee_clips
+        var tsmSess = null, tsmDelib = false, tsmVer = null, tsmN = 0;
+        var keepClip = function (c) {
+          if (!window.Fam) return;
+          var sess = tsmSess, delib = tsmDelib, n = ++tsmN;
+          window.Fam.ready().then(function (cl) {
+            if (!cl) return;
+            return cl.auth.getUser().then(function (u) {
+              var uid = u && u.data && u.data.user && u.data.user.id; if (!uid) return;
+              var path = uid + '/tasmee/' + sess + '/' + c.s + '-' + c.a + '-' + n + '.wav';
+              var words = Object.keys(sumW).map(function (l) { return l.split(':').map(Number).concat([sumW[l]]); })
+                .filter(function (x) { return x[0] === c.s && x[1] >= c.a && x[1] <= c.b; }).map(function (x) { return [x[1], x[2], x[3]]; });
+              return cl.storage.from('recitations').upload(path, c.wav, { contentType: 'audio/wav' }).then(function (r) {
+                if (r.error) throw r.error;
+                return cl.from('tasmee_clips').insert({ session: sess, surah: c.s, ayah: c.a, ayah_to: c.b, page: pageOf(c.s, c.a) || null,
+                  seconds: Math.min(600, c.seconds), raw_mic: !!(live && live.__raw), deliberate: delib, words: words,
+                  device: navigator.userAgent.slice(0, 200), version: tsmVer, path: path });
+              });
+            });
+          }).then(function (r) { if (r && r.error) throw r.error; })
+            .catch(function (e) { toast('تعذّر حفظ تسجيل الصفحة: ' + String(e && e.message || e).slice(0, 80)); });
+        };
         var startLive = function (ext) {
           if (busy) return setTimeout(function () { startLive(ext); }, 100);     // a page still turning: listen for the page that comes, not the one leaving
           if (playing) stopAudio();
           ext = ext && ext.parts ? ext : null;
           mqGate();
           var parts = ext ? ext.parts : pagePartsNow();
+          if (!ext && (!livePaused || !tsmSess)) { tsmSess = Date.now().toString(36) + Math.random().toString(36).slice(2, 6); tsmDelib = false; tsmN = 0; }
+          if (!tsmVer) fetch('/js/version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { tsmVer = String(j.v || ''); }).catch(function () {});
           live = LiveRecite({
             parts: parts,
             resume: !ext && livePaused ? lastSnap : null,      // going on after a pause: his place and his words
@@ -4774,7 +4823,10 @@
             // without pauses — the sound sent every second, the words told as their sounds are found (js/live.js, POST
             // /hadr). The memorising alone, so not in the tajweed Mushaf, nor in a test (its own passage and ends)
             hadr: function () { return !ext && !!(root.__hadrOn && root.__hadrOn()); },
-            rawMic: function () { return mq.on && !ext && document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0'; },
+            rawMic: function () { return !!rawNow(ext); },
+            // the admin's own sessions kept for the development set: each page's sound, as given by the microphone
+            onClip: ext ? null : function (c) { keepClip(c); },
+            keepAudio: function () { return mq.on && load('lt_tsm_keep') !== '0'; },   // (known only once the admin check returns)
             fullRate: function () { return mq.on && !ext && load('lt_mq_raw') !== '0'; },
             autoGain: function () { return mq.on && !ext && document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0'; },
             onMeasure: function (p, sN, d, coming) {
@@ -4860,7 +4912,7 @@
             }
           });
           if (!ext) goSign(C.lang === 'ar' || C.lang === 'ur' ? 'لحظة…' : 'One moment…');
-          live.__parts = parts; window.__bkLive = live; live.__raw = mq.on && !ext ? (document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0') : null;
+          live.__parts = parts; window.__bkLive = live; live.__raw = rawNow(ext);
           live.start();
         };
         mic.onclick = function (e) {
@@ -4870,7 +4922,7 @@
           if (live && live.finishing) { toast(({ ar: 'لحظة، تُختم الجلسة السابقة. ابدأ بعد ظهور ملخصها.', en: 'One moment: the last session is being finished. Start again once its summary shows.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']); return; }
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=43'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=44'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4878,7 +4930,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=43'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=44'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
@@ -5088,6 +5140,18 @@
           };
           var eb = bx.querySelector('.sm-e'); if (eb) eb.onclick = function () { errSheet(errL); };
           if (mq.on && document.body.classList.contains('bk-tajweed')) mqCard(bx);
+          // the development set: a session read with mistakes on purpose is marked so, its pages kept apart from plain readings
+          if (mq.on && load('lt_tsm_keep') !== '0' && tsmSess) {
+            var sess0 = tsmSess, dl = document.createElement('label');
+            dl.style.cssText = 'display:flex;gap:8px;align-items:center;justify-content:center;margin:10px 0 0;font-size:.9rem;color:#6d5214';
+            dl.innerHTML = '<input type="checkbox"' + (tsmDelib ? ' checked' : '') + '> فيها أخطاء متعمدة (للتطوير)';
+            bx.insertBefore(dl, bx.querySelector('.sm-b'));
+            dl.querySelector('input').onchange = function (e) {
+              var on = e.target.checked; if (sess0 === tsmSess) tsmDelib = on;
+              window.Fam.ready().then(function (cl) { if (cl) return cl.from('tasmee_clips').update({ deliberate: on }).eq('session', sess0); })
+                .then(function (r) { if (r && r.error) toast('تعذّر الحفظ: ' + r.error.message); });
+            };
+          }
         };
         // the closing evaluation in the summary (the admin's trial): the share of madds and ghunnas held within the
         // masters' range for this reader's pace, at the level of strictness he picks
