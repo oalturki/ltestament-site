@@ -4456,7 +4456,7 @@
         var keepSession = function () {
           if (!live) return;
           lastSnap = live.snapshot ? live.snapshot() : null;
-          try { localStorage.setItem('lt_resume', JSON.stringify({ t: Date.now(), mode: root.__curMode ? root.__curMode() : 'tasmee', page: cur, sumW: sumW, sumT0: sumT0, snap: lastSnap })); } catch (e) {}
+          try { localStorage.setItem('lt_resume', JSON.stringify({ t: Date.now(), hidden: document.hidden, mode: root.__curMode ? root.__curMode() : 'tasmee', page: cur, sumW: sumW, sumT0: sumT0, snap: lastSnap })); } catch (e) {}
         };
         var dropSession = function () { lastSnap = null; try { localStorage.removeItem('lt_resume'); } catch (e) {} };
         // the iPhone, the Mushaf on the home screen: back from another app, the microphone gives nothing until the Mushaf
@@ -4466,10 +4466,10 @@
         document.addEventListener('visibilitychange', function () {
           if (document.hidden) { if (live && live.running && !live.finishing) keepSession(); return; }
           var k = null; try { k = JSON.parse(localStorage.getItem('lt_resume') || 'null'); } catch (e) {}
-          if (IOS && k && Date.now() - k.t < 30 * 60000) location.reload();
+          if (IOS && k && k.hidden) location.reload();
         });
         // a bar with one button, for a step the reader takes in his own tap (the phone opens a microphone only from one)
-        var askBar = function (text, btn, go) {
+        var askBar = function (text, btn, go, btn2, go2) {
           var old = document.querySelector('.bk-askbar'); if (old) old.remove();
           var b = document.createElement('div'); b.className = 'bk-toast bk-askbar';
           b.style.cssText = 'display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;pointer-events:auto';
@@ -4477,15 +4477,24 @@
           var k = document.createElement('button'); k.type = 'button'; k.textContent = btn;
           k.style.cssText = 'font:inherit;font-weight:700;padding:6px 14px;border-radius:10px;border:0;background:#c9a24a;color:#1b1b1b';
           k.onclick = function (e) { e.stopPropagation(); b.remove(); go(); };
-          b.appendChild(t); b.appendChild(k); document.body.appendChild(b);
+          b.appendChild(t); b.appendChild(k);
+          if (btn2) {
+            var k2 = document.createElement('button'); k2.type = 'button'; k2.textContent = btn2;
+            k2.style.cssText = 'font:inherit;padding:6px 14px;border-radius:10px;border:1px solid #c9a24a;background:transparent;color:#f3e6c4';
+            k2.onclick = function (e) { e.stopPropagation(); b.remove(); go2(); };
+            b.appendChild(k2);
+          }
+          document.body.appendChild(b);
           return b;
         };
-        // after a restart for a silent microphone: the session as it was — the words recited marked again on the page,
-        // its summary going on (it is a pause, not a new session); kept for half an hour at most
+        // a session paused (the page left, the Mushaf restarted, or closed and opened another day): kept until he ends
+        // it — he may go to eat and come back (the owner, Dec 6 2026). Opened again: its page, its mode, the words recited
+        // marked as they were, and two buttons: go on from where he was, or end it (its summary is shown)
         var resumeOld = null;
-        try { resumeOld = JSON.parse(localStorage.getItem('lt_resume') || 'null'); localStorage.removeItem('lt_resume'); } catch (e) {}
-        if (resumeOld && Date.now() - resumeOld.t < 30 * 60000) {
+        try { resumeOld = JSON.parse(localStorage.getItem('lt_resume') || 'null'); if (resumeOld) { resumeOld.hidden = false; localStorage.setItem('lt_resume', JSON.stringify(resumeOld)); } } catch (e) {}
+        if (resumeOld && !embed) {
           setTimeout(function () {
+            if (resumeOld.page && resumeOld.page !== cur) show(resumeOld.page, 1);
             if (root.__setMode && resumeOld.mode) root.__setMode(resumeOld.mode);
             sumW = resumeOld.sumW || {}; sumT0 = resumeOld.sumT0 || Date.now(); livePaused = true; lastSnap = resumeOld.snap || null;
             var paint = function (n) {
@@ -4507,7 +4516,9 @@
               if (!any && n > 0) setTimeout(function () { paint(n - 1); }, 500);
             };
             paint(10);
-            var ab = askBar(C.lang === 'ar' || C.lang === 'ur' ? 'التسميع متوقف حيث وصلت.' : 'Reciting paused where you were.', C.lang === 'ar' || C.lang === 'ur' ? 'استئناف التسميع' : 'Go on reciting', function () { mic.click(); });
+            var ar_ = C.lang === 'ar' || C.lang === 'ur';
+            var ab = askBar(ar_ ? 'التسميع متوقف حيث وصلت.' : 'Reciting paused where you were.', ar_ ? 'استئناف' : 'Go on', function () { mic.click(); },
+              ar_ ? 'إنهاء' : 'End', function () { livePaused = false; dropSession(); if (root.__liveSummary) root.__liveSummary(sumW, sumT0); });
             mic.addEventListener('click', function () { if (ab.parentNode) ab.remove(); }, { once: true });
           }, 800);
         }
