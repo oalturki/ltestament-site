@@ -71,7 +71,19 @@
   var path = location.pathname.replace(/^\/(en|ur|fr|es|ru)\//, '/');
   var page = /^\/ask\//.test(path) ? 'ask' : /^\/feedback\//.test(path) ? 'feedback' : /^\/book\//.test(path) ? 'book' : 'home';
   try {
-    if (!sessionStorage.getItem('lt_session')) { sessionStorage.setItem('lt_session', '1'); track('session', page); }
+    if (!sessionStorage.getItem('lt_session')) {
+      sessionStorage.setItem('lt_session', '1'); track('session', page);
+      // the visit's country, once a session: Cloudflare names it (/cdn-cgi/trace, «loc=SA»); only the two letters are
+      // kept, counted by day — never the address (the owner, Dec 6 2026: are the visits ours, or from abroad?)
+      fetch('/cdn-cgi/trace').then(function (r) { return r.text(); }).then(function (t) {
+        var m = /(?:^|\n)loc=([A-Z0-9]{2})/.exec(t); if (!m) return;
+        return fetch('https://nikwwjswwlwcqekbnpzq.supabase.co/rest/v1/rpc/track_country', {
+          method: 'POST', keepalive: true,
+          headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_country: m[1], p_lang: tl, p_page: page })
+        });
+      }).catch(function () {});
+    }
   } catch (e) {}
   track('view', page);
   function wrap(name, before) {
