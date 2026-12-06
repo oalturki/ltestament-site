@@ -4693,6 +4693,22 @@
           live = LiveRecite({
             parts: parts,
             resume: !ext && livePaused ? lastSnap : null,      // going on after a pause: his place and his words
+            countdown: ext ? 0 : 3,
+            onCountdown: function (n) {                      // 3, 2, 1, ابدأ — big, in the middle of the page
+              var old = document.querySelector('.bk-count'); if (old) old.remove();
+              var d = document.createElement('div'); d.className = 'bk-count';
+              d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9999;pointer-events:none';
+              var c = document.createElement('div');
+              c.style.cssText = 'min-width:140px;height:140px;padding:0 24px;border-radius:70px;background:rgba(27,31,40,.82);color:#f3e6c4;font-size:64px;font-weight:700;display:flex;align-items:center;justify-content:center';
+              d.appendChild(c); document.body.appendChild(d);
+              var ar_ = C.lang === 'ar' || C.lang === 'ur', i = n;
+              var tick = function () {
+                if (!live || !live.running) { d.remove(); return; }
+                if (i > 0) { c.textContent = ar_ ? '٠١٢٣٤٥٦٧٨٩'[i] : String(i); i--; setTimeout(tick, 1000); }
+                else { c.textContent = ar_ ? 'ابدأ' : 'Begin'; c.style.fontSize = '44px'; setTimeout(function () { d.remove(); }, 800); }
+              };
+              tick();
+            },
             onWord: function (p, w, cls, replay) {
               if ((cls === 'ok' || cls === 'unclear' || cls === 'inferred') && otherPop && otherPop.shut) { otherPop.shut(); otherPop.shut = null; }
               if (cls !== 'ti' && !replay) { famWord(live.__parts[p].s, w, cls); sumW[live.__parts[p].s + ':' + w.ayah + ':' + w.n] = w.skip && (cls === 'missing' || cls === 'wrong') ? 'skip' : cls; }
@@ -4849,7 +4865,7 @@
           if (live && live.finishing) { toast(({ ar: 'لحظة، تُختم الجلسة السابقة. ابدأ بعد ظهور ملخصها.', en: 'One moment: the last session is being finished. Start again once its summary shows.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']); return; }
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=42'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=43'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4857,7 +4873,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=42'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=43'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };

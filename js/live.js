@@ -518,6 +518,16 @@
         var x = new Float32Array(ev.inputBuffer.getChannelData(0)), blk = x.length / R.rate;
         if (R.mute) x.fill(0);
         else { for (var iz = 0; iz < x.length; iz += 64) if (x[iz] !== 0) { R.lastLive = Date.now(); break; } }
+        // a count before the reader begins (o.countdown seconds), from the moment the microphone truly gives sound: what
+        // he says before it is not heard. The first words of a session came out wrong, said as the microphone was still
+        // opening (the owner, Dec 6 2026)
+        if (o.countdown && !R.input) {
+          if (!R.goT) {
+            if (!R.lastLive) return;
+            R.goT = Date.now() + o.countdown * 1000; if (o.onCountdown) o.onCountdown(o.countdown);
+          }
+          if (Date.now() < R.goT) { R.lvl = 0; return; }
+        }
         if (R.auto) {
           var e0 = 0; for (var i0 = 0; i0 < x.length; i0++) e0 += x[i0] * x[i0];
           var r0 = Math.sqrt(e0 / x.length);
