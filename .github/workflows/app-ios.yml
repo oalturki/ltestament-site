@@ -1,0 +1,27 @@
+# The iPhone app: the native shell (app/) built on GitHub's macOS machines. For now a check that it builds and runs in
+# the simulator (no signing); the signed build sent to the App Store is added once the Apple account is active.
+name: App (iOS)
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: ["app/**", ".github/workflows/app-ios.yml"] }
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - working-directory: app
+        run: |
+          npm ci
+          npx cap add ios --packagemanager SPM
+          P=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'يستمع التطبيق إلى تلاوتك أثناء التسميع فقط، ليقارنها بنص المصحف. Used only during recitation checking.'" $P
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" -c "Add :UIBackgroundModes:0 string audio" $P
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'مصحف العهد'" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'مصحف العهد'" $P
+          npx cap sync ios
+      - working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -20

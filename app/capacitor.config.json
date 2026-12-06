@@ -1,0 +1,11 @@
+{
+  "appId": "com.ltestament.app",
+  "appName": "مصحف العهد الأخير",
+  "webDir": "www",
+  "server": {
+    "url": "https://ltestament.com/book/?src=ios",
+    "allowNavigation": ["ltestament.com", "*.ltestament.com", "*.supabase.co", "*.hf.space"],
+    "errorPath": "index.html"
+  },
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false }
+}

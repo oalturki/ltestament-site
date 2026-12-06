@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+app/node_modules/
+app/ios/
+app/android/
