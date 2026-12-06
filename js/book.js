@@ -147,6 +147,17 @@
       (C.__playWord && !isEnd && parts[2] ? '<div class="bk-wsbtns"><button type="button" class="bk-wsplay bk-wsseg"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg> ' + esc(WLISTEN[C.lang] || WLISTEN.en) + '</button></div>' : '') +
       '<div class="bk-wsc">…</div>';
     sheet.classList.add('on');
+    // copy and share the verse (js/share-ayah.js, loaded when first asked for)
+    var SHB = { ar: 'نسخ الآية ومشاركتها', ur: 'آیت کاپی اور شیئر کریں', en: 'Copy & share verse', fr: 'Copier et partager le verset', es: 'Copiar y compartir la aleya', ru: 'Копировать и поделиться аятом' };
+    var shb = document.createElement('button'); shb.type = 'button'; shb.className = 'bk-wsshare';
+    shb.textContent = SHB[C.lang] || SHB.en;
+    var wr1 = body.querySelector('.bk-wsr'); if (wr1) wr1.parentNode.insertBefore(shb, wr1.nextSibling);
+    shb.onclick = function () {
+      sheet.classList.remove('on'); document.querySelectorAll('.bk-wsel').forEach(function (e) { e.classList.remove('bk-wsel'); });
+      var go = function () { window.LtShare.open({ s: s, a: a, lang: C.lang || 'ar', arName: C.arabicNames[s - 1], name: ((C.names && C.names[C.lang === 'ru' ? 'ru' : 'en']) || C.arabicNames)[s - 1] }); };
+      if (window.LtShare) return go();
+      var sc = document.createElement('script'); sc.src = '/js/share-ayah.js?v=1'; sc.onload = go; document.head.appendChild(sc);
+    };
     // colour Mushaf, the ayah's number: the ayah's words that carry tajweed rules, each with its rules
     if (C.__tjAyah && isEnd && document.body.classList.contains('bk-tajweed')) {
       var TJH = { ar: 'أحكام التجويد في الآية', ur: 'آیت میں تجوید کے احکام', en: 'Tajweed in this verse', fr: 'Tajwid dans ce verset', es: 'Tajwid en esta aleya', ru: 'Таджвид в этом аяте' };

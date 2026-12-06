@@ -2606,3 +2606,18 @@ body.bk-pairsc .bk-trpage .bk-head{ padding-inline:16px; }
 .bk-gpbox.md.bk-gpsub .bk-gpit{ padding:10px 10px; gap:6px; } .bk-gpbox.md.bk-gpsub .bk-gpit i{ flex:0 0 22px; }
 .bk-gpbox.md.bk-gpsub .bk-gpit .ht{ font-size:13px; white-space:nowrap; }
 .bk-gpbox.md .bk-gpit.open{ background:rgba(201,162,64,.16); }
+
+/* copy and share verses (js/share-ayah.js) */
+.lt-shov{ position:fixed; inset:0; z-index:9000; background:rgba(20,16,8,.45); display:flex; align-items:flex-end; justify-content:center; }
+.lt-sh{ position:relative; width:100%; max-width:560px; max-height:92vh; overflow:auto; background:#fffdf7; color:#2b2416; border-radius:18px 18px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow:0 -6px 30px rgba(0,0,0,.18); font-size:.95rem; }
+.lt-sh h3{ margin:0 0 12px; font-size:1.1rem; }
+.lt-shx{ position:absolute; top:10px; inset-inline-end:12px; border:0; background:none; font-size:1.6rem; line-height:1; color:#8a7a50; cursor:pointer; }
+.lt-shr{ display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin:8px 0; }
+.lt-shr select{ font:inherit; padding:4px 8px; border:1px solid #d9c98f; border-radius:8px; background:#fff; }
+.lt-shsc label, .lt-shck label{ display:inline-flex; gap:5px; align-items:center; }
+.lt-shpv{ margin:12px 0; padding:12px; border:1px solid #e6d9ae; border-radius:12px; background:#fbf6e9; white-space:pre-wrap; line-height:2; max-height:34vh; overflow:auto; font-family:'Amiri','KFGQPC Hafs',serif; font-size:1.1rem; }
+.lt-shpv.uth{ font-family:'KFGQPC Hafs',serif; font-size:1.25rem; }
+.lt-shb{ display:flex; gap:8px; }
+.lt-shb button{ flex:1; padding:10px 6px; border-radius:12px; border:1px solid #c9a544; background:#fff; color:#6d5214; font:inherit; font-weight:600; cursor:pointer; }
+.lt-shb button[data-do="copy"]{ background:#c9a544; color:#fff; }
+.bk-wsshare{ display:block; margin:8px auto 4px; padding:7px 16px; border-radius:999px; border:1px solid #c9a544; background:#fff; color:#6d5214; font:inherit; font-size:.9rem; cursor:pointer; }
