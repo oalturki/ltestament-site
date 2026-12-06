@@ -8,10 +8,10 @@ Usage: python3 build_lang.py en fr es ru
 import re, json, sys, pathlib, importlib
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
-ALL_LANGS = [('ar', '/', 'عربي'), ('en', '/en/', 'EN'), ('ur', '/ur/', 'اردو'),
-             ('fr', '/fr/', 'FR'), ('es', '/es/', 'ES'), ('ru', '/ru/', 'RU')]
+ALL_LANGS = [('ar', '/why/', 'عربي'), ('en', '/en/why/', 'EN'), ('ur', '/ur/why/', 'اردو'),
+             ('fr', '/fr/why/', 'FR'), ('es', '/es/why/', 'ES'), ('ru', '/ru/why/', 'RU')]
 
-ar = (REPO / 'index.html').read_text(encoding='utf-8')
+ar = (REPO / 'why' / 'index.html').read_text(encoding='utf-8')
 BASE_CSS = re.search(r'<style>(.*?)</style>', ar, re.S).group(1)
 BASE_CSS = re.sub(r'\n  /\* البطاقات.*?\*/\n', '\n', BASE_CSS, flags=re.S)
 SRC_JS = re.search(r'const ayahData = (\{.*?\n  \});', ar, re.S).group(1)
@@ -441,7 +441,7 @@ def build(code):
 </body>
 </html>
 '''
-    out = REPO / code / 'index.html'
+    out = REPO / code / 'why' / 'index.html'
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(head + body + script, encoding='utf-8')
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))

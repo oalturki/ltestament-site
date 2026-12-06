@@ -45,8 +45,8 @@ def apply(path, lang=None):
         p.write_text(s, encoding='utf-8')
     return s != orig
 
-PAGES = {'ar': 'index.html', 'en': 'en/index.html', 'ur': 'ur/index.html',
-         'fr': 'fr/index.html', 'es': 'es/index.html', 'ru': 'ru/index.html'}
+PAGES = {'ar': 'why/index.html', 'en': 'en/why/index.html', 'ur': 'ur/why/index.html',
+         'fr': 'fr/why/index.html', 'es': 'es/why/index.html', 'ru': 'ru/why/index.html'}
 
 if __name__ == '__main__':
     root = pathlib.Path(__file__).resolve().parent.parent

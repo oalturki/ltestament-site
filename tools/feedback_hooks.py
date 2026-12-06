@@ -42,5 +42,5 @@ def apply(path, lang):
 
 if __name__ == '__main__':
     R = str(pathlib.Path(__file__).resolve().parent.parent) + '/'
-    for f, l in [('index.html', 'ar'), ('en/index.html', 'en'), ('ur/index.html', 'ur')]:
+    for f, l in [('why/index.html', 'ar'), ('en/why/index.html', 'en'), ('ur/why/index.html', 'ur')]:
         print(f, apply(R + f, l))

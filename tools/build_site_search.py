@@ -86,7 +86,7 @@ def has_cls(c):
 
 def build(lang):
     base = '/' if lang == 'ar' else f'/{lang}/'
-    home = ROOT / ('index.html' if lang == 'ar' else f'{lang}/index.html')
+    home = ROOT / ('why/index.html' if lang == 'ar' else f'{lang}/why/index.html')
     src = home.read_text(encoding='utf-8')
     root = parse(home)
     md = modal_data(src)

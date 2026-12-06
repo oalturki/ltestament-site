@@ -2094,6 +2094,25 @@
       // the user guide: a page per service, folded (data/guide/<lang>.html, built by tools/build_guide.py; Arabic so far)
       var GDL = { ar: ['المساعدة', 'دليل الاستخدام'] }[C.lang];
       var gdSec = GDL ? (newCard(GDL[0]), section('guide', GDL[1], 'guide')) : null;
+      // «تعريف» (the owner, Dec 6 2026): the site opens on the Mushaf; what the Last Testament is, and why, is here —
+      // the introduction once on the home page (now /why/), its sections, and the questions page
+      var INTRO = {
+        ar: ['تعريف', 'لماذا العهد الأخير؟', 'محمد والرسل السابقون عليهم الصلاة والسلام', 'موضوعات قرآنية', 'اسأل عن القرآن'],
+        en: ['About', 'Why The Last Testament?', 'Muhammad and the Earlier Messengers (peace be upon them)', 'Quranic Topics', 'Ask about the Quran'],
+        fr: ['Présentation', 'Pourquoi le Dernier Testament ?', 'Muhammad et les messagers qui l’ont précédé (que la paix soit sur eux)', 'Thèmes coraniques', 'Poser une question sur le Coran'],
+        es: ['Presentación', '¿Por qué el Último Testamento?', 'Muhammad y los mensajeros anteriores (la paz sea con ellos)', 'Temas coránicos', 'Preguntar sobre el Corán'],
+        ru: ['О проекте', 'Почему «Последний Завет»?', 'Мухаммад и прежние посланники (мир им)', 'Темы Корана', 'Спросить о Коране'],
+        ur: ['تعارف', 'آخری عہد نامہ کیوں؟', 'حضرت محمد اور سابقہ رسول علیہم الصلاۃ والسلام', 'قرآنی موضوعات', 'قرآن کے بارے میں پوچھیں']
+      }[C.lang] || null;
+      if (INTRO) {
+        var pre = C.lang === 'ar' ? '/' : '/' + C.lang + '/';
+        newCard(INTRO[0]);
+        [[INTRO[1], pre + 'why/', 'guide'], [INTRO[2], pre + 'why/#figures', 'rec'], [INTRO[3], pre + 'why/#topics', 'view'], [INTRO[4], pre + 'ask/', 'guide']].forEach(function (x) {
+          var r = document.createElement('a'); r.className = 'bk-msitem'; r.href = x[1];
+          r.innerHTML = '<span class="ic">' + svg(IC[x[2]]) + '</span><span class="tx"><b>' + esc(x[0]) + '</b><small></small></span><span class="ch">' + svg(C.lang === 'ar' || C.lang === 'ur' ? '<path d="M15 6l-6 6 6 6"/>' : '<path d="M9 6l6 6-6 6"/>') + '</span>';
+          card.appendChild(r);
+        });
+      }
       var pageLabel = function (p) {
         var pg2 = MAP.pages[p - 1];
         return '<b>' + esc(C.uiNames[pg2[0] - 1]) + '</b><small>' + esc(S2.page) + ' ' + uiNum(p) + ' · ' + esc(S2.juz) + ' ' + uiNum(MAP.juz[p - 1]) + '</small>';

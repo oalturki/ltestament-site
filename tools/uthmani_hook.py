@@ -15,7 +15,7 @@ import difflib, json, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VERSES = json.loads((ROOT / 'tools/data/quran_quotes.json').read_text(encoding='utf-8'))
-PAGES = ['index.html', 'en/index.html', 'ur/index.html', 'fr/index.html', 'es/index.html', 'ru/index.html']
+PAGES = ['why/index.html', 'en/why/index.html', 'ur/why/index.html', 'fr/why/index.html', 'es/why/index.html', 'ru/why/index.html']
 
 MARKS = re.compile('[ً-ٰٟۖ-ࣰۭ-ࣲـ]')
 ARABIC_RUN = re.compile('[؀-ۿࣰ-ࣲ][؀-ۿࣰ-ࣲ\\s().﴿﴾…0-9]*[؀-ۿࣰ-ࣲ)﴾]')
@@ -99,6 +99,6 @@ if __name__ == '__main__':
     for rel in PAGES:
         ch = apply(ROOT / rel, dry)
         print(f'{rel}: {len(ch)} quotations')
-        if dry or rel == 'index.html':
+        if dry or rel == 'why/index.html':
             for old, info in ch:
                 print('   ', info, '|', old)
