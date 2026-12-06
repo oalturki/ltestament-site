@@ -562,7 +562,7 @@
       // the microphone gives blocks, but every one of them silent (not a faint voice: nothing at all) — the page says so,
       // once, rather than run its clock over nothing
       if (R && R.stopped) return;
-      if (R && !R.input && !R.mute && !document.hidden && !R.toldSilent && Date.now() - (R.lastLive || R.t0) > 5000) { R.toldSilent = true; o.onState('silent'); }
+      if (R && !R.input && !R.mute && !document.hidden && !R.toldSilent && Date.now() - (R.lastLive || R.t0) > 2500) { R.toldSilent = true; o.onState('silent'); }
       if (R && !R.input && !R.mute && !document.hidden && R.lastT && Date.now() - R.lastT > 3000) { R.lastT = Date.now(); if (actx.state !== 'running') actx.resume(); rehook(true); }
     }, 1500);
     function stop(release, st) {

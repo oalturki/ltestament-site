@@ -1196,7 +1196,9 @@
         modeSel.value = m; modeBtn.querySelector('span').textContent = modeName(m, true);
         if (root.__strip) root.__strip();
       };
-      root.__setMode = setMode; root.__modeSync = modeSync;
+      root.__setMode = setMode; root.__modeSync = modeSync; root.__curMode = curMode;
+      // started again for a microphone that gave nothing (see onState 'silent'): back in the mode he was in
+      try { var rm_ = localStorage.getItem('lt_resume_mode'); if (rm_) { localStorage.removeItem('lt_resume_mode'); setTimeout(function () { setMode(rm_); setTimeout(function () { if (root.__toast) root.__toast(C.lang === 'ar' || C.lang === 'ur' ? 'اضغط الميكروفون للمتابعة.' : 'Tap the microphone to go on.'); }, 900); }, 600); } } catch (e) {}
       modeSel.onchange = function () { if (modeSel.value === 'exam') { modeSel.value = curMode(); return examOpen(); } setMode(modeSel.value); };
       modeSel.addEventListener('click', function (e) { e.stopPropagation(); });
       // in Arabic the mode list is the page's own, in the Mushaf's script (KFGQPC Hafs) — the phone's list cannot take
@@ -4428,7 +4430,7 @@
           return new Promise(function (res) { setTimeout(res, 320); });
         };
         var curMark = document.createElement('div'); curMark.className = 'bk-twcur'; document.body.appendChild(curMark);
-        var toast = function (t) {
+        var toast = root.__toast = function (t) {
           var tt = document.createElement('div'); tt.className = 'bk-toast'; tt.textContent = t;
           document.body.appendChild(tt); setTimeout(function () { tt.remove(); }, 4000);
         };
@@ -4740,7 +4742,19 @@
               else if (st === 'stopped') liveSet(false);
               else if (st === 'paused') { famFlush(false); liveSet(false, true); }
               else if (st === 'denied') { liveSet(false); micHelp(); }
-              else if (st === 'silent') toast(({ ar: 'لا يصل أي صوت من الميكروفون. أوقف ثم ابدأ من جديد.', en: 'No sound is coming from the microphone. Stop and start again.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']);
+              // the iPhone, the Mushaf kept on the home screen: back from another app, the microphone opens and gives nothing
+              // at all, and only closing the app brought it back (the owner, Dec 6 2026). The session stops and the reader
+              // is offered the Mushaf started again on this very page, in this mode — he taps the microphone once more
+              else if (st === 'silent') {
+                if (live && live.running) live.stop();
+                setTimeout(function () {
+                  var ar_ = C.lang === 'ar' || C.lang === 'ur';
+                  if (window.confirm(ar_ ? 'لا يصل أي صوت من الميكروفون. أُعيد تشغيل المصحف على هذه الصفحة؟' : 'No sound is coming from the microphone. Start the Mushaf again on this page?')) {
+                    store('lt_resume_mode', root.__curMode ? root.__curMode() : 'tasmee'); location.reload();
+                  }
+                }, 300);
+              }
+              else if (st === 'silent_old') toast(({ ar: 'لا يصل أي صوت من الميكروفون. أوقف ثم ابدأ من جديد.', en: 'No sound is coming from the microphone. Stop and start again.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']);
               else if (st === 'lost') { liveSet(false); toast(({ ar: 'توقف الميكروفون. اضغط «سمِّع» للمتابعة.', en: 'The microphone stopped. Tap Recite to go on.' })[C.lang === 'ur' ? 'ar' : C.lang] || 'The microphone stopped. Tap Recite to go on.'); }
               else if (st === 'waking') toast(LV[3]);
               else if (st === 'error') toast(LV[4]);
@@ -4763,7 +4777,7 @@
           if (live && live.finishing) { toast(({ ar: 'لحظة، تُختم الجلسة السابقة. ابدأ بعد ظهور ملخصها.', en: 'One moment: the last session is being finished. Start again once its summary shows.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']); return; }
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=39'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=40'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -4771,7 +4785,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=39'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=40'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
