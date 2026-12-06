@@ -271,9 +271,12 @@ def lay(lp, words, idmap, bonus, sounds=None, starts=None, share=0, gop=0, floor
         if gop:
             pb = np.clip(np.exp(lp[:, 0]), 0.0, 1.0 - 1e-6)
             src = lp - np.log1p(-pb)[:, None]
+        wlen = [wend[i] - (wend[i - 1] if i else 0) for i in range(len(wend))]
         for u in list(best):
-            a_, b_ = max(0, f0[u] - share), min(T, f1[u] + share + 1)
-            best[u] = float(src[a_:b_, ids[u]].max())
+            sh = share if share > 0 or wlen[owner[u]] <= 3 else 0          # share < 0: short words only
+            g = src if (gop == 1 or (gop == 2 and wlen[owner[u]] <= 3)) else lp   # gop 2: short words only
+            a_, b_ = max(0, f0[u] - abs(sh)), min(T, f1[u] + abs(sh) + 1)
+            best[u] = float(g[a_:b_, ids[u]].max())
     if floor is not None:
         for u in list(best): best[u] = max(best[u], floor)
     sc = [[] for _ in range(n)]

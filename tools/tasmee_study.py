@@ -24,7 +24,7 @@ import hadr
 SR = 16000
 TAG = os.environ.get("HADR_TAG", "study")
 SWAPS = int(os.environ.get("HADR_SWAPS", "12"))
-TRIALS = {
+ALL_TRIALS = {
     "base": {},
     "gain": {"_gain": 1},
     "share2": {"share": 2},
@@ -32,7 +32,11 @@ TRIALS = {
     "gop": {"gop": 1},
     "floor8": {"floor": -8.0},
     "share2+gop": {"share": 2, "gop": 1},
+    "gop_short": {"gop": 2},                        # the sounds weighed against each other in short words only
+    "gop_short+share_short": {"gop": 2, "share": -2},
 }
+TRIALS = {k: ALL_TRIALS[k] for k in os.environ.get("HADR_TRIALS", ",".join(ALL_TRIALS)).split(",")}
+SESSIONS = [x for x in os.environ.get("HADR_SESSIONS", "").split(",") if x]
 
 # the sound model is run once for each piece of sound: the trials differ only in how its table is read
 _cache, _real = {}, A.ctc_lp
@@ -85,6 +89,7 @@ def main():
     res = {"pages": [], "trials": {}}
     pages = []
     for c in clips:
+        if SESSIONS and c["session"] not in SESSIONS: continue
         fn = os.path.join(wavs, c["id"] + ".wav")
         if not os.path.exists(fn) or float(c["seconds"]) < 15: continue
         x = read_wav(fn)
@@ -104,6 +109,7 @@ def main():
         tot = {v: 0 for v in ("ok", "inferred", "unclear", "wrong", "missing", "unreached")}
         short = {v: 0 for v in tot}
         sw = {"caught": 0, "called_right": 0, "not_clear": 0, "list": []}
+        sws = {"caught": 0, "called_right": 0, "not_clear": 0, "list": []}      # a short word said in a short word's place
         changed = []
         for pi, (c, x, ph, ay) in enumerate(pages):
             xx = x
@@ -131,8 +137,20 @@ def main():
                     v = replay(xx, p2, ay, cfg).get(k, ("unreached",))[0]
                     sw["caught" if v in ("wrong", "missing") else "called_right" if v == "ok" else "not_clear"] += 1
                     sw["list"].append([c["page"], ph[k][1], alt[1], v])
-        res["trials"][name] = {"all": tot, "short": short, "swaps": sw, "changed": changed}
-        print(name, "all", tot, "| short", short, "| swaps", {k: v for k, v in sw.items() if k != "list"}, flush=True)
+                rnd2 = random.Random(70 + pi)
+                ks2 = [k for k in sorted(base_told[pi]) if base_told[pi][k][0] == "ok" and 3 < k < len(ph) - 3 and nsnd(ph[k]) <= 3]
+                for k in rnd2.sample(ks2, min(SWAPS, len(ks2))):
+                    n0 = nsnd(ph[k])
+                    pool = sorted({p[1] for p in ph if p[1] != ph[k][1] and nsnd(p) == n0})
+                    if not pool: continue
+                    alt = rnd2.choice(pool)
+                    p2 = list(ph); p2[k] = (ph[k][0], alt)
+                    v = replay(xx, p2, ay, cfg).get(k, ("unreached",))[0]
+                    sws["caught" if v in ("wrong", "missing") else "called_right" if v == "ok" else "not_clear"] += 1
+                    sws["list"].append([c["page"], ph[k][1], alt, v])
+        res["trials"][name] = {"all": tot, "short": short, "swaps": sw, "short_swaps": sws, "changed": changed}
+        print(name, "all", tot, "| short", short, "| swaps", {k: v for k, v in sw.items() if k != "list"},
+              "| short swaps", {k: v for k, v in sws.items() if k != "list"}, flush=True)
     os.makedirs(os.path.join(HERE, "data", "hadr"), exist_ok=True)
     json.dump(res, open(os.path.join(HERE, "data", "hadr", f"study_{TAG}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
 
