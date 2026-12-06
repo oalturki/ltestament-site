@@ -4684,6 +4684,18 @@
         root.__fam = { word: function (sN, w, cls) { famWord(sN, w, cls); if (!famT0) famT0 = Date.now(); }, flush: function (c) { famFlush(c); },
                        unerr: function (loc) { Object.keys(famPg).forEach(function (pg) { delete famPg[pg].errs[loc]; }); delete famAll.errs[loc]; } };
         // ext (the test, js/exam.js): its own passage and its own ends — {parts, onWord(s, w, cls), onDone(), onState(st), onTajweed(s, d)}
+        // a sign in the middle of the page: «لحظة» while the microphone opens, «ابدأ» when it gives sound
+        var goSign = function (text, ms) {
+          var old = document.querySelector('.bk-count'); if (old) old.remove();
+          if (!text) return;
+          var d = document.createElement('div'); d.className = 'bk-count';
+          d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9999;pointer-events:none';
+          var c = document.createElement('div'); c.textContent = text;
+          c.style.cssText = 'min-width:150px;height:110px;padding:0 28px;border-radius:55px;background:rgba(27,31,40,.82);color:#f3e6c4;font-size:44px;font-weight:700;display:flex;align-items:center;justify-content:center';
+          d.appendChild(c); document.body.appendChild(d);
+          if (ms) setTimeout(function () { if (d.parentNode) d.remove(); }, ms);
+          else setTimeout(function () { if (d.parentNode) d.remove(); }, 6000);     // never left if the microphone gives nothing
+        };
         var startLive = function (ext) {
           if (busy) return setTimeout(function () { startLive(ext); }, 100);     // a page still turning: listen for the page that comes, not the one leaving
           if (playing) stopAudio();
@@ -4693,22 +4705,11 @@
           live = LiveRecite({
             parts: parts,
             resume: !ext && livePaused ? lastSnap : null,      // going on after a pause: his place and his words
-            countdown: ext ? 0 : 3,
-            onCountdown: function (n) {                      // 3, 2, 1, ابدأ — big, in the middle of the page
-              var old = document.querySelector('.bk-count'); if (old) old.remove();
-              var d = document.createElement('div'); d.className = 'bk-count';
-              d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:9999;pointer-events:none';
-              var c = document.createElement('div');
-              c.style.cssText = 'min-width:140px;height:140px;padding:0 24px;border-radius:70px;background:rgba(27,31,40,.82);color:#f3e6c4;font-size:64px;font-weight:700;display:flex;align-items:center;justify-content:center';
-              d.appendChild(c); document.body.appendChild(d);
-              var ar_ = C.lang === 'ar' || C.lang === 'ur', i = n;
-              var tick = function () {
-                if (!live || !live.running) { d.remove(); return; }
-                if (i > 0) { c.textContent = ar_ ? '٠١٢٣٤٥٦٧٨٩'[i] : String(i); i--; setTimeout(tick, 1000); }
-                else { c.textContent = ar_ ? 'ابدأ' : 'Begin'; c.style.fontSize = '44px'; setTimeout(function () { d.remove(); }, 800); }
-              };
-              tick();
-            },
+            // the reader is told when to begin by the microphone itself: «لحظة» from his tap until it truly gives sound,
+            // then «ابدأ» at once (what is said before it is not heard) — no fixed count: the time a microphone takes to
+            // open is not known beforehand (the owner, Dec 6 2026)
+            countdown: ext ? 0 : 0.3,
+            onCountdown: function () { goSign(C.lang === 'ar' || C.lang === 'ur' ? 'ابدأ' : 'Begin', 900); },
             onWord: function (p, w, cls, replay) {
               if ((cls === 'ok' || cls === 'unclear' || cls === 'inferred') && otherPop && otherPop.shut) { otherPop.shut(); otherPop.shut = null; }
               if (cls !== 'ti' && !replay) { famWord(live.__parts[p].s, w, cls); sumW[live.__parts[p].s + ':' + w.ayah + ':' + w.n] = w.skip && (cls === 'missing' || cls === 'wrong') ? 'skip' : cls; }
@@ -4836,6 +4837,7 @@
               // (the words recited, its summary) and given back on the page after the restart (the owner, Dec 6 2026:
               // «يحفظ أين وصل … ويستأنف من مكان توقفه»)
               else if (st === 'silent') {
+                goSign(null);
                 if (live && live.running) live.stop(true, 'paused');
                 // (opening the microphone again in the page did not bring it back, Dec 6 2026; starting the Mushaf
                 // again did): one step — the session kept, the Mushaf started again, and he taps «استئناف التسميع»
@@ -4855,6 +4857,7 @@
               return tone();
             }
           });
+          if (!ext) goSign(C.lang === 'ar' || C.lang === 'ur' ? 'لحظة…' : 'One moment…');
           live.__parts = parts; window.__bkLive = live; live.__raw = mq.on && !ext ? (document.body.classList.contains('bk-tajweed') && load('lt_mq_raw') !== '0') : null;
           live.start();
         };
