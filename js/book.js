@@ -3072,6 +3072,8 @@
           get: function () { return optTr && !mushaf ? null : (TAJ && root.classList.contains('bk-viewsel') ? '__taj' : ''); },
           set: function (v) { if (!root.classList.contains('bk-viewsel') || (v !== '' && v !== '__taj')) return; ts.value = v; ts.dispatchEvent(new Event('change')); }
         };
+        // the welcome's «read with the tafsir / translation» (below): the meaning beside the text
+        root.__setTr = function (k) { if (!C.translations.some(function (t) { return t.key === k; })) return; ts.value = k; ts.dispatchEvent(new Event('change')); };
         ts.onchange = function () {
           if (ts.value === '__taj' || (ts.value === '' && root.classList.contains('bk-viewsel'))) {
             // the Mushaf, plain or in tajweed colours (the colour switch lives in this list here)
@@ -4318,6 +4320,47 @@
       };
     }
 
+    // the first visit (the owner, Dec 6 2026): the site now opens on the Mushaf, so a newcomer is told in a line what
+    // it offers and picks how to begin — the Mushaf, the meaning beside it, or how memorising and reciting work; and
+    // what the Last Testament is. Shown once; never to one who came by a link to a page or a verse.
+    function welcome() {
+      try { localStorage.setItem('lt_welcome', '1'); } catch (e) {}
+      var W = {
+        ar: ['أهلًا بك في مصحف العهد الأخير', 'تلاوة، استماع، تحفيظ، تسميع، تفسير وترجمات', 'اقرأ في المصحف', 'اقرأ مع التفسير', 'احفظ وسمّع', 'لماذا العهد الأخير؟', 'arabic_moyassar'],
+        en: ['Welcome to The Quran — The Last Testament', 'Translation, listening, memorization and recitation from memory', 'Read the Mushaf', 'Read with translation', null, 'Why The Last Testament?'],
+        fr: ['Bienvenue dans Le Coran — Le Dernier Testament', 'Traduction, écoute, mémorisation et récitation de mémoire', 'Lire le Moushaf', 'Lire avec la traduction', null, 'Pourquoi le Dernier Testament ?'],
+        es: ['Bienvenido a El Corán — El Último Testamento', 'Traducción, escucha, memorización y recitación de memoria', 'Leer el Mushaf', 'Leer con la traducción', null, '¿Por qué el Último Testamento?'],
+        ru: ['Добро пожаловать: Коран — Последний Завет', 'Перевод, слушание, заучивание и чтение наизусть', 'Читать Мусхаф', 'Читать с переводом', null, 'Почему «Последний Завет»?'],
+        ur: ['قرآنِ مجید — آخری عہد نامہ میں خوش آمدید', 'ترجمہ، سماعت، حفظ اور تسمیع', 'مصحف پڑھیں', 'ترجمے کے ساتھ پڑھیں', null, 'آخری عہد نامہ کیوں؟']
+      }[C.lang] || null;
+      if (!W) return;
+      var rtl = C.lang === 'ar' || C.lang === 'ur', pre = C.lang === 'ar' ? '/' : '/' + C.lang + '/';
+      var ov = document.createElement('div'); ov.className = 'bk-wlov';
+      ov.innerHTML = '<div class="bk-wl" dir="' + (rtl ? 'rtl' : 'ltr') + '" role="dialog" aria-modal="true"><h2>' + esc(W[0]) + '</h2><p>' + esc(W[1]) + '</p>' +
+        '<button type="button" data-w="read">' + esc(W[2]) + '</button><button type="button" data-w="tr">' + esc(W[3]) + '</button>' +
+        (W[4] ? '<button type="button" data-w="hifz">' + esc(W[4]) + '</button><div class="bk-wlg"></div>' : '') +
+        '<a href="' + pre + 'why/">' + esc(W[5]) + '</a></div>';
+      document.body.appendChild(ov);
+      var shut = function () { ov.remove(); };
+      ov.addEventListener('click', function (e) { if (e.target === ov) shut(); });
+      ov.querySelector('[data-w="read"]').onclick = shut;
+      ov.querySelector('[data-w="tr"]').onclick = function () {
+        shut();
+        var k = W[6] || C.defaultTranslation;
+        if (root.__setTr) root.__setTr(k);
+      };
+      var hz = ov.querySelector('[data-w="hifz"]');
+      if (hz) hz.onclick = function () {
+        // the guide's own sections on memorising and reciting (data/guide/ar.html), opened here
+        var g = ov.querySelector('.bk-wlg'); hz.disabled = true;
+        fetch('/data/guide/' + C.lang + '.html').then(function (r) { return r.text(); }).then(function (h) {
+          var d = document.createElement('div'); d.innerHTML = h;
+          var keep = [].slice.call(d.querySelectorAll('details')).filter(function (x) { return /التحفيظ|التسميع/.test((x.querySelector('summary') || {}).textContent || ''); });
+          keep.forEach(function (x, i) { if (!i) x.open = true; g.appendChild(x); });
+          g.className = 'bk-wlg gd on';
+        }).catch(function () { hz.disabled = false; });
+      };
+    }
     function startPage() {
       if (embed) return 1;
       var m = /[#&]p=(\d+)/.exec(location.hash), saved = +(load('lt_book_page') || 0);
@@ -5543,7 +5586,9 @@
         return pageOf(s0, v0);
       };
       var p0 = embed ? null : goHash();
+      var firstVisit = !embed && !p0 && !/[#&]p=\d+/.test(location.hash) && !load('lt_book_page') && !load('lt_welcome');
       show(p0 || startPage(), 0);
+      if (firstVisit) setTimeout(welcome, 600);
       if (!embed) window.addEventListener('hashchange', function () {
         var p1 = goHash();
         if (p1 && visible().indexOf(p1) < 0) show(p1, p1 > cur ? 1 : -1, true); else applyHl();
