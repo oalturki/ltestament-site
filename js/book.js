@@ -4517,8 +4517,8 @@
             };
             paint(10);
             var ar_ = C.lang === 'ar' || C.lang === 'ur';
-            var ab = askBar(ar_ ? 'التسميع متوقف حيث وصلت.' : 'Reciting paused where you were.', ar_ ? 'استئناف' : 'Go on', function () { mic.click(); },
-              ar_ ? 'إنهاء' : 'End', function () { livePaused = false; dropSession(); if (root.__liveSummary) root.__liveSummary(sumW, sumT0); });
+            var ab = askBar(ar_ ? 'التسميع متوقف حيث وصلت.' : 'Reciting paused where you were.', ar_ ? 'استئناف التسميع' : 'Go on reciting', function () { mic.click(); },
+              ar_ ? 'إيقاف الجلسة' : 'End the session', function () { livePaused = false; dropSession(); if (root.__liveSummary) root.__liveSummary(sumW, sumT0); });
             mic.addEventListener('click', function () { if (ab.parentNode) ab.remove(); }, { once: true });
           }, 800);
         }
