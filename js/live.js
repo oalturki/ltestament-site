@@ -108,7 +108,36 @@
         });
       });
     }
+    // a session going on after a pause (the page left and come back to, or the Mushaf restarted for the microphone):
+    // each passage it had begun is given back — his place in it, and every word recited with its mark — so he goes on
+    // from where he was and the verses before it are not taken for verses passed over (the owner, Dec 6 2026)
+    (o.resume || []).forEach(function (r) {
+      var key = r.s + ':' + r.a + ':' + r.b;
+      if (!seen[key]) seen[key] = { s: r.s, a: r.a, b: r.b, words: [], pos: 0, ready: null };
+      seen[key].__resume = r;
+    });
     loadParts(o.parts || []);
+    Object.keys(seen).forEach(function (key) {
+      var pt = seen[key], r = pt.__resume; if (!r) return;
+      delete pt.__resume;
+      if (!pt.ready) pt.ready = surahText(pt.s).then(function (t) {
+        var k = 0;
+        for (var a = pt.a; a <= pt.b; a++) {
+          var ws = (t[a - 1] || '').split(' ').filter(function (w) { return w && !MARK.test(w); });
+          ws.forEach(function (w, i) { pt.words.push({ k: k++, ayah: a, i: i, n: mushafNo(ws, i), text: w }); });
+        }
+      });
+      pt.ready = pt.ready.then(function () {
+        pt.pos = Math.min(r.pos || 0, pt.words.length); pt.started = !!r.started || pt.pos > 0;
+        Object.keys(r.done || {}).forEach(function (k) {
+          var w = pt.words[+k], d = r.done[k]; if (!w) return;
+          w.done = d[0]; if (d[1]) w.was = true; if (d[2]) w.skip = true; if (d[3]) w.heard = d[3];
+        });
+        var i = parts.indexOf(pt);
+        if (i >= 0) pt.words.forEach(function (w) { if (w.done) o.onWord(i, w, w.done, true); });
+        if (i === P) cursor();
+      });
+    });
 
     function cursor() {
       var pt = parts[P]; if (!pt || !R) return;
@@ -625,6 +654,14 @@
           return true;
         }
         return false;
+      },
+      // the session as it stands, to go on with after a pause: [{s, a, b, pos, started, done: {k: [mark, was, skip, heard]}}]
+      snapshot: function () {
+        return Object.keys(seen).map(function (key) {
+          var pt = seen[key], done = {};
+          pt.words.forEach(function (w) { if (w.done && w.done !== 'ti') done[w.k] = [w.done, w.was ? 1 : 0, w.skip ? 1 : 0, w.heard || '']; });
+          return { s: pt.s, a: pt.a, b: pt.b, pos: pt.pos, started: !!pt.started, done: done };
+        }).filter(function (r) { return r.pos > 0 || Object.keys(r.done).length; });
       },
       setParts: function (list) {
         loadParts(list); if (R) cursor();
