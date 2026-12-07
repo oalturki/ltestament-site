@@ -1617,6 +1617,29 @@
           };
         });
       };
+      // silent's settings as lists in the modes' column (the owner, Dec 7 2026): the pace (الحدر، or the reciter's
+      // ترتيل), the speed, the sound — each a drop-down, not a row of buttons
+      var silRows = function (c) {
+        var row = function (label, opts, val, on) {
+          var l = document.createElement('label'); l.className = 'bk-krow2';
+          l.innerHTML = '<span>' + esc(label) + '</span><select class="bk-ksel">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(val) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>';
+          var se = l.querySelector('select');
+          se.onclick = function (e) { e.stopPropagation(); };
+          se.onchange = function (e) { e.stopPropagation(); on(se.value); };
+          c.appendChild(l);
+        };
+        row(SL[9], [['hadr', SL[10]], ['reciter', SL[11] + ' — ' + recName()]], SIL.pace !== 'hadr' || SIL.sound ? 'reciter' : 'hadr', function (v) {
+          try { localStorage.setItem('lt_sil_pace', v); } catch (er) {}
+          if (SIL.sound && v === 'hadr') { SIL.pace = 'hadr'; silSound(false); return; }
+          if (v !== SIL.pace) { SIL.pace = v; silRebuild(); }
+          silSpdShow();
+        });
+        row(SL[4], SILSP.map(function (v) { return [v, spdTxt(v)]; }), SIL.speed, function (v) {
+          SIL.speed = +v; try { localStorage.setItem('lt_sil_speed', String(SIL.speed)); } catch (er) {}
+          if (SIL.au) SIL.au.playbackRate = SIL.speed; silSpdShow();
+        });
+        row(SL[12], [['0', 'مغلق'], ['1', 'مفتوح']], SIL.sound ? '1' : '0', function (v) { silSound(v === '1'); });
+      };
       var silMenu = function (btn, kind) {
         if (popFor === kind && silPop.classList.contains('on')) { silPop.classList.remove('on'); popFor = null; return; }
         popFor = kind; silPopFill(kind); silPop.classList.add('on');
@@ -1675,9 +1698,7 @@
         mkd.onclick = function (e) {
           e.stopPropagation(); if (!root.__kindPop) return;
           root.__kindPop(mkd, function (k) {
-            if (k === 'silent') return [
-              { label: 'الحدر والسرعة', val: silSpd.textContent.replace(/\s+/g, ' ').trim(), act: function () { silMenu(mkd, 'spd'); } },
-              { label: 'الصوت', val: sndBtn && sndBtn.classList.contains('on') ? 'مفتوح' : 'مغلق', act: function () { silMenu(mkd, 'snd'); } }];
+            if (k === 'silent') return silRows;
             if (k === 'hadr') return [{ label: hideNow() ? 'إظهار النص' : 'إخفاء النص', val: '', act: function () { var hb2 = hideBtn(); if (hb2) hb2.click(); syncEye(); } }];
             return null;
           });
@@ -3068,6 +3089,7 @@
         var go = function (k) { if (done) done(); if (root.__pickKind) root.__pickKind(k); if (k !== 'exam') setTimeout(function () { var b = document.querySelector(document.body.classList.contains('bk-dock') ? '.pc-more' : '.bk-mkind'); if (b) b.click(); }, 320); };
         var setRows = function (c, k) {
           var st = setFor ? setFor(k) : null;
+          if (typeof st === 'function') { st(c); return; }
           if (!st || (typeof st !== 'string' && !st.length)) return false;
           if (typeof st === 'string') { var w = document.createElement('div'); w.innerHTML = st; while (w.firstChild) c.appendChild(w.firstChild); if (box.__wire) box.__wire(); return; }
           st.forEach(function (x) {
