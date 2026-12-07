@@ -141,7 +141,7 @@
 
     function cursor() {
       var pt = parts[P]; if (!pt || !R) return;
-      var k = pt.pos; while (k < pt.words.length && pt.words[k].ti) k++;
+      var k = pt.pos; if (!(o.free && o.free())) while (k < pt.words.length && pt.words[k].ti) k++;
       o.onCursor(P, k < pt.words.length ? pt.words[k] : null, parts.some(function (x) { return x.started || x.pos > 0; }));
     }
     function send(seg, final, again) {
@@ -419,6 +419,7 @@
         fd.append('sid', h.sid); fd.append('part', myP + '.' + myE); fd.append('inf', 'true');
         fd.append('surah', pt.s); fd.append('start', pt.a); fd.append('end', pt.b);
         fd.append('pos', pt.pos); fd.append('final', final ? 'true' : 'false');
+        if (o.free && o.free()) fd.append('free', 'true');        // following: he is looked for anywhere on the page
         // a verse he chose to say again: the sound the service kept (his first saying of it) must not be heard as the new one
         if (h.fresh) { fd.append('fresh', 'true'); h.fresh = false; }
         return fetch(API + '/hadr', { method: 'POST', body: fd });
@@ -447,7 +448,8 @@
       pt.started = true;
       // gone back to say again: the words told lie before his place and are judged as said again (mark); his place stays
       var errs = mark(pt, res.words, pt.pos);
-      pt.pos = Math.max(pt.pos, res.next);
+      // following: his place is where he was last heard, behind or ahead (the owner, Dec 7 2026: «سواء كان سابق أو لاحق»)
+      pt.pos = (o.free && o.free() && res.next != null) ? res.next : Math.max(pt.pos, res.next);
       cursor();
       // the alert on a mistake, as the reader chose — but his reading goes on: the microphone is not closed for it,
       // and the page gives a tone only, never the reciter's voice over his own (o.say's third argument)

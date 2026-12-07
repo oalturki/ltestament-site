@@ -5009,6 +5009,7 @@
             // without pauses — the sound sent every second, the words told as their sounds are found (js/live.js, POST
             // /hadr). The memorising alone, so not in the tajweed Mushaf, nor in a test (its own passage and ends)
             hadr: function () { return !ext && !!(root.__hadrOn && root.__hadrOn()); },
+            free: function () { return !ext && root.classList.contains('bk-follow'); },
             rawMic: function () { return !!rawNow(ext); },
             // the admin's own sessions kept for the development set: each page's sound, as given by the microphone
             onClip: ext ? null : function (c) { keepClip(c); },
@@ -5108,7 +5109,7 @@
           if (live && live.finishing) { toast(({ ar: 'لحظة، تُختم الجلسة السابقة. ابدأ بعد ظهور ملخصها.', en: 'One moment: the last session is being finished. Start again once its summary shows.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']); return; }
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=44'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=45'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -5116,7 +5117,7 @@
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=44'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=45'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };

@@ -1026,7 +1026,7 @@ def hadr_status(log: int = 0, all: int = 0, sum: int = 0, since: str = ""):
 @app.post("/hadr")
 def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int = Form(1), end: int = Form(None),
               pos: int = Form(0), final: bool = Form(False), sid: str = Form(...), part: str = Form(""),
-              fresh: bool = Form(False), inf: bool = Form(False)):
+              fresh: bool = Form(False), inf: bool = Form(False), free: bool = Form(False)):
     import time
     t0 = time.time()
     if not 1 <= surah <= 114: raise HTTPException(400, "surah")
@@ -1047,13 +1047,14 @@ def hadr_step(audio: UploadFile = File(...), surah: int = Form(...), start: int 
         if s_ is None: s_ = _hs[sid] = {"pcm": np.zeros(0, np.float32), "part": None, "f": None, "t": now, "lock": threading.Lock()}
         s_["t"] = now
     with s_["lock"]:                                    # one reader's pieces are heard one after another
-        key = f"{surah}:{start}:{end}:{part}"
+        key = f"{surah}:{start}:{end}:{part}:{int(free)}"
         if s_["part"] != key:
             # a new passage (the next surah of the page, the next page, a verse he chose to say again): the reader's
             # place is the page's; the sound kept goes on — he did not pause between them
             ph = ctc_phonemes(surah, where, list(range(len(where))), waqf_last=False)
             if len(ph) != len(where): raise HTTPException(503, "no sounds for this passage")
-            s_["f"] = _hadr.Follow(ph, [a for a, _ in where], _cx["id"], pos=pos, cfg=HADR_CFG, alts=hadr_alts())
+            # following (free): he is looked for anywhere in the passage, behind or ahead, and nothing is marked left out
+            s_["f"] = _hadr.Follow(ph, [a for a, _ in where], _cx["id"], pos=pos, cfg=dict(HADR_CFG, free=1) if free else HADR_CFG, alts=hadr_alts())
             s_["part"] = key
             s_["told"] = {}
         f = s_["f"]

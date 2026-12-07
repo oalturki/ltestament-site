@@ -47,6 +47,11 @@ DEFAULTS = {
     "demote": 0,        # 1: (see the end of _tell) a word wrong by its own sounds, half of them found, no near word said: not heard     # and better than the word due by this much
     "short_sure": None,
     "back_near": 0,      # (_near_back) words behind him looked at when a phrase found ahead also lies there  # (see _tell) a short word scoring below this is told «found, not sure», not right
+    # following (the owner, Dec 7 2026): nothing is judged, only where he is shown — he may go back a verse or two, or
+    # on, anywhere in the passage: looked for in all of it, sooner, near and far alike, and nothing marked left out
+    "free": 0,
+    "free_stall": 2.0,  # seconds with nothing found before he is looked for elsewhere, when following
+    "free_top": 6,      # places weighed in full, of those the quick look found most like what was heard
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
 
@@ -436,6 +441,37 @@ class Follow:
         while out and out[-1]["status"] != "ok" and upto is None and not (final and out[-1]["k"] >= len(self.phon) - 2): out.pop()
         return out, (ends[len(out) - 1] if out else None)
 
+    def _free_cands(self, lp):
+        """following: the places in the whole passage most like what was heard. A quick look first — the sounds most
+        likely at each moment, read as a string, and each place's next words matched against it anywhere in it (a
+        local alignment) — and only the best few are then laid in full"""
+        c = self.cfg
+        best = lp.argmax(1); seq = []
+        for i in best:
+            i = int(i)
+            if i != 0 and (not seq or seq[-1] != i): seq.append(i)
+            elif i == 0 and seq and seq[-1] != 0: seq.append(0)
+        seq = [i for i in seq if i != 0][-160:]
+        if len(seq) < 6: return []
+        D = np.array(seq)
+        out = []
+        for k0 in range(len(self.phon)):
+            if k0 == self.pos: continue
+            P = ids_of(self.phon[k0:k0 + 4], self.idmap)[0]
+            if len(P) < 4: continue
+            H = np.zeros(len(D) + 1); top = 0.0
+            for pi in P:                                  # Smith-Waterman, one row at a time: match +1, else -1, gaps -1
+                Hn = np.zeros(len(D) + 1)
+                diag = H[:-1] + np.where(D == pi, 1.0, -1.0)
+                up = H[1:] - 1.0
+                Hn[1:] = np.maximum(0.0, np.maximum(diag, up))
+                ar = np.arange(len(D) + 1)                  # gaps along what was heard (-1 each)
+                Hn = np.maximum.accumulate(Hn + ar) - ar
+                top = max(top, float(Hn.max())); H = Hn
+            out.append((top / len(P), k0))
+        out.sort(reverse=True)
+        return [k for sc, k in out[:c["free_top"]] if sc >= 0.5]
+
     def _near_back(self, ahead):
         """places just behind where he is that begin with a word found again ahead (a phrase said twice in the passage):
         he may have gone back to say it again, not passed over to its second place (the owner, Dec 7 2026: «وما تنفقوا
@@ -515,7 +551,7 @@ class Follow:
                     res["moved"] = {"from": self.pos, "to": k0}
                     self.pos = k0
             if due_now or secs >= 5 or res["moved"]: self.paused = False
-        lo = self._left_out(lp, n, scores, ends, snd, sts, final) if n >= 2 else None
+        lo = self._left_out(lp, n, scores, ends, snd, sts, final) if n >= 2 and not c.get("free") else None
         if lo:
             j, a0, sub, (_, k0, n2, s2, e2, snd2, sts2) = lo
             g = self.pos + j
@@ -548,13 +584,18 @@ class Follow:
         # whose end might not have been said) — told, so that what stops him after them is met from its own place
         if not told and here_ok and n and secs >= c["stall"] and not final:
             told, end = self._tell(self.pos, n, scores, ends, 0, snd, sts, lp, True)
-        if not told and not here_ok and (secs >= c["stall"] or final) and secs >= 1.5:
+        free = bool(c.get("free"))
+        stall = c["free_stall"] if free else c["stall"]
+        if not told and not here_ok and (secs >= stall or final) and secs >= 1.5:
             here = self.ayah_of[self.pos]; lv = self.level()
-            # at each of the next words (words or verses left out, or other words said in their place), and at the
-            # start of this verse and the ones before (gone back to say again)
-            cands = list(range(self.pos + 1, min(len(self.phon), self.pos + 1 + c["look"])))
-            cands += [k for k in self.starts if k < self.pos and self.ayah_of[k] >= here - 3]
-            cands += [k for k in self._near_back(cands[:c["look"]]) if k not in cands]
+            if free:
+                cands = self._free_cands(lp)
+            else:
+                # at each of the next words (words or verses left out, or other words said in their place), and at the
+                # start of this verse and the ones before (gone back to say again)
+                cands = list(range(self.pos + 1, min(len(self.phon), self.pos + 1 + c["look"])))
+                cands += [k for k in self.starts if k < self.pos and self.ayah_of[k] >= here - 3]
+                cands += [k for k in self._near_back(cands[:c["look"]]) if k not in cands]
             best = None
             for k0 in cands:
                 d2 = self.phon[k0:k0 + c["ahead"]]
@@ -564,13 +605,14 @@ class Follow:
                 if n2 < need: continue
                 head = [x for x in s2[:need] if x is not None]
                 if len(head) < need or min(head) < lv - c["ok"]: continue
-                gain = float(np.sum([x - (lv - c["bad"]) for x in s2 if x is not None])) - 0.5 * abs(k0 - self.pos)
+                gain = float(np.sum([x - (lv - c["bad"]) for x in s2 if x is not None])) - (0 if free else 0.5) * abs(k0 - self.pos)
                 if best is None or gain > best[0]: best = (gain, k0, n2, s2, e2, snd2, sts2)
             # only when far better than staying: the words due here, laid as far as they go, weigh against it
             stay = float(np.sum([x - (lv - c["bad"]) for x in scores if x is not None])) if n else 0.0
             if best and best[0] > stay + 6:
                 _, k0, n2, s2, e2, snd2, sts2 = best
-                if k0 > self.pos and self.dropped:
+                if free: pass                             # following: nothing is marked between
+                elif k0 > self.pos and self.dropped:
                     # sound was let go unheard before he was found again: the words between are «not heard» — neither
                     # right nor wrong, nothing is known of them (the owner, Dec 2 2026)
                     res["words"] += [{"k": k, "status": "unclear", "fit": None} for k in range(self.pos, k0)]
