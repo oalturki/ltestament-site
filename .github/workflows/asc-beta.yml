@@ -1,0 +1,56 @@
+# TestFlight for people outside the account: makes the external group (with a public link, once Apple has reviewed the
+# build), puts the chosen build in it, and writes what testers read (the app's description, what to test, where feedback
+# goes). The review itself is asked for on the site by the owner (it needs his contact details).
+name: TestFlight external group
+on:
+  workflow_dispatch:
+    inputs:
+      build: { description: "build number", default: "5" }
+      email: { description: "feedback email", required: true }
+      group: { description: "group name", default: "testers" }
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q "pyjwt[crypto]" requests
+      - env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          BUILD: ${{ inputs.build }}
+          EMAIL: ${{ inputs.email }}
+          GROUP: ${{ inputs.group }}
+        shell: python
+        run: |
+          import os, time, jwt, requests
+          kid, iss, p8 = os.environ["KID"].strip(), os.environ["ISS"].strip(), os.environ["P8"].strip()
+          tok = jwt.encode({"iss": iss, "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"}, p8, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+          h = {"Authorization": "Bearer " + tok}; A = "https://api.appstoreconnect.apple.com/v1"
+          def show(tag, r): print(tag, r.status_code, "" if r.ok else r.text[:500])
+          app = requests.get(A + "/apps", params={"filter[bundleId]": "com.ltestament.app"}, headers=h).json()["data"][0]; aid = app["id"]
+          DESC = "مصحف العهد: مصحف للتلاوة والاستماع والتحفيظ والتسميع بالصوت، مع التفسير والترجمات."
+          WHAT = "التلاوة مع القارئ، والتسميع بالميكروفون، ووضع المتابعة، وتغيير المصاحف. اكتبوا ملاحظاتكم من زر Send Beta Feedback في TestFlight."
+          # the group
+          gs = requests.get(A + f"/apps/{aid}/betaGroups", headers=h).json()["data"]
+          g = next((x for x in gs if x["attributes"]["name"] == os.environ["GROUP"]), None)
+          if not g:
+              r = requests.post(A + "/betaGroups", headers=h, json={"data": {"type": "betaGroups", "attributes": {"name": os.environ["GROUP"], "publicLinkEnabled": True, "publicLinkLimitEnabled": False, "feedbackEnabled": True}, "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})
+              show("group created:", r); g = r.json()["data"] if r.ok else None
+          else: print("group exists:", g["attributes"]["name"])
+          print("groups:", [(x["attributes"]["name"], "internal" if x["attributes"].get("isInternalGroup") else "external") for x in requests.get(A + f"/apps/{aid}/betaGroups", headers=h).json()["data"]])
+          # the build
+          bs = requests.get(A + "/builds", params={"filter[app]": aid, "filter[version]": os.environ["BUILD"]}, headers=h).json()["data"]
+          if bs and g:
+              bid = bs[0]["id"]
+              show("build added:", requests.post(A + f"/betaGroups/{g['id']}/relationships/builds", headers=h, json={"data": [{"type": "builds", "id": bid}]}))
+              bl = requests.get(A + f"/builds/{bid}/betaBuildLocalizations", headers=h).json()["data"]
+              l = next((x for x in bl if x["attributes"]["locale"].startswith("ar")), None)
+              if l: show("what to test:", requests.patch(A + f"/betaBuildLocalizations/{l['id']}", headers=h, json={"data": {"type": "betaBuildLocalizations", "id": l["id"], "attributes": {"whatsNew": WHAT}}}))
+              else: show("what to test:", requests.post(A + "/betaBuildLocalizations", headers=h, json={"data": {"type": "betaBuildLocalizations", "attributes": {"locale": "ar-SA", "whatsNew": WHAT}, "relationships": {"build": {"data": {"type": "builds", "id": bid}}}}}))
+          else: print("build", os.environ["BUILD"], "not found")
+          # the app's TestFlight description and the feedback address
+          al = requests.get(A + f"/apps/{aid}/betaAppLocalizations", headers=h).json()["data"]
+          l = next((x for x in al if x["attributes"]["locale"].startswith("ar")), None)
+          att = {"description": DESC, "feedbackEmail": os.environ["EMAIL"]}
+          if l: show("description:", requests.patch(A + f"/betaAppLocalizations/{l['id']}", headers=h, json={"data": {"type": "betaAppLocalizations", "id": l["id"], "attributes": att}}))
+          else: show("description:", requests.post(A + "/betaAppLocalizations", headers=h, json={"data": {"type": "betaAppLocalizations", "attributes": dict(att, locale="ar-SA"), "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}}))
