@@ -1715,7 +1715,7 @@
           var grpHtml = function (g, first) {
             var has = Array.prototype.some.call(g.children, function (o) { return o.value === ts.value; }) && !(first && mine);
             var vic = function (v) { return root.__micon ? root.__micon(v === '__taj' ? 'tajweed' : !v ? 'mushaf' : /^arabic_/.test(v) ? 'tafsir' : 'trans', 22) : ''; };
-            return '<details class="bk-vgrp"' + (has ? ' open' : '') + '><summary>' + esc(first && C.lang === 'ar' ? 'المصاحف الأساسية' : g.label) + '</summary><div class="bk-vlist">' + Array.prototype.map.call(g.children, function (o) {
+            return '<details class="bk-vgrp"' + (has ? ' open' : '') + '><summary>' + esc(first && C.lang === 'ar' ? 'المصاحف الأساسية' : g.label) + '</summary>' + (first ? '<p class="bk-vnote">' + esc(({ ar: 'المصاحف الأساسية في التطبيق.', ur: 'ایپ کے بنیادی مصاحف۔', en: 'The app’s main Mushafs.', fr: 'Les Mushafs principaux de l’application.', es: 'Los Mushafs principales de la aplicación.', ru: 'Основные мусхафы приложения.' })[C.lang] || 'The app’s main Mushafs.') + '</p>' : '') + '<div class="bk-vlist">' + Array.prototype.map.call(g.children, function (o) {
               var t = C.translations.filter(function (x) { return x.key === o.value; })[0];
               var sub = VSUB[o.value] != null ? VSUB[o.value] : (t ? String(t.credit || '').replace(/<[^>]+>/g, '').split('·')[0].trim() : '');
               void sub;                                       // names only: who made each one is said inside it, not in the list
