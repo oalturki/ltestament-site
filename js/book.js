@@ -1244,9 +1244,11 @@
           var old = document.querySelector('.bk-gpov'); if (old) old.remove();
           var ov = document.createElement('div'); ov.className = 'bk-gpov';
           var box = document.createElement('div'); box.className = 'bk-gpbox md';
-          var r = modeBtn.getBoundingClientRect(), w = Math.min(window.innerWidth - 20, C.lang === 'ar' ? 176 : 260);
-          box.style.top = Math.round(r.bottom + 6) + 'px'; box.style.width = w + 'px';
-          box.style.left = Math.round(Math.max(10, Math.min(window.innerWidth - w - 10, r.left + r.width / 2 - w / 2))) + 'px';
+          var an = mAnchor; mAnchor = null;              // opened from the mark of the mode at the bottom: it comes up from it
+          var r = (an || modeBtn).getBoundingClientRect(), w = Math.min(window.innerWidth - 20, C.lang === 'ar' ? 176 : 260);
+          if (an) box.style.bottom = Math.round(window.innerHeight - r.top + 8) + 'px'; else box.style.top = Math.round(r.bottom + 6) + 'px';
+          box.style.width = w + 'px';
+          box.style.left = Math.round(Math.max(10, Math.min(window.innerWidth - w - 10, an ? r.right - w : r.left + r.width / 2 - w / 2))) + 'px';
           // the three kinds of «التسميع» come out beside its entry, in a list of their own: the list of modes stays as
           // it is, so the reader sees where he is (the owner, Dec 5 2026). A second tap on «تسميع» puts them away
           var box2 = null;
@@ -1284,6 +1286,8 @@
               };
               box2.appendChild(it);
             });
+            var b2r = box2.getBoundingClientRect();       // near the bottom: lifted to stay on the screen
+            if (b2r.bottom > window.innerHeight - 8) box2.style.top = Math.max(8, Math.round(window.innerHeight - 8 - b2r.height)) + 'px';
           };
           MODES.forEach(function (m) {
             if (C.lang === 'ar' && m === 'silent') return;   // under «تسميع»
@@ -1303,7 +1307,8 @@
           document.body.appendChild(ov);
         };
         modeBtn.appendChild(mPick);
-        root.__openModes = function () { mPick.click(); };
+        var mAnchor = null;
+        root.__openModes = function (an) { mAnchor = an || null; mPick.click(); };
       }
       eyeBtn.onclick = function (e) { e.stopPropagation(); var b = hideBtn(); if (b) b.click(); syncEye(); };
       /* ---- silent recitation: the words appear at the reciter's pace (his word timings, data/rec), no sound ---- */
@@ -2671,7 +2676,7 @@
         '<div class="pc-t"><button type="button" class="pc-r"></button><small class="pc-w"></small></div><button type="button" class="pc-set" aria-label="' + esc(PL[3]) + '">' + ic('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>') +
           '<small class="pc-setl">' + esc(({ ar: 'خيارات التلاوة', ur: 'تلاوت کے اختیارات', en: 'Recitation options', fr: 'Options de récitation', es: 'Opciones de recitación', ru: 'Настройки чтения' })[C.lang] || 'Audio options') + '</small></button></div>' +
         '<div class="pc-bar"><span class="pc-b">-0:00</span><i><b></b></i><button type="button" class="pc-spd" aria-label="' + esc(PL[4]) + '">1×</button>' +
-        (C.lang === 'ar' ? '<span class="pc-stat" role="img"></span>' : '') + '</div>' +   // time left (left), the speed (right), at hand
+        (C.lang === 'ar' ? '<button type="button" class="pc-stat"></button>' : '') + '</div>' +   // time left (left), the speed (right), at hand
         '<div class="pc-ctl">' +   // (the speed: in the settings)
         '<button type="button" class="pc-rs pc-ra" aria-label="' + esc(PL[8]) + '">' + ic('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>') + '<small>' + esc(PL[6]) + '</small></button>' +
         '<button type="button" class="pc-prev" aria-label="' + esc(PL[1]) + '">' + ic('<path d="M11 19l-9-7 9-7zM22 19l-9-7 9-7z"/>', true) + '</button>' +
@@ -2853,6 +2858,8 @@
       };
       if (stB) {
         setTimeout(root.__statSync, 300);
+        // a tap on the mark opens the list of modes, coming up from it: the mark tells, too, that the modes are here
+        stB.onclick = function (e) { e.stopPropagation(); if (root.__openModes) root.__openModes(stB); };
         var ppB = $p('.pc-pp'), ppW = document.createElement('span');
         ppW.className = 'pc-ppw'; ppB.parentNode.insertBefore(ppW, ppB); ppW.appendChild(ppB); ppW.appendChild($p('.pc-spd'));
       }

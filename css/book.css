@@ -2653,7 +2653,7 @@ body.bk-follow-on .bk-twcur{ height:5px; border-radius:3px; background:#d4a62a; 
 /* phones, Arabic: a mark of the mode chosen in the speed's place (it only shows); the speed over the play button */
 .pc-stat{ display:none; }
 body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat{ grid-area:spd; display:flex !important; align-items:center; justify-content:center; width:44px; height:38px;
-  border-radius:11px; background:#efe6cc; color:#6d5216; justify-self:center; pointer-events:none; }
+  border:0; padding:0; border-radius:11px; background:#efe6cc; color:#6d5216; justify-self:center; cursor:pointer; }
 .pc-ppw{ display:contents; }
 body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw{ display:flex; position:relative; align-items:center; justify-content:center; }
 body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw .pc-spd{ position:absolute !important; grid-area:auto; top:-17px; left:50%; transform:translateX(-50%);
