@@ -2755,3 +2755,5 @@ html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2jn::before{ content:'ا
 html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2pm::before{ content:'الصفحة'; }
 html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk span{ font-size:1.15rem !important; font-weight:800; line-height:1; }
 summary .bk-vnote{ display:inline; margin:0 4px 0 0; font-size:.72rem; font-weight:600; color:#8a7a55; }
+/* the icons larger, their tiles as they were — inside the head's frame (the owner, Dec 7 2026) */
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2b{ width:36px !important; height:36px !important; border-radius:10px; }
