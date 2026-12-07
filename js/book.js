@@ -4638,7 +4638,7 @@
         var keepSession = function () {
           if (!live) return;
           lastSnap = live.snapshot ? live.snapshot() : null;
-          try { localStorage.setItem('lt_resume', JSON.stringify({ t: Date.now(), hidden: document.hidden, hide: root.classList.contains('bk-hide'), mode: root.__curMode ? root.__curMode() : 'tasmee', page: cur, sumW: sumW, sumT0: sumT0, snap: lastSnap })); } catch (e) {}
+          try { localStorage.setItem('lt_resume', JSON.stringify({ t: Date.now(), hidden: document.hidden, hide: root.classList.contains('bk-hide'), mode: root.__curMode ? root.__curMode() : 'tasmee', follow: root.classList.contains('bk-follow'), page: cur, sumW: sumW, sumT0: sumT0, snap: lastSnap })); } catch (e) {}
         };
         var dropSession = function () { lastSnap = null; try { localStorage.removeItem('lt_resume'); } catch (e) {} };
         // the iPhone, the Mushaf on the home screen: back from another app, the microphone gives nothing until the Mushaf
@@ -4678,6 +4678,9 @@
           setTimeout(function () {
             if (resumeOld.page && resumeOld.page !== cur) show(resumeOld.page, 1);
             if (root.__setMode && resumeOld.mode) root.__setMode(resumeOld.mode);
+            // following comes back as following (the owner, Dec 7 2026: back from a paused following, it came back as
+            // reciting with the text shown, and the words heard were coloured)
+            if (resumeOld.follow && resumeOld.mode === 'tasmee') { root.classList.add('bk-follow'); if (root.__modeSync) root.__modeSync(); }
             // the words not yet recited hidden again, as they were (the owner, Dec 6 2026: back, the text stood shown)
             if (resumeOld.hide !== false && !root.classList.contains('bk-follow') && !root.classList.contains('bk-hide')) hset(true);
             sumW = resumeOld.sumW || {}; sumT0 = resumeOld.sumT0 || Date.now(); livePaused = true; lastSnap = resumeOld.snap || null;
