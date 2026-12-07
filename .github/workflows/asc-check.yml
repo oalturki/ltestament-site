@@ -1,7 +1,11 @@
 # Checks the App Store Connect key kept in the repository's secrets: it signs a token with it and asks Apple for the
 # app's identifier (com.ltestament.app) and its record. Prints only what Apple holds about them — never the key.
+# With «register», the identifier is registered if it is not yet (the app's record itself can only be made on the site).
 name: App Store Connect check
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      register: { description: "register the identifier if missing", type: boolean, default: false }
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -20,6 +24,10 @@ jobs:
           h = {"Authorization": "Bearer " + tok}
           r = requests.get("https://api.appstoreconnect.apple.com/v1/bundleIds", params={"filter[identifier]": "com.ltestament.app"}, headers=h)
           print("bundle ids:", r.status_code)
+          if r.ok and not r.json()["data"] and "${{ inputs.register }}" == "true":
+              q = requests.post("https://api.appstoreconnect.apple.com/v1/bundleIds", headers=h, json={"data": {"type": "bundleIds", "attributes": {"identifier": "com.ltestament.app", "name": "ltestament", "platform": "IOS"}}})
+              print("registered:", q.status_code, "" if q.ok else q.text[:400])
+              r = requests.get("https://api.appstoreconnect.apple.com/v1/bundleIds", params={"filter[identifier]": "com.ltestament.app"}, headers=h)
           if r.ok:
               for b in r.json()["data"]: print("  ", b["attributes"]["identifier"], "| platform", b["attributes"]["platform"], "| team (seedId)", b["attributes"].get("seedId"))
           else: print(r.text[:400])
