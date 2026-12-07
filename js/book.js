@@ -2246,7 +2246,7 @@
         if (C.lang === 'ar' && root.__vName) {
           // Arabic: always the Mushaf (or tafsir, translation, his own Mushaf) and the mode, with what goes with them
           var mn = md === 'silent' ? 'تسميع صامت' : md === 'tasmee' && root.classList.contains('bk-follow') ? 'متابعة' : MD[MODES.indexOf(md)];
-          strip.innerHTML = '<b>' + esc(mu2 ? mu2.h : root.__vName()) + '</b><span>· ' + esc(mn) + (v && !mu2 ? ' · ' + esc((kt2 ? h + ' ' : '') + v) : mu2 && v ? ' · ' + esc(v) : '') + '</span>';
+          strip.innerHTML = '<b>' + esc(mu2 ? mu2.h : root.__vName().replace(/^المصحف$/, 'المصحف العام')) + '</b><span>· ' + esc(mn) + (v && !mu2 ? ' · ' + esc((kt2 ? h + ' ' : '') + v) : mu2 && v ? ' · ' + esc(v) : '') + '</span>';
         } else
         strip.innerHTML = v ? '<b>' + esc(h) + ':</b><span>' + esc(v) + '</span>' : '';
         var bt = document.querySelector('.bk-mnav'), r0 = bt ? bt.getBoundingClientRect() : null;
