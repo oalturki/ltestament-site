@@ -945,6 +945,7 @@ HADR_CFG.setdefault("demote", 1); HADR_CFG.setdefault("alts", 1)
 HADR_CFG.setdefault("short_sure", -0.3)
 # a phrase said again: looked for just behind him before its second place ahead (Dec 7 2026, «وما تنفقوا من خير» in 2:272)
 HADR_CFG.setdefault("back_near", 40)                           # the verdict since Dec 5 2026 (a day weighed and logged only: the two causes of false flags on the owner's voice mended)
+HADR_CFG.setdefault("free_miss", 1)                            # following shows the words passed over (weighed on his recordings, Dec 7 2026: none of the words he said came out so, with the rule as it stands)
 
 
 # HADR_CTX seconds of the sound let go after the words told can be heard again BEFORE the sound kept, as its context
