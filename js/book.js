@@ -2810,19 +2810,37 @@
         var setRows = rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) + (clk ? rw('t', MO[3], esc(clk.textContent), false) : '');
         if (C.lang === 'ar' && root.__kindRows) {
           if (pcMenu.parentNode !== document.body) document.body.appendChild(pcMenu);
-          pcMenu.classList.add('bk-ksheet');
+          pcMenu.classList.add('bk-kcas'); pcMenu.__wire = null;
           root.__kindRows(pcMenu, menuShut, function (k) {
             if (k === 'read') return setRows + rw('s', MO[4], '', true);
             if (k === 'hifz') return setRows + rw('e', eyeBtn.textContent.trim(), '', true) + rw('s', MO[4], '', true);
             return null;
-          });
+          }, pcMore);
         } else pcMenu.innerHTML = vRow + rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) +
           (clk ? rw('t', MO[3], esc(clk.textContent), false) : '') +
           (curMode() === 'hifz' ? rw('e', eyeBtn.textContent.trim(), '', true) : '') +
           rw('s', MO[4], '', true);
-        pcMenu.querySelectorAll('.pc-mi[data-k]').forEach(function (b) {
+        var wire = function () { pcMenu.querySelectorAll('.pc-mi[data-k]').forEach(function (b) {
           b.onclick = function (e2) {
             e2.stopPropagation(); var k = b.getAttribute('data-k');
+            if (k === 'r' && pcMenu.__col3) {    // the modes in columns: the reciters in a third, beside the settings
+              var sel3 = q('reciter'); if (!sel3) return;
+              pcMenu.__col3(b, function (col) {
+                [].forEach.call(sel3.options, function (o) {
+                  if (o.disabled || o.hidden) return;
+                  var b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'bk-kci' + (o.value === sel3.value ? ' on' : ''); b3.textContent = o.text;
+                  b3.onclick = function (ev) {
+                    ev.stopPropagation(); menuShut();
+                    if (sel3.value === o.value) return;
+                    var was = playing; sel3.value = o.value; sel3.dispatchEvent(new Event('change', { bubbles: true }));
+                    if (was && !playing) { var pb = q('play'); if (pb) pb.click(); }
+                    setTimeout(pFill, 80);
+                  };
+                  col.appendChild(b3);
+                });
+              });
+              return;
+            }
             if (k === 'r') {                     // the reciters drop down under the row, in the list itself
               var dd = pcMenu.querySelector('.pc-mdd'); if (dd) { dd.remove(); b.classList.remove('open'); return; }
               var sel = q('reciter'); if (!sel) return;
@@ -2845,7 +2863,8 @@
             menuShut();
             if (k === 's') $p('.pc-set').click(); else if (k === 'e') eyeBtn.click(); else if (k === 'v' && root.__openViews) root.__openViews();
           };
-        });
+        }); };
+        pcMenu.__wire = wire; wire();
         pcMenu.hidden = false; pcMore.classList.add('on');
       };
       document.addEventListener('click', function (e) { if (!pcMenu.hidden && !pcMenu.contains(e.target)) menuShut(); }, true);
@@ -2942,86 +2961,88 @@
           if (b) b.click();
         }, 320);
       };
-      root.__kindRows = function (box, done, setFor) {
-        var cur = root.__curKind ? root.__curKind() : 'read', show = KGRP(cur);
-        box.innerHTML = '';
-        var grab = document.createElement('div'); grab.className = 'bk-kgrab'; box.appendChild(grab);
-        var hd = document.createElement('div'); hd.className = 'bk-khd'; hd.textContent = 'الأوضاع'; box.appendChild(hd);
-        var tabs = document.createElement('div'); tabs.className = 'bk-ktabs'; box.appendChild(tabs);
-        var pane = document.createElement('div'); pane.className = 'bk-kpane'; box.appendChild(pane);
-        var go = function (k) {
-          if (k === cur) { show = KGRP(k); return fill(); }
-          if (done) done();
-          if (root.__pickKind) root.__pickKind(k);
-          if (k !== 'exam') reopenModes();
-        };
+      // the modes in columns (the owner, Dec 7 2026): the four stacked one above the other; a tap on one shows its
+      // choices in a column beside it, and a choice that has its own (the reciter, «تسميع»'s kinds) a third beside that.
+      // A mode not in use is switched to at once, and the columns open again from the new bar with its choices.
+      root.__kindRows = function (box, done, setFor, anchor) {
+        var cur = root.__curKind ? root.__curKind() : 'read';
         var TABN = { read: 'تلاوة', hifz: 'تحفيظ', tasmee: 'تسميع', exam: 'اختبارات' };
-        var fill = function () {
-          tabs.querySelectorAll('.bk-ktab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-g') === show); });
-          pane.innerHTML = '';
-          var k = show;
-          if (show === 'tasmee') {
-            k = KGRP(cur) === 'tasmee' ? cur : 'follow';
-            var kr = document.createElement('div'); kr.className = 'bk-kkinds'; pane.appendChild(kr);
-            ['follow', 'hadr', 'silent'].forEach(function (kd) {
-              var c = document.createElement('button'); c.type = 'button'; c.className = 'bk-kkind' + (kd === cur ? ' on' : '');
-              c.innerHTML = root.__micon(kd === 'hadr' ? 'tasmee' : kd, 20) + '<span>' + esc(TSK[kd]) + '</span>';
-              c.onclick = function (e) { e.stopPropagation(); go(kd); };
-              kr.appendChild(c);
-            });
-          }
-          var ds = document.createElement('p'); ds.className = 'bk-kdesc'; ds.textContent = KDESC[k] || ''; pane.appendChild(ds);
-          if (show === 'exam') {
-            var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'bk-kgo'; sb.textContent = 'ابدأ اختبارًا';
-            sb.onclick = function (e) { e.stopPropagation(); if (done) done(); if (root.__pickKind) root.__pickKind('exam'); };
-            pane.appendChild(sb); return;
-          }
-          if (k !== cur) {                       // a tab not in use: one tap takes him there
-            var gb = document.createElement('button'); gb.type = 'button'; gb.className = 'bk-kgo'; gb.textContent = 'الانتقال إلى ' + (show === 'tasmee' ? TSK[k] : TABN[show]);
-            gb.onclick = function (e) { e.stopPropagation(); go(k); };
-            pane.appendChild(gb); return;
-          }
+        box.innerHTML = ''; box.classList.add('bk-kcas'); box.__col3 = null;
+        if (anchor) {
+          var ar = anchor.getBoundingClientRect();
+          box.style.setProperty('bottom', Math.round(window.innerHeight - ar.top + 8) + 'px', 'important');
+          box.style.setProperty('top', 'auto', 'important');
+        }
+        var col = function (cls) { var c = document.createElement('div'); c.className = 'bk-kcol ' + (cls || ''); box.appendChild(c); return c; };
+        var c1 = col('bk-kc1'), c2 = null, c3 = null;
+        var head = function (c, t) { var h = document.createElement('div'); h.className = 'bk-khd'; h.textContent = t; c.appendChild(h); };
+        head(c1, 'الأوضاع');
+        var shut3 = function () { if (c3) { c3.remove(); c3 = null; } box.querySelectorAll('.bk-kc2 .open').forEach(function (x) { x.classList.remove('open'); }); };
+        var open3 = function (row, title, fill) {
+          var was = row.classList.contains('open'); shut3(); if (was) return;
+          row.classList.add('open'); c3 = col('bk-kc3'); head(c3, title); fill(c3);
+        };
+        box.__col3 = function (row, fill) { open3(row, 'القارئ', fill); };
+        var go = function (k) { if (done) done(); if (root.__pickKind) root.__pickKind(k); if (k !== 'exam') setTimeout(function () { var b = document.querySelector(document.body.classList.contains('bk-dock') ? '.pc-more' : '.bk-mkind'); if (b) b.click(); }, 320); };
+        var setRows = function (c, k) {
           var st = setFor ? setFor(k) : null;
-          if (!st || (typeof st !== 'string' && !st.length)) return;
-          var sub = document.createElement('div'); sub.className = 'bk-kset'; pane.appendChild(sub);
-          if (typeof st === 'string') sub.innerHTML = st;
-          else st.forEach(function (x) {
+          if (!st || (typeof st !== 'string' && !st.length)) { var n = document.createElement('p'); n.className = 'bk-kdesc'; n.textContent = 'لا إعدادات له.'; c.appendChild(n); return; }
+          if (typeof st === 'string') { var w = document.createElement('div'); w.innerHTML = st; while (w.firstChild) c.appendChild(w.firstChild); if (box.__wire) box.__wire(); return; }
+          st.forEach(function (x) {
             var r2 = document.createElement('button'); r2.type = 'button'; r2.className = 'pc-mi';
             r2.innerHTML = '<span>' + esc(x.label) + '</span><b>' + esc(x.val || '') + '</b>';
             r2.onclick = function (e) { e.stopPropagation(); if (done) done(); x.act(); };
-            sub.appendChild(r2);
+            c.appendChild(r2);
           });
         };
+        var open2 = function (g, row) {
+          var was = row && row.classList.contains('open');
+          shut3(); if (c2) { c2.remove(); c2 = null; } c1.querySelectorAll('.open').forEach(function (x) { x.classList.remove('open'); });
+          if (was) return;
+          row.classList.add('open'); c2 = col('bk-kc2'); head(c2, TABN[g]);
+          if (g === 'exam') {
+            var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'bk-kgo'; sb.textContent = 'ابدأ اختبارًا';
+            sb.onclick = function (e) { e.stopPropagation(); go('exam'); };
+            c2.appendChild(sb); return;
+          }
+          if (g === 'tasmee') {
+            ['follow', 'hadr', 'silent'].forEach(function (kd) {
+              var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci' + (kd === cur ? ' on' : '');
+              b.innerHTML = root.__micon(kd === 'hadr' ? 'tasmee' : kd, 18) + '<span>' + esc(TSK[kd]) + '</span>' + (kd === cur ? '<i>‹</i>' : '');
+              b.onclick = function (e) {
+                e.stopPropagation();
+                if (kd !== cur) return go(kd);
+                open3(b, TSK[kd], function (c) { setRows(c, kd); });
+              };
+              c2.appendChild(b);
+              if (kd === cur) setTimeout(function () { open3(b, TSK[kd], function (c) { setRows(c, kd); }); }, 0);
+            });
+            return;
+          }
+          setRows(c2, g);
+        };
         ['read', 'hifz', 'tasmee', 'exam'].forEach(function (g) {
-          var t = document.createElement('button'); t.type = 'button'; t.className = 'bk-ktab'; t.setAttribute('data-g', g);
-          t.innerHTML = root.__micon(g, 24) + '<span>' + TABN[g] + '</span>';
-          t.onclick = function (e) {
+          var on = (cur === 'follow' || cur === 'hadr' || cur === 'silent' ? 'tasmee' : cur) === g;
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-kmode' + (on ? ' on' : '');
+          b.innerHTML = root.__micon(g, 22) + '<span>' + TABN[g] + '</span><i>‹</i>';
+          b.onclick = function (e) {
             e.stopPropagation();
-            if (g === 'exam') { show = 'exam'; fill(); return; }     // the tests: their button, no switch yet
-            if (g === 'tasmee') {
-              if (KGRP(cur) === 'tasmee') { show = 'tasmee'; fill(); return; }
-              var lk = 'follow'; try { lk = localStorage.getItem('lt_tkind') || 'follow'; } catch (e2) {}
-              return go(lk);
-            }
+            if (on || g === 'exam') return open2(g, b);
+            if (g === 'tasmee') { var lk = 'follow'; try { lk = localStorage.getItem('lt_tkind') || 'follow'; } catch (e2) {} return go(lk); }
             go(g);
           };
-          tabs.appendChild(t);
+          c1.appendChild(b);
+          if (on) open2(g, b);
         });
-        fill();
-        // a swipe down closes it
-        box.__kdone = done; if (box.__kswipe) return; box.__kswipe = 1;
-        var y0 = null;
-        box.addEventListener('touchstart', function (e) { y0 = box.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
-        box.addEventListener('touchend', function (e) { if (y0 !== null && e.changedTouches[0].clientY - y0 > 60 && box.__kdone) box.__kdone(); y0 = null; }, { passive: true });
       };
-      // the bars of reciting and silent reciting: the same sheet, rising from the bottom
+      // the bars of reciting and silent reciting: the same columns, rising from the mode's button
       root.__kindPop = function (an, extras) {
         var old = document.querySelector('.bk-kpop'); if (old) { old.remove(); return; }
-        var pop = document.createElement('div'); pop.className = 'bk-kpop bk-ksheet';
+        var pop = document.createElement('div'); pop.className = 'bk-kpop';
         var shut = function () { pop.remove(); document.removeEventListener('click', out, true); };
         var out = function (e) { if (!pop.contains(e.target)) shut(); };
-        root.__kindRows(pop, shut, typeof extras === 'function' ? extras : null);
         document.body.appendChild(pop);
+        root.__kindRows(pop, shut, typeof extras === 'function' ? extras : null, an);
         setTimeout(function () { document.addEventListener('click', out, true); }, 0);
       };
       if (stB) {
