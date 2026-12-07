@@ -114,6 +114,7 @@ def main():
                              "raw_mic": c["raw_mic"], "deliberate": c["deliberate"],
                              "live": {v: list(live.values()).count(v) for v in set(live.values())}})
     base_told = {}
+    ref = next(iter(TRIALS))                           # the trial the others are set against: «base», or the first given
     for name, tv in TRIALS.items():
         cfg = dict(A.HADR_CFG, **{k: v for k, v in tv.items() if not k.startswith("_")})
         tot = {v: 0 for v in ("ok", "inferred", "unclear", "wrong", "missing", "unreached")}
@@ -127,13 +128,13 @@ def main():
                 r = float(np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2))) if np.any(np.abs(x) > 0.01) else 0
                 if r: xx = np.clip(x * (0.1 / r), -1, 1).astype(np.float32)
             told = replay(xx, ph, ay, cfg, tv.get('_ctx', 0))
-            if name == "base": base_told[pi] = told
+            if name == ref: base_told[pi] = told
             for k in range(len(ph)):
                 st = told.get(k, ("unreached",))[0]
                 tot[st] += 1
                 if nsnd(ph[k]) <= 3: short[st] += 1
                 b0 = base_told[pi].get(k, ("unreached",))[0]
-                if name != "base" and b0 != st:
+                if name != ref and b0 != st:
                     changed.append([c["page"], ay[k], ph[k][1], b0, st])
             if SWAPS:
                 rnd = random.Random(7 + pi)
