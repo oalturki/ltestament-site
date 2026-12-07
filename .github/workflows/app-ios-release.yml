@@ -33,8 +33,9 @@ jobs:
         run: |
           mkdir -p ~/private_keys
           printf '%s\n' "$P8" > ~/private_keys/AuthKey_$(echo "$KID" | tr -d '[:space:]').p8
-      # signed for the App Store from the start: a development signing would need a device registered to the team
-      - name: archive (signed)
+      # archived unsigned, and signed for the App Store when exported (Apple's own signing, through the key): signing
+      # while archiving is for development, and that needs a device registered to the team
+      - name: archive
         working-directory: app/ios/App
         env: { KID: "${{ secrets.ASC_KEY_ID }}", ISS: "${{ secrets.ASC_ISSUER_ID }}" }
         run: |
@@ -42,7 +43,7 @@ jobs:
           K=$(echo "$KID" | tr -d '[:space:]')
           xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
-            DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic CODE_SIGN_IDENTITY="Apple Distribution" MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            DEVELOPMENT_TEAM=$TEAM CODE_SIGNING_ALLOWED=NO MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_$K.p8 -authenticationKeyID "$K" \
             -authenticationKeyIssuerID "$(echo "$ISS" | tr -d '[:space:]')" | tail -40
       - name: upload to TestFlight
