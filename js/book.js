@@ -3199,6 +3199,7 @@
       pc.addEventListener('click', function (e) { e.stopPropagation(); });
       setTimeout(function () { root.__dock(); }, 0);
       window.addEventListener('resize', function () { setTimeout(root.__dock, 150); });
+      root.__pFill = function () { pFill(); };
       root.__playerTap = function () { if (!pOn || docked()) return false; cardShow(!document.body.classList.contains('bk-pcon')); return true; };
       // phones, as in Mushaf apps: a tap anywhere on the page shows or hides the bars; a long press on a word gives its meaning
       var lpT = 0, lpX = 0, lpY = 0, lpDone = false;
@@ -4493,6 +4494,7 @@
         if (!embed) store('lt_rec_rep', JSON.stringify(rep));
         if (audio) { audio.defaultPlaybackRate = audio.playbackRate = rep.speed; }
         fill();
+        if (root.__pFill) root.__pFill();
       });
       panel.addEventListener('click', function (e) {
         var b4 = e.target.closest && e.target.closest('[data-sp]'); if (!b4) return;
