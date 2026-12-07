@@ -1258,7 +1258,7 @@
             box2 = document.createElement('div'); box2.className = 'bk-gpbox md bk-gpsub';
             var mr = box.getBoundingClientRect(), rr = row.getBoundingClientRect();
             var w2 = Math.min(152, window.innerWidth - 8 - (mr.right + 6));
-            if (an && mr.left - 12 >= 140) w2 = Math.min(152, mr.left - 12);   // up from the mark at the right: they come out on its left
+            if (an && mr.left - 12 >= 140) w2 = Math.min(172, mr.left - 12);   // up from the mark at the right: they come out on its left
             else if (w2 < 152) {                                // a narrow phone: the list of modes moves to the edge to make room
               box.style.left = '8px'; mr = box.getBoundingClientRect(); rr = row.getBoundingClientRect();
               w2 = Math.max(140, Math.min(152, window.innerWidth - 8 - (mr.right + 6)));
