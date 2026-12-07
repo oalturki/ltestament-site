@@ -3008,7 +3008,7 @@
           if (g === 'tasmee') {
             ['follow', 'hadr', 'silent'].forEach(function (kd) {
               var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci' + (kd === cur ? ' on' : '');
-              b.innerHTML = root.__micon(kd === 'hadr' ? 'tasmee' : kd, 18) + '<span>' + esc(TSK[kd]) + '</span>' + (kd === cur ? '<i>‹</i>' : '');
+              b.innerHTML = root.__micon(kd === 'hadr' ? 'tasmee' : kd, 18) + '<span>' + esc(TSK[kd]) + '</span>' + (kd === cur ? '<i>›</i>' : '');
               b.onclick = function (e) {
                 e.stopPropagation();
                 if (kd !== cur) return go(kd);
@@ -3024,7 +3024,7 @@
         ['read', 'hifz', 'tasmee', 'exam'].forEach(function (g) {
           var on = (cur === 'follow' || cur === 'hadr' || cur === 'silent' ? 'tasmee' : cur) === g;
           var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-kmode' + (on ? ' on' : '');
-          b.innerHTML = root.__micon(g, 22) + '<span>' + TABN[g] + '</span><i>‹</i>';
+          b.innerHTML = root.__micon(g, 22) + '<span>' + TABN[g] + '</span><i>›</i>';
           b.onclick = function (e) {
             e.stopPropagation();
             if (on || g === 'exam') return open2(g, b);
