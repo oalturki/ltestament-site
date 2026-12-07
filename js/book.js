@@ -1257,11 +1257,12 @@
             box2 = document.createElement('div'); box2.className = 'bk-gpbox md bk-gpsub';
             var mr = box.getBoundingClientRect(), rr = row.getBoundingClientRect();
             var w2 = Math.min(152, window.innerWidth - 8 - (mr.right + 6));
-            if (w2 < 152) {                                // a narrow phone: the list of modes moves to the edge to make room
+            if (an && mr.left - 12 >= 140) w2 = Math.min(152, mr.left - 12);   // up from the mark at the right: they come out on its left
+            else if (w2 < 152) {                                // a narrow phone: the list of modes moves to the edge to make room
               box.style.left = '8px'; mr = box.getBoundingClientRect(); rr = row.getBoundingClientRect();
               w2 = Math.max(140, Math.min(152, window.innerWidth - 8 - (mr.right + 6)));
             }
-            box2.style.width = w2 + 'px'; box2.style.left = Math.round(Math.min(window.innerWidth - w2 - 6, mr.right + 6)) + 'px';
+            box2.style.width = w2 + 'px'; box2.style.left = Math.round(an && mr.left - 12 >= 140 ? mr.left - 6 - w2 : Math.min(window.innerWidth - w2 - 6, mr.right + 6)) + 'px';
             box2.style.top = Math.round(rr.top - 6) + 'px';
             box2.onclick = function (ev) { ev.stopPropagation(); };
             row.classList.add('open');
