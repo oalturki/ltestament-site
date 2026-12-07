@@ -2986,7 +2986,7 @@
         var go = function (k) { if (done) done(); if (root.__pickKind) root.__pickKind(k); if (k !== 'exam') setTimeout(function () { var b = document.querySelector(document.body.classList.contains('bk-dock') ? '.pc-more' : '.bk-mkind'); if (b) b.click(); }, 320); };
         var setRows = function (c, k) {
           var st = setFor ? setFor(k) : null;
-          if (!st || (typeof st !== 'string' && !st.length)) { var n = document.createElement('p'); n.className = 'bk-kdesc'; n.textContent = 'لا إعدادات له.'; c.appendChild(n); return; }
+          if (!st || (typeof st !== 'string' && !st.length)) return false;
           if (typeof st === 'string') { var w = document.createElement('div'); w.innerHTML = st; while (w.firstChild) c.appendChild(w.firstChild); if (box.__wire) box.__wire(); return; }
           st.forEach(function (x) {
             var r2 = document.createElement('button'); r2.type = 'button'; r2.className = 'pc-mi';
@@ -3001,21 +3001,23 @@
           if (was) return;
           row.classList.add('open'); c2 = col('bk-kc2'); head(c2, TABN[g]);
           if (g === 'exam') {
-            var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'bk-kgo'; sb.textContent = 'ابدأ اختبارًا';
+            var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'pc-mi'; sb.innerHTML = '<span>إعدادات الاختبار</span>';
             sb.onclick = function (e) { e.stopPropagation(); go('exam'); };
             c2.appendChild(sb); return;
           }
           if (g === 'tasmee') {
             ['follow', 'hadr', 'silent'].forEach(function (kd) {
-              var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci' + (kd === cur ? ' on' : '');
-              b.innerHTML = root.__micon(kd === 'hadr' ? 'tasmee' : kd, 18) + '<span>' + esc(TSK[kd]) + '</span>' + (kd === cur ? '<i>›</i>' : '');
+              // the kind's own choices, if it has any (المتابعة has none: then no arrow, and nothing opens)
+              var st0 = kd === cur && setFor ? setFor(kd) : null, has = !!(st0 && (typeof st0 === 'string' || st0.length));
+              var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-ktile' + (kd === cur ? ' on' : '');
+              b.innerHTML = root.__micon(kd === 'hadr' ? 'tasmee' : kd, 22) + '<span>' + esc(TSK[kd]) + '</span>' + (has ? '<i>›</i>' : '');
               b.onclick = function (e) {
                 e.stopPropagation();
                 if (kd !== cur) return go(kd);
-                open3(b, TSK[kd], function (c) { setRows(c, kd); });
+                if (has) open3(b, TSK[kd], function (c) { setRows(c, kd); });
               };
               c2.appendChild(b);
-              if (kd === cur) setTimeout(function () { open3(b, TSK[kd], function (c) { setRows(c, kd); }); }, 0);
+              if (has) setTimeout(function () { open3(b, TSK[kd], function (c) { setRows(c, kd); }); }, 0);
             });
             return;
           }
@@ -3023,8 +3025,8 @@
         };
         ['read', 'hifz', 'tasmee', 'exam'].forEach(function (g) {
           var on = (cur === 'follow' || cur === 'hadr' || cur === 'silent' ? 'tasmee' : cur) === g;
-          var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-kmode' + (on ? ' on' : '');
-          b.innerHTML = root.__micon(g, 22) + '<span>' + TABN[g] + '</span><i>›</i>';
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-ktile bk-kmode' + (on ? ' on' : '');
+          b.innerHTML = root.__micon(g, 24) + '<span>' + TABN[g] + '</span><i>›</i>';
           b.onclick = function (e) {
             e.stopPropagation();
             if (on || g === 'exam') return open2(g, b);

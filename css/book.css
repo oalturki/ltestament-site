@@ -2814,3 +2814,16 @@ html body .bk-kcol .pc-mi.open{ background:#e8dbb3; }
 .bk-kcol .bk-kdesc{ margin:6px 10px; font-size:.8rem; color:#6b5a35; }
 html body.bk-night .bk-kcol{ background:#24201a; border-color:rgba(212,174,60,.3); color:#eadfc0; }
 html body.bk-night .bk-kci{ color:#eadfc0; } html body.bk-night .bk-kci.on{ background:#3a3020; } html body.bk-night .bk-kci.open{ background:#4a3d1e; }
+/* the modes as tiles stacked one above the other (the owner, Dec 7 2026): the tabs of the horizontal sheet, upright;
+   the one in use marked with a bar on the side its choices open to, an arrow there on each that has choices */
+.bk-kcol{ padding:4px 6px 6px; }
+.bk-kc1{ flex:0 0 96px; } .bk-kc2{ flex:0 1 124px; }
+.bk-kcol .bk-kci.bk-ktile{ position:relative; flex-direction:column; justify-content:center; gap:3px; padding:9px 14px 8px 4px; margin-top:6px; border:1px solid rgba(140,110,40,.2); border-radius:12px; background:#fff; color:#5a4612; text-align:center; }
+.bk-kcol .bk-kci.bk-ktile span{ flex:0 0 auto; font-size:.85rem; }
+.bk-kcol .bk-kci.bk-ktile i{ position:absolute; right:5px; top:50%; transform:translateY(-50%); font-size:1.05rem; }
+.bk-kcol .bk-kci.bk-ktile.on{ background:#f3ead0; border-color:#b08a2a; color:#3d2f0c; box-shadow:inset -3px 0 0 #b08a2a; }
+.bk-kcol .bk-kci.bk-ktile.open{ background:#e8dbb3; }
+.bk-kcol .bk-khd{ text-align:center; padding:4px 4px 0; }
+.bk-kcol .pc-mi:first-of-type{ border-top:0; }
+html body.bk-night .bk-kcol .bk-kci.bk-ktile{ background:#2e2820; color:#e6d6a8; }
+html body.bk-night .bk-kcol .bk-kci.bk-ktile.on{ background:#4a3d1e; }
