@@ -2923,3 +2923,9 @@ html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end{ position:stat
   border-radius:10px !important; background:rgba(176,138,42,.14) !important; color:#6d5216 !important; font-size:.78rem !important; font-weight:800; border:1px solid rgba(176,138,42,.35) !important; }
 html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm{ flex:0 0 40px !important; width:40px; height:40px; flex-direction:column; gap:1px; color:#6d5216; }
 .pc-tm small{ font-size:.66rem; font-weight:800; direction:ltr; }
+html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button{ flex:0 0 28px !important; width:28px; }
+html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 31px !important; width:31px; }
+html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm{ flex:0 0 34px !important; width:34px; }
+html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end{ flex:0 0 31px !important; width:31px !important; font-size:.72rem !important; }
+html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat, html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more{ width:50px !important; min-width:0 !important; }
+html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ padding:0 !important; overflow:hidden; }
