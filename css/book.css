@@ -2886,3 +2886,17 @@ html body .bk-kcas .bk-kcol > .bk-khd{ margin-left:-5px; margin-right:-5px; font
 .bk-ksub{ margin:8px -5px 0; padding:5px 8px; background:#efe3bf; color:#6d5216; font-size:.78rem; font-weight:800; text-align:center; }
 .bk-kcol .bk-kset{ border-top:0; }
 html body.bk-night .bk-ksub{ background:#3a3020; color:#e6d6a8; }
+/* silent reciting's bar (the owner, Dec 7 2026): the steps closer to play; the speed at the right beside the
+   Mushafs, the sound at the left beside the modes */
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav{ justify-content:space-between !important; gap:0 !important; padding-inline:6px !important; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat{ order:1 !important; flex:0 0 48px !important; width:48px !important; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd.bk-mspd.bk-mspd{ order:2 !important; position:static !important; transform:none !important; top:auto !important; left:auto !important;
+  flex:0 0 46px !important; width:46px !important; height:44px !important; display:flex !important; flex-direction:column; align-items:center; justify-content:center; padding:0 !important;
+  border-radius:12px !important; font-size:.62rem !important; line-height:1.15 !important; white-space:normal !important; text-align:center; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-ab{ order:3 !important; } html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wb{ order:4 !important; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msil{ order:5 !important; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wf{ order:6 !important; } html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-af{ order:7 !important; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-ab, html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wb,
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wf, html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-af{ flex:0 0 34px !important; width:34px !important; min-width:0 !important; padding:0 !important; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msnd.bk-msnd.bk-msnd.bk-msnd{ display:flex !important; order:8 !important; flex:0 0 42px !important; width:42px !important; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind{ order:9 !important; flex:0 0 48px !important; width:48px !important; }

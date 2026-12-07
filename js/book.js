@@ -1666,7 +1666,8 @@
         sndBtn.setAttribute('aria-label', SL[12]);
       };
       sndIcon(); nav.appendChild(sndBtn);
-      sndBtn.onclick = function (e) { e.stopPropagation(); silMenu(sndBtn, 'snd'); };
+      // a tap turns the sound on or off (the owner, Dec 7 2026: on the bar at the left, beside the steps)
+      sndBtn.onclick = function (e) { e.stopPropagation(); silSound(!SIL.sound); };
       silSpd.onclick = function (e) { e.stopPropagation(); silMenu(silSpd, 'spd'); };
       document.addEventListener('click', function (e) { if (!silPop.contains(e.target)) { silPop.classList.remove('on'); popFor = null; } });
       // a tap in silent recitation: on a word shown, «I missed it» (again: not missed); on a word not yet shown, a
