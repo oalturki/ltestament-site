@@ -1167,7 +1167,7 @@
       var MIC = {
         read: "<path d=\"M12 6.8C10 5.5 7 5.1 4 5.4v10.2c3-.3 6 .1 8 1.4 2-1.3 5-1.7 8-1.4V5.4c-3-.3-6 .1-8 1.4z\"/><path d=\"M12 6.8V17\"/><path d=\"M6.6 16.2L5.3 20.8 12 17.6l6.7 3.2-1.3-4.6\"/><path stroke=\"#b8892e\" stroke-width=\"1.4\" d=\"M7 10.3v1.4M9.4 9.3v3.4M14.6 9.3v3.4M17 10.3v1.4\"/>",
         hifz: "<path d=\"M14.6 21v-3c2.3-1.3 3.9-3.8 3.9-6.6A7.2 7.2 0 0 0 11.3 4.2 7.2 7.2 0 0 0 4.1 11.4c0 .6.1 1.1.2 1.6L2.9 15.8l1.7.6V18a2 2 0 0 0 2 2h1.6v1\"/><path stroke=\"#b8892e\" stroke-width=\"1.3\" d=\"M8.3 9.7L8.9 11.3L10.7 11.4L9.3 12.5L9.8 14.2L8.3 13.3L6.8 14.2L7.3 12.5L5.9 11.4L7.7 11.3z\"/><path stroke=\"#b8892e\" stroke-width=\"1.3\" d=\"M13.6 7.9c.7-.5 1.6-.6 2.4-.4v3c-.8-.2-1.7-.1-2.4.4-.7-.5-1.6-.6-2.4-.4v-3c.8-.2 1.7-.1 2.4.4zM13.6 7.9v3\"/>",
-        tasmee: "<rect x=\"9.3\" y=\"3\" width=\"5.4\" height=\"10.4\" rx=\"2.7\"/><path d=\"M6.6 11.2a5.4 5.4 0 0 0 10.8 0M12 16.6V20.5M9 20.5h6\"/><path stroke=\"#b8892e\" d=\"M2.8 9.8v2.8M19.2 8.4v5.6M4.8 8.4v5.6M21.2 9.8v2.8\"/>",
+        tasmee: "<rect x=\"8.6\" y=\"2.8\" width=\"6.8\" height=\"11.4\" rx=\"3.4\"/><path d=\"M10.6 14.2h2.8v5.6a1.4 1.4 0 0 1-2.8 0z\"/><path stroke=\"#b8892e\" stroke-width=\"1.4\" d=\"M10.8 6.6h2.4M10.8 9.2h2.4\"/><path stroke=\"#b8892e\" d=\"M5.8 5.6a6.5 6.5 0 0 0 0 6.8M3.2 3.6a10 10 0 0 0 0 10.8M18.2 5.6a6.5 6.5 0 0 1 0 6.8M20.8 3.6a10 10 0 0 1 0 10.8\"/>",
         follow: "<path d=\"M3 21h18\"/><path d=\"M10 18V7.5a1.6 1.6 0 0 1 3.2 0V12h1.3a1.6 1.6 0 0 1 1.6 1.6v.4h.6a1.5 1.5 0 0 1 1.5 1.5V18\"/><path d=\"M10 13.5H8.6A1.6 1.6 0 0 0 7 15.1V18\"/>",
         silent: "<path d=\"M3.5 9.5h3.5L11.5 5.5v13L7 14.5H3.5z\"/><path d=\"M15 9.5l5 5M20 9.5l-5 5\"/>",
         exam: "<path d=\"M17.5 12.3V4.6a1.1 1.1 0 0 0-1.1-1.1H5.6a1.1 1.1 0 0 0-1.1 1.1v15.3a1.1 1.1 0 0 0 1.1 1.1h6\"/><path d=\"M7.5 15h4.2M7.5 17.8h3\"/><path stroke=\"#b8892e\" stroke-width=\"1.3\" d=\"M11.0 5.9L11.7 7.6L13.6 7.8L12.2 9.0L12.6 10.8L11.0 9.8L9.4 10.8L9.8 9.0L8.4 7.8L10.3 7.6z\"/><circle stroke=\"#b8892e\" cx=\"17.3\" cy=\"17.7\" r=\"3.6\"/><path stroke=\"#b8892e\" d=\"M15.7 17.8l1.1 1.1 2.1-2.2\"/>",
@@ -1275,7 +1275,7 @@
               // cut at the list's size, the owner Dec 5 2026)
               // a little smaller than the list of modes it comes out of (14px there), so it reads as its branch
               it.style.padding = '8px 8px'; it.style.gap = '3px';
-              it.innerHTML = '<i style="flex:0 0 18px;font-size:12px">' + (kd === now ? '✓' : '') + '</i>' + micon(kd === 'hadr' ? 'tasmee' : kd, 18) + '<b class="g ht" style="font-size:13px;white-space:nowrap">' + esc(TSK[kd]) + '</b>';
+              it.innerHTML = '<i style="flex:0 0 18px;font-size:12px">' + (kd === now ? '✓' : '') + '</i>' + micon(kd === 'hadr' ? 'tasmee' : kd, 22) + '<b class="g ht" style="font-size:13px;white-space:nowrap">' + esc(TSK[kd]) + '</b>';
               it.onclick = function (ev) {
                 ev.stopPropagation(); ov.remove();
                 if (kd === 'silent') { root.classList.remove('bk-follow'); return setMode('silent'); }
@@ -1295,13 +1295,13 @@
             if (C.lang === 'ar' && m === 'silent') return;   // under «تسميع»
             var grp = C.lang === 'ar' && m === 'tasmee', on = m === curMode() || (grp && curMode() === 'silent');
             var it = document.createElement('button'); it.type = 'button'; it.className = 'bk-gpit' + (on ? ' on' : '');
-            it.innerHTML = '<i>' + (on ? '✓' : '') + '</i>' + micon(m === 'tasmee' ? 'tasmee' : m) + '<b class="g ht">' + esc(modeName(m)) + (grp ? ' ‹' : '') + '</b>';
+            it.innerHTML = '<i>' + (on ? '✓' : '') + '</i>' + micon(m === 'tasmee' ? 'tasmee' : m, 24) + '<b class="g ht">' + esc(modeName(m)) + (grp ? ' ‹' : '') + '</b>';
             it.onclick = function (ev) { ev.stopPropagation(); if (grp) return kinds(it); ov.remove(); setMode(m); };
             box.appendChild(it);
           });
           if (C.lang === 'ar') {
             var ex = document.createElement('button'); ex.type = 'button'; ex.className = 'bk-gpit';
-            ex.innerHTML = '<i></i>' + micon('exam') + '<b class="g ht">الاختبارات</b>';
+            ex.innerHTML = '<i></i>' + micon('exam', 24) + '<b class="g ht">الاختبارات</b>';
             ex.onclick = function (ev) { ev.stopPropagation(); ov.remove(); examOpen(); };
             box.appendChild(ex);
           }
@@ -1708,7 +1708,7 @@
           var MUL = { ar: 'مصاحفي', ur: 'میرے مصاحف', en: 'My Mushafs', fr: 'Mes Mushafs', es: 'Mis Mushafs', ru: 'Мои мусхафы' };
           var grpHtml = function (g, first) {
             var has = Array.prototype.some.call(g.children, function (o) { return o.value === ts.value; }) && !(first && mine);
-            var vic = function (v) { return root.__micon ? root.__micon(v === '__taj' ? 'tajweed' : !v ? 'mushaf' : /^arabic_/.test(v) ? 'tafsir' : 'trans', 18) : ''; };
+            var vic = function (v) { return root.__micon ? root.__micon(v === '__taj' ? 'tajweed' : !v ? 'mushaf' : /^arabic_/.test(v) ? 'tafsir' : 'trans', 22) : ''; };
             return '<details class="bk-vgrp"' + (has ? ' open' : '') + '><summary>' + esc(first && C.lang === 'ar' ? 'المصاحف الأساسية' : g.label) + '</summary><div class="bk-vlist">' + Array.prototype.map.call(g.children, function (o) {
               var t = C.translations.filter(function (x) { return x.key === o.value; })[0];
               var sub = VSUB[o.value] != null ? VSUB[o.value] : (t ? String(t.credit || '').replace(/<[^>]+>/g, '').split('·')[0].trim() : '');
@@ -1724,7 +1724,7 @@
             if (i === 0 && MU0) {
               var mua = MU0.active();
               sec += '<details class="bk-vgrp"' + (mine ? ' open' : '') + '><summary>' + esc(MUL[C.lang] || MUL.en) + '</summary><div class="bk-vlist">' + MU0.list().filter(function (m) { return m.id !== 'g'; }).map(function (m) {
-                return '<button type="button" data-mu="' + esc(m.id) + '"' + (m.id === mua.id ? ' class="on"' : '') + '><span>' + (root.__micon ? root.__micon('mine', 18) : '') + '<b>' + esc(MU0.name(m, C.lang)) + '</b></span><i>✓</i></button>';
+                return '<button type="button" data-mu="' + esc(m.id) + '"' + (m.id === mua.id ? ' class="on"' : '') + '><span>' + (root.__micon ? root.__micon('mine', 22) : '') + '<b>' + esc(MU0.name(m, C.lang)) + '</b></span><i>✓</i></button>';
               }).join('') + '<button type="button" data-mu="__manage"><span><b>' + esc(C.lang === 'ar' ? 'إدارة مصاحفي' : (MUL[C.lang] || MUL.en) + ' ⚙') + '</b></span><i></i></button></div></details>';
             }
           });
@@ -2761,7 +2761,7 @@
           var ts0 = document.querySelector('[data-bk="trSel"]'), v0 = ts0 ? ts0.value : '', mu0 = window.LtMushafs && window.LtMushafs.active();
           var vk0 = v0 === '__taj' ? 'tajweed' : !v0 ? 'mushaf' : /^arabic_/.test(v0) ? 'tafsir' : 'trans';
           if (mu0 && mu0.id !== 'g' && (!v0 || v0 === '__taj')) vk0 = 'mine';
-          vRow = '<button type="button" class="pc-mi pc-mv" data-k="v"><span>المصحف المختار</span><b>' + root.__micon(vk0, 16) + esc(vk0 === 'mushaf' ? 'المصحف العام' : root.__vName()) + '</b></button>';
+          vRow = '<button type="button" class="pc-mi pc-mv" data-k="v"><span>المصحف المختار</span><b>' + root.__micon(vk0, 20) + esc(vk0 === 'mushaf' ? 'المصحف العام' : root.__vName()) + '</b></button>';
         }
         pcMenu.innerHTML = vRow + rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) +
           (clk ? rw('t', MO[3], esc(clk.textContent), false) : '') +
@@ -2855,7 +2855,7 @@
       root.__statSync = function () {
         if (!stB || !root.__micon) return;
         var m = root.__curMode ? root.__curMode() : 'read', mk = m === 'tasmee' ? (root.classList.contains('bk-follow') ? 'follow' : 'tasmee') : m;
-        stB.innerHTML = root.__micon(mk, 24);
+        stB.innerHTML = root.__micon(mk, 28);
         stB.setAttribute("aria-label", typeof modeName === "function" ? modeName(m) : "");
       };
       if (stB) {
