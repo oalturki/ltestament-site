@@ -2693,3 +2693,12 @@ body.bk-night.bk-follow-on .bk-twcur, .bk-night .bk-follow-on .bk-twcur{ backgro
 .bk-follow .bk-mpage .ml > span[data-l].tw-miss{ background:rgba(200,60,50,.24) !important; color:#a3241b !important; -webkit-text-fill-color:#a3241b !important; border-radius:6px; outline:none !important; }
 body.bk-night .bk-follow .bk-mpage .ml > span[data-l].tw-miss, body.bk-night.bk-follow .bk-mpage .ml > span[data-l].tw-miss{ background:rgba(230,90,80,.3) !important; color:#ffb4ab !important; -webkit-text-fill-color:#ffb4ab !important; }
 .bk-vnote{ margin:2px 14px 6px; font-size:.82rem; color:#8a7a55; line-height:1.5; }
+
+/* silent recitation: the mark of the mode at the right, as in the other modes; its pace and speed over the play
+   button, as the speed is there in reading (the owner, Dec 7 2026) */
+body.bk-mob.bk-ms .bk-mnav .bk-mstat{ display:flex !important; order:1 !important; width:44px; flex:0 0 44px; }
+body.bk-mob.bk-ms .bk-mnav .bk-mspd{ position:absolute !important; order:0 !important; left:50%; transform:translateX(-50%); top:-15px; min-width:0 !important;
+  flex-direction:row !important; gap:4px; height:22px; padding:0 9px !important; border-radius:11px !important; background:#efe6cc !important;
+  border:1px solid rgba(140,110,40,.25) !important; box-shadow:0 1px 3px rgba(0,0,0,.08); z-index:2; }
+body.bk-mob.bk-ms .bk-mnav .bk-mspd b{ font-size:.75rem; direction:ltr; } body.bk-mob.bk-ms .bk-mnav .bk-mspd small{ font-size:.68rem; }
+body.bk-mob.bk-ms .bk-mnav .bk-mspd::before{ content:''; position:absolute; inset:-8px -4px -2px; }
