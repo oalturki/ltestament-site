@@ -2938,8 +2938,8 @@
       var KGRP = function (k) { return k === 'follow' || k === 'hadr' || k === 'silent' ? 'tasmee' : k; };
       var reopenModes = function () {
         setTimeout(function () {
-          var bs = document.querySelectorAll('.pc-more, .bk-mkind');
-          for (var i = 0; i < bs.length; i++) if (bs[i].offsetParent) { bs[i].click(); return; }
+          var b = document.querySelector(document.body.classList.contains('bk-dock') ? '.pc-more' : '.bk-mkind');
+          if (b) b.click();
         }, 320);
       };
       root.__kindRows = function (box, done, setFor) {
