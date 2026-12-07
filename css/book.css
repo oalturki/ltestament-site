@@ -2688,3 +2688,7 @@ body.bk-follow-on .bk-mnav .bk-meye, body.bk-follow-on .bk-mlive .lv-eye{ visibi
 
 /* following: the word shaded light green (the owner, Dec 7 2026: the gold line did not show enough; shading clearer) */
 body.bk-night.bk-follow-on .bk-twcur, .bk-night .bk-follow-on .bk-twcur{ background:rgba(110,200,120,.28); mix-blend-mode:screen; }
+/* following: a word passed over — not said at all — red, and stays so when he stops, so a glance at the end of the page
+   shows it (the owner, Dec 7 2026: reviewing in the car, the phone beside him); said later, it is plain again */
+.bk-follow .bk-mpage .ml > span[data-l].tw-miss{ background:rgba(200,60,50,.24) !important; color:#a3241b !important; -webkit-text-fill-color:#a3241b !important; border-radius:6px; outline:none !important; }
+body.bk-night .bk-follow .bk-mpage .ml > span[data-l].tw-miss, body.bk-night.bk-follow .bk-mpage .ml > span[data-l].tw-miss{ background:rgba(230,90,80,.3) !important; color:#ffb4ab !important; -webkit-text-fill-color:#ffb4ab !important; }
