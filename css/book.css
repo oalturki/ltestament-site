@@ -2868,3 +2868,8 @@ html body .bk-rincol .bk-ctl:not([type=checkbox]){ color:#1b2a3a !important; bac
 .bk-krow2 span{ font-size:.78rem; font-weight:800; color:#8a6a1e; }
 .bk-ksel{ width:100%; height:32px; padding:0 6px; border:1px solid #e2d3a4; border-radius:8px; background:#f6efdc; color:#1b2a3a; font:inherit; font-size:.82rem; font-weight:700; }
 html body.bk-night .bk-ksel{ background:#2e2820; color:#eadfc0; border-color:rgba(212,174,60,.3); }
+/* each column's head a coloured band, its title standing out, the choices beneath (the owner, Dec 7 2026) */
+.bk-kcol{ padding-top:0 !important; }
+html body .bk-kcol > .bk-khd{ margin:0 -6px 4px; padding:8px 8px 7px; background:linear-gradient(180deg,#a8832a,#8a6a1e); color:#fff; font-size:.92rem; font-weight:800; text-align:center; border-radius:13px 13px 0 0; letter-spacing:0; }
+.bk-kcol.bk-kwide > .bk-khd{ margin:0 -8px 6px; }
+html body.bk-night .bk-kcol > .bk-khd{ background:linear-gradient(180deg,#6d5216,#55400f); color:#f3e6c4; }
