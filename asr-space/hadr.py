@@ -56,6 +56,11 @@ DEFAULTS = {
     # the car — a glance at the end of the page shows a word or a verse left out): a jump ahead from a word heard to a
     # word heard marks the words between left out; sound let go unheard between them marks nothing
     "free_miss": 0,
+    # (his recordings, Dec 7 2026: words he said but the service did not hear came out red — found ahead after 2 s
+    # of sound, the words between were taken as passed over) a jump marks them left out only when what was found
+    # begins at once in the sound kept: no more than this many seconds said before it. And never before his first
+    # words found: he may begin anywhere
+    "free_gap": 1.0,
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
 
@@ -615,7 +620,8 @@ class Follow:
             stay = float(np.sum([x - (lv - c["bad"]) for x in scores if x is not None])) if n else 0.0
             if best and best[0] > stay + 6:
                 _, k0, n2, s2, e2, snd2, sts2 = best
-                if free and (k0 < self.pos or self.dropped or not c.get("free_miss")): pass   # following: nothing marked
+                gap = ((sts2[0] if sts2 and sts2[0] is not None else 10 ** 6) - lead) * FRAME
+                if free and (k0 < self.pos or self.dropped or not c.get("free_miss") or not self.fits or gap > c["free_gap"]): pass   # following: nothing marked
                 elif k0 > self.pos and self.dropped:
                     # sound was let go unheard before he was found again: the words between are «not heard» — neither
                     # right nor wrong, nothing is known of them (the owner, Dec 2 2026)
