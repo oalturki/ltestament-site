@@ -2748,7 +2748,15 @@
         if (!pcMenu.hidden) return menuShut();
         var rw = function (k, label, val, act) { return '<button type="button" class="pc-mi" data-k="' + k + '"' + (act ? '' : ' disabled') + '><span>' + esc(label) + '</span><b>' + val + '</b></button>'; };
         var r = rec(), clk = timeEl.querySelector('b');
-        pcMenu.innerHTML = rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) +
+        // at its top, the Mushaf shown (the owner, Dec 7 2026): what is under it — the reciter and the rest — goes with it
+        var vRow = '';
+        if (C.lang === 'ar' && root.__vName && root.__micon) {
+          var ts0 = document.querySelector('[data-bk="trSel"]'), v0 = ts0 ? ts0.value : '', mu0 = window.LtMushafs && window.LtMushafs.active();
+          var vk0 = v0 === '__taj' ? 'tajweed' : !v0 ? 'mushaf' : /^arabic_/.test(v0) ? 'tafsir' : 'trans';
+          if (mu0 && mu0.id !== 'g' && (!v0 || v0 === '__taj')) vk0 = 'mine';
+          vRow = '<button type="button" class="pc-mi pc-mv" data-k="v"><span>المصحف</span><b>' + root.__micon(vk0, 16) + esc(root.__vName()) + '</b></button>';
+        }
+        pcMenu.innerHTML = vRow + rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) +
           (clk ? rw('t', MO[3], esc(clk.textContent), false) : '') +
           (curMode() === 'hifz' ? rw('e', eyeBtn.textContent.trim(), '', true) : '') +
           rw('s', MO[4], '', true);
@@ -2775,7 +2783,7 @@
               return;
             }
             menuShut();
-            if (k === 's') $p('.pc-set').click(); else if (k === 'e') eyeBtn.click();
+            if (k === 's') $p('.pc-set').click(); else if (k === 'e') eyeBtn.click(); else if (k === 'v' && root.__openViews) root.__openViews();
           };
         });
         pcMenu.hidden = false; pcMore.classList.add('on');
