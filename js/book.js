@@ -1773,7 +1773,7 @@
             var vr = (van || vb).getBoundingClientRect(), shW = Math.min(300, window.innerWidth - 16), sh4 = ov4.querySelector('.bk-msheet');
             var lx = Math.max(8, Math.min(window.innerWidth - shW - 8, van ? vr.right - shW : vr.left + vr.width / 2 - shW / 2));
             sh4.style.left = Math.round(lx) + 'px'; sh4.style.width = shW + 'px';
-            if (van) { sh4.style.top = 'auto'; sh4.style.bottom = Math.round(window.innerHeight - vr.top + 8) + 'px'; sh4.style.maxHeight = Math.round(vr.top - 70) + 'px'; sh4.style.overflow = 'auto'; }
+            if (van) { sh4.style.setProperty('top', 'auto', 'important'); sh4.style.setProperty('bottom', Math.round(window.innerHeight - vr.top + 8) + 'px', 'important'); sh4.style.setProperty('max-height', Math.round(vr.top - 70) + 'px', 'important'); sh4.style.overflow = 'auto'; }
             else sh4.style.top = Math.round(vr.bottom + 8) + 'px';
           }
           var close4 = function () { ov4.remove(); };
