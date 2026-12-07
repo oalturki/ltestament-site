@@ -4951,7 +4951,15 @@
           curMark.style.left = (r.left + window.scrollX) + 'px'; curMark.style.width = r.width + 'px';
           curMark.style.top = (r.bottom + window.scrollY - 4) + 'px';
           // following (the owner, Dec 7 2026): the whole word shaded light green, clearer than a line under it
-          if (root.classList.contains('bk-follow')) { curMark.style.top = (r.top + window.scrollY + r.height * 0.06) + 'px'; curMark.style.height = (r.height * 0.9) + 'px'; curMark.style.left = (r.left + window.scrollX - 3) + 'px'; curMark.style.width = (r.width + 6) + 'px'; }
+          // the shade holds the whole word, all its parts, its width and its height with the marks above and below
+          // (the owner, Dec 7 2026: it covered only a part)
+          if (root.classList.contains('bk-follow')) {
+            var L = r.left, R = r.right, T = r.top, B = r.bottom;
+            for (var k = 1; k < els.length; k++) { var q2 = els[k].getBoundingClientRect(); if (Math.abs(q2.top - r.top) > r.height * 0.6) continue; L = Math.min(L, q2.left); R = Math.max(R, q2.right); T = Math.min(T, q2.top); B = Math.max(B, q2.bottom); }
+            var hh = B - T;
+            curMark.style.top = (T + window.scrollY - hh * 0.06) + 'px'; curMark.style.height = (hh * 1.12) + 'px';
+            curMark.style.left = (L + window.scrollX - 4) + 'px'; curMark.style.width = (R - L + 8) + 'px';
+          }
           else curMark.style.height = '';
         };
         var livePaused = false, lastSnap = null;
