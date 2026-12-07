@@ -2766,3 +2766,28 @@ html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2b{ width:36px !importan
 .bk-kgear.open{ background:#e8dbb3; color:#6d5216; }
 .bk-kset{ background:#fbf6e8; border-top:1px dashed rgba(140,110,40,.2); padding-inline-start:18px; }
 .bk-kset .pc-mi{ padding:8px 14px; }
+/* the modes as tabs, in a sheet rising from the bottom across the screen (the owner, Dec 7 2026) */
+html body .bk-ksheet:not([hidden]){ display:block !important; position:fixed !important; z-index:9500 !important; left:0 !important; right:0 !important; bottom:0 !important; top:auto !important; width:auto !important;
+  max-height:78vh; overflow:auto; background:#fffdf7; border:1px solid rgba(140,110,40,.25); border-bottom:0; border-radius:18px 18px 0 0;
+  box-shadow:0 -8px 28px rgba(0,0,0,.2); padding:4px 12px calc(14px + env(safe-area-inset-bottom)); direction:rtl; }
+.bk-kgrab{ width:40px; height:5px; border-radius:3px; background:rgba(140,110,40,.3); margin:6px auto 2px; }
+.bk-ksheet .bk-khd{ padding:4px 4px 8px; font-size:.95rem; text-align:center; }
+.bk-ktabs{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+.bk-ktab{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 2px; border:1px solid rgba(140,110,40,.2); border-radius:12px; background:#fff; font:inherit; color:#5a4612; cursor:pointer; }
+.bk-ktab span{ font-size:.85rem; font-weight:800; }
+.bk-ktab .bk-mic{ color:#8a6a1e; }
+.bk-ktab.on{ background:#f3ead0; border-color:#b08a2a; color:#3d2f0c; box-shadow:inset 0 -3px 0 #b08a2a; }
+.bk-kpane{ padding-top:10px; }
+.bk-kkinds{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:6px; }
+.bk-kkind{ display:flex; align-items:center; justify-content:center; gap:5px; padding:8px 4px; border:1px solid rgba(140,110,40,.2); border-radius:20px; background:#fffaf0; font:inherit; color:#5a4612; cursor:pointer; }
+.bk-kkind span{ font-size:.85rem; font-weight:800; white-space:nowrap; }
+.bk-kkind.on{ background:#8a6a1e; border-color:#8a6a1e; color:#fff; }
+.bk-kkind.on .bk-mic{ color:#fff; }
+.bk-kdesc{ margin:4px 4px 8px; font-size:.85rem; color:#6b5a35; line-height:1.6; }
+.bk-kgo{ display:block; width:100%; padding:11px; border:0; border-radius:12px; background:#8a6a1e; color:#fff; font:inherit; font-weight:800; cursor:pointer; }
+.bk-ksheet .bk-kset{ padding-inline-start:0; border:1px solid rgba(140,110,40,.15); border-radius:12px; overflow:hidden; }
+html body.bk-night .bk-ksheet:not([hidden]){ background:#24201a !important; border-color:rgba(212,174,60,.3) !important; color:#eadfc0; }
+html body.bk-night .bk-ktab, html body.bk-night .bk-kkind{ background:#2e2820; color:#e6d6a8; }
+html body.bk-night .bk-ktab.on{ background:#4a3d1e; }
+html body.bk-night .bk-kdesc{ color:#c9b98e; }
+html body.bk-night .bk-ksheet .bk-kset{ background:#2a251d; }

@@ -1158,7 +1158,7 @@
       // «المتابعة» (the owner, Dec 7 2026): the first step of reciting — the text shown as it is, and a mark under the
       // word he reads moving with his voice, so a glance finds his place; nothing judged, nothing counted. For one who
       // reads by heart but keeps the page before him, and for a child who reads with a finger on the line
-      var TSK = { follow: 'المتابعة', hadr: 'التسميع', silent: 'التسميع الصامت' };
+      var TSK = { follow: 'المتابعة', hadr: 'الإملاء', silent: 'الصامت' };   // «الإملاء»: he reads, the app writes what it hears (the owner, Dec 7 2026)
       // the icons of the modes and of what is shown (the owner, Dec 7 2026, from the drawings he chose): the Mushaf
       // on its stand with the voice in it (reading), a head holding a star and a book (memorizing), a microphone with
       // its sound (reciting); a finger on the line (following); the
@@ -1316,6 +1316,7 @@
         root.__curKind = function () { var m = curMode(); return m === 'tasmee' ? (root.classList.contains('bk-follow') ? 'follow' : 'hadr') : m; };
         root.__pickKind = function (k) {
           if (k === 'exam') return examOpen();
+          if (k === 'follow' || k === 'hadr' || k === 'silent') { try { localStorage.setItem('lt_tkind', k); } catch (e) {} }
           if (k === 'silent') { root.classList.remove('bk-follow'); return setMode('silent'); }
           if (k === 'follow' || k === 'hadr') {
             var fol = k === 'follow', wasFol = root.classList.contains('bk-follow');
@@ -2808,7 +2809,8 @@
         if (C.lang === 'ar') vRow = '';                // the Mushaf has its own button at the right now
         var setRows = rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) + (clk ? rw('t', MO[3], esc(clk.textContent), false) : '');
         if (C.lang === 'ar' && root.__kindRows) {
-          pcMenu.innerHTML = '';
+          if (pcMenu.parentNode !== document.body) document.body.appendChild(pcMenu);
+          pcMenu.classList.add('bk-ksheet');
           root.__kindRows(pcMenu, menuShut, function (k) {
             if (k === 'read') return setRows + rw('s', MO[4], '', true);
             if (k === 'hifz') return setRows + rw('e', eyeBtn.textContent.trim(), '', true) + rw('s', MO[4], '', true);
@@ -2928,44 +2930,99 @@
       // the modes, one list: a row each, its icon and name, the one in use ticked
       // (the owner, Dec 7 2026: «الأوضاع» heads the list, and each mode's settings are under it — he chooses the mode,
       // then its settings: ⚙ opens them beneath its row, those of the mode in use stand open)
-      root.__kindRows = function (box, done, setFor) {
-        var hd = document.createElement('div'); hd.className = 'bk-khd'; hd.textContent = 'الأوضاع'; box.appendChild(hd);
-        ['read', 'hifz', 'follow', 'hadr', 'silent', 'exam'].forEach(function (k) {
-          var now = root.__curKind && root.__curKind() === k;
-          var st = setFor ? setFor(k) : null, has = st && (typeof st === 'string' ? st : st.length);
-          var row = document.createElement('div'); row.className = 'bk-krow' + (now ? ' on' : '');
-          var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kmi';
-          b.innerHTML = root.__micon(k === 'hadr' ? 'tasmee' : k, 22) + '<span>' + esc((root.__kindNames || {})[k] || k) + '</span><i>' + (now ? '✓' : '') + '</i>';
-          b.onclick = function (e) { e.stopPropagation(); if (done) done(); if (!now && root.__pickKind) root.__pickKind(k); };
-          row.appendChild(b);
-          var sub = null;
-          if (has) {
-            var g = document.createElement('button'); g.type = 'button'; g.className = 'bk-kgear' + (now ? ' open' : ''); g.setAttribute('aria-label', 'إعدادات ' + ((root.__kindNames || {})[k] || ''));
-            g.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
-            sub = document.createElement('div'); sub.className = 'bk-kset'; sub.hidden = !now;
-            if (typeof st === 'string') sub.innerHTML = st;
-            else st.forEach(function (x) {
-              var r2 = document.createElement('button'); r2.type = 'button'; r2.className = 'pc-mi';
-              r2.innerHTML = '<span>' + esc(x.label) + '</span><b>' + esc(x.val || '') + '</b>';
-              r2.onclick = function (e) { e.stopPropagation(); if (done) done(); x.act(); };
-              sub.appendChild(r2);
-            });
-            g.onclick = function (e) { e.stopPropagation(); sub.hidden = !sub.hidden; g.classList.toggle('open', !sub.hidden); };
-            row.appendChild(g);
-          }
-          box.appendChild(row);
-          if (sub) box.appendChild(sub);
-        });
+      // the modes as tabs (the owner, Dec 7 2026): تلاوة، تحفيظ، تسميع، اختبارات in one row; «تسميع» opens its kinds
+      // (المتابعة، الإملاء، الصامت) in a second row; under them, a line on what the chosen one does, then its settings.
+      // A tap on a tab or a kind switches to it at once, and the sheet opens again from the new bar with its settings.
+      var KDESC = { read: 'تستمع للقارئ وتتابع الآيات.', hifz: 'تكرّر الآيات وتخفي النص لتحفظ.', follow: 'النص ظاهر، والمؤشر يتبع قراءتك على الصفحة.',
+                    hadr: 'تقرأ من حفظك، والتطبيق يكتب ما يسمعه منك.', silent: 'تقرأ في نفسك، والكلمات تظهر بوتيرة القارئ.', exam: 'اختبر حفظك في سورة أو جزء أو صفحات تختارها.' };
+      var KGRP = function (k) { return k === 'follow' || k === 'hadr' || k === 'silent' ? 'tasmee' : k; };
+      var reopenModes = function () {
+        setTimeout(function () {
+          var bs = document.querySelectorAll('.pc-more, .bk-mkind');
+          for (var i = 0; i < bs.length; i++) if (bs[i].offsetParent) { bs[i].click(); return; }
+        }, 320);
       };
-      // the bars of reciting and silent reciting: the same list, rising from the mode's button, «المزيد» at its head
+      root.__kindRows = function (box, done, setFor) {
+        var cur = root.__curKind ? root.__curKind() : 'read', show = KGRP(cur);
+        box.innerHTML = '';
+        var grab = document.createElement('div'); grab.className = 'bk-kgrab'; box.appendChild(grab);
+        var hd = document.createElement('div'); hd.className = 'bk-khd'; hd.textContent = 'الأوضاع'; box.appendChild(hd);
+        var tabs = document.createElement('div'); tabs.className = 'bk-ktabs'; box.appendChild(tabs);
+        var pane = document.createElement('div'); pane.className = 'bk-kpane'; box.appendChild(pane);
+        var go = function (k) {
+          if (k === cur) return;
+          if (done) done();
+          if (root.__pickKind) root.__pickKind(k);
+          if (k !== 'exam') reopenModes();
+        };
+        var TABN = { read: 'تلاوة', hifz: 'تحفيظ', tasmee: 'تسميع', exam: 'اختبارات' };
+        var fill = function () {
+          tabs.querySelectorAll('.bk-ktab').forEach(function (t) { t.classList.toggle('on', t.getAttribute('data-g') === show); });
+          pane.innerHTML = '';
+          var k = show;
+          if (show === 'tasmee') {
+            k = KGRP(cur) === 'tasmee' ? cur : 'follow';
+            var kr = document.createElement('div'); kr.className = 'bk-kkinds'; pane.appendChild(kr);
+            ['follow', 'hadr', 'silent'].forEach(function (kd) {
+              var c = document.createElement('button'); c.type = 'button'; c.className = 'bk-kkind' + (kd === cur ? ' on' : '');
+              c.innerHTML = root.__micon(kd === 'hadr' ? 'tasmee' : kd, 20) + '<span>' + esc(TSK[kd]) + '</span>';
+              c.onclick = function (e) { e.stopPropagation(); go(kd); };
+              kr.appendChild(c);
+            });
+          }
+          var ds = document.createElement('p'); ds.className = 'bk-kdesc'; ds.textContent = KDESC[k] || ''; pane.appendChild(ds);
+          if (show === 'exam') {
+            var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'bk-kgo'; sb.textContent = 'ابدأ اختبارًا';
+            sb.onclick = function (e) { e.stopPropagation(); if (done) done(); if (root.__pickKind) root.__pickKind('exam'); };
+            pane.appendChild(sb); return;
+          }
+          if (k !== cur) {                       // a tab not in use: one tap takes him there
+            var gb = document.createElement('button'); gb.type = 'button'; gb.className = 'bk-kgo'; gb.textContent = 'الانتقال إلى ' + (show === 'tasmee' ? TSK[k] : TABN[show]);
+            gb.onclick = function (e) { e.stopPropagation(); go(k); };
+            pane.appendChild(gb); return;
+          }
+          var st = setFor ? setFor(k) : null;
+          if (!st || (typeof st !== 'string' && !st.length)) return;
+          var sub = document.createElement('div'); sub.className = 'bk-kset'; pane.appendChild(sub);
+          if (typeof st === 'string') sub.innerHTML = st;
+          else st.forEach(function (x) {
+            var r2 = document.createElement('button'); r2.type = 'button'; r2.className = 'pc-mi';
+            r2.innerHTML = '<span>' + esc(x.label) + '</span><b>' + esc(x.val || '') + '</b>';
+            r2.onclick = function (e) { e.stopPropagation(); if (done) done(); x.act(); };
+            sub.appendChild(r2);
+          });
+        };
+        ['read', 'hifz', 'tasmee', 'exam'].forEach(function (g) {
+          var t = document.createElement('button'); t.type = 'button'; t.className = 'bk-ktab'; t.setAttribute('data-g', g);
+          t.innerHTML = root.__micon(g, 24) + '<span>' + TABN[g] + '</span>';
+          t.onclick = function (e) {
+            e.stopPropagation();
+            if (g === 'exam') { show = 'exam'; fill(); return; }     // the tests: their button, no switch yet
+            if (g === 'tasmee') {
+              if (KGRP(cur) === 'tasmee') { show = 'tasmee'; fill(); return; }
+              var lk = 'follow'; try { lk = localStorage.getItem('lt_tkind') || 'follow'; } catch (e2) {}
+              return go(lk);
+            }
+            go(g);
+          };
+          tabs.appendChild(t);
+        });
+        fill();
+        // a swipe down closes it
+        box.__kdone = done; if (box.__kswipe) return; box.__kswipe = 1;
+        var y0 = null;
+        box.addEventListener('touchstart', function (e) { y0 = box.scrollTop <= 0 ? e.touches[0].clientY : null; }, { passive: true });
+        box.addEventListener('touchend', function (e) { if (y0 !== null && e.changedTouches[0].clientY - y0 > 60 && box.__kdone) box.__kdone(); y0 = null; }, { passive: true });
+      };
+      // the bars of reciting and silent reciting: the same sheet, rising from the bottom
       root.__kindPop = function (an, extras) {
         var old = document.querySelector('.bk-kpop'); if (old) { old.remove(); return; }
-        var pop = document.createElement('div'); pop.className = 'bk-kpop';
-        var r = an.getBoundingClientRect();
-        pop.style.bottom = Math.round(window.innerHeight - r.top + 8) + 'px';
-        root.__kindRows(pop, function () { pop.remove(); }, typeof extras === 'function' ? extras : null);
+        var pop = document.createElement('div'); pop.className = 'bk-kpop bk-ksheet';
+        var shut = function () { pop.remove(); document.removeEventListener('click', out, true); };
+        var out = function (e) { if (!pop.contains(e.target)) shut(); };
+        root.__kindRows(pop, shut, typeof extras === 'function' ? extras : null);
         document.body.appendChild(pop);
-        setTimeout(function () { document.addEventListener('click', function shut(e) { if (!pop.contains(e.target)) { pop.remove(); document.removeEventListener('click', shut, true); } }, true); }, 0);
+        setTimeout(function () { document.addEventListener('click', out, true); }, 0);
       };
       if (stB) {
         setTimeout(root.__statSync, 300);
