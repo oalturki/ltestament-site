@@ -16,7 +16,7 @@ permissions: { contents: write }
 jobs:
   study:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 340
     steps:
       - uses: actions/checkout@v4
       - name: fetch the pages (kept off the record)

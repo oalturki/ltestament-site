@@ -39,7 +39,7 @@ ALL_TRIALS = {
     "sure10": {"short_sure": -1.0},
     "gop+sure07": {"gop": 1, "short_sure": -0.7},
     "ctx05": {"_ctx": 0.5}, "ctx10": {"_ctx": 1.0},          # the sound before the cut given again as context
-    "back40": {"back_near": 40}, "ctx10+back40": {"_ctx": 1.0, "back_near": 40},
+    "back40": {"back_near": 40}, "ctx10+back40": {"_ctx": 1.0, "back_near": 40}, "ctx05+back40": {"_ctx": 0.5, "back_near": 40},
 }
 TRIALS = {k: ALL_TRIALS[k] for k in os.environ.get("HADR_TRIALS", ",".join(ALL_TRIALS)).split(",")}
 PAGES = [int(x) for x in os.environ.get("HADR_PAGES", "").split(",") if x]
