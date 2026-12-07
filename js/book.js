@@ -2980,12 +2980,28 @@
         }
         var col = function (cls) { var c = document.createElement('div'); c.className = 'bk-kcol ' + (cls || ''); box.appendChild(c); return c; };
         var c1 = col('bk-kc1'), c2 = null, c3 = null;
+        // a column comes out of the tile that opened it (the owner, Dec 7 2026): it stands level with the tile, and a
+        // notch joins them
+        var attach = function (c, row) {
+          requestAnimationFrame(function () {
+            if (!c.parentNode) return;
+            var B = box.getBoundingClientRect(), R = row.getBoundingClientRect(), h = c.getBoundingClientRect().height;
+            var top = Math.max(B.top, Math.min(R.top - 6, B.bottom - h));
+            c.style.marginBottom = Math.max(0, Math.round(B.bottom - (top + h))) + 'px';
+            var C = c.getBoundingClientRect(), n = c.__notch || document.createElement('div');
+            n.className = 'bk-knotch'; c.__notch = n;
+            n.style.left = Math.round(C.left - B.left - 7) + 'px';
+            n.style.top = Math.round(Math.min(Math.max(R.top + R.height / 2, C.top + 14), C.bottom - 14) - B.top - 7) + 'px';
+            box.appendChild(n); c.classList.add('bk-katt');
+          });
+        };
+        var unatt = function (c) { if (c && c.__notch) c.__notch.remove(); };
         var head = function (c, t) { var h = document.createElement('div'); h.className = 'bk-khd'; h.textContent = t; c.appendChild(h); };
         head(c1, 'الأوضاع');
-        var shut3 = function () { if (c3) { c3.remove(); c3 = null; } box.querySelectorAll('.bk-kc2 .open').forEach(function (x) { x.classList.remove('open'); }); };
+        var shut3 = function () { if (c3) { unatt(c3); c3.remove(); c3 = null; } box.querySelectorAll('.bk-kc2 .open').forEach(function (x) { x.classList.remove('open'); }); };
         var open3 = function (row, title, fill) {
           var was = row.classList.contains('open'); shut3(); if (was) return;
-          row.classList.add('open'); c3 = col('bk-kc3'); head(c3, title); fill(c3);
+          row.classList.add('open'); c3 = col('bk-kc3'); head(c3, title); fill(c3); attach(c3, row);
         };
         box.__col3 = function (row, fill) { open3(row, 'القارئ', fill); };
         var go = function (k) { if (done) done(); if (root.__pickKind) root.__pickKind(k); if (k !== 'exam') setTimeout(function () { var b = document.querySelector(document.body.classList.contains('bk-dock') ? '.pc-more' : '.bk-mkind'); if (b) b.click(); }, 320); };
@@ -3002,9 +3018,9 @@
         };
         var open2 = function (g, row) {
           var was = row && row.classList.contains('open');
-          shut3(); if (c2) { c2.remove(); c2 = null; } c1.querySelectorAll('.open').forEach(function (x) { x.classList.remove('open'); });
+          shut3(); if (c2) { unatt(c2); c2.remove(); c2 = null; } c1.querySelectorAll('.open').forEach(function (x) { x.classList.remove('open'); });
           if (was) return;
-          row.classList.add('open'); c2 = col('bk-kc2'); head(c2, TABN[g]);
+          row.classList.add('open'); c2 = col('bk-kc2'); head(c2, TABN[g]); attach(c2, row);
           if (g === 'exam') {
             var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'pc-mi'; sb.innerHTML = '<span>إعدادات الاختبار</span>';
             sb.onclick = function (e) {

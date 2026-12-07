@@ -2828,3 +2828,10 @@ html body.bk-night .bk-kci{ color:#eadfc0; } html body.bk-night .bk-kci.on{ back
 html body.bk-night .bk-kcol .bk-kci.bk-ktile{ background:#2e2820; color:#e6d6a8; }
 html body.bk-night .bk-kcol .bk-kci.bk-ktile.on{ background:#4a3d1e; }
 .bk-kch svg{ display:block; }
+/* a column joined to the tile it came out of: the tile open, the column's edge and a notch in gold */
+html body .bk-kcas:not([hidden]){ gap:9px; }
+.bk-kcol.bk-katt{ border-color:#b08a2a; }
+.bk-knotch{ position:absolute; width:14px; height:14px; background:#fffdf7; border-left:1px solid #b08a2a; border-bottom:1px solid #b08a2a; transform:rotate(45deg); pointer-events:none; z-index:2; }
+.bk-kcol .bk-kci.open, .bk-kcol .pc-mi.open{ box-shadow:inset -3px 0 0 #b08a2a; }
+.bk-kcol .bk-kci.bk-ktile.open{ background:#f3ead0; border-color:#b08a2a; }
+html body.bk-night .bk-knotch{ background:#24201a; }
