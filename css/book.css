@@ -2702,3 +2702,4 @@ body.bk-mob.bk-ms .bk-mnav .bk-mspd{ position:absolute !important; order:0 !impo
   border:1px solid rgba(140,110,40,.25) !important; box-shadow:0 1px 3px rgba(0,0,0,.08); z-index:2; }
 body.bk-mob.bk-ms .bk-mnav .bk-mspd b{ font-size:.75rem; direction:ltr; } body.bk-mob.bk-ms .bk-mnav .bk-mspd small{ font-size:.68rem; }
 body.bk-mob.bk-ms .bk-mnav .bk-mspd::before{ content:''; position:absolute; inset:-8px -4px -2px; }
+html body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd.bk-mspd{ height:22px !important; width:auto !important; min-width:0 !important; top:-14px !important; padding:0 9px !important; }
