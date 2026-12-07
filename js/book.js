@@ -4671,7 +4671,7 @@
             if (resumeOld.page && resumeOld.page !== cur) show(resumeOld.page, 1);
             if (root.__setMode && resumeOld.mode) root.__setMode(resumeOld.mode);
             // the words not yet recited hidden again, as they were (the owner, Dec 6 2026: back, the text stood shown)
-            if (resumeOld.hide !== false && !root.classList.contains('bk-hide')) hset(true);
+            if (resumeOld.hide !== false && !root.classList.contains('bk-follow') && !root.classList.contains('bk-hide')) hset(true);
             sumW = resumeOld.sumW || {}; sumT0 = resumeOld.sumT0 || Date.now(); livePaused = true; lastSnap = resumeOld.snap || null;
             var paint = function (n) {
               var any = false;
@@ -5054,7 +5054,7 @@
               if (st === 'listening' && !livePaused) { famT0 = Date.now(); famAll = { done: {}, errs: {} }; }
               if (st === 'stopped') { famFlush(false); dropSession(); }
               if (st === 'paused') keepSession();
-              if (st === 'listening') { liveSet(true); toast(tjHowNow === 'nazar' && document.body.classList.contains('bk-tajweed') ? 'اقرأ من أي موضع، وسيظهر التحديد بعد قراءتك.' : LV[5]); }
+              if (st === 'listening') { liveSet(true); toast(root.classList.contains('bk-follow') && C.lang === 'ar' ? 'اقرأ، والمؤشر يتابعك على الصفحة.' : tjHowNow === 'nazar' && document.body.classList.contains('bk-tajweed') ? 'اقرأ من أي موضع، وسيظهر التحديد بعد قراءتك.' : LV[5]); }
               else if (st === 'stopped') liveSet(false);
               else if (st === 'paused') { famFlush(false); liveSet(false, true); }
               else if (st === 'denied') { liveSet(false); micHelp(); }
@@ -5132,6 +5132,9 @@
           if (live && live.running) { live.stop(); return; }
           // the tajweed Mushaf is for practice and learning (the owner, Dec 1 2026): the reader recites looking at the
           // text and its coloured rules, so it stays shown; he can still hide it from the bar. Elsewhere: from memory
+          // following (the owner, Dec 7 2026): the page as it always is — the text, and the tajweed colours if chosen —
+          // with only the marker moving along as he reads
+          if (root.classList.contains('bk-follow')) { if (root.classList.contains('bk-hide')) hset(false); return mic.onclick({ stopPropagation: function () {} }); }
           if (document.body.classList.contains('bk-tajweed')) return tjHow();
           if (!root.classList.contains('bk-hide')) hset(true);
           mic.onclick({ stopPropagation: function () {} });

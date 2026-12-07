@@ -2668,3 +2668,5 @@ body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-pp svg{ width:16px; height:16px;
 .bk-gpit .bk-mic, .bk-vlist .bk-mic{ flex:0 0 auto; color:#8a6a1e; margin-inline-end:6px; vertical-align:-4px; }
 .bk-vlist button > span{ display:flex; align-items:center; }
 .pc-mi.pc-mv b{ display:flex; align-items:center; gap:5px; } .pc-mi.pc-mv b .bk-mic{ flex:0 0 auto; }
+/* following: the text stays as it is, so no show/hide in the bar */
+.bk-follow .bk-mlive .lv-eye, body.bk-follow-on .bk-mlive .lv-eye{ visibility:hidden; }
