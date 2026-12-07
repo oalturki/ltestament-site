@@ -1158,7 +1158,7 @@
       // «المتابعة» (the owner, Dec 7 2026): the first step of reciting — the text shown as it is, and a mark under the
       // word he reads moving with his voice, so a glance finds his place; nothing judged, nothing counted. For one who
       // reads by heart but keeps the page before him, and for a child who reads with a finger on the line
-      var TSK = { follow: 'بالمتابعة', hadr: 'بالإملاء', silent: 'الصامت' };   // read after «تسميع»: تسميع بالمتابعة، تسميع بالإملاء (the owner, Dec 7 2026)   // «الإملاء»: he reads, the app writes what it hears (the owner, Dec 7 2026)
+      var TSK = { follow: 'بالمتابعة', hadr: 'بالإملاء', silent: 'صامت' };   // read after «تسميع»: تسميع بالمتابعة، تسميع بالإملاء (the owner, Dec 7 2026)   // «الإملاء»: he reads, the app writes what it hears (the owner, Dec 7 2026)
       // the icons of the modes and of what is shown (the owner, Dec 7 2026, from the drawings he chose): the Mushaf
       // on its stand with the voice in it (reading), a head holding a star and a book (memorizing), a microphone with
       // its sound (reciting); a finger on the line (following); the
@@ -1332,8 +1332,10 @@
       }
       eyeBtn.onclick = function (e) { e.stopPropagation(); var b = hideBtn(); if (b) b.click(); syncEye(); };
       /* ---- silent recitation: the words appear at the reciter's pace (his word timings, data/rec), no sound ---- */
-      var SILSP = [0.75, 1, 1.25, 1.5, 2], SIL = { on: false, t: null, seq: null, i: 0, speed: 1, pace: 'hadr', sound: false, au: null, raf: 0 };
-      try { SIL.speed = +localStorage.getItem('lt_sil_speed') || 1; if (SIL.speed < 0.75) SIL.speed = 0.75; SIL.pace = localStorage.getItem('lt_sil_pace') || 'hadr'; } catch (e) {}
+      var SILSP = [0.5, 0.75, 1, 1.25, 1.5, 2], SIL = { on: false, t: null, seq: null, i: 0, speed: 1, pace: 'hadr', sound: false, au: null, raf: 0 };
+      // the speed alone (the owner, Dec 7 2026): silent goes at the الحدر pace; with the sound on, the reciter's own, from 0.75×
+      try { SIL.speed = +localStorage.getItem('lt_sil_speed') || 1; if (SIL.speed < 0.5) SIL.speed = 0.5; } catch (e) {}
+      SIL.pace = 'hadr';
       // two paces: hadr — an even pace by each word's length (most review briskly, not holding every madd as the
       // reciter does); or the reciter's own timing
       var silBtn = document.createElement('button'); silBtn.type = 'button'; silBtn.className = 'bk-msil'; silBtn.setAttribute('aria-label', SL[2]);
@@ -1356,7 +1358,7 @@
       var silIcon = function () { silBtn.innerHTML = svg(SIL.on ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l12 7-12 7z" fill="currentColor"/>'); silBtn.setAttribute('aria-label', SIL.on ? SL[3] : SL[2]); };
       var isHadr = function () { return SIL.pace === 'hadr' && !SIL.sound; };   // the reciter's sound goes at his own timing
       var spdTxt = function (v) { return uiNum(String(v)).replace('.', C.lang === 'ar' ? '٫' : '.') + '×'; };
-      var silSpdShow = function () { silSpd.innerHTML = '<b>' + spdTxt(SIL.speed) + '</b><small>' + esc(isHadr() ? SL[10] : SL[11]) + '</small>'; };
+      var silSpdShow = function () { silSpd.innerHTML = '<b>' + spdTxt(SIL.speed) + '</b><small>' + esc(SL[4]) + '</small>'; };
       silIcon(); silSpdShow();
       var els = function (loc) { return root.querySelectorAll('.bk-mpage [data-l="' + loc + '"]'); };
       var silShowWord = function (x) {
@@ -1601,8 +1603,7 @@
         var item = function (attr, val, on, txt, sub) { return '<button type="button" ' + attr + '="' + val + '"' + (on ? ' class="on"' : '') + '>' + esc(txt) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>'; };
         silPop.innerHTML = kind === 'snd'
           ? '<b>' + esc(SL[12]) + '</b>' + item('data-snd', '1', SIL.sound, '🔊 ' + SL[12], recName()) + item('data-snd', '0', !SIL.sound, '🔇 ' + SL[1])
-          : '<b>' + esc(SL[9]) + '</b>' + item('data-p', 'hadr', SIL.pace === 'hadr' && !SIL.sound, SL[10]) + item('data-p', 'reciter', SIL.pace !== 'hadr' || SIL.sound, SL[11], recName()) +
-            '<b>' + esc(SL[4]) + '</b><div class="sp-row">' + SILSP.map(function (v) { return item('data-v', v, SIL.speed === v, spdTxt(v)); }).join('') + '</div>';
+          : '<b>' + esc(SL[4]) + '</b><div class="sp-list">' + SILSP.filter(function (v) { return !SIL.sound || v >= 0.75; }).map(function (v) { return item('data-v', v, SIL.speed === v, spdTxt(v)); }).join('') + '</div>';
         silPop.querySelectorAll('button').forEach(function (b) {
           b.onclick = function (e) {
             e.stopPropagation();
@@ -1656,6 +1657,7 @@
       var silSound = function (on) {
         if (on && !soundOk()) { var tt = document.createElement('div'); tt.className = 'bk-toast'; tt.textContent = SL[13]; document.body.appendChild(tt); setTimeout(function () { tt.remove(); }, 4000); return; }
         SIL.sound = on; sndBtn.classList.toggle('on', on); sndIcon();
+        if (on && SIL.speed < 0.75) { SIL.speed = 0.75; if (SIL.au) SIL.au.playbackRate = SIL.speed; }
         if (!on) silAudioStop();
         silRebuild(); silSpdShow();
       };
@@ -3118,42 +3120,13 @@
             c2.appendChild(sb); return;
           }
           if (g === 'tasmee') {
-            // two kinds (the owner, Dec 7 2026): «المتابعة» — the app goes along the text with him, by his voice
-            // («تلاوة») or by the reciter's pace while he reads in himself («صامت») — and «الإملاء»
-            var inF = cur === 'follow' || cur === 'silent';
-            // the two side by side, then the silent's settings under a head of their own — not between them
-            var fillF = function (c) {
-              var pr = document.createElement('div'); pr.className = 'bk-kpair'; c.appendChild(pr);
-              [['silent', 'صامت'], ['follow', 'تلاوة']].forEach(function (x) {
-                var on2 = cur === x[0];
-                var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'bk-kci bk-ktile' + (on2 ? ' on' : '');
-                b2.innerHTML = root.__micon(x[0], 20) + '<span>' + x[1] + '</span>';
-                b2.onclick = function (e) { e.stopPropagation(); if (!on2) go(x[0]); };
-                pr.appendChild(b2);
-              });
-              if (cur === 'silent') {
-                var sh = document.createElement('div'); sh.className = 'bk-ksub'; sh.textContent = 'إعدادات الصامت'; c.appendChild(sh);
-                var sb2 = document.createElement('div'); sb2.className = 'bk-kset'; c.appendChild(sb2); setRows(sb2, 'silent');
-              }
-            };
-            [['F', TSK.follow, 'follow'], ['hadr', TSK.hadr, 'tasmee']].forEach(function (x) {
-              var on1 = x[0] === 'F' ? inF : cur === 'hadr';
-              var st0 = x[0] === 'hadr' && on1 && setFor ? setFor('hadr') : null;
-              var has = x[0] === 'F' || !!(st0 && (typeof st0 === 'string' || st0.length));
-              var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-ktile' + (on1 ? ' on' : '');
-              b.innerHTML = root.__micon(x[2], 22) + '<span>' + esc(x[1]) + '</span>' + (has ? CHV : '');
-              var op = function () { if (x[0] === 'F') open3(b, x[1], fillF); else open3(b, x[1], function (c) { setRows(c, 'hadr'); }); };
-              b.onclick = function (e) {
-                e.stopPropagation();
-                if (!on1) {
-                  if (x[0] === 'hadr') return go('hadr');
-                  var lk = 'follow'; try { lk = localStorage.getItem('lt_fkind') || 'follow'; } catch (e2) {}
-                  return go(lk);
-                }
-                if (has) op();
-              };
+            // three kinds, chosen here; their settings are on the bar below (the speed, the sound, the text hidden) —
+            // no third column (the owner, Dec 7 2026)
+            ['follow', 'hadr', 'silent'].forEach(function (kd) {
+              var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-ktile' + (kd === cur ? ' on' : '');
+              b.innerHTML = root.__micon(kd === 'hadr' ? 'tasmee' : kd, 22) + '<span>' + esc(TSK[kd]) + '</span>';
+              b.onclick = function (e) { e.stopPropagation(); if (kd === cur) { if (done) done(); return; } go(kd); };
               c2.appendChild(b);
-              if (on1 && has) setTimeout(op, 0);
             });
             return;
           }
