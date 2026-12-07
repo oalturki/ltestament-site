@@ -942,7 +942,9 @@ HADR_CFG = {k: type(v)(os.environ[f"HADR_{k.upper()}"]) for k, v in _hadr.DEFAUL
 HADR_CFG.setdefault("demote", 1); HADR_CFG.setdefault("alts", 1)
 # a short word heard faintly is told «found, not sure» (pale), never right (the owner, Dec 6 2026: lying down, «من» passed
 # for «أم»; 90 short words swapped over 12 pages — at -0.3 none passed, 30 of 120 short words read right went pale)
-HADR_CFG.setdefault("short_sure", -0.3)                           # the verdict since Dec 5 2026 (a day weighed and logged only: the two causes of false flags on the owner's voice mended)
+HADR_CFG.setdefault("short_sure", -0.3)
+# a phrase said again: looked for just behind him before its second place ahead (Dec 7 2026, «وما تنفقوا من خير» in 2:272)
+HADR_CFG.setdefault("back_near", 40)                           # the verdict since Dec 5 2026 (a day weighed and logged only: the two causes of false flags on the owner's voice mended)
 
 
 # HADR_CTX seconds of the sound let go after the words told can be heard again BEFORE the sound kept, as its context
@@ -951,7 +953,9 @@ HADR_CFG.setdefault("short_sure", -0.3)                           # the verdict 
 # (the owner, Dec 5 2026) and measured (tools/hadr_stream.py, Dec 5): it is NOT the cause. Minshawi, an-Naba, through
 # this very hearing: 173 of 174 right with no context, the same with 0.5 s and 1 s; Diban (3.2 words a second): not
 # clear 33 / 35 / 39. Left off.
-HADR_CTX = float(os.environ.get("HADR_CTX", "0"))
+# half a second of the sound before the cut is heard again as context, so the word after it is not heard from silence
+# (the owner's reading of Dec 7 2026, pages 40-48: words marked wrong 26 -> 18 with the search below, no error more passed)
+HADR_CTX = float(os.environ.get("HADR_CTX", "0.5"))
 
 
 _halts = {"v": None}
