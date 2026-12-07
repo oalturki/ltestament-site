@@ -350,6 +350,7 @@ class Follow:
         self.paused = False                             # he stopped (a pause): he may begin again from the verse's start
         self.dropped = False                            # sound let go with nothing found in it, since the last word told
         self.fits = []                                  # the scores of his last words told (his level)
+        self.jumps = []                                 # following: each move to another place (from, to, seconds said before, words heard, sound let go)
         self.starts = [k for k in range(len(phon)) if k == 0 or ayah_of[k] != ayah_of[k - 1]]
 
     def level(self):
@@ -621,7 +622,10 @@ class Follow:
             if best and best[0] > stay + 6:
                 _, k0, n2, s2, e2, snd2, sts2 = best
                 gap = ((sts2[0] if sts2 and sts2[0] is not None else 10 ** 6) - lead) * FRAME
-                if free and (k0 < self.pos or self.dropped or not c.get("free_miss") or not self.fits or gap > c["free_gap"]): pass   # following: nothing marked
+                # (and only once he is surely found: three words heard — one alone may be a word that opens many
+                # verses, «وإذ», heard at the first of them while he began at another: his recordings, Dec 7 2026)
+                if free: self.jumps.append((self.pos, k0, round(gap, 2), len(self.fits), self.dropped))
+                if free and (k0 < self.pos or self.dropped or not c.get("free_miss") or len(self.fits) < 3 or gap > c["free_gap"]): pass   # following: nothing marked
                 elif k0 > self.pos and self.dropped:
                     # sound was let go unheard before he was found again: the words between are «not heard» — neither
                     # right nor wrong, nothing is known of them (the owner, Dec 2 2026)

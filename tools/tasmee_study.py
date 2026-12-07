@@ -87,6 +87,7 @@ def replay(x, ph, ay, cfg, ctx=0):
         words, _ = A.hadr_hear(s_, f, piece, final, ctx)
         for w in words: told[w["k"]] = (w["status"], w.get("fit"))
         if final: idle = True
+    replay.jumps = list(getattr(f, "jumps", []))
     return told
 
 
@@ -129,6 +130,7 @@ def main():
                 if r: xx = np.clip(x * (0.1 / r), -1, 1).astype(np.float32)
             told = replay(xx, ph, ay, cfg, tv.get('_ctx', 0))
             if name == ref: base_told[pi] = told
+            if getattr(replay, "jumps", None): res.setdefault("jumps", {}).setdefault(name, []).append([c["page"], pi] + [list(j) for j in replay.jumps])
             for k in range(len(ph)):
                 st = told.get(k, ("unreached",))[0]
                 tot[st] += 1
