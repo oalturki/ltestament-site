@@ -1679,7 +1679,7 @@
               var t = C.translations.filter(function (x) { return x.key === o.value; })[0];
               var sub = VSUB[o.value] != null ? VSUB[o.value] : (t ? String(t.credit || '').replace(/<[^>]+>/g, '').split('·')[0].trim() : '');
               void sub;                                       // names only: who made each one is said inside it, not in the list
-              return '<button type="button" data-v="' + esc(o.value) + '"' + (first ? ' data-base="1"' : '') + (o.value === ts.value && !(first && mine) ? ' class="on"' : '') + '><span><b>' + esc(o.text) + '</b>' +
+              return '<button type="button" data-v="' + esc(o.value) + '"' + (first ? ' data-base="1"' : '') + (o.value === ts.value && !(first && mine) ? ' class="on"' : '') + '><span><b>' + esc(first && !o.value && C.lang === 'ar' ? 'المصحف العام' : o.text) + '</b>' +
                 '</span><i>✓</i></button>';
             }).join('') + '</div></details>';
           };
