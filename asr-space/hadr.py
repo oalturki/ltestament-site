@@ -52,6 +52,10 @@ DEFAULTS = {
     "free": 0,
     "free_stall": 2.0,  # seconds with nothing found before he is looked for elsewhere, when following
     "free_top": 6,      # places weighed in full, of those the quick look found most like what was heard
+    # following, the words he passed over shown (the owner, Dec 7 2026: reviewing without looking at the screen — in
+    # the car — a glance at the end of the page shows a word or a verse left out): a jump ahead from a word heard to a
+    # word heard marks the words between left out; sound let go unheard between them marks nothing
+    "free_miss": 0,
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
 
@@ -611,7 +615,7 @@ class Follow:
             stay = float(np.sum([x - (lv - c["bad"]) for x in scores if x is not None])) if n else 0.0
             if best and best[0] > stay + 6:
                 _, k0, n2, s2, e2, snd2, sts2 = best
-                if free: pass                             # following: nothing is marked between
+                if free and (k0 < self.pos or self.dropped or not c.get("free_miss")): pass   # following: nothing marked
                 elif k0 > self.pos and self.dropped:
                     # sound was let go unheard before he was found again: the words between are «not heard» — neither
                     # right nor wrong, nothing is known of them (the owner, Dec 2 2026)
