@@ -2938,3 +2938,5 @@ html body.bk-mob .bk-pcard .pc-stat small, html body.bk-mob .bk-pcard .pc-more s
 html body.bk-mob .bk-mnav button small, html body.bk-mob .bk-mnav .bk-mtime small, html body.bk-mob .bk-pcard .pc-ctl small{ color:#111 !important; font-weight:800 !important; opacity:1 !important; font-size:.72rem !important; }
 html body.bk-mob .bk-mnav .bk-mtime b, html body.bk-mob .bk-pcard .pc-tm small{ color:#111 !important; }
 html body.bk-mob.bk-night .bk-pcard small, html body.bk-mob.bk-night .bk-mnav small, html body.bk-mob.bk-night .bk-mnav .bk-mtime b{ color:#f3ead0 !important; }
+html[lang] body.bk-mob .bk-pcard .pc-more.pc-more.pc-more small, html[lang] body.bk-mob .bk-pcard .pc-more.pc-more.pc-more.on small{ color:#111 !important; font-weight:800 !important; }
+html[lang] body.bk-mob.bk-night .bk-pcard .pc-more.pc-more.pc-more small{ color:#f3ead0 !important; }
