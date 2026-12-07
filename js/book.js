@@ -2876,7 +2876,7 @@
           vRow = '<button type="button" class="pc-mi pc-mv" data-k="v"><span>المصحف المختار</span><b>' + root.__micon(vk0, 20) + esc(vk0 === 'mushaf' ? 'المصحف العام' : root.__vName()) + '</b></button>';
         }
         if (C.lang === 'ar') vRow = '';                // the Mushaf has its own button at the right now
-        var setRows = rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) + (clk ? rw('t', MO[3], esc(clk.textContent), false) : '');
+        var setRows = rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) + (clk && C.lang !== 'ar' ? rw('t', MO[3], esc(clk.textContent), false) : '');
         if (C.lang === 'ar' && root.__kindRows) {
           if (pcMenu.parentNode !== document.body) document.body.appendChild(pcMenu);
           pcMenu.classList.add('bk-kcas'); pcMenu.__wire = null;
@@ -3163,7 +3163,22 @@
         // a tap on the mark opens the list of modes, coming up from it: the mark tells, too, that the modes are here
         stB.onclick = function (e) { e.stopPropagation(); if (root.__openViews) root.__openViews(stB); };
         var ppB = $p('.pc-pp'), ppW = document.createElement('span');
-        ppW.className = 'pc-ppw'; ppB.parentNode.insertBefore(ppW, ppB); ppW.appendChild(ppB); ppW.appendChild($p('.pc-spd'));
+        ppW.className = 'pc-ppw'; ppB.parentNode.insertBefore(ppW, ppB); ppW.appendChild(ppB);
+        // the speed at one end of the controls, the time read at the other (the owner, Dec 7 2026): out of the list
+        // and off the play button, where «وقت القراءة» said little
+        var ctlB = $p('.pc-ctl'), spdB = $p('.pc-spd');
+        ctlB.appendChild(spdB); spdB.classList.add('pc-end');
+        var tmB = document.createElement('button'); tmB.type = 'button'; tmB.className = 'pc-tm pc-end'; tmB.setAttribute('aria-label', 'مدة القراءة');
+        ctlB.insertBefore(tmB, ctlB.firstChild);
+        var tmFill = function () {
+          var cb = timeEl.querySelector('b'), t = cb ? cb.textContent : '';
+          tmB.innerHTML = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><small>' + esc(t || '—') + '</small>';
+        };
+        tmFill(); setInterval(tmFill, 1000);
+        tmB.onclick = function (e) {
+          e.stopPropagation();
+          var d = document.createElement('div'); d.className = 'bk-toast'; d.textContent = 'مدة قراءتك في هذه الجلسة'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2500);
+        };
       }
       $p('.pc-spd').onclick = function (e) {
         e.stopPropagation();
