@@ -2741,3 +2741,16 @@ body.bk-mob.bk-living .bk-mlive .bk-mstat{ display:none !important; }
 html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-menu:not([hidden]){ max-height:72vh; overflow:auto; }
 html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-h2sv, html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-h2sm{ display:none !important; }
 html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msnd.bk-msnd.bk-msnd{ display:none !important; }
+
+/* phones, Arabic: the head only finds one's way — search and settings at its ends, larger; the surah in the middle,
+   larger; «الجزء» and «الصفحة» written out at its sides, the same on both (the owner, Dec 7 2026) */
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2{ display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr); padding-inline:56px !important; align-items:center; justify-items:center; gap:2px; }
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2b{ width:42px !important; height:42px !important; border-radius:12px; display:flex; align-items:center; justify-content:center; }
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2b svg{ width:24px !important; height:24px !important; }
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2u .bk-h2k{ font-size:34px !important; }
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk{ display:flex !important; flex-direction:row !important; align-items:baseline; gap:5px; white-space:nowrap; }
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk em{ display:none !important; }
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk::before{ font-size:.82rem; font-weight:700; color:#8a6a1e; font-style:normal; margin-inline-end:4px; }
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2jn::before{ content:'الجزء'; }
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2pm::before{ content:'الصفحة'; }
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk span{ font-size:1.15rem !important; font-weight:800; line-height:1; }
