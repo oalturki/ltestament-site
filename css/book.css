@@ -2647,7 +2647,7 @@ a.bk-msitem{ text-decoration:none; box-sizing:border-box; }
 
 /* «المتابعة»: the text as it is, nothing judged — only the mark under the word he reads, thicker and moving softly */
 .bk-follow.bk-living .bk-mpage .ml > span[data-l]{ background:none !important; outline:none !important; color:inherit !important; }
-body.bk-follow-on .bk-twcur{ height:5px; border-radius:3px; background:#1f6fd1; box-shadow:0 0 0 2px rgba(31,111,209,.25); transition:left .18s ease, top .18s ease, width .18s ease; }
+body.bk-follow-on .bk-twcur{ border-radius:8px; background:rgba(76,175,80,.28); box-shadow:none; mix-blend-mode:multiply; transition:left .18s ease, top .18s ease, width .18s ease; }
 .bk-follow .lv-err{ display:none !important; }
 
 /* phones, Arabic: a mark of the mode chosen in the speed's place (it only shows); the speed over the play button */
@@ -2686,5 +2686,5 @@ body.bk-mob.bk-memo.bk-mt .bk-mnav:has(.bk-mstat) .bk-meye{ grid-column:4; }
 /* following: the text is not hidden, so no show/hide — its place stays empty */
 body.bk-follow-on .bk-mnav .bk-meye, body.bk-follow-on .bk-mlive .lv-eye{ visibility:hidden !important; }
 
-/* following: the marker blue, clear on the page (the owner, Dec 7 2026: the gold did not show enough) */
-body.bk-night.bk-follow-on .bk-twcur, .bk-night .bk-follow-on .bk-twcur{ background:#7fb0ff; box-shadow:0 0 0 2px rgba(127,176,255,.3); }
+/* following: the word shaded light green (the owner, Dec 7 2026: the gold line did not show enough; shading clearer) */
+body.bk-night.bk-follow-on .bk-twcur, .bk-night .bk-follow-on .bk-twcur{ background:rgba(110,200,120,.28); mix-blend-mode:screen; }

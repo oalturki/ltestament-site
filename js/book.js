@@ -4632,6 +4632,9 @@
           curMark.style.display = 'block';
           curMark.style.left = (r.left + window.scrollX) + 'px'; curMark.style.width = r.width + 'px';
           curMark.style.top = (r.bottom + window.scrollY - 4) + 'px';
+          // following (the owner, Dec 7 2026): the whole word shaded light green, clearer than a line under it
+          if (root.classList.contains('bk-follow')) { curMark.style.top = (r.top + window.scrollY + r.height * 0.12) + 'px'; curMark.style.height = (r.height * 0.8) + 'px'; }
+          else curMark.style.height = '';
         };
         var livePaused = false, lastSnap = null;
         // the session as it stands, kept for half an hour: what «استئناف التسميع» goes on with after the Mushaf starts again
