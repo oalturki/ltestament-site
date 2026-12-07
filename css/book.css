@@ -2650,18 +2650,20 @@ a.bk-msitem{ text-decoration:none; box-sizing:border-box; }
 body.bk-follow-on .bk-twcur{ height:5px; border-radius:3px; background:#d4a62a; box-shadow:0 0 0 2px rgba(212,166,42,.22); transition:left .18s ease, top .18s ease, width .18s ease; }
 .bk-follow .lv-err{ display:none !important; }
 
-/* phones, Arabic: the mode and what is shown, as icons, in the speed's place; the speed under the play button */
+/* phones, Arabic: a mark of the mode chosen in the speed's place (it only shows); the speed over the play button */
 .pc-stat{ display:none; }
-body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat{ grid-area:spd; display:flex !important; align-items:center; justify-content:center; gap:2px; height:38px; padding:0 3px;
-  border:0; border-radius:11px; background:#efe6cc; color:#6d5216; cursor:pointer; justify-self:center; }
-body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat span{ display:flex; padding:2px; }
-body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard:has(.pc-stat) .pc-spd{ display:none !important; }
-body.bk-mob.bk-dock.bk-pcon:not(.bk-wide) .bk-pcard:has(.pc-stat){ grid-template-columns:62px minmax(0,1fr) 50px; }
+body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat{ grid-area:spd; display:flex !important; align-items:center; justify-content:center; width:44px; height:38px;
+  border-radius:11px; background:#efe6cc; color:#6d5216; justify-self:center; pointer-events:none; }
+.pc-ppw{ display:contents; }
+body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw{ display:flex; position:relative; align-items:center; justify-content:center; }
+body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw .pc-spd{ position:absolute !important; grid-area:auto; top:-17px; left:50%; transform:translateX(-50%);
+  width:auto !important; min-width:38px; height:19px !important; padding:0 7px !important; border-radius:10px !important; font-size:.72rem; font-weight:800; direction:ltr;
+  background:#efe6cc !important; color:#6d5216; border:1px solid rgba(140,110,40,.25); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw .pc-spd::before{ content:''; position:absolute; inset:-8px -6px -2px; }
 /* the play button a little smaller, its place to tap as it was */
-body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-pp{ width:36px !important; height:36px !important; flex:0 0 36px !important; position:relative; box-shadow:0 0 0 4px transparent; }
+body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-pp{ width:36px !important; height:36px !important; flex:0 0 36px !important; position:relative; }
 body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-pp::before{ content:''; position:absolute; inset:-6px; }
 body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-pp svg{ width:16px; height:16px; }
-.bk-pcard .pc-pp[data-spd]::after{ content:attr(data-spd); position:absolute; bottom:-13px; left:50%; transform:translateX(-50%); font-size:.62rem; font-weight:800; color:#8a6a1e; direction:ltr; white-space:nowrap; }
 /* the icons in the lists */
 .bk-gpit .bk-mic, .bk-vlist .bk-mic{ flex:0 0 auto; color:#8a6a1e; margin-inline-end:6px; vertical-align:-4px; }
 .bk-vlist button > span{ display:flex; align-items:center; }

@@ -2671,7 +2671,7 @@
         '<div class="pc-t"><button type="button" class="pc-r"></button><small class="pc-w"></small></div><button type="button" class="pc-set" aria-label="' + esc(PL[3]) + '">' + ic('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>') +
           '<small class="pc-setl">' + esc(({ ar: 'خيارات التلاوة', ur: 'تلاوت کے اختیارات', en: 'Recitation options', fr: 'Options de récitation', es: 'Opciones de recitación', ru: 'Настройки чтения' })[C.lang] || 'Audio options') + '</small></button></div>' +
         '<div class="pc-bar"><span class="pc-b">-0:00</span><i><b></b></i><button type="button" class="pc-spd" aria-label="' + esc(PL[4]) + '">1×</button>' +
-        (C.lang === 'ar' ? '<button type="button" class="pc-stat" aria-label="الوضع والمصحف"></button>' : '') + '</div>' +   // time left (left), the speed (right), at hand
+        (C.lang === 'ar' ? '<span class="pc-stat" role="img"></span>' : '') + '</div>' +   // time left (left), the speed (right), at hand
         '<div class="pc-ctl">' +   // (the speed: in the settings)
         '<button type="button" class="pc-rs pc-ra" aria-label="' + esc(PL[8]) + '">' + ic('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>') + '<small>' + esc(PL[6]) + '</small></button>' +
         '<button type="button" class="pc-prev" aria-label="' + esc(PL[1]) + '">' + ic('<path d="M11 19l-9-7 9-7zM22 19l-9-7 9-7z"/>', true) + '</button>' +
@@ -2714,8 +2714,6 @@
         $p('.pc-pp').innerHTML = playing ? ic('<path d="M7 4h4v16H7zM13 4h4v16h-4z"/>', true) : ic('<path d="M7 4l13 8-13 8z"/>', true);
         $p('.pc-pp').setAttribute('aria-label', playing ? U.pause : U.listen);
         $p('.pc-spd').textContent = ((rep && rep.speed) || 1) + '×';     // Latin digits: «١×» reads like «ا×»
-        var ppS = $p('.pc-pp'), spS = (rep && rep.speed) || 1;
-        if (ppS) { if (spS !== 1) ppS.setAttribute('data-spd', spS + '×'); else ppS.removeAttribute('data-spd'); }
         var st0 = recState; $p('.pc-rp').disabled = !(st0 && st0.kind === 'ayah' && st0.words && st0.words.length > 1);
         // the ayah's progress: its own file, or its stretch of the surah's file
         var a0 = 0, a1 = 0, t = audio ? audio.currentTime : 0;
@@ -2835,31 +2833,20 @@
       $p('.pc-prev').onclick = function (e) { e.stopPropagation(); jump(-1); };
       $p('.pc-next').onclick = function (e) { e.stopPropagation(); jump(1); };
       var SPEEDS = [1, 1.25, 1.5, 2, 0.75];
-      // phones, Arabic (the owner, Dec 7 2026): in the speed's place, the mode and what is shown, as icons — each opens
-      // its list; the speed is on the play button: a long press steps it, and a speed other than 1× is written under it
+      // phones, Arabic (the owner, Dec 7 2026): in the speed's place, a mark of the mode chosen — the tools beside it
+      // belong to the mode; it only shows, the choosing stays in the lists at the top. The speed stays a button as it
+      // was, moved to sit over the play button
       var stB = $p('.pc-stat');
       root.__statSync = function () {
         if (!stB || !root.__micon) return;
         var m = root.__curMode ? root.__curMode() : 'read', mk = m === 'tasmee' ? (root.classList.contains('bk-follow') ? 'follow' : 'tasmee') : m;
-        var ts = document.querySelector('[data-bk="trSel"]'), v = ts ? ts.value : '', mu = window.LtMushafs && window.LtMushafs.active();
-        var vk = v === '__taj' ? 'tajweed' : !v ? 'mushaf' : /^arabic_/.test(v) ? 'tafsir' : 'trans';
-        if (mu && mu.id !== 'g' && (!v || v === '__taj')) vk = 'mine';
-        stB.innerHTML = '<span data-s="m">' + root.__micon(mk, 22) + '</span><span data-s="v">' + root.__micon(vk, 22) + '</span>';
+        stB.innerHTML = root.__micon(mk, 24);
+        stB.setAttribute("aria-label", typeof modeName === "function" ? modeName(m) : "");
       };
       if (stB) {
-        stB.onclick = function (e) {
-          e.stopPropagation();
-          var w = e.target.closest('[data-s]'); if (!w) return;
-          if (w.dataset.s === 'm' && root.__openModes) root.__openModes();
-          if (w.dataset.s === 'v' && root.__openViews) root.__openViews();
-        };
         setTimeout(root.__statSync, 300);
-        var ppB = $p('.pc-pp'), lpT = null, lpDone = false;
-        var lpStart = function () { lpDone = false; clearTimeout(lpT); lpT = setTimeout(function () { lpDone = true; $p('.pc-spd').click(); if (navigator.vibrate) navigator.vibrate(15); }, 550); };
-        var lpEnd = function () { clearTimeout(lpT); };
-        ppB.addEventListener('pointerdown', lpStart); ppB.addEventListener('pointerup', lpEnd); ppB.addEventListener('pointerleave', lpEnd); ppB.addEventListener('pointercancel', lpEnd);
-        ppB.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-        ppB.addEventListener('click', function (e) { if (lpDone) { e.stopImmediatePropagation(); e.preventDefault(); lpDone = false; } }, true);
+        var ppB = $p('.pc-pp'), ppW = document.createElement('span');
+        ppW.className = 'pc-ppw'; ppB.parentNode.insertBefore(ppW, ppB); ppW.appendChild(ppB); ppW.appendChild($p('.pc-spd'));
       }
       $p('.pc-spd').onclick = function (e) {
         e.stopPropagation();
