@@ -2760,7 +2760,7 @@
           var ts0 = document.querySelector('[data-bk="trSel"]'), v0 = ts0 ? ts0.value : '', mu0 = window.LtMushafs && window.LtMushafs.active();
           var vk0 = v0 === '__taj' ? 'tajweed' : !v0 ? 'mushaf' : /^arabic_/.test(v0) ? 'tafsir' : 'trans';
           if (mu0 && mu0.id !== 'g' && (!v0 || v0 === '__taj')) vk0 = 'mine';
-          vRow = '<button type="button" class="pc-mi pc-mv" data-k="v"><span>المصحف</span><b>' + root.__micon(vk0, 16) + esc(vk0 === 'mushaf' ? 'المصحف العام' : root.__vName()) + '</b></button>';
+          vRow = '<button type="button" class="pc-mi pc-mv" data-k="v"><span>المصحف المختار</span><b>' + root.__micon(vk0, 16) + esc(vk0 === 'mushaf' ? 'المصحف العام' : root.__vName()) + '</b></button>';
         }
         pcMenu.innerHTML = vRow + rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) +
           (clk ? rw('t', MO[3], esc(clk.textContent), false) : '') +
