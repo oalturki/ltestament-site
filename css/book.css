@@ -2900,3 +2900,7 @@ html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-ab, html[lang="
 html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wf, html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-af{ flex:0 0 34px !important; width:34px !important; min-width:0 !important; padding:0 !important; }
 html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msnd.bk-msnd.bk-msnd.bk-msnd{ display:flex !important; order:8 !important; flex:0 0 42px !important; width:42px !important; }
 html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind{ order:9 !important; flex:0 0 48px !important; width:48px !important; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-ab, html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-wb,
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-wf, html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-af{ flex:0 0 33px !important; width:33px !important; max-width:33px !important; min-width:0 !important; margin:0 !important; padding:0 !important; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msnd.bk-msnd.bk-msnd.bk-msnd.bk-msnd{ flex:0 0 42px !important; width:42px !important; max-width:42px !important; margin:0 !important; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav > *{ margin-inline:0 !important; }
