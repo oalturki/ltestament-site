@@ -1158,7 +1158,7 @@
       // «المتابعة» (the owner, Dec 7 2026): the first step of reciting — the text shown as it is, and a mark under the
       // word he reads moving with his voice, so a glance finds his place; nothing judged, nothing counted. For one who
       // reads by heart but keeps the page before him, and for a child who reads with a finger on the line
-      var TSK = { follow: 'المتابعة', hadr: 'الإملاء', silent: 'الصامت' };   // «الإملاء»: he reads, the app writes what it hears (the owner, Dec 7 2026)
+      var TSK = { follow: 'بالمتابعة', hadr: 'بالإملاء', silent: 'الصامت' };   // read after «تسميع»: تسميع بالمتابعة، تسميع بالإملاء (the owner, Dec 7 2026)   // «الإملاء»: he reads, the app writes what it hears (the owner, Dec 7 2026)
       // the icons of the modes and of what is shown (the owner, Dec 7 2026, from the drawings he chose): the Mushaf
       // on its stand with the voice in it (reading), a head holding a star and a book (memorizing), a microphone with
       // its sound (reciting); a finger on the line (following); the
