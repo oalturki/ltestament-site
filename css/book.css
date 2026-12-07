@@ -2909,3 +2909,8 @@ html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav > *{ margin-inline:0 !i
 .bk-silpop .sp-list button.on{ background:#8a6a1e; color:#fff; }
 html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd.bk-mspd.bk-mspd.bk-mspd{ flex-direction:column !important; gap:1px; }
 html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd b{ font-size:.8rem; color:#3d2f0c; } html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd small{ font-size:.6rem; }
+/* the reciters' column: names whole, a little smaller (the owner, Dec 7 2026) */
+.bk-kcas .bk-kc3 .bk-kci{ padding:8px 8px; }
+.bk-kcas .bk-kc3 .bk-kci span{ font-size:.8rem !important; font-weight:700; line-height:1.35; white-space:normal; }
+.bk-kcas:not(.bk-vcas) .bk-kc2{ flex:0 0 92px; }
+html body .bk-kcol .pc-mi b{ white-space:normal; line-height:1.3; }

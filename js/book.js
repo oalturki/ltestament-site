@@ -2905,12 +2905,14 @@
                 [].forEach.call(sel3.options, function (o) {
                   if (o.disabled || o.hidden) return;
                   var b3 = document.createElement('button'); b3.type = 'button'; b3.className = 'bk-kci' + (o.value === sel3.value ? ' on' : ''); b3.textContent = o.text;
+                  // the list stays open (the owner, Dec 7 2026): the choice marked, the row above showing it, until he leaves
                   b3.onclick = function (ev) {
-                    ev.stopPropagation(); menuShut();
+                    ev.stopPropagation();
                     if (sel3.value === o.value) return;
+                    col.querySelectorAll('.bk-kci').forEach(function (x) { x.classList.toggle('on', x === b3); });
                     var was = playing; sel3.value = o.value; sel3.dispatchEvent(new Event('change', { bubbles: true }));
                     if (was && !playing) { var pb = q('play'); if (pb) pb.click(); }
-                    setTimeout(pFill, 80);
+                    setTimeout(function () { pFill(); var bb = b.querySelector('b'); if (bb) bb.innerHTML = esc(recShort(rec())) + ' <i>▾</i>'; }, 80);
                   };
                   col.appendChild(b3);
                 });
