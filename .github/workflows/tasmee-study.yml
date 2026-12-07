@@ -41,8 +41,7 @@ jobs:
       - run: HADR_CLIPS=/tmp/clips.json HADR_WAVS=/tmp/clips HADR_TAG='${{ inputs.tag }}' HADR_SWAPS='${{ inputs.swaps }}' HADR_SESSIONS='${{ inputs.sessions }}' HADR_PAGES='${{ inputs.pages }}' ${{ inputs.trials && format('HADR_TRIALS={0}', inputs.trials) || '' }} python3 tools/tasmee_study.py
       - if: always()
         run: rm -rf /tmp/clips /tmp/clips.json
-      - if: github.ref == 'refs/heads/main'
-        run: |
+      - run: |
           git config user.name "ltestament study"; git config user.email "study@ltestament.com"
           git add tools/data/hadr; git commit -qm "Tasmee study: ${{ inputs.tag }} [version]" || exit 0
-          for i in 1 2 3; do git push -q origin HEAD:main && exit 0; git pull -q --rebase origin main; done; exit 1
+          for i in 1 2 3; do git push -q origin HEAD:${{ github.ref_name }} && exit 0; git pull -q --rebase origin ${{ github.ref_name }}; done; exit 1
