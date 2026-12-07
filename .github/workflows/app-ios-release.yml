@@ -1,0 +1,68 @@
+# The iPhone app sent to TestFlight: the native shell (app/) built on GitHub's macOS machines, signed by Xcode itself
+# with the App Store Connect key kept in the repository's secrets (it makes the certificate and profile it needs), and
+# uploaded. Each run is a new build (its number is the run's). The app shows the live site, so the site's own changes
+# reach it without a new build; a new build is needed only when the shell changes (its icon, permissions, settings).
+name: App (iOS) to TestFlight
+on: workflow_dispatch
+env:
+  TEAM: V7R4HC66Y3
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - working-directory: app
+        run: |
+          npm ci
+          npx cap add ios --packagemanager SPM
+          P=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'يستمع التطبيق إلى تلاوتك أثناء التسميع فقط، ليقارنها بنص المصحف. Used only during recitation checking.'" $P
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" -c "Add :UIBackgroundModes:0 string audio" $P
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'مصحف العهد'" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'مصحف العهد'" $P
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
+          # the icon: one 1024-pixel picture, as the template's single-size icon set holds
+          I=ios/App/App/Assets.xcassets/AppIcon.appiconset
+          f=$(python3 -c "import json;print([i['filename'] for i in json.load(open('$I/Contents.json'))['images'] if i.get('filename')][0])")
+          cp assets/AppIcon-1024.png "$I/$f"
+          npx cap sync ios
+      - name: the key, for Xcode (kept on this machine for the run only)
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}", KID: "${{ secrets.ASC_KEY_ID }}" }
+        run: |
+          mkdir -p ~/private_keys
+          printf '%s\n' "$P8" > ~/private_keys/AuthKey_$(echo "$KID" | tr -d '[:space:]').p8
+      - name: archive (signed)
+        working-directory: app/ios/App
+        env: { KID: "${{ secrets.ASC_KEY_ID }}", ISS: "${{ secrets.ASC_ISSUER_ID }}" }
+        run: |
+          set -o pipefail
+          K=$(echo "$KID" | tr -d '[:space:]')
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" archive \
+            DEVELOPMENT_TEAM=$TEAM CODE_SIGN_STYLE=Automatic MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_$K.p8 -authenticationKeyID "$K" \
+            -authenticationKeyIssuerID "$(echo "$ISS" | tr -d '[:space:]')" | tail -40
+      - name: upload to TestFlight
+        working-directory: app/ios/App
+        env: { KID: "${{ secrets.ASC_KEY_ID }}", ISS: "${{ secrets.ASC_ISSUER_ID }}" }
+        run: |
+          set -o pipefail
+          K=$(echo "$KID" | tr -d '[:space:]')
+          cat > "$RUNNER_TEMP/export.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/out" -allowProvisioningUpdates -authenticationKeyPath ~/private_keys/AuthKey_$K.p8 \
+            -authenticationKeyID "$K" -authenticationKeyIssuerID "$(echo "$ISS" | tr -d '[:space:]')" | tail -40
+      - if: always()
+        run: rm -rf ~/private_keys
