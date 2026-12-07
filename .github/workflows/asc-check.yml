@@ -1,0 +1,30 @@
+# Checks the App Store Connect key kept in the repository's secrets: it signs a token with it and asks Apple for the
+# app's identifier (com.ltestament.app) and its record. Prints only what Apple holds about them — never the key.
+name: App Store Connect check
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q "pyjwt[crypto]" requests
+      - env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        shell: python
+        run: |
+          import os, time, jwt, requests
+          kid, iss, p8 = os.environ["KID"].strip(), os.environ["ISS"].strip(), os.environ["P8"].strip()
+          print("key id length:", len(kid), "| issuer id length:", len(iss), "| key file has BEGIN/END:", "BEGIN PRIVATE KEY" in p8 and "END PRIVATE KEY" in p8)
+          tok = jwt.encode({"iss": iss, "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"}, p8, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+          h = {"Authorization": "Bearer " + tok}
+          r = requests.get("https://api.appstoreconnect.apple.com/v1/bundleIds", params={"filter[identifier]": "com.ltestament.app"}, headers=h)
+          print("bundle ids:", r.status_code)
+          if r.ok:
+              for b in r.json()["data"]: print("  ", b["attributes"]["identifier"], "| platform", b["attributes"]["platform"], "| team (seedId)", b["attributes"].get("seedId"))
+          else: print(r.text[:400])
+          r = requests.get("https://api.appstoreconnect.apple.com/v1/apps", params={"filter[bundleId]": "com.ltestament.app"}, headers=h)
+          print("apps:", r.status_code)
+          if r.ok:
+              for a in r.json()["data"]: print("  ", a["attributes"]["name"], "| sku", a["attributes"]["sku"], "| language", a["attributes"]["primaryLocale"])
+          else: print(r.text[:400])
