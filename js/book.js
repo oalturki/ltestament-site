@@ -1729,7 +1729,9 @@
             // «مصاحفي»: his own Mushafs (the same Mushaf, each at its place and in its settings) — opened from here, and managed
             if (i === 0 && MU0) {
               var mua = MU0.active();
-              sec += '<details class="bk-vgrp"' + (mine ? ' open' : '') + '><summary>' + esc(MUL[C.lang] || MUL.en) + '</summary><div class="bk-vlist">' + MU0.list().filter(function (m) { return m.id !== 'g'; }).map(function (m) {
+              // what the group is, under its name (the owner's words, Dec 7 2026)
+              var MUD = { ar: 'هنا مصاحفك الخاصة وإعداداتها.', ur: 'یہاں آپ کے اپنے مصاحف اور ان کی ترتیبات ہیں۔', en: 'Your own Mushafs and their settings.', fr: 'Vos propres Mushafs et leurs réglages.', es: 'Sus propios Mushafs y sus ajustes.', ru: 'Ваши собственные мусхафы и их настройки.' };
+              sec += '<details class="bk-vgrp"' + (mine ? ' open' : '') + '><summary>' + esc(MUL[C.lang] || MUL.en) + '</summary><p class="bk-vnote">' + esc(MUD[C.lang] || MUD.en) + '</p><div class="bk-vlist">' + MU0.list().filter(function (m) { return m.id !== 'g'; }).map(function (m) {
                 return '<button type="button" data-mu="' + esc(m.id) + '"' + (m.id === mua.id ? ' class="on"' : '') + '><span>' + (root.__micon ? root.__micon('mine', 22) : '') + '<b>' + esc(MU0.name(m, C.lang)) + '</b></span><i>✓</i></button>';
               }).join('') + '<button type="button" data-mu="__manage"><span><b>' + esc(C.lang === 'ar' ? 'إدارة مصاحفي' : (MUL[C.lang] || MUL.en) + ' ⚙') + '</b></span><i></i></button></div></details>';
             }
