@@ -2,6 +2,19 @@
    - dev_banner: { show: bool }                     -> the "under development" banner
    - social:     { x: {url, show}, youtube: {...} } -> icons in the footer
    The last known settings are cached in localStorage and applied immediately, to avoid a flash. */
+// inside the iPhone app (the native shell shows the site to the screen's edges): the page is told to cover the whole
+// screen, so its own safe-area margins keep the bars clear of the status bar and the home indicator (the owner,
+// Dec 7 2026: the top bar sat under the clock). In Safari nothing changes
+(function () {
+  try {
+    var app = !!(window.Capacitor) || /[?&]src=ios\b/.test(location.search);
+    if (app) sessionStorage.setItem('lt_app', '1'); else app = sessionStorage.getItem('lt_app') === '1';
+    if (!app) return;
+    document.documentElement.classList.add('lt-app');
+    var m = document.querySelector('meta[name="viewport"]');
+    if (m && !/viewport-fit/.test(m.content)) m.content += ', viewport-fit=cover';
+  } catch (e) {}
+})();
 // no text cursor anywhere but where one types (a tap on text, or caret browsing, would show one)
 (function () {
   try {
