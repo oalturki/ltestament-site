@@ -48,7 +48,7 @@
   })();
   var QE = 'https://quranenc.com/api/v1/translation/sura/';
   var TOTAL = 604;
-  var PAGE_LINGER = 2500;     // a recitation that reaches the page's end: its last words stay in sight this long before the page turns
+  var PAGE_LINGER = 1200;     // a recitation that reaches the page's end: its last words stay in sight this long before the page turns (2.5 s was too long: the owner, Dec 7 2026 — long enough to see the page's end, no longer)
   var TURN_MS = 760;                      // page-turn duration (both halves)
   var ONE_MS = 260;                       // one page (phones): a quick turn, for reading at a pace
   var AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
