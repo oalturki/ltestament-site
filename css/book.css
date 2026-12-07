@@ -2647,7 +2647,7 @@ a.bk-msitem{ text-decoration:none; box-sizing:border-box; }
 
 /* «المتابعة»: the text as it is, nothing judged — only the mark under the word he reads, thicker and moving softly */
 .bk-follow.bk-living .bk-mpage .ml > span[data-l]{ background:none !important; outline:none !important; color:inherit !important; }
-body.bk-follow-on .bk-twcur{ border-radius:8px; background:rgba(76,175,80,.28); box-shadow:none; mix-blend-mode:multiply; transition:left .18s ease, top .18s ease, width .18s ease; }
+body.bk-follow-on .bk-twcur{ border-radius:8px; background:rgba(90,190,95,.5); box-shadow:none; mix-blend-mode:multiply; transition:left .18s ease, top .18s ease, width .18s ease; }
 .bk-follow .lv-err{ display:none !important; }
 
 /* phones, Arabic: a mark of the mode chosen in the speed's place (it only shows); the speed over the play button */

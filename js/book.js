@@ -4633,7 +4633,7 @@
           curMark.style.left = (r.left + window.scrollX) + 'px'; curMark.style.width = r.width + 'px';
           curMark.style.top = (r.bottom + window.scrollY - 4) + 'px';
           // following (the owner, Dec 7 2026): the whole word shaded light green, clearer than a line under it
-          if (root.classList.contains('bk-follow')) { curMark.style.top = (r.top + window.scrollY + r.height * 0.12) + 'px'; curMark.style.height = (r.height * 0.8) + 'px'; }
+          if (root.classList.contains('bk-follow')) { curMark.style.top = (r.top + window.scrollY + r.height * 0.06) + 'px'; curMark.style.height = (r.height * 0.9) + 'px'; curMark.style.left = (r.left + window.scrollX - 3) + 'px'; curMark.style.width = (r.width + 6) + 'px'; }
           else curMark.style.height = '';
         };
         var livePaused = false, lastSnap = null;
