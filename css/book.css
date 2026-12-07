@@ -2639,3 +2639,8 @@ a.bk-msitem{ text-decoration:none; box-sizing:border-box; }
 .bk-wllang a{ margin:0; color:#6b5f45; text-decoration:none; }
 .bk-wltip{ margin:8px 0; padding:12px; border:1px dashed #c9a544; border-radius:14px; background:#fbf6e9; font-size:.98rem; line-height:1.9; }
 .bk-wltip button{ margin:10px auto 0; width:auto; padding:8px 26px; background:#c9a544; color:#fff; }
+/* a word's ink reaches past its own box («مَّن» before «كفر», «مِّنۡ» before «أنفسهم»): Safari repaints only the box when
+   the word is shown, and the part outside stayed unpainted (the owner, Dec 7 2026). The box is widened by as much as it is
+   pulled in, so nothing moves and the whole word is repainted */
+.bk-hide .bk-mpage .ml > span[data-l]{ padding-left:.25em; padding-right:.25em; margin-left:-.25em; margin-right:-.25em;
+  background-origin:content-box; background-clip:content-box; }
