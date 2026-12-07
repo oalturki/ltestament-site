@@ -1,0 +1,1394 @@
+{
+"pages": [
+{
+"page": 8,
+"s": 2,
+"a": 49,
+"b": 57,
+"seconds": 112.6,
+"words": 122,
+"raw_mic": false,
+"deliberate": false,
+"live": {
+"inferred": 6,
+"unclear": 5,
+"missing": 1,
+"ok": 108
+}
+},
+{
+"page": 43,
+"s": 2,
+"a": 257,
+"b": 259,
+"seconds": 97.3,
+"words": 134,
+"raw_mic": false,
+"deliberate": false,
+"live": {
+"wrong": 1,
+"ok": 102,
+"missing": 1,
+"inferred": 17,
+"unclear": 13
+}
+},
+{
+"page": 8,
+"s": 2,
+"a": 49,
+"b": 57,
+"seconds": 20.7,
+"words": 122,
+"raw_mic": false,
+"deliberate": false,
+"live": {}
+},
+{
+"page": 8,
+"s": 2,
+"a": 49,
+"b": 57,
+"seconds": 53.7,
+"words": 122,
+"raw_mic": false,
+"deliberate": false,
+"live": {
+"wrong": 2,
+"inferred": 10,
+"unclear": 11,
+"ok": 97
+}
+},
+{
+"page": 8,
+"s": 2,
+"a": 49,
+"b": 57,
+"seconds": 17.8,
+"words": 122,
+"raw_mic": false,
+"deliberate": false,
+"live": {
+"wrong": 2,
+"inferred": 10,
+"unclear": 11,
+"ok": 97
+}
+},
+{
+"page": 8,
+"s": 2,
+"a": 54,
+"b": 57,
+"seconds": 61,
+"words": 67,
+"raw_mic": false,
+"deliberate": false,
+"live": {
+"inferred": 3,
+"unclear": 3,
+"ok": 59
+}
+},
+{
+"page": 8,
+"s": 2,
+"a": 52,
+"b": 57,
+"seconds": 15.3,
+"words": 82,
+"raw_mic": false,
+"deliberate": false,
+"live": {
+"unclear": 4,
+"inferred": 5,
+"ok": 71
+}
+},
+{
+"page": 8,
+"s": 2,
+"a": 52,
+"b": 57,
+"seconds": 34,
+"words": 82,
+"raw_mic": false,
+"deliberate": false,
+"live": {
+"unclear": 4,
+"inferred": 5,
+"ok": 71
+}
+},
+{
+"page": 8,
+"s": 2,
+"a": 49,
+"b": 57,
+"seconds": 15,
+"words": 122,
+"raw_mic": false,
+"deliberate": false,
+"live": {
+"ok": 5,
+"skip": 13
+}
+},
+{
+"page": 8,
+"s": 2,
+"a": 49,
+"b": 57,
+"seconds": 24.2,
+"words": 122,
+"raw_mic": false,
+"deliberate": false,
+"live": {
+"inferred": 2,
+"unclear": 1,
+"ok": 25
+}
+},
+{
+"page": 8,
+"s": 2,
+"a": 49,
+"b": 57,
+"seconds": 39.9,
+"words": 122,
+"raw_mic": false,
+"deliberate": false,
+"live": {
+"unclear": 4,
+"inferred": 5,
+"skip": 9,
+"ok": 45
+}
+}
+],
+"trials": {
+"live": {
+"all": {
+"ok": 308,
+"inferred": 25,
+"unclear": 52,
+"wrong": 3,
+"missing": 22,
+"unreached": 809
+},
+"short": {
+"ok": 17,
+"inferred": 10,
+"unclear": 4,
+"wrong": 0,
+"missing": 1,
+"unreached": 68
+},
+"swaps": {
+"caught": 0,
+"called_right": 0,
+"not_clear": 0,
+"list": []
+},
+"short_swaps": {
+"caught": 0,
+"called_right": 0,
+"not_clear": 0,
+"list": []
+},
+"changed": []
+},
+"free_miss": {
+"all": {
+"ok": 368,
+"inferred": 34,
+"unclear": 34,
+"wrong": 3,
+"missing": 1,
+"unreached": 779
+},
+"short": {
+"ok": 19,
+"inferred": 15,
+"unclear": 3,
+"wrong": 0,
+"missing": 0,
+"unreached": 63
+},
+"swaps": {
+"caught": 0,
+"called_right": 0,
+"not_clear": 0,
+"list": []
+},
+"short_swaps": {
+"caught": 0,
+"called_right": 0,
+"not_clear": 0,
+"list": []
+},
+"changed": [
+[
+8,
+49,
+"نَججَينَااكُ",
+"inferred",
+"ok"
+],
+[
+43,
+257,
+"ءَللَااهُ",
+"missing",
+"ok"
+],
+[
+43,
+257,
+"وَلِييُ",
+"missing",
+"unreached"
+],
+[
+43,
+257,
+"للَذِۦۦنَ",
+"missing",
+"unreached"
+],
+[
+43,
+257,
+"ءَاامَنُۥۥ",
+"missing",
+"unreached"
+],
+[
+43,
+257,
+"يُخرِجُهُ",
+"missing",
+"unreached"
+],
+[
+43,
+257,
+"ممممِنَ",
+"missing",
+"unreached"
+],
+[
+43,
+257,
+"ظظُلُمَااتِ",
+"missing",
+"unreached"
+],
+[
+43,
+257,
+"ءِلَ",
+"missing",
+"unreached"
+],
+[
+43,
+257,
+"ننننُۥۥرِ",
+"ok",
+"unreached"
+],
+[
+43,
+257,
+"وَللَذِۦۦنَ",
+"ok",
+"unreached"
+],
+[
+43,
+257,
+"كَفَرُۥۥۥۥ",
+"ok",
+"unreached"
+],
+[
+43,
+257,
+"ءَولِيَااااءُهُمُ",
+"ok",
+"unreached"
+],
+[
+43,
+257,
+"ءِلَ",
+"wrong",
+"unclear"
+],
+[
+8,
+49,
+"وَءِذ",
+"ok",
+"unreached"
+],
+[
+8,
+54,
+"قَاالَ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"مُۥۥسَاا",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"لِقَومِهِۦۦ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"يَاا",
+"unreached",
+"inferred"
+],
+[
+8,
+54,
+"قَومِ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ءِننننَكُم",
+"unreached",
+"inferred"
+],
+[
+8,
+54,
+"ظَلَمتُم",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ءَںںںفُسَكُ۾۾۾",
+"unreached",
+"unclear"
+],
+[
+8,
+54,
+"بِتتِخَااذِكُمُ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"لعِجڇلَ",
+"unreached",
+"wrong"
+],
+[
+8,
+54,
+"فَتُۥۥبُۥۥۥۥ",
+"unreached",
+"unclear"
+],
+[
+8,
+54,
+"ءِلَاا",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"بَاارِءِكُم",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"فَقڇتُلُۥۥۥۥ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ءَںںںفُسَكُم",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ذَاالِكُم",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"خَيرُ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"للَكُم",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"عِںںںدَ",
+"unreached",
+"inferred"
+],
+[
+8,
+54,
+"بَاارِءِكُم",
+"unreached",
+"unclear"
+],
+[
+8,
+54,
+"فَتَاابَ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"عَلَيكُم",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ءِننننَهُۥۥ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"هُوَ",
+"unreached",
+"inferred"
+],
+[
+8,
+54,
+"تتَووَاابُ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ررَحِۦۦم",
+"unreached",
+"ok"
+],
+[
+8,
+55,
+"وَءِذ",
+"unreached",
+"ok"
+],
+[
+8,
+55,
+"قُلتُم",
+"unreached",
+"ok"
+],
+[
+8,
+55,
+"يَاا",
+"unreached",
+"inferred"
+],
+[
+8,
+55,
+"مُۥۥسَاا",
+"unreached",
+"ok"
+],
+[
+8,
+55,
+"لَ",
+"unreached",
+"ok"
+],
+[
+8,
+55,
+"ننننُءمِنَ",
+"unreached",
+"ok"
+],
+[
+8,
+55,
+"لَكَ",
+"unreached",
+"ok"
+],
+[
+8,
+55,
+"حَتتَاا",
+"unreached",
+"unclear"
+],
+[
+8,
+55,
+"نَرَ",
+"unreached",
+"unclear"
+],
+[
+8,
+55,
+"للَااهَ",
+"unreached",
+"ok"
+],
+[
+8,
+55,
+"جَهرَتَںںں",
+"unreached",
+"unclear"
+],
+[
+8,
+55,
+"فَءَخَذَتكُمُ",
+"unreached",
+"ok"
+],
+[
+8,
+55,
+"صصَااعِقَتُ",
+"unreached",
+"unclear"
+],
+[
+8,
+55,
+"وَءَںںںتُم",
+"unreached",
+"ok"
+],
+[
+8,
+55,
+"تَںںںظُرُۥۥن",
+"unreached",
+"ok"
+],
+[
+8,
+56,
+"ثُممممَ",
+"unreached",
+"ok"
+],
+[
+8,
+56,
+"بَعَثنَااكُ",
+"unreached",
+"ok"
+],
+[
+8,
+56,
+"ممممِ۾۾۾",
+"unreached",
+"inferred"
+],
+[
+8,
+56,
+"بَعدِ",
+"unreached",
+"ok"
+],
+[
+8,
+56,
+"مَوتِكُم",
+"unreached",
+"ok"
+],
+[
+8,
+56,
+"لَعَللَكُم",
+"unreached",
+"ok"
+],
+[
+8,
+56,
+"تَشكُرُۥۥن",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"وَظَللَلنَاا",
+"unreached",
+"unclear"
+],
+[
+8,
+57,
+"عَلَيكُمُ",
+"unreached",
+"unclear"
+],
+[
+8,
+57,
+"لغَمَاامَ",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"وَءَںںںزَلنَاا",
+"unreached",
+"unclear"
+],
+[
+8,
+57,
+"عَلَيكُمُ",
+"unreached",
+"unclear"
+],
+[
+8,
+57,
+"لمَننننَ",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"وَسسَلوَاا",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"كُلُۥۥ",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"مِںںں",
+"unreached",
+"inferred"
+],
+[
+8,
+57,
+"طَييِبَااتِ",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"مَاا",
+"unreached",
+"inferred"
+],
+[
+8,
+57,
+"رَزَقڇنَااكُم",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"وَمَاا",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"ظَلَمُۥۥنَاا",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"وَلَااكِںںں",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"كَاانُۥۥۥۥ",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"ءَںںںفُسَهُم",
+"unreached",
+"ok"
+],
+[
+8,
+57,
+"يَظلِمُۥۥن",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"وَءِذ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"قَاالَ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"مُۥۥسَاا",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"لِقَومِهِۦۦ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"يَاا",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"قَومِ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ءِننننَكُم",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ظَلَمتُم",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ءَںںںفُسَكُ۾۾۾",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"بِتتِخَااذِكُمُ",
+"unreached",
+"ok"
+],
+[
+8,
+55,
+"نَرَ",
+"inferred",
+"ok"
+],
+[
+8,
+55,
+"جَهرَتَںںں",
+"unclear",
+"ok"
+],
+[
+8,
+55,
+"فَءَخَذَتكُمُ",
+"unclear",
+"ok"
+],
+[
+8,
+49,
+"وَءِذ",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"نَججَينَااكُ",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"ممممِن",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"ءَاالِ",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"فِرعَونَ",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"يَسُۥۥمُۥۥنَكُم",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"سُۥۥۥۥءَ",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"لعَذَاابِ",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"يُذَببِحُۥۥنَ",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"ءَبڇنَااااءَكُم",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"وَيَستَحيُۥۥنَ",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"نِسَااااءَكُم",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"وَفِۦۦ",
+"missing",
+"unreached"
+],
+[
+8,
+49,
+"ممممِ",
+"ok",
+"unclear"
+],
+[
+8,
+49,
+"وَءِذ",
+"ok",
+"unreached"
+],
+[
+8,
+49,
+"نَججَينَااكُ",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"ممممِن",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"ءَاالِ",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"فِرعَونَ",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"يَسُۥۥمُۥۥنَكُم",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"سُۥۥۥۥءَ",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"لعَذَاابِ",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"يُذَببِحُۥۥنَ",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"ءَبڇنَااااءَكُم",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"وَيَستَحيُۥۥنَ",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"نِسَااااءَكُم",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"وَفِۦۦ",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"ذَاالِكُ۾۾۾",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"بَلَااااءُ",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"ممممِ",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"ررَببِكُم",
+"unclear",
+"unreached"
+],
+[
+8,
+49,
+"عَظِۦۦم",
+"unclear",
+"unreached"
+],
+[
+8,
+50,
+"وَءِذ",
+"unclear",
+"unreached"
+],
+[
+8,
+50,
+"فَرَقڇنَاا",
+"unclear",
+"unreached"
+],
+[
+8,
+50,
+"بِكُمُ",
+"unclear",
+"unreached"
+],
+[
+8,
+50,
+"لبَحرَ",
+"unclear",
+"unreached"
+],
+[
+8,
+50,
+"فَءَںںںجَينَااكُم",
+"unclear",
+"unreached"
+],
+[
+8,
+50,
+"وَءَغرَقڇنَاااا",
+"unclear",
+"unreached"
+],
+[
+8,
+50,
+"ءَاالَ",
+"unclear",
+"unreached"
+],
+[
+8,
+50,
+"فِرعَونَ",
+"unclear",
+"unreached"
+],
+[
+8,
+50,
+"وَءَںںںتُم",
+"unclear",
+"unreached"
+],
+[
+8,
+50,
+"تَںںںظُرُۥۥن",
+"unclear",
+"unreached"
+],
+[
+8,
+51,
+"وَءِذ",
+"unclear",
+"unreached"
+],
+[
+8,
+51,
+"وَااعَدڇنَاا",
+"unclear",
+"unreached"
+],
+[
+8,
+51,
+"مُۥۥسَاااا",
+"unclear",
+"ok"
+],
+[
+8,
+51,
+"تتَخَذتُمُ",
+"ok",
+"unclear"
+],
+[
+8,
+52,
+"بَعدِ",
+"ok",
+"inferred"
+],
+[
+8,
+54,
+"وَءِذ",
+"unreached",
+"inferred"
+],
+[
+8,
+54,
+"قَاالَ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"مُۥۥسَاا",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"لِقَومِهِۦۦ",
+"unreached",
+"inferred"
+],
+[
+8,
+54,
+"يَاا",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"قَومِ",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ءِننننَكُم",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ظَلَمتُم",
+"unreached",
+"ok"
+],
+[
+8,
+54,
+"ءَںںںفُسَكُ۾۾۾",
+"unreached",
+"ok"
+]
+]
+}
+},
+"jumps": {
+"free_miss": [
+[
+8,
+0,
+[
+19,
+1,
+0.06,
+19,
+false
+]
+],
+[
+43,
+1,
+[
+1,
+12,
+0.44,
+1,
+false
+]
+],
+[
+8,
+3,
+[
+0,
+56,
+0.42,
+0,
+false
+]
+],
+[
+8,
+4,
+[
+1,
+56,
+0.12,
+1,
+false
+],
+[
+64,
+55,
+1.22,
+9,
+false
+]
+],
+[
+8,
+5,
+[
+0,
+11,
+0.2,
+0,
+false
+],
+[
+16,
+0,
+0.7,
+5,
+false
+],
+[
+42,
+34,
+0.28,
+47,
+false
+]
+],
+[
+8,
+8,
+[
+0,
+13,
+0.28,
+0,
+false
+]
+],
+[
+8,
+10,
+[
+0,
+42,
+1.62,
+0,
+false
+],
+[
+64,
+30,
+1.58,
+22,
+false
+]
+]
+]
+}
+}
