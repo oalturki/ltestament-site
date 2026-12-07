@@ -1159,17 +1159,18 @@
       // word he reads moving with his voice, so a glance finds his place; nothing judged, nothing counted. For one who
       // reads by heart but keeps the page before him, and for a child who reads with a finger on the line
       var TSK = { follow: 'المتابعة', hadr: 'التسميع', silent: 'التسميع الصامت' };
-      // the icons of the modes and of what is shown (the owner, Dec 7 2026): a head the voice comes out of (reading),
-      // with the arrow of repeating (memorizing), with letters (reciting); a finger on the line (following); the
+      // the icons of the modes and of what is shown (the owner, Dec 7 2026, from the drawings he chose): the Mushaf
+      // on its stand with the voice in it (reading), a head holding a star and a book (memorizing), a microphone with
+      // its sound (reciting); a finger on the line (following); the
       // sound struck out (silent); a list ticked (tests); the Mushaf, coloured (tajweed), marked (his own), with
       // lines (a tafsir); the sign of translating
       var MIC = {
-        read: "<path d=\"M10 3.5a6 6 0 0 0-6 6c0 2 .8 3.4 1.8 4.4V20.5h6.4v-2.6h1.6a1.8 1.8 0 0 0 1.8-1.8v-2l1.6-.6-1.6-3C15.6 6.8 13.3 3.5 10 3.5z\"/><path d=\"M18.3 9.2a4 4 0 0 1 0 5.6M20.8 7a7.3 7.3 0 0 1 0 10\"/>",
-        hifz: "<path d=\"M10 3.5a6 6 0 0 0-6 6c0 2 .8 3.4 1.8 4.4V20.5h6.4v-2.6h1.6a1.8 1.8 0 0 0 1.8-1.8v-2l1.6-.6-1.6-3C15.6 6.8 13.3 3.5 10 3.5z\"/><path d=\"M19.5 3.5a3 3 0 1 1-2.6 1.5\"/><path d=\"M16.6 2.6l.3 2.4 2.3-.4\"/>",
-        tasmee: "<path d=\"M10 3.5a6 6 0 0 0-6 6c0 2 .8 3.4 1.8 4.4V20.5h6.4v-2.6h1.6a1.8 1.8 0 0 0 1.8-1.8v-2l1.6-.6-1.6-3C15.6 6.8 13.3 3.5 10 3.5z\"/><path d=\"M21.6 3.8v5.4\"/><path d=\"M17 11.2c0 1.7 1.1 2.5 2.6 2.5s2.6-.8 2.6-2.5\"/><circle cx=\"19.6\" cy=\"16.2\" r=\".7\" fill=\"currentColor\" stroke=\"none\"/>",
+        read: "<path d=\"M12 6.8C10 5.5 7 5.1 4 5.4v10.2c3-.3 6 .1 8 1.4 2-1.3 5-1.7 8-1.4V5.4c-3-.3-6 .1-8 1.4z\"/><path d=\"M12 6.8V17\"/><path d=\"M6.6 16.2L5.3 20.8 12 17.6l6.7 3.2-1.3-4.6\"/><path stroke=\"#b8892e\" stroke-width=\"1.4\" d=\"M7 10.3v1.4M9.4 9.3v3.4M14.6 9.3v3.4M17 10.3v1.4\"/>",
+        hifz: "<path d=\"M14.6 21v-3c2.3-1.3 3.9-3.8 3.9-6.6A7.2 7.2 0 0 0 11.3 4.2 7.2 7.2 0 0 0 4.1 11.4c0 .6.1 1.1.2 1.6L2.9 15.8l1.7.6V18a2 2 0 0 0 2 2h1.6v1\"/><path stroke=\"#b8892e\" stroke-width=\"1.3\" d=\"M8.3 9.7L8.9 11.3L10.7 11.4L9.3 12.5L9.8 14.2L8.3 13.3L6.8 14.2L7.3 12.5L5.9 11.4L7.7 11.3z\"/><path stroke=\"#b8892e\" stroke-width=\"1.3\" d=\"M13.6 7.9c.7-.5 1.6-.6 2.4-.4v3c-.8-.2-1.7-.1-2.4.4-.7-.5-1.6-.6-2.4-.4v-3c.8-.2 1.7-.1 2.4.4zM13.6 7.9v3\"/>",
+        tasmee: "<rect x=\"9.3\" y=\"3\" width=\"5.4\" height=\"10.4\" rx=\"2.7\"/><path d=\"M6.6 11.2a5.4 5.4 0 0 0 10.8 0M12 16.6V20.5M9 20.5h6\"/><path stroke=\"#b8892e\" d=\"M2.8 9.8v2.8M19.2 8.4v5.6M4.8 8.4v5.6M21.2 9.8v2.8\"/>",
         follow: "<path d=\"M3 21h18\"/><path d=\"M10 18V7.5a1.6 1.6 0 0 1 3.2 0V12h1.3a1.6 1.6 0 0 1 1.6 1.6v.4h.6a1.5 1.5 0 0 1 1.5 1.5V18\"/><path d=\"M10 13.5H8.6A1.6 1.6 0 0 0 7 15.1V18\"/>",
         silent: "<path d=\"M3.5 9.5h3.5L11.5 5.5v13L7 14.5H3.5z\"/><path d=\"M15 9.5l5 5M20 9.5l-5 5\"/>",
-        exam: "<rect x=\"4\" y=\"3.5\" width=\"16\" height=\"17\" rx=\"2\"/><path d=\"M7.5 9l1.5 1.5L12 7.5M7.5 15l1.5 1.5L12 13.5M14 9.5h3M14 15.5h3\"/>",
+        exam: "<path d=\"M17.5 12.3V4.6a1.1 1.1 0 0 0-1.1-1.1H5.6a1.1 1.1 0 0 0-1.1 1.1v15.3a1.1 1.1 0 0 0 1.1 1.1h6\"/><path d=\"M7.5 15h4.2M7.5 17.8h3\"/><path stroke=\"#b8892e\" stroke-width=\"1.3\" d=\"M11.0 5.9L11.7 7.6L13.6 7.8L12.2 9.0L12.6 10.8L11.0 9.8L9.4 10.8L9.8 9.0L8.4 7.8L10.3 7.6z\"/><circle stroke=\"#b8892e\" cx=\"17.3\" cy=\"17.7\" r=\"3.6\"/><path stroke=\"#b8892e\" d=\"M15.7 17.8l1.1 1.1 2.1-2.2\"/>",
         mushaf: "<path d=\"M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z\"/><path d=\"M12 6.5V20\"/>",
         tajweed: "<path d=\"M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z\"/><path d=\"M12 6.5V20\"/><path d=\"M6 9h3.5\" stroke=\"#c0392b\"/><path d=\"M6 12h3.5\" stroke=\"#2e86c1\"/><path d=\"M14.5 9H18\" stroke=\"#27ae60\"/><path d=\"M14.5 12H18\" stroke=\"#d68910\"/>",
         mine: "<path d=\"M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z\"/><path d=\"M12 6.5V20\"/><path d=\"M15 4.6V10l1.5-1.2L18 10V4.4\"/>",
