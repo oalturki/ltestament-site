@@ -2670,3 +2670,4 @@ body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-pp svg{ width:16px; height:16px;
 .pc-mi.pc-mv b{ display:flex; align-items:center; gap:5px; } .pc-mi.pc-mv b .bk-mic{ flex:0 0 auto; }
 /* following: the text stays as it is, so no show/hide in the bar */
 .bk-follow .bk-mlive .lv-eye, body.bk-follow-on .bk-mlive .lv-eye{ visibility:hidden; }
+body.bk-follow-on .bk-mnav .bk-meye{ visibility:hidden; }
