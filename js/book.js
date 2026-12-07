@@ -1673,9 +1673,13 @@
         var mkd = document.createElement('button'); mkd.type = 'button'; mkd.className = 'bk-mkind';
         mkd.onclick = function (e) {
           e.stopPropagation(); if (!root.__kindPop) return;
-          var ex = [];
-          if (root.classList.contains('bk-ms') && sndBtn) ex.push({ label: 'الصوت', val: sndBtn.classList.contains('on') ? 'مفتوح' : 'مغلق', act: function () { silMenu(mkd, 'snd'); } });
-          root.__kindPop(mkd, ex);
+          root.__kindPop(mkd, function (k) {
+            if (k === 'silent') return [
+              { label: 'الحدر والسرعة', val: silSpd.textContent.replace(/\s+/g, ' ').trim(), act: function () { silMenu(mkd, 'spd'); } },
+              { label: 'الصوت', val: sndBtn && sndBtn.classList.contains('on') ? 'مفتوح' : 'مغلق', act: function () { silMenu(mkd, 'snd'); } }];
+            if (k === 'hadr') return [{ label: hideNow() ? 'إظهار النص' : 'إخفاء النص', val: '', act: function () { var hb2 = hideBtn(); if (hb2) hb2.click(); syncEye(); } }];
+            return null;
+          });
         };
         nav.appendChild(mkd);
       }
@@ -2802,7 +2806,15 @@
           vRow = '<button type="button" class="pc-mi pc-mv" data-k="v"><span>المصحف المختار</span><b>' + root.__micon(vk0, 20) + esc(vk0 === 'mushaf' ? 'المصحف العام' : root.__vName()) + '</b></button>';
         }
         if (C.lang === 'ar') vRow = '';                // the Mushaf has its own button at the right now
-        pcMenu.innerHTML = vRow + rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) +
+        var setRows = rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) + (clk ? rw('t', MO[3], esc(clk.textContent), false) : '');
+        if (C.lang === 'ar' && root.__kindRows) {
+          pcMenu.innerHTML = '';
+          root.__kindRows(pcMenu, menuShut, function (k) {
+            if (k === 'read') return setRows + rw('s', MO[4], '', true);
+            if (k === 'hifz') return setRows + rw('e', eyeBtn.textContent.trim(), '', true) + rw('s', MO[4], '', true);
+            return null;
+          });
+        } else pcMenu.innerHTML = vRow + rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) +
           (clk ? rw('t', MO[3], esc(clk.textContent), false) : '') +
           (curMode() === 'hifz' ? rw('e', eyeBtn.textContent.trim(), '', true) : '') +
           rw('s', MO[4], '', true);
@@ -2832,10 +2844,6 @@
             if (k === 's') $p('.pc-set').click(); else if (k === 'e') eyeBtn.click(); else if (k === 'v' && root.__openViews) root.__openViews();
           };
         });
-        if (C.lang === 'ar' && root.__kindRows) {     // the modes under «المزيد»: the list rises from the button
-          var sep = document.createElement('div'); sep.className = 'bk-ksep'; pcMenu.appendChild(sep);
-          root.__kindRows(pcMenu, menuShut);
-        }
         pcMenu.hidden = false; pcMore.classList.add('on');
       };
       document.addEventListener('click', function (e) { if (!pcMenu.hidden && !pcMenu.contains(e.target)) menuShut(); }, true);
@@ -2918,13 +2926,35 @@
         });
       };
       // the modes, one list: a row each, its icon and name, the one in use ticked
-      root.__kindRows = function (box, done) {
+      // (the owner, Dec 7 2026: «الأوضاع» heads the list, and each mode's settings are under it — he chooses the mode,
+      // then its settings: ⚙ opens them beneath its row, those of the mode in use stand open)
+      root.__kindRows = function (box, done, setFor) {
+        var hd = document.createElement('div'); hd.className = 'bk-khd'; hd.textContent = 'الأوضاع'; box.appendChild(hd);
         ['read', 'hifz', 'follow', 'hadr', 'silent', 'exam'].forEach(function (k) {
           var now = root.__curKind && root.__curKind() === k;
-          var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kmi' + (now ? ' on' : '');
+          var st = setFor ? setFor(k) : null, has = st && (typeof st === 'string' ? st : st.length);
+          var row = document.createElement('div'); row.className = 'bk-krow' + (now ? ' on' : '');
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kmi';
           b.innerHTML = root.__micon(k === 'hadr' ? 'tasmee' : k, 22) + '<span>' + esc((root.__kindNames || {})[k] || k) + '</span><i>' + (now ? '✓' : '') + '</i>';
           b.onclick = function (e) { e.stopPropagation(); if (done) done(); if (!now && root.__pickKind) root.__pickKind(k); };
-          box.appendChild(b);
+          row.appendChild(b);
+          var sub = null;
+          if (has) {
+            var g = document.createElement('button'); g.type = 'button'; g.className = 'bk-kgear' + (now ? ' open' : ''); g.setAttribute('aria-label', 'إعدادات ' + ((root.__kindNames || {})[k] || ''));
+            g.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+            sub = document.createElement('div'); sub.className = 'bk-kset'; sub.hidden = !now;
+            if (typeof st === 'string') sub.innerHTML = st;
+            else st.forEach(function (x) {
+              var r2 = document.createElement('button'); r2.type = 'button'; r2.className = 'pc-mi';
+              r2.innerHTML = '<span>' + esc(x.label) + '</span><b>' + esc(x.val || '') + '</b>';
+              r2.onclick = function (e) { e.stopPropagation(); if (done) done(); x.act(); };
+              sub.appendChild(r2);
+            });
+            g.onclick = function (e) { e.stopPropagation(); sub.hidden = !sub.hidden; g.classList.toggle('open', !sub.hidden); };
+            row.appendChild(g);
+          }
+          box.appendChild(row);
+          if (sub) box.appendChild(sub);
         });
       };
       // the bars of reciting and silent reciting: the same list, rising from the mode's button, «المزيد» at its head
@@ -2933,14 +2963,7 @@
         var pop = document.createElement('div'); pop.className = 'bk-kpop';
         var r = an.getBoundingClientRect();
         pop.style.bottom = Math.round(window.innerHeight - r.top + 8) + 'px';
-        (extras || []).forEach(function (x) {
-          var b = document.createElement('button'); b.type = 'button'; b.className = 'pc-mi';
-          b.innerHTML = '<span>' + esc(x.label) + '</span><b>' + esc(x.val || '') + '</b>';
-          b.onclick = function (e) { e.stopPropagation(); pop.remove(); x.act(); };
-          pop.appendChild(b);
-        });
-        if (extras && extras.length) { var hr = document.createElement('div'); hr.className = 'bk-ksep'; pop.appendChild(hr); }
-        root.__kindRows(pop, function () { pop.remove(); });
+        root.__kindRows(pop, function () { pop.remove(); }, typeof extras === 'function' ? extras : null);
         document.body.appendChild(pop);
         setTimeout(function () { document.addEventListener('click', function shut(e) { if (!pop.contains(e.target)) { pop.remove(); document.removeEventListener('click', shut, true); } }, true); }, 0);
       };

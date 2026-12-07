@@ -2757,3 +2757,12 @@ html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk span{ font-size:1.1
 summary .bk-vnote{ display:inline; margin:0 4px 0 0; font-size:.72rem; font-weight:600; color:#8a7a55; }
 /* the icons larger, their tiles as they were — inside the head's frame (the owner, Dec 7 2026) */
 html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2b{ width:36px !important; height:36px !important; border-radius:10px; }
+/* the modes' list: «الأوضاع» at its head, each mode's settings beneath it (⚙) */
+.bk-khd{ padding:8px 14px 4px; font-size:.8rem; font-weight:800; color:#8a6a1e; }
+.bk-krow{ display:flex; align-items:center; border-top:1px solid rgba(140,110,40,.12); }
+.bk-krow.on{ background:#f3ead0; }
+.bk-krow .bk-kmi{ flex:1 1 auto; border-top:0 !important; background:none; }
+.bk-kgear{ flex:0 0 40px; height:40px; margin-inline-end:6px; border:0; border-radius:10px; background:none; color:#8a6a1e; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.bk-kgear.open{ background:#e8dbb3; color:#6d5216; }
+.bk-kset{ background:#fbf6e8; border-top:1px dashed rgba(140,110,40,.2); padding-inline-start:18px; }
+.bk-kset .pc-mi{ padding:8px 14px; }
