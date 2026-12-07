@@ -2791,3 +2791,7 @@ html body.bk-night .bk-ktab, html body.bk-night .bk-kkind{ background:#2e2820; c
 html body.bk-night .bk-ktab.on{ background:#4a3d1e; }
 html body.bk-night .bk-kdesc{ color:#c9b98e; }
 html body.bk-night .bk-ksheet .bk-kset{ background:#2a251d; }
+html body .bk-ksheet .pc-mi{ display:flex !important; flex-direction:row !important; align-items:center; justify-content:space-between; gap:10px; width:100%; padding:11px 14px !important; border:0; background:none; font:inherit; color:inherit; text-align:start; cursor:pointer; }
+html body .bk-ksheet .pc-mi + .pc-mi, html body .bk-ksheet .pc-mdd + .pc-mi{ border-top:1px solid rgba(140,110,40,.12); }
+html body .bk-ksheet .pc-mi span{ font-weight:800; font-size:.95rem; }
+html body .bk-ksheet .pc-mi b{ font-weight:600; font-size:.9rem; color:#8a6a1e; }
