@@ -1155,13 +1155,16 @@
       // well as a fast one, so hadr and tartil are one «التسميع»; the list under «تسميع» keeps its place for a third
       // kind (tajweed from memory) when that is done. The check by pauses stays in the tajweed Mushaf alone (its
       // tajweed notes are built on it) and for whoever asks for it: /book/?tartil=1 (and ?tartil=0 back)
-      var TSK = { hadr: 'التسميع', silent: 'التسميع الصامت' };
+      // «المتابعة» (the owner, Dec 7 2026): the first step of reciting — the text shown as it is, and a mark under the
+      // word he reads moving with his voice, so a glance finds his place; nothing judged, nothing counted. For one who
+      // reads by heart but keeps the page before him, and for a child who reads with a finger on the line
+      var TSK = { follow: 'المتابعة', hadr: 'التسميع', silent: 'التسميع الصامت' };
       try { var tq = /[?&]tartil=([01])\b/.exec(location.search); if (tq) localStorage.setItem('lt_live_old', tq[1]); } catch (e) {}
       try { var hq = /[?&]hadr=([01])\b/.exec(location.search); if (hq) { if (hq[1] === '1') localStorage.setItem('lt_hadr_trial', '1'); else { localStorage.removeItem('lt_hadr_trial'); localStorage.setItem('lt_live_hadr', '0'); } } } catch (e) {}
       var hadrCan = function () { return !!(root.__hadrOK && root.__hadrOK()) && !document.body.classList.contains('bk-tajweed'); };
       var hadrOn = function () { try { return hadrCan() && localStorage.getItem('lt_live_old') !== '1'; } catch (e) { return hadrCan(); } };
       root.__hadrOn = hadrOn;
-      var modeName = function (m, short) { return m === 'silent' ? SL[short ? 1 : 0] : MD[MODES.indexOf(m)]; };
+      var modeName = function (m, short) { return m === 'silent' ? SL[short ? 1 : 0] : m === 'tasmee' && short && root.classList.contains('bk-follow') && C.lang === 'ar' ? 'متابعة' : MD[MODES.indexOf(m)]; };
       var modeSel = document.createElement('select'); modeSel.className = 'bk-mover'; modeSel.setAttribute('aria-label', MD[3]);
       modeSel.innerHTML = MODES.map(function (m) { return '<option value="' + m + '">' + esc(modeName(m)) + '</option>'; }).join('') +
         (C.lang === 'ar' ? '<option value="exam">الاختبارات</option>' : '');
@@ -1189,6 +1192,7 @@
         if (m === 'read' && hideNow() && hideBtn()) hideBtn().click();
         if (was === 'silent') silStop(true);
         root.classList.toggle('bk-memo', m !== 'read'); root.classList.toggle('bk-mt', m === 'tasmee'); root.classList.toggle('bk-ms', m === 'silent');
+        if (m !== 'tasmee') root.classList.remove('bk-follow');
         document.body.classList.toggle('bk-ms', m === 'silent');
         if (m === 'silent') { if (playing) stopAudio(); if (!hideNow() && hideBtn()) hideBtn().click(); }
         document.body.classList.remove('bk-ms-pad');
@@ -1205,6 +1209,7 @@
       var modeSync = function () {
         var m = curMode(), i = MODES.indexOf(m);
         modeSel.value = m; modeBtn.querySelector('span').textContent = modeName(m, true);
+        document.body.classList.toggle('bk-follow-on', root.classList.contains('bk-follow'));
         if (root.__strip) root.__strip();
       };
       root.__setMode = setMode; root.__modeSync = modeSync; root.__curMode = curMode;
@@ -1239,8 +1244,8 @@
             box2.onclick = function (ev) { ev.stopPropagation(); };
             row.classList.add('open');
             ov.appendChild(box2);
-            var now = curMode() === 'silent' ? 'silent' : curMode() === 'tasmee' ? 'hadr' : '';
-            ['hadr', 'silent'].forEach(function (kd) {
+            var now = curMode() === 'silent' ? 'silent' : curMode() === 'tasmee' ? (root.classList.contains('bk-follow') ? 'follow' : 'hadr') : '';
+            ['follow', 'hadr', 'silent'].forEach(function (kd) {
               var it = document.createElement('button'); it.type = 'button'; it.className = 'bk-gpit' + (kd === now ? ' on' : '');
               // (sizes set here, not in the stylesheet alone: the names must fit beside the list on a phone — they were
               // cut at the list's size, the owner Dec 5 2026)
@@ -1249,8 +1254,13 @@
               it.innerHTML = '<i style="flex:0 0 18px;font-size:12px">' + (kd === now ? '✓' : '') + '</i><b class="g ht" style="font-size:13px;white-space:nowrap">' + esc(TSK[kd]) + '</b>';
               it.onclick = function (ev) {
                 ev.stopPropagation(); ov.remove();
-                if (kd === 'silent') return setMode('silent');
+                if (kd === 'silent') { root.classList.remove('bk-follow'); return setMode('silent'); }
+                var fol = kd === 'follow', wasFol = root.classList.contains('bk-follow');
+                if (fol !== wasFol && window.__bkLive && window.__bkLive.running) window.__bkLive.stop();
+                root.classList.toggle('bk-follow', fol);
                 setMode('tasmee');
+                if (fol && hideNow() && hideBtn()) hideBtn().click();     // the text before him
+                modeSync();
               };
               box2.appendChild(it);
             });
@@ -4624,6 +4634,7 @@
           // paused (the page left): no summary yet, and going on keeps this session's words
           if (on) { if (!livePaused) { sumW = {}; sumT0 = Date.now(); tjNotes = {}; mq.units = []; mq.iv = []; mq.ayahs = 0; mq.sent = 0; mq.missed = []; mqDn = 0; if (mqD) mqD.__last = ''; } livePaused = false; }
           else if (pause) livePaused = true;
+          else if (root.classList.contains('bk-follow')) { livePaused = false; }
           else if (root.__liveSummary) { livePaused = false; root.__liveSummary(sumW, sumT0); }
           if (!on) { curMark.style.display = 'none'; mic.style.boxShadow = ''; if (mqD) mqD.style.display = 'none'; }
         };
