@@ -1801,7 +1801,7 @@
               vc2 = document.createElement('div'); vc2.className = 'bk-kcol bk-kc2 bk-katt'; cas.appendChild(vc2);
               var sm = d.querySelector('summary'), nt = sm.querySelector('.bk-vnote');
               var h2 = document.createElement('div'); h2.className = 'bk-khd'; h2.textContent = sm.firstChild.textContent.trim(); vc2.appendChild(h2);
-              if (nt) { var p2 = document.createElement('p'); p2.className = 'bk-kdesc'; p2.textContent = nt.textContent.replace(/^\(|\)$/g, ''); vc2.appendChild(p2); }
+              if (nt && nt.textContent.indexOf(h2.textContent) < 0) { var p2 = document.createElement('p'); p2.className = 'bk-kdesc'; p2.textContent = nt.textContent.replace(/^\(|\)$/g, ''); vc2.appendChild(p2); }
               d.querySelectorAll('.bk-vlist > button').forEach(function (b) { vc2.appendChild(b); });
               requestAnimationFrame(function () {
                 var B = cas.getBoundingClientRect(), R = t.getBoundingClientRect(), h = vc2.getBoundingClientRect().height;
