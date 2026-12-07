@@ -2929,3 +2929,7 @@ html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-
 html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end{ flex:0 0 31px !important; width:31px !important; font-size:.72rem !important; }
 html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat, html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more{ width:50px !important; min-width:0 !important; }
 html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ padding:0 !important; overflow:hidden; }
+/* the speed buttons left the play button: their enlarged touch area (a ::before) must stay their own size, not cover
+   the whole bar (it took the play button's taps, Dec 7 2026) */
+html body .bk-mnav .bk-mspd.bk-mspd.bk-mspd.bk-mspd.bk-mspd, html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end.pc-end{ position:relative !important; }
+html body .bk-mnav .bk-mspd::before, html body .bk-pcard .pc-ctl > button.pc-spd.pc-end::before{ display:none !important; }
