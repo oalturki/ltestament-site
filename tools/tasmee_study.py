@@ -38,8 +38,11 @@ ALL_TRIALS = {
     "sure07": {"short_sure": -0.7},
     "sure10": {"short_sure": -1.0},
     "gop+sure07": {"gop": 1, "short_sure": -0.7},
+    "ctx05": {"_ctx": 0.5}, "ctx10": {"_ctx": 1.0},          # the sound before the cut given again as context
+    "back40": {"back_near": 40}, "ctx10+back40": {"_ctx": 1.0, "back_near": 40},
 }
 TRIALS = {k: ALL_TRIALS[k] for k in os.environ.get("HADR_TRIALS", ",".join(ALL_TRIALS)).split(",")}
+PAGES = [int(x) for x in os.environ.get("HADR_PAGES", "").split(",") if x]
 SESSIONS = [x for x in os.environ.get("HADR_SESSIONS", "").split(",") if x]
 
 # the sound model is run once for each piece of sound: the trials differ only in how its table is read
@@ -61,7 +64,7 @@ def read_wav(path):
     return x
 
 
-def replay(x, ph, ay, cfg):
+def replay(x, ph, ay, cfg, ctx=0):
     """{k: (status, fit, n_sounds)} of every word told — as the page sends it: a second at a time, a breath ends
     after a second and a half of quiet"""
     f = hadr.Follow(ph, ay, A._cx["id"], cfg=cfg, alts=A.hadr_alts())
@@ -79,7 +82,7 @@ def replay(x, ph, ay, cfg):
         if idle and (not len(q) or float(q.max()) < thr): continue
         idle = False
         final = quiet or te >= dur
-        words, _ = A.hadr_hear(s_, f, piece, final, 0)
+        words, _ = A.hadr_hear(s_, f, piece, final, ctx)
         for w in words: told[w["k"]] = (w["status"], w.get("fit"))
         if final: idle = True
     return told
@@ -94,6 +97,7 @@ def main():
     pages = []
     for c in clips:
         if SESSIONS and c["session"] not in SESSIONS: continue
+        if PAGES and c["page"] not in PAGES: continue
         fn = os.path.join(wavs, c["id"] + ".wav")
         if not os.path.exists(fn) or float(c["seconds"]) < 15: continue
         x = read_wav(fn)
@@ -120,7 +124,7 @@ def main():
             if tv.get("_gain"):
                 r = float(np.sqrt(np.mean(x[np.abs(x) > 0.01] ** 2))) if np.any(np.abs(x) > 0.01) else 0
                 if r: xx = np.clip(x * (0.1 / r), -1, 1).astype(np.float32)
-            told = replay(xx, ph, ay, cfg)
+            told = replay(xx, ph, ay, cfg, tv.get('_ctx', 0))
             if name == "base": base_told[pi] = told
             for k in range(len(ph)):
                 st = told.get(k, ("unreached",))[0]
@@ -138,7 +142,7 @@ def main():
                     pool = [p for j, p in enumerate(ph) if j != k and p[1] != ph[k][1] and abs(nsnd(p) - n0) <= 1]
                     alt = rnd.choice(pool) if pool else ph[(k + 7) % len(ph)]
                     p2 = list(ph); p2[k] = (ph[k][0], alt[1])
-                    v = replay(xx, p2, ay, cfg).get(k, ("unreached",))[0]
+                    v = replay(xx, p2, ay, cfg, tv.get('_ctx', 0)).get(k, ("unreached",))[0]
                     sw["caught" if v in ("wrong", "missing") else "called_right" if v == "ok" else "not_clear"] += 1
                     sw["list"].append([c["page"], ph[k][1], alt[1], v])
                 rnd2 = random.Random(70 + pi)
@@ -149,7 +153,7 @@ def main():
                     if not pool: continue
                     alt = rnd2.choice(pool)
                     p2 = list(ph); p2[k] = (ph[k][0], alt)
-                    v = replay(xx, p2, ay, cfg).get(k, ("unreached",))[0]
+                    v = replay(xx, p2, ay, cfg, tv.get('_ctx', 0)).get(k, ("unreached",))[0]
                     sws["caught" if v in ("wrong", "missing") else "called_right" if v == "ok" else "not_clear"] += 1
                     sws["list"].append([c["page"], ph[k][1], alt, v])
         res["trials"][name] = {"all": tot, "short": short, "swaps": sw, "short_swaps": sws, "changed": changed}

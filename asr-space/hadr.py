@@ -45,7 +45,8 @@ DEFAULTS = {
     "short": 1,         # with «other»: a word of three sounds or fewer never told wrong by its sounds alone
     "other": 0,         # (see the end of _tell) frames of another letter needed to tell a word wrong by its own sounds
     "demote": 0,        # 1: (see the end of _tell) a word wrong by its own sounds, half of them found, no near word said: not heard     # and better than the word due by this much
-    "short_sure": None,  # (see _tell) a short word scoring below this is told «found, not sure», not right
+    "short_sure": None,
+    "back_near": 0,      # (_near_back) words behind him looked at when a phrase found ahead also lies there  # (see _tell) a short word scoring below this is told «found, not sure», not right
     "hole_lv": None,    # (see hole_of) a hole where another sound is clearly heard makes the word wrong, for a reader at this level or better
 }
 
@@ -435,6 +436,15 @@ class Follow:
         while out and out[-1]["status"] != "ok" and upto is None and not (final and out[-1]["k"] >= len(self.phon) - 2): out.pop()
         return out, (ends[len(out) - 1] if out else None)
 
+    def _near_back(self, ahead):
+        """places just behind where he is that begin with a word found again ahead (a phrase said twice in the passage):
+        he may have gone back to say it again, not passed over to its second place (the owner, Dec 7 2026: «وما تنفقوا
+        من خير» said again in 2:272 was taken for the same words in 2:273, and the verse between marked left out)"""
+        nb = self.cfg.get("back_near", 0)
+        if not nb: return []
+        heads = {self.phon[j][1] for j in ahead}
+        return [k for k in range(max(0, self.pos - nb), self.pos) if self.phon[k][1] in heads]
+
     def _left_out(self, lp, n, scores, ends, snd, sts, final):
         """Two words in a row not found among the words laid: he may have left words out — a word, a verse («وجعلنا
         الليل لباسا» passed over, the next verse beginning with the same word: the owner's trial, Dec 4 2026, where
@@ -451,13 +461,14 @@ class Follow:
         need = c["seek_n"] + (1 if lv < -2 else 0)      # one more where his sound is less clear (a fast hadr)
         stay = float(np.sum([x - (lv - c["bad"]) for x in scores[j:n] if x is not None]))
         best = None
-        for k0 in range(g + 1, min(len(self.phon), g + 1 + c["look"])):
+        fwd = list(range(g + 1, min(len(self.phon), g + 1 + c["look"])))
+        for k0 in fwd + [k for k in self._near_back(fwd) if k < g]:
             snd2, sts2 = [], []
             n2, s2, e2 = lay(sub, self.phon[k0:k0 + c["ahead"]], self.idmap, c["bonus"], sounds=snd2, starts=sts2, **lkw(c))
             if n2 < need or sts2[0] is None or sts2[0] > 100: continue
             head = [x for x in s2[:need] if x is not None]
             if len(head) < need or min(head) < lv - c["ok"]: continue             # each of them said, by his own level
-            gain = float(np.sum([x - (lv - c["bad"]) for x in s2 if x is not None])) - 0.5 * (k0 - g)
+            gain = float(np.sum([x - (lv - c["bad"]) for x in s2 if x is not None])) - 0.5 * abs(k0 - g)
             if best is None or gain > best[0]: best = (gain, k0, n2, s2, e2, snd2, sts2)
         if best is None or best[0] <= stay + 6: return None
         return j, a0, sub, best
@@ -514,8 +525,9 @@ class Follow:
             m = 0
             while m < 3 and g - 1 - m >= 0 and k0 - 1 - m >= g and self.phon[k0 - 1 - m][1] == self.phon[g - 1 - m][1]: m += 1
             res["words"] += before
-            res["words"] += [{"k": k, "status": "missing", "skip": True, "fit": None} for k in range(g, k0 - m)]
-            res["words"] += [{"k": k, "status": "ok", "fit": None} for k in range(k0 - m, k0)]
+            if k0 > g:                                    # passed over (a place found behind: said again, nothing left out)
+                res["words"] += [{"k": k, "status": "missing", "skip": True, "fit": None} for k in range(g, k0 - m)]
+                res["words"] += [{"k": k, "status": "ok", "fit": None} for k in range(k0 - m, k0)]
             res["moved"] = {"from": g, "to": k0}
             self.pos = k0
             told, end = self._tell(k0, n2, s2, e2, hold, snd2, sts2, sub, final)
@@ -542,6 +554,7 @@ class Follow:
             # start of this verse and the ones before (gone back to say again)
             cands = list(range(self.pos + 1, min(len(self.phon), self.pos + 1 + c["look"])))
             cands += [k for k in self.starts if k < self.pos and self.ayah_of[k] >= here - 3]
+            cands += [k for k in self._near_back(cands[:c["look"]]) if k not in cands]
             best = None
             for k0 in cands:
                 d2 = self.phon[k0:k0 + c["ahead"]]

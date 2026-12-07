@@ -11,6 +11,7 @@ on:
       swaps: { description: "words changed in the text on each page", default: "12" }
       sessions: { description: "sessions, comma-separated (blank: the one above, or all)", default: "" }
       trials: { description: "trials, comma-separated (blank: all)", default: "" }
+      pages: { description: "pages, comma-separated (blank: all)", default: "" }
 permissions: { contents: write }
 jobs:
   study:
@@ -37,7 +38,7 @@ jobs:
           P
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu
       - run: pip install -q "huggingface_hub>=0.26,<1.0" "numpy>=1.24" "transformers>=4.40,<5" "faster-whisper>=1.0" "onnxruntime>=1.17" "quran-transcript>=0.6" "levenshtein>=0.27" "fastapi>=0.110" "python-multipart>=0.0.9"
-      - run: HADR_CLIPS=/tmp/clips.json HADR_WAVS=/tmp/clips HADR_TAG='${{ inputs.tag }}' HADR_SWAPS='${{ inputs.swaps }}' HADR_SESSIONS='${{ inputs.sessions }}' ${{ inputs.trials && format('HADR_TRIALS={0}', inputs.trials) || '' }} python3 tools/tasmee_study.py
+      - run: HADR_CLIPS=/tmp/clips.json HADR_WAVS=/tmp/clips HADR_TAG='${{ inputs.tag }}' HADR_SWAPS='${{ inputs.swaps }}' HADR_SESSIONS='${{ inputs.sessions }}' HADR_PAGES='${{ inputs.pages }}' ${{ inputs.trials && format('HADR_TRIALS={0}', inputs.trials) || '' }} python3 tools/tasmee_study.py
       - if: always()
         run: rm -rf /tmp/clips /tmp/clips.json
       - if: github.ref == 'refs/heads/main'
