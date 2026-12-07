@@ -1,0 +1,35 @@
+# Sets the app's name on the App Store (its Arabic listing), through the App Store Connect key in the secrets. The name
+# must be free on the store: if another app holds it, Apple says so here and nothing changes.
+name: App Store name
+on:
+  workflow_dispatch:
+    inputs:
+      name: { description: "the app's name on the store", required: true }
+      locale: { description: "the listing's language", default: "ar-SA" }
+jobs:
+  name:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q "pyjwt[crypto]" requests
+      - env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          NAME: ${{ inputs.name }}
+          LOC: ${{ inputs.locale }}
+        shell: python
+        run: |
+          import os, time, jwt, requests
+          kid, iss, p8 = os.environ["KID"].strip(), os.environ["ISS"].strip(), os.environ["P8"].strip()
+          tok = jwt.encode({"iss": iss, "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"}, p8, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+          h = {"Authorization": "Bearer " + tok}; A = "https://api.appstoreconnect.apple.com/v1"
+          app = requests.get(A + "/apps", params={"filter[bundleId]": "com.ltestament.app"}, headers=h).json()["data"][0]
+          print("app:", app["attributes"]["name"])
+          infos = requests.get(A + f"/apps/{app['id']}/appInfos", headers=h).json()["data"]
+          for info in infos:
+              locs = requests.get(A + f"/appInfos/{info['id']}/appInfoLocalizations", headers=h).json()["data"]
+              print("listing", info["attributes"].get("appStoreState") or info["attributes"].get("state"), [(l["attributes"]["locale"], l["attributes"]["name"]) for l in locs])
+              for l in locs:
+                  if l["attributes"]["locale"] != os.environ["LOC"]: continue
+                  r = requests.patch(A + f"/appInfoLocalizations/{l['id']}", headers=h, json={"data": {"type": "appInfoLocalizations", "id": l["id"], "attributes": {"name": os.environ["NAME"]}}})
+                  print("set:", r.status_code, r.json()["data"]["attributes"]["name"] if r.ok else r.text[:600])

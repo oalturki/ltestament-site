@@ -1,6 +1,6 @@
 {
   "appId": "com.ltestament.app",
-  "appName": "مصحف العهد الأخير",
+  "appName": "مصحف العهد",
   "webDir": "www",
   "server": {
     "url": "https://ltestament.com/book/?src=ios",
