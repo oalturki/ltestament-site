@@ -1189,9 +1189,9 @@
       modeSel.innerHTML = MODES.map(function (m) { return '<option value="' + m + '">' + esc(modeName(m)) + '</option>'; }).join('') +
         (C.lang === 'ar' ? '<option value="exam">الاختبارات</option>' : '');
       // the fifth service (Arabic): a test of the reader's own choosing — memorization, tajweed, word meanings (js/exam.js)
-      var examOpen = function () {
-        if (window.LtExam) return window.LtExam.open();
-        var sc = document.createElement('script'); sc.src = '/js/exam.js?v=12'; sc.onload = function () { window.LtExam.open(); };
+      var examOpen = function (back) {
+        if (window.LtExam) return window.LtExam.open(null, back);
+        var sc = document.createElement('script'); sc.src = '/js/exam.js?v=13'; sc.onload = function () { window.LtExam.open(null, back); };
         document.head.appendChild(sc);
       };
       root.__examOpen = examOpen;
@@ -1314,8 +1314,8 @@
         // the modes as one list (the owner, Dec 7 2026: on the phone they are chosen at the bottom, «تسميع»'s kinds side
         // by side with the rest): read, hifz, follow, hadr, silent, the tests
         root.__curKind = function () { var m = curMode(); return m === 'tasmee' ? (root.classList.contains('bk-follow') ? 'follow' : 'hadr') : m; };
-        root.__pickKind = function (k) {
-          if (k === 'exam') return examOpen();
+        root.__pickKind = function (k, back) {
+          if (k === 'exam') return examOpen(back);
           if (k === 'follow' || k === 'hadr' || k === 'silent') { try { localStorage.setItem('lt_tkind', k); } catch (e) {} }
           if (k === 'silent') { root.classList.remove('bk-follow'); return setMode('silent'); }
           if (k === 'follow' || k === 'hadr') {
@@ -2867,7 +2867,11 @@
         pcMenu.__wire = wire; wire();
         pcMenu.hidden = false; pcMore.classList.add('on');
       };
-      document.addEventListener('click', function (e) { if (!pcMenu.hidden && !pcMenu.contains(e.target)) menuShut(); }, true);
+      document.addEventListener('click', function (e) {
+        if (pcMenu.hidden || pcMenu.contains(e.target)) return;
+        // a tap outside closes the list and does nothing else; on «الأوضاع» itself, too (it would open it again)
+        menuShut(); e.stopPropagation(); e.preventDefault();
+      }, true);
       var docked = function () { var m = curMode(); return (document.body.classList.contains('bk-wide') || mq.matches) && (m === 'read' || m === 'hifz'); };
       root.__dock = function () {
         document.body.classList.toggle('bk-dock', docked());
@@ -2966,6 +2970,7 @@
       // A mode not in use is switched to at once, and the columns open again from the new bar with its choices.
       root.__kindRows = function (box, done, setFor, anchor) {
         var cur = root.__curKind ? root.__curKind() : 'read';
+        setTimeout(function () { root.__kindOpenOn = null; }, 0);
         var TABN = { read: 'تلاوة', hifz: 'تحفيظ', tasmee: 'تسميع', exam: 'اختبارات' };
         box.innerHTML = ''; box.classList.add('bk-kcas'); box.__col3 = null;
         if (anchor) {
@@ -3002,7 +3007,14 @@
           row.classList.add('open'); c2 = col('bk-kc2'); head(c2, TABN[g]);
           if (g === 'exam') {
             var sb = document.createElement('button'); sb.type = 'button'; sb.className = 'pc-mi'; sb.innerHTML = '<span>إعدادات الاختبار</span>';
-            sb.onclick = function (e) { e.stopPropagation(); go('exam'); };
+            sb.onclick = function (e) {
+              e.stopPropagation(); if (done) done();
+              // its × brings him back here, the tests open (the owner, Dec 7 2026: else he can't tell where he is)
+              root.__pickKind('exam', function () { setTimeout(function () {
+                var b = document.querySelector(document.body.classList.contains('bk-dock') ? '.pc-more' : '.bk-mkind'); if (!b) return;
+                root.__kindOpenOn = 'exam'; b.click();
+              }, 50); });
+            };
             c2.appendChild(sb); return;
           }
           if (g === 'tasmee') {
@@ -3010,7 +3022,7 @@
               // the kind's own choices, if it has any (المتابعة has none: then no arrow, and nothing opens)
               var st0 = kd === cur && setFor ? setFor(kd) : null, has = !!(st0 && (typeof st0 === 'string' || st0.length));
               var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-ktile' + (kd === cur ? ' on' : '');
-              b.innerHTML = root.__micon(kd === 'hadr' ? 'tasmee' : kd, 22) + '<span>' + esc(TSK[kd]) + '</span>' + (has ? '<i>›</i>' : '');
+              b.innerHTML = root.__micon(kd === 'hadr' ? 'tasmee' : kd, 22) + '<span>' + esc(TSK[kd]) + '</span>' + (has ? '<i class="bk-kch"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i>' : '');
               b.onclick = function (e) {
                 e.stopPropagation();
                 if (kd !== cur) return go(kd);
@@ -3026,7 +3038,7 @@
         ['read', 'hifz', 'tasmee', 'exam'].forEach(function (g) {
           var on = (cur === 'follow' || cur === 'hadr' || cur === 'silent' ? 'tasmee' : cur) === g;
           var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-ktile bk-kmode' + (on ? ' on' : '');
-          b.innerHTML = root.__micon(g, 24) + '<span>' + TABN[g] + '</span><i>›</i>';
+          b.innerHTML = root.__micon(g, 24) + '<span>' + TABN[g] + '</span>' + '<i class="bk-kch"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i>';
           b.onclick = function (e) {
             e.stopPropagation();
             if (on || g === 'exam') return open2(g, b);
@@ -3034,7 +3046,7 @@
             go(g);
           };
           c1.appendChild(b);
-          if (on) open2(g, b);
+          if (root.__kindOpenOn ? root.__kindOpenOn === g : on) open2(g, b);
         });
       };
       // the bars of reciting and silent reciting: the same columns, rising from the mode's button
@@ -3042,7 +3054,7 @@
         var old = document.querySelector('.bk-kpop'); if (old) { old.remove(); return; }
         var pop = document.createElement('div'); pop.className = 'bk-kpop';
         var shut = function () { pop.remove(); document.removeEventListener('click', out, true); };
-        var out = function (e) { if (!pop.contains(e.target)) shut(); };
+        var out = function (e) { if (pop.contains(e.target)) return; shut(); e.stopPropagation(); e.preventDefault(); };
         document.body.appendChild(pop);
         root.__kindRows(pop, shut, typeof extras === 'function' ? extras : null, an);
         setTimeout(function () { document.addEventListener('click', out, true); }, 0);
@@ -3140,7 +3152,8 @@
         var ae = document.body.classList.contains('bk-tajweed') && e.target.closest('.bk-mpage .ae[data-l]');
         if (ae) { wordSheet(C, ae.getAttribute('data-l')); return; }
         // the head as the bar (bk-hdr): a tap on a word opens it (its meaning, its sound), not the bars
-        var wd = document.body.classList.contains('bk-hdr') && !root.classList.contains('bk-memo') && !playing && e.target.closest('.bk-mpage [data-l]');
+        // (the owner, Dec 7 2026: a tap is for leaving things — the bars, a list — the word's meaning is a long press)
+        var wd = false;
         if (wd) {
           root.querySelectorAll('.bk-wsel').forEach(function (x) { x.classList.remove('bk-wsel'); });
           wd.classList.add('bk-wsel'); wordSheet(C, wd.getAttribute('data-l')); return;

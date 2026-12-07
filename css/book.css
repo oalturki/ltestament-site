@@ -2827,3 +2827,4 @@ html body.bk-night .bk-kci{ color:#eadfc0; } html body.bk-night .bk-kci.on{ back
 .bk-kcol .pc-mi:first-of-type{ border-top:0; }
 html body.bk-night .bk-kcol .bk-kci.bk-ktile{ background:#2e2820; color:#e6d6a8; }
 html body.bk-night .bk-kcol .bk-kci.bk-ktile.on{ background:#4a3d1e; }
+.bk-kch svg{ display:block; }

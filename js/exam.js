@@ -277,7 +277,10 @@
   }
 
   // pre: [firstPage, lastPage] — a range given by «مصاحفي» (a review plan's pages)
-  function open(pre) {
+  var BACK = null;
+  // back: what the × on the settings does besides closing them (the Mushaf's modes open again, on the tests)
+  function open(pre, back) {
+    BACK = typeof back === 'function' ? back : null;
     data().then(function () {
       var c = cfgLoad();
       if (pre && pre[0]) { c.t = 'p'; c.p1 = pre[0]; c.p2 = pre[1] || pre[0]; }
@@ -317,6 +320,7 @@
         '<div class="ex-opt" data-sec="tja"><h4>التجويد التطبيقي:</h4><div class="ex-row"><span>عدد الأسئلة:</span>' + seg('nTj', [[5, '٥'], [10, '١٠'], [15, '١٥']], c.nTj) + '</div></div>' +
         '<div class="ex-opt" data-sec="words"><h4>معاني الكلمات:</h4><div class="ex-row"><span>عدد الأسئلة:</span>' + seg('nW', [[5, '٥'], [10, '١٠'], [15, '١٥']], c.nW) + '</div></div>' +
         '<p class="ex-err" hidden></p><button type="button" class="ex-go">ابدأ الاختبار</button>');
+      if (BACK) { var bk0 = BACK; OV.querySelector('.ex-x').onclick = function () { close(); bk0(); }; }
       // the ayah lists follow the surah chosen: from 1 to its last ayah
       var sSel = bd.querySelector('[data-f=s]'), aS1 = bd.querySelector('[data-f=a1]'), aS2 = bd.querySelector('[data-f=a2]');
       var fillA = function (keep) {
