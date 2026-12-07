@@ -2671,3 +2671,17 @@ body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-pp svg{ width:16px; height:16px;
 /* following: the text stays as it is, so no show/hide in the bar */
 .bk-follow .bk-mlive .lv-eye, body.bk-follow-on .bk-mlive .lv-eye{ visibility:hidden; }
 body.bk-follow-on .bk-mnav .bk-meye{ visibility:hidden; }
+
+/* the mark of the mode in the reciting bars: at the right, as in the reading bar; nothing else moves aside for it */
+.bk-mstat{ display:none; }
+body.bk-mob .bk-mnav .bk-mstat, body.bk-mob.bk-living .bk-mlive .bk-mstat{ display:flex; align-items:center; justify-content:center; width:44px; height:38px; flex:0 0 44px;
+  padding:0; border:0 !important; border-radius:11px !important; background:#efe6cc !important; color:#6d5216 !important; cursor:pointer; }
+body.bk-mob .bk-mnav .bk-mstat{ display:none; }
+/* reciting (and following), before listening: five places — the mark, the time, the microphone in the middle, show/hide */
+body.bk-mob.bk-memo.bk-mt .bk-mnav:has(.bk-mstat){ display:grid !important; grid-template-columns:repeat(5, minmax(0,1fr)); justify-items:center; }
+body.bk-mob.bk-memo.bk-mt .bk-mnav .bk-mstat{ display:flex; order:0 !important; grid-column:1; }
+body.bk-mob.bk-memo.bk-mt .bk-mnav:has(.bk-mstat) .bk-mtime{ grid-column:2; }
+body.bk-mob.bk-memo.bk-mt .bk-mnav:has(.bk-mstat) .bk-mmic{ grid-column:3; }
+body.bk-mob.bk-memo.bk-mt .bk-mnav:has(.bk-mstat) .bk-meye{ grid-column:4; }
+/* following: the text is not hidden, so no show/hide — its place stays empty */
+body.bk-follow-on .bk-mnav .bk-meye, body.bk-follow-on .bk-mlive .lv-eye{ visibility:hidden !important; }

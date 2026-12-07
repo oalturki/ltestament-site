@@ -1647,6 +1647,12 @@
       mmic.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
       mmic.onclick = function (e) { e.stopPropagation(); if (root.__liveToggle) root.__liveToggle(); setTimeout(syncEye, 50); };
       nav.appendChild(mmic);
+      // the mark of the mode, here too (the owner, Dec 7 2026): in every mode it stands at the right of the bar
+      if (C.lang === 'ar') {
+        var mst = document.createElement('button'); mst.type = 'button'; mst.className = 'bk-mstat';
+        mst.onclick = function (e) { e.stopPropagation(); if (root.__openModes) root.__openModes(mst); };
+        nav.appendChild(mst);
+      }
       var arView = C.lang === 'ar' && optTr;
       if (q('trSel') && !arView) item(I.tr, L.tr, q('trSel')).classList.add('bk-mview');
       if (arView) {
@@ -2853,10 +2859,12 @@
       // was, moved to sit over the play button
       var stB = $p('.pc-stat');
       root.__statSync = function () {
-        if (!stB || !root.__micon) return;
+        if (!root.__micon) return;
         var m = root.__curMode ? root.__curMode() : 'read', mk = m === 'tasmee' ? (root.classList.contains('bk-follow') ? 'follow' : 'tasmee') : m;
-        stB.innerHTML = root.__micon(mk, 28);
-        stB.setAttribute("aria-label", typeof modeName === "function" ? modeName(m) : "");
+        var nm = typeof modeName === "function" ? modeName(m) : "";
+        [stB].concat([].slice.call(document.querySelectorAll('.bk-mstat'))).forEach(function (el) {
+          if (!el) return; el.innerHTML = root.__micon(mk, 28); el.setAttribute('aria-label', nm);
+        });
       };
       if (stB) {
         setTimeout(root.__statSync, 300);
@@ -5176,13 +5184,15 @@
         var REDO = C.lang === 'ar' || C.lang === 'ur' ? 'إعادة الآية' : 'Verse again';
         var lbar = document.createElement('div'); lbar.className = 'bk-mlive';
         var eyeSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-        lbar.innerHTML = '<div class="lv-side"><span class="lv-time">٠٠:٠٠</span>' +
+        lbar.innerHTML = '<div class="lv-side">' + (C.lang === 'ar' ? '<button type="button" class="bk-mstat"></button>' : '') + '<span class="lv-time">٠٠:٠٠</span>' +
           '<button type="button" class="lv-eye" aria-label="' + esc(LB[0]) + '" title="' + esc(LB[0]) + '">' + eyeSvg + '</button></div>' +
           '<button type="button" class="lv-stop" aria-label="' + esc(LB[2]) + '" title="' + esc(LB[2]) + '"><i></i></button>' +
           '<div class="lv-side"><button type="button" class="lv-redo" aria-label="' + esc(REDO) + '" title="' + esc(REDO) + '">' +
             '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button>' +
             '<button type="button" class="lv-err"><span>' + esc(LB[3]) + '</span><b>' + nmb(0) + '</b></button></div>';
         document.body.appendChild(lbar);
+        var lbSt = lbar.querySelector('.bk-mstat');
+        if (lbSt) { lbSt.onclick = function (e) { e.stopPropagation(); if (root.__openModes) root.__openModes(lbSt); }; setTimeout(function () { if (root.__statSync) root.__statSync(); }, 400); }
         lbar.querySelector('.lv-redo').onclick = function () {
           var lw3 = window.__bkLive, at = lw3 && lw3.running && lw3.ayahNow && lw3.ayahNow();
           if (at) root.__redoAyah(at.s, at.a);
