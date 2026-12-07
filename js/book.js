@@ -1311,6 +1311,23 @@
         modeBtn.appendChild(mPick);
         var mAnchor = null;
         root.__openModes = function (an) { mAnchor = an || null; mPick.click(); };
+        // the modes as one list (the owner, Dec 7 2026: on the phone they are chosen at the bottom, «تسميع»'s kinds side
+        // by side with the rest): read, hifz, follow, hadr, silent, the tests
+        root.__curKind = function () { var m = curMode(); return m === 'tasmee' ? (root.classList.contains('bk-follow') ? 'follow' : 'hadr') : m; };
+        root.__pickKind = function (k) {
+          if (k === 'exam') return examOpen();
+          if (k === 'silent') { root.classList.remove('bk-follow'); return setMode('silent'); }
+          if (k === 'follow' || k === 'hadr') {
+            var fol = k === 'follow', wasFol = root.classList.contains('bk-follow');
+            if (fol !== wasFol && window.__bkLive && window.__bkLive.running) window.__bkLive.stop();
+            root.classList.toggle('bk-follow', fol);
+            setMode('tasmee');
+            if (fol && hideNow() && hideBtn()) hideBtn().click();
+            modeSync(); return;
+          }
+          root.classList.remove('bk-follow'); setMode(k);
+        };
+        root.__kindNames = { read: modeName('read'), hifz: modeName('hifz'), follow: TSK.follow, hadr: TSK.hadr, silent: TSK.silent, exam: 'الاختبارات' };
       }
       eyeBtn.onclick = function (e) { e.stopPropagation(); var b = hideBtn(); if (b) b.click(); syncEye(); };
       /* ---- silent recitation: the words appear at the reciter's pace (his word timings, data/rec), no sound ---- */
@@ -1650,8 +1667,17 @@
       // the mark of the mode, here too (the owner, Dec 7 2026): in every mode it stands at the right of the bar
       if (C.lang === 'ar') {
         var mst = document.createElement('button'); mst.type = 'button'; mst.className = 'bk-mstat';
-        mst.onclick = function (e) { e.stopPropagation(); if (root.__openModes) root.__openModes(mst); };
+        mst.onclick = function (e) { e.stopPropagation(); if (root.__openViews) root.__openViews(mst); };
         nav.appendChild(mst);
+        // at the left, the mode: its list rises from it, with what is used now and then above it (silent: the sound)
+        var mkd = document.createElement('button'); mkd.type = 'button'; mkd.className = 'bk-mkind';
+        mkd.onclick = function (e) {
+          e.stopPropagation(); if (!root.__kindPop) return;
+          var ex = [];
+          if (root.classList.contains('bk-ms') && sndBtn) ex.push({ label: 'الصوت', val: sndBtn.classList.contains('on') ? 'مفتوح' : 'مغلق', act: function () { silMenu(mkd, 'snd'); } });
+          root.__kindPop(mkd, ex);
+        };
+        nav.appendChild(mkd);
       }
       var arView = C.lang === 'ar' && optTr;
       if (q('trSel') && !arView) item(I.tr, L.tr, q('trSel')).classList.add('bk-mview');
@@ -1697,7 +1723,8 @@
         // the head's buttons keep fixed names, «المصاحف» and «الوضع» (the owner, Dec 7 2026: a name that changed —
         // التجويد، الميسر، الورد اليومي — hid what the button is); what is chosen is said in the line above the bottom bar
         root.__vName = vName;
-        root.__openViews = function () { vb.click(); };
+        var vAnchor = null;
+        root.__openViews = function (an) { vAnchor = an || null; vb.click(); };
         var mobL = function () { return document.body.classList.contains('bk-mob'); };   // (a computer's head has room for the names)
         var vSync = function () { if (root.__strip) setTimeout(root.__strip, 0); if (root.__statSync) setTimeout(root.__statSync, 0); vb.innerHTML = '<span class="bk-vfull">' + esc(mobL() ? 'المصاحف' : vName()) + '</span><span class="bk-vshort">' + esc(mobL() ? 'المصاحف' : vShort()) + '</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'; };
         setTimeout(vSync, 0); root.__vSync = vSync;
@@ -1742,9 +1769,12 @@
           // with the head as the bar: a small list dropping from the button, not a sheet across the screen
           if (document.body.classList.contains('bk-hdr')) {
             ov4.classList.add('bk-vpop');
-            var vr = vb.getBoundingClientRect(), shW = Math.min(300, window.innerWidth - 16), sh4 = ov4.querySelector('.bk-msheet');
-            var lx = Math.max(8, Math.min(window.innerWidth - shW - 8, vr.left + vr.width / 2 - shW / 2));
-            sh4.style.left = Math.round(lx) + 'px'; sh4.style.top = Math.round(vr.bottom + 8) + 'px'; sh4.style.width = shW + 'px';
+            var van = vAnchor; vAnchor = null;           // from the bar's Mushaf button: the list rises from it, at the right
+            var vr = (van || vb).getBoundingClientRect(), shW = Math.min(300, window.innerWidth - 16), sh4 = ov4.querySelector('.bk-msheet');
+            var lx = Math.max(8, Math.min(window.innerWidth - shW - 8, van ? vr.right - shW : vr.left + vr.width / 2 - shW / 2));
+            sh4.style.left = Math.round(lx) + 'px'; sh4.style.width = shW + 'px';
+            if (van) { sh4.style.top = 'auto'; sh4.style.bottom = Math.round(window.innerHeight - vr.top + 8) + 'px'; sh4.style.maxHeight = Math.round(vr.top - 70) + 'px'; sh4.style.overflow = 'auto'; }
+            else sh4.style.top = Math.round(vr.bottom + 8) + 'px';
           }
           var close4 = function () { ov4.remove(); };
           ov4.addEventListener('click', function (ev) { if (ev.target === ov4) close4(); });
@@ -2771,6 +2801,7 @@
           if (mu0 && mu0.id !== 'g' && (!v0 || v0 === '__taj')) vk0 = 'mine';
           vRow = '<button type="button" class="pc-mi pc-mv" data-k="v"><span>المصحف المختار</span><b>' + root.__micon(vk0, 20) + esc(vk0 === 'mushaf' ? 'المصحف العام' : root.__vName()) + '</b></button>';
         }
+        if (C.lang === 'ar') vRow = '';                // the Mushaf has its own button at the right now
         pcMenu.innerHTML = vRow + rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) +
           (clk ? rw('t', MO[3], esc(clk.textContent), false) : '') +
           (curMode() === 'hifz' ? rw('e', eyeBtn.textContent.trim(), '', true) : '') +
@@ -2801,6 +2832,10 @@
             if (k === 's') $p('.pc-set').click(); else if (k === 'e') eyeBtn.click(); else if (k === 'v' && root.__openViews) root.__openViews();
           };
         });
+        if (C.lang === 'ar' && root.__kindRows) {     // the modes under «المزيد»: the list rises from the button
+          var sep = document.createElement('div'); sep.className = 'bk-ksep'; pcMenu.appendChild(sep);
+          root.__kindRows(pcMenu, menuShut);
+        }
         pcMenu.hidden = false; pcMore.classList.add('on');
       };
       document.addEventListener('click', function (e) { if (!pcMenu.hidden && !pcMenu.contains(e.target)) menuShut(); }, true);
@@ -2860,18 +2895,59 @@
       // belong to the mode; it only shows, the choosing stays in the lists at the top. The speed stays a button as it
       // was, moved to sit over the play button
       var stB = $p('.pc-stat');
+      // phones, Arabic (the owner, Dec 7 2026): the bottom bar holds what is chosen while reading — at its right the
+      // Mushaf shown (a tap opens the Mushafs), at its left the mode (a tap opens the modes, «المزيد» above them);
+      // the top holds only the way about the Mushaf (search, juz, surah, page, settings)
+      var vShort = function () {
+        var ts0 = document.querySelector('[data-bk="trSel"]'), v0 = ts0 ? ts0.value : '', mu0 = window.LtMushafs && window.LtMushafs.active();
+        var vk0 = v0 === '__taj' ? 'tajweed' : !v0 ? 'mushaf' : /^arabic_/.test(v0) ? 'tafsir' : 'trans';
+        if (mu0 && mu0.id !== 'g' && (!v0 || v0 === '__taj')) vk0 = 'mine';
+        var nm0 = vk0 === 'mushaf' ? 'العام' : vk0 === 'tajweed' ? 'التجويد' : vk0 === 'mine' && window.LtMushafs ? (mu0.name || window.LtMushafs.name(mu0, 'ar')).replace(/^مصحف\s+/, '') : (root.__vName ? root.__vName() : '');
+        return { k: vk0, n: nm0 };
+      };
       root.__statSync = function () {
         if (!root.__micon) return;
-        var m = root.__curMode ? root.__curMode() : 'read', mk = m === 'tasmee' ? (root.classList.contains('bk-follow') ? 'follow' : 'tasmee') : m;
-        var nm = typeof modeName === "function" ? modeName(m) : "";
-        [stB].concat([].slice.call(document.querySelectorAll('.bk-mstat'))).forEach(function (el) {
-          if (!el) return; el.innerHTML = root.__micon(mk, 28); el.setAttribute('aria-label', nm);
+        var kd = root.__curKind ? root.__curKind() : 'read', mk = kd === 'hadr' ? 'tasmee' : kd;
+        var kn = (root.__kindNames || {})[kd] || '';
+        var vs = vShort();
+        [].slice.call(document.querySelectorAll('.pc-stat, .bk-mstat')).forEach(function (el) {
+          el.innerHTML = root.__micon(vs.k, 24) + '<small>' + esc(vs.n) + '</small>'; el.setAttribute('aria-label', 'المصحف: ' + vs.n);
         });
+        [].slice.call(document.querySelectorAll('.bk-mkind')).concat(C.lang === 'ar' ? [pcMore] : []).forEach(function (el) {
+          el.innerHTML = root.__micon(mk, 24) + '<small>' + esc(kn) + '</small>'; el.setAttribute('aria-label', 'الوضع: ' + kn);
+        });
+      };
+      // the modes, one list: a row each, its icon and name, the one in use ticked
+      root.__kindRows = function (box, done) {
+        ['read', 'hifz', 'follow', 'hadr', 'silent', 'exam'].forEach(function (k) {
+          var now = root.__curKind && root.__curKind() === k;
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kmi' + (now ? ' on' : '');
+          b.innerHTML = root.__micon(k === 'hadr' ? 'tasmee' : k, 22) + '<span>' + esc((root.__kindNames || {})[k] || k) + '</span><i>' + (now ? '✓' : '') + '</i>';
+          b.onclick = function (e) { e.stopPropagation(); if (done) done(); if (!now && root.__pickKind) root.__pickKind(k); };
+          box.appendChild(b);
+        });
+      };
+      // the bars of reciting and silent reciting: the same list, rising from the mode's button, «المزيد» at its head
+      root.__kindPop = function (an, extras) {
+        var old = document.querySelector('.bk-kpop'); if (old) { old.remove(); return; }
+        var pop = document.createElement('div'); pop.className = 'bk-kpop';
+        var r = an.getBoundingClientRect();
+        pop.style.bottom = Math.round(window.innerHeight - r.top + 8) + 'px';
+        (extras || []).forEach(function (x) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'pc-mi';
+          b.innerHTML = '<span>' + esc(x.label) + '</span><b>' + esc(x.val || '') + '</b>';
+          b.onclick = function (e) { e.stopPropagation(); pop.remove(); x.act(); };
+          pop.appendChild(b);
+        });
+        if (extras && extras.length) { var hr = document.createElement('div'); hr.className = 'bk-ksep'; pop.appendChild(hr); }
+        root.__kindRows(pop, function () { pop.remove(); });
+        document.body.appendChild(pop);
+        setTimeout(function () { document.addEventListener('click', function shut(e) { if (!pop.contains(e.target)) { pop.remove(); document.removeEventListener('click', shut, true); } }, true); }, 0);
       };
       if (stB) {
         setTimeout(root.__statSync, 300);
         // a tap on the mark opens the list of modes, coming up from it: the mark tells, too, that the modes are here
-        stB.onclick = function (e) { e.stopPropagation(); if (root.__openModes) root.__openModes(stB); };
+        stB.onclick = function (e) { e.stopPropagation(); if (root.__openViews) root.__openViews(stB); };
         var ppB = $p('.pc-pp'), ppW = document.createElement('span');
         ppW.className = 'pc-ppw'; ppB.parentNode.insertBefore(ppW, ppB); ppW.appendChild(ppB); ppW.appendChild($p('.pc-spd'));
       }

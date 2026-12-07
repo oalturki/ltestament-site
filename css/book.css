@@ -2703,3 +2703,39 @@ body.bk-mob.bk-ms .bk-mnav .bk-mspd{ position:absolute !important; order:0 !impo
 body.bk-mob.bk-ms .bk-mnav .bk-mspd b{ font-size:.75rem; direction:ltr; } body.bk-mob.bk-ms .bk-mnav .bk-mspd small{ font-size:.68rem; }
 body.bk-mob.bk-ms .bk-mnav .bk-mspd::before{ content:''; position:absolute; inset:-8px -4px -2px; }
 html body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd.bk-mspd{ height:22px !important; width:auto !important; min-width:0 !important; top:-14px !important; padding:0 9px !important; }
+
+/* ==== phones, Arabic: the bottom bar holds the choices made while reading (the owner, Dec 7 2026) ====
+   right: the Mushaf shown; left: the mode («المزيد» above the modes); the top only the way about the Mushaf */
+html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-mmode, html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-bar .bk-viewbtn{ display:none !important; }
+.bk-mkind{ display:none; }
+body.bk-mob .pc-stat, body.bk-mob .bk-mstat, body.bk-mob .bk-mkind, html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more{
+  flex-direction:column !important; align-items:center; justify-content:center; gap:1px; padding:2px 2px !important; border:0 !important;
+  border-radius:11px !important; background:#efe6cc !important; color:#6d5216 !important; cursor:pointer; font:inherit; }
+body.bk-mob .pc-stat small, body.bk-mob .bk-mstat small, body.bk-mob .bk-mkind small, html[lang="ar"] body.bk-mob .bk-pcard .pc-more small{
+  font-size:.6rem !important; line-height:1; color:#8a6a1e !important; max-width:56px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat, html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more{ width:58px !important; height:44px !important; }
+html[lang="ar"] body.bk-mob.bk-dock.bk-pcon:not(.bk-wide) .bk-pcard{ grid-template-columns:62px minmax(0,1fr) 62px !important; }
+/* the controls drawn together in the middle */
+html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ justify-content:center !important; gap:4px !important; }
+html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > *{ margin:0 !important; }
+/* the speed over the play button, a little smaller */
+html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw .pc-spd{ height:17px !important; min-width:30px !important; padding:0 5px !important; font-size:.64rem !important; top:-18px !important; }
+html body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd.bk-mspd{ height:17px !important; top:-16px !important; padding:0 7px !important; }
+html body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd b, html body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd small{ font-size:.62rem !important; }
+/* the reciting bar: Mushaf, time, the microphone in the middle, show/hide, the mode */
+html[lang="ar"] body.bk-mob.bk-memo.bk-mt .bk-mnav .bk-mstat, html[lang="ar"] body.bk-mob.bk-memo.bk-mt .bk-mnav .bk-mkind{ display:flex !important; width:58px; height:44px; }
+html[lang="ar"] body.bk-mob.bk-memo.bk-mt .bk-mnav .bk-mkind{ grid-column:5; }
+/* silent reciting: Mushaf, the steps and play, the mode (the sound is chosen from the mode's list) */
+html[lang="ar"] body.bk-mob.bk-ms .bk-mnav .bk-mstat, html[lang="ar"] body.bk-mob.bk-ms .bk-mnav .bk-mkind{ display:flex !important; width:52px; height:44px; flex:0 0 52px; }
+html[lang="ar"] body.bk-mob.bk-ms .bk-mnav .bk-mkind{ order:8 !important; }
+html[lang="ar"] body.bk-mob.bk-ms .bk-mnav .bk-msnd{ display:none !important; }
+body.bk-mob.bk-living .bk-mlive .bk-mstat{ display:none !important; }
+/* the modes' list */
+.bk-kpop{ position:fixed; z-index:9500; left:10px; width:min(250px, calc(100vw - 20px)); max-height:70vh; overflow:auto;
+  background:#fffdf7; border:1px solid rgba(140,110,40,.25); border-radius:14px; box-shadow:0 -6px 24px rgba(0,0,0,.18); padding:4px 0; direction:rtl; }
+.bk-kmi{ display:flex; align-items:center; gap:10px; width:100%; padding:10px 14px; border:0; background:none; font:inherit; color:#1f1a10; cursor:pointer; text-align:start; }
+.bk-kmi + .bk-kmi{ border-top:1px solid rgba(140,110,40,.12); }
+.bk-kmi .bk-mic{ color:#8a6a1e; flex:0 0 auto; } .bk-kmi span{ flex:1 1 auto; font-size:1rem; font-weight:800; }
+.bk-kmi i{ font-style:normal; color:#6d5216; font-weight:800; } .bk-kmi.on{ background:#f3ead0; }
+.bk-ksep{ height:6px; background:rgba(140,110,40,.08); margin:2px 0; }
+html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-menu:not([hidden]){ max-height:72vh; overflow:auto; }
