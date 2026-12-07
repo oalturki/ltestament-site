@@ -2740,3 +2740,4 @@ body.bk-mob.bk-living .bk-mlive .bk-mstat{ display:none !important; }
 .bk-ksep{ height:6px; background:rgba(140,110,40,.08); margin:2px 0; }
 html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-menu:not([hidden]){ max-height:72vh; overflow:auto; }
 html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-h2sv, html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-h2sm{ display:none !important; }
+html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msnd.bk-msnd.bk-msnd{ display:none !important; }
