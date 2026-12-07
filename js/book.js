@@ -1781,6 +1781,51 @@
             if (van) { sh4.style.setProperty('top', 'auto', 'important'); sh4.style.setProperty('bottom', Math.round(window.innerHeight - vr.top + 8) + 'px', 'important'); sh4.style.setProperty('max-height', Math.round(vr.top - 70) + 'px', 'important'); sh4.style.overflow = 'auto'; }
             else sh4.style.top = Math.round(vr.bottom + 8) + 'px';
           }
+          // phones, Arabic, from the bar's Mushaf button: the groups as tiles stacked at the right, the chosen group's
+          // Mushafs in a column coming out of it to the left — as the modes (the owner, Dec 7 2026)
+          if (van && vr && C.lang === 'ar' && mobL() && root.__micon) {
+            ov4.classList.add('bk-vcasov');
+            var cas = document.createElement('div'); cas.className = 'bk-kcas bk-vcas';
+            cas.style.setProperty('bottom', Math.round(window.innerHeight - vr.top + 8) + 'px', 'important');
+            var vc1 = document.createElement('div'); vc1.className = 'bk-kcol bk-kc1'; cas.appendChild(vc1);
+            var hd1 = document.createElement('div'); hd1.className = 'bk-khd'; hd1.textContent = 'المصاحف'; vc1.appendChild(hd1);
+            var vc2 = null, vn = null;
+            var GIC = ['mushaf', 'mine', 'tafsir', 'trans'];
+            var CHL = '<i class="bk-kch"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></i>';
+            var openG = function (d, t) {
+              if (vc2) { vc2.remove(); vc2 = null; } if (vn) { vn.remove(); vn = null; }
+              var was = t.classList.contains('open');
+              vc1.querySelectorAll('.open').forEach(function (x) { x.classList.remove('open'); });
+              if (was) return;
+              t.classList.add('open');
+              vc2 = document.createElement('div'); vc2.className = 'bk-kcol bk-kc2 bk-katt'; cas.appendChild(vc2);
+              var sm = d.querySelector('summary'), nt = sm.querySelector('.bk-vnote');
+              var h2 = document.createElement('div'); h2.className = 'bk-khd'; h2.textContent = sm.firstChild.textContent.trim(); vc2.appendChild(h2);
+              if (nt) { var p2 = document.createElement('p'); p2.className = 'bk-kdesc'; p2.textContent = nt.textContent.replace(/^\(|\)$/g, ''); vc2.appendChild(p2); }
+              d.querySelectorAll('.bk-vlist > button').forEach(function (b) { vc2.appendChild(b); });
+              requestAnimationFrame(function () {
+                var B = cas.getBoundingClientRect(), R = t.getBoundingClientRect(), h = vc2.getBoundingClientRect().height;
+                var top = Math.max(B.top, Math.min(R.top - 6, B.bottom - h));
+                vc2.style.marginBottom = Math.max(0, Math.round(B.bottom - (top + h))) + 'px';
+                var Cr = vc2.getBoundingClientRect(); vn = document.createElement('div'); vn.className = 'bk-knotch bk-knotchr';
+                vn.style.left = Math.round(Cr.right - B.left - 7) + 'px';
+                vn.style.top = Math.round(Math.min(Math.max(R.top + R.height / 2, Cr.top + 14), Cr.bottom - 14) - B.top - 7) + 'px';
+                cas.appendChild(vn);
+              });
+            };
+            ov4.querySelectorAll('.bk-vgrp').forEach(function (d, gi) {
+              var t = document.createElement('button'); t.type = 'button';
+              var on = !!d.querySelector('.bk-vlist > button.on');
+              t.className = 'bk-kci bk-ktile' + (on ? ' on' : '');
+              var nm = d.querySelector('summary').firstChild.textContent.trim();
+              t.innerHTML = root.__micon(GIC[gi] || 'mushaf', 24) + '<span>' + esc(nm.replace('المصاحف الأساسية', 'الأساسية')) + '</span>' + CHL;
+              t.onclick = function (ev) { ev.stopPropagation(); openG(d, t); };
+              vc1.appendChild(t);
+              if (on) setTimeout(function () { openG(d, t); }, 0);
+            });
+            ov4.appendChild(cas);
+            ov4.querySelector('.bk-msheet').style.display = 'none';
+          }
           var close4 = function () { ov4.remove(); };
           ov4.addEventListener('click', function (ev) { if (ev.target === ov4) close4(); });
           ov4.querySelector('.bk-msx').onclick = close4;
@@ -2792,7 +2837,7 @@
       pcMore.innerHTML = ic('<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>') + '<small>' + esc(MO[0]) + '</small>';
       pc.appendChild(pcMore);
       var pcMenu = document.createElement('div'); pcMenu.className = 'pc-menu'; pcMenu.hidden = true; pc.appendChild(pcMenu);
-      var menuShut = function () { pcMenu.hidden = true; pcMore.classList.remove('on'); };
+      var menuShut = function () { if (pcMenu.__unmount) { pcMenu.__unmount(); pcMenu.__unmount = null; } pcMenu.hidden = true; pcMore.classList.remove('on'); };
       pcMore.onclick = function (e) {
         e.stopPropagation();
         if (!pcMenu.hidden) return menuShut();
@@ -2823,6 +2868,13 @@
         var wire = function () { pcMenu.querySelectorAll('.pc-mi[data-k]').forEach(function (b) {
           b.onclick = function (e2) {
             e2.stopPropagation(); var k = b.getAttribute('data-k');
+            if (k === 's' && pcMenu.__colWide) {    // the listening options in the columns, not a sheet over the page
+              var pn = document.querySelector('.bk-rset'); if (!pn) { menuShut(); return $p('.pc-set').click(); }
+              var rs2 = repSel(); if (rs2 && curMode() === 'hifz' && rs2.value !== 'hifz') { rs2.value = 'hifz'; rs2.dispatchEvent(new Event('change', { bubbles: true })); }
+              var home = pn.parentNode, nxt = pn.nextSibling;
+              pcMenu.__colWide(MO[4], function (col) { pn.classList.add('bk-rincol'); col.appendChild(pn); }, function () { pn.classList.remove('bk-rincol'); home.insertBefore(pn, nxt); });
+              return;
+            }
             if (k === 'r' && pcMenu.__col3) {    // the modes in columns: the reciters in a third, beside the settings
               var sel3 = q('reciter'); if (!sel3) return;
               pcMenu.__col3(b, function (col) {
@@ -2972,6 +3024,7 @@
         var cur = root.__curKind ? root.__curKind() : 'read';
         setTimeout(function () { root.__kindOpenOn = null; }, 0);
         var TABN = { read: 'تلاوة', hifz: 'تحفيظ', tasmee: 'تسميع', exam: 'اختبارات' };
+        if (box.__unmount) { box.__unmount(); box.__unmount = null; }
         box.innerHTML = ''; box.classList.add('bk-kcas'); box.__col3 = null;
         if (anchor) {
           var ar = anchor.getBoundingClientRect();
@@ -2998,12 +3051,19 @@
         var unatt = function (c) { if (c && c.__notch) c.__notch.remove(); };
         var head = function (c, t) { var h = document.createElement('div'); h.className = 'bk-khd'; h.textContent = t; c.appendChild(h); };
         head(c1, 'الأوضاع');
-        var shut3 = function () { if (c3) { unatt(c3); c3.remove(); c3 = null; } box.querySelectorAll('.bk-kc2 .open').forEach(function (x) { x.classList.remove('open'); }); };
+        var shut3 = function () { if (box.__unmount) { box.__unmount(); box.__unmount = null; } if (c2 && c2.style.display === 'none') { c2.style.display = ''; } if (c3) { unatt(c3); c3.remove(); c3 = null; } box.querySelectorAll('.bk-kc2 .open').forEach(function (x) { x.classList.remove('open'); }); };
         var open3 = function (row, title, fill) {
           var was = row.classList.contains('open'); shut3(); if (was) return;
           row.classList.add('open'); c3 = col('bk-kc3'); head(c3, title); fill(c3); attach(c3, row);
         };
         box.__col3 = function (row, fill) { open3(row, 'القارئ', fill); };
+        // a long set of choices (the listening options): a wide column in place of the second, out of the mode's tile
+        box.__colWide = function (title, mount, unmount) {
+          var tile = c1.querySelector('.bk-ktile.open') || c1.querySelector('.bk-ktile.on');
+          shut3(); if (c2) c2.style.display = 'none', unatt(c2);
+          c3 = col('bk-kc3 bk-kwide'); head(c3, title); mount(c3); box.__unmount = unmount;
+          if (tile) attach(c3, tile);
+        };
         var go = function (k) { if (done) done(); if (root.__pickKind) root.__pickKind(k); if (k !== 'exam') setTimeout(function () { var b = document.querySelector(document.body.classList.contains('bk-dock') ? '.pc-more' : '.bk-mkind'); if (b) b.click(); }, 320); };
         var setRows = function (c, k) {
           var st = setFor ? setFor(k) : null;
@@ -4331,9 +4391,10 @@
         '<label class="bk-rrow"><span>' + esc(R.talq) + '</span><select class="bk-ctl" data-r="talq"><option value="off">' + esc(R.tOff) + '</option><option value="ayah">' + esc(R.tAyah) + '</option><option value="seg">' + esc(R.tSeg) + '</option></select></label>' +
         '<p class="bk-rnote bk-rtalq">' + esc(R.tNote) + '</p>' +
         '</section>' +
-        '<section class="bk-rsec"><h4>' + esc(RS[2]) + '</h4><div class="bk-rspeed" role="group" aria-label="' + esc(RS[2]) + '">' +
-        speeds.map(function (v) { return '<button type="button" data-sp="' + v + '">' + (C.lang === 'ar' ? arNum(String(v)).replace('.', '٫') : String(v)) + '×</button>'; }).join('') + '</div></section>' +
-        '<label class="bk-rrow bk-rsq"><span>' + esc(SQL[0]) + '<small>' + esc(SQL[1]) + '</small></span><input type="checkbox" class="bk-ctl" data-r="squeeze"></label>' +
+        // the speed a list, not a row of buttons, beside «اختصار الوقفات» (the owner, Dec 7 2026: less empty room)
+        '<section class="bk-rsec"><label class="bk-rrow"><span>' + esc(RS[2]) + '</span><select class="bk-ctl bk-rspsel" aria-label="' + esc(RS[2]) + '">' +
+        speeds.map(function (v) { return '<option value="' + v + '">' + (C.lang === 'ar' ? arNum(String(v)).replace('.', '٫') : String(v)) + '×</option>'; }).join('') + '</select></label>' +
+        '<label class="bk-rrow bk-rsq"><span>' + esc(SQL[0]) + '<small>' + esc(SQL[1]) + '</small></span><input type="checkbox" class="bk-ctl" data-r="squeeze"></label></section>' +
         '<button type="button" class="bk-rplay"></button>';
       var f = function (k) { return panel.querySelector('[data-r="' + k + '"]'); };
       var tryB = panel.querySelector('.bk-rplay'); tryB.dataset.play = esc(TRY[0]); tryB.dataset.stop = esc(TRY[1]); tryB.innerHTML = playing ? tryB.dataset.stop : tryB.dataset.play;
@@ -4371,6 +4432,7 @@
         f('hy').value = String(hz.y == null ? 2 : hz.y); f('hz').value = String(hz.z == null ? 3 : hz.z);
         panel.classList.toggle('cont', rep.mode === 'cont');
         panel.querySelectorAll('[data-sp]').forEach(function (b3) { b3.classList.toggle('on', +b3.getAttribute('data-sp') === (rep.speed || 1)); });
+        var spS = panel.querySelector('.bk-rspsel'); if (spS) spS.value = String(rep.speed || 1);
         // the ayah itself under each «from / to», so the choice is seen, not guessed
         var pv = function (k, sN, aN) {
           var el = panel.querySelector('[data-pv="' + k + '"]'); if (!el) return;
@@ -4425,6 +4487,12 @@
         var r = e.target && e.target.getAttribute && e.target.getAttribute('data-r');
         if (r === 'surah' || r === 'ha1' || r === 'ha2' || r === 'froms' || r === 'froma' || r === 'tos' || r === 'toa' || (e.target && e.target.hasAttribute && e.target.hasAttribute('data-hx'))) repPicked = true;
         read(e);
+      });
+      panel.querySelector('.bk-rspsel').addEventListener('change', function (e) {
+        e.stopPropagation(); rep.speed = +this.value || 1;
+        if (!embed) store('lt_rec_rep', JSON.stringify(rep));
+        if (audio) { audio.defaultPlaybackRate = audio.playbackRate = rep.speed; }
+        fill();
       });
       panel.addEventListener('click', function (e) {
         var b4 = e.target.closest && e.target.closest('[data-sp]'); if (!b4) return;

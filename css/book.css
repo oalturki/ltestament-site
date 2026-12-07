@@ -2835,3 +2835,27 @@ html body .bk-kcas:not([hidden]){ gap:9px; }
 .bk-kcol .bk-kci.open, .bk-kcol .pc-mi.open{ box-shadow:inset -3px 0 0 #b08a2a; }
 .bk-kcol .bk-kci.bk-ktile.open{ background:#f3ead0; border-color:#b08a2a; }
 html body.bk-night .bk-knotch{ background:#24201a; }
+/* the listening options in a wide column out of the mode's tile, packed close (the owner, Dec 7 2026) */
+.bk-kcol.bk-kwide{ flex:1 1 auto; max-width:none; min-width:0; max-height:70vh; padding:4px 8px 8px; }
+.bk-rincol{ color:#1b2a3a; gap:6px; font-size:.86rem; }
+.bk-rincol h3{ display:none; }
+.bk-rincol .bk-rsec{ background:#fff; border-color:#e2d3a4; border-radius:10px; padding:2px 8px 4px; }
+.bk-rincol .bk-rsec h4{ color:#8a6a1e; margin:4px 0 0; font-size:.74rem; }
+.bk-rincol .bk-rrow{ min-height:36px; font-size:.84rem; gap:6px; }
+.bk-rincol .bk-ctl:not([type=checkbox]){ max-width:58%; min-height:30px; height:30px; font-size:.8rem; padding:0 6px; }
+.bk-rincol .bk-rnote{ font-size:.74rem; margin:2px 0; }
+.bk-rincol .bk-rsq{ padding:4px 0; } .bk-rincol .bk-rsq small{ font-size:.7rem; }
+.bk-rincol .bk-rplay{ padding:9px; font-size:.88rem; border-radius:10px; margin-top:2px; }
+.bk-rincol .bk-rpt{ display:flex; gap:4px; } .bk-rincol .bk-rpt .bk-ctl{ max-width:none; }
+/* the Mushafs the same way, from the right: tiles at the right, the group's Mushafs coming out to the left */
+html body .bk-vcas.bk-kcas:not([hidden]){ direction:rtl; }
+.bk-vcas .bk-kcol .bk-kci.bk-ktile{ padding:9px 4px 8px 14px; }
+.bk-vcas .bk-kcol .bk-kci.bk-ktile i{ right:auto; left:5px; }
+.bk-vcas .bk-kcol .bk-kci.bk-ktile.on{ box-shadow:inset 3px 0 0 #b08a2a; }
+.bk-vcas .bk-kc2{ flex:1 1 auto; max-width:230px; }
+.bk-vcas .bk-kc2 > button[data-v], .bk-vcas .bk-kc2 > button[data-mu]{ display:flex; align-items:center; justify-content:space-between; width:100%; padding:9px 8px; border:0; border-top:1px solid rgba(140,110,40,.12); background:none; font:inherit; color:#1f1a10; text-align:start; cursor:pointer; }
+.bk-vcas .bk-kc2 > button span{ display:flex; align-items:center; gap:6px; } .bk-vcas .bk-kc2 > button b{ font-size:.88rem; font-weight:800; }
+.bk-vcas .bk-kc2 > button i{ font-style:normal; color:#2e7d4f; font-weight:800; visibility:hidden; }
+.bk-vcas .bk-kc2 > button.on{ background:#f3ead0; } .bk-vcas .bk-kc2 > button.on i{ visibility:visible; }
+.bk-knotch.bk-knotchr{ border:0; border-top:1px solid #b08a2a; border-right:1px solid #b08a2a; }
+.bk-vcasov{ background:rgba(0,0,0,.12) !important; }
