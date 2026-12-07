@@ -1742,7 +1742,7 @@
           var grpHtml = function (g, first) {
             var has = Array.prototype.some.call(g.children, function (o) { return o.value === ts.value; }) && !(first && mine);
             var vic = function (v) { return root.__micon ? root.__micon(v === '__taj' ? 'tajweed' : !v ? 'mushaf' : /^arabic_/.test(v) ? 'tafsir' : 'trans', 22) : ''; };
-            return '<details class="bk-vgrp"' + (has ? ' open' : '') + '><summary>' + esc(first && C.lang === 'ar' ? 'المصاحف الأساسية' : g.label) + '</summary>' + (first ? '<p class="bk-vnote">' + esc(({ ar: 'المصاحف الأساسية في التطبيق.', ur: 'ایپ کے بنیادی مصاحف۔', en: 'The app’s main Mushafs.', fr: 'Les Mushafs principaux de l’application.', es: 'Los Mushafs principales de la aplicación.', ru: 'Основные мусхафы приложения.' })[C.lang] || 'The app’s main Mushafs.') + '</p>' : '') + '<div class="bk-vlist">' + Array.prototype.map.call(g.children, function (o) {
+            return '<details class="bk-vgrp"' + (has ? ' open' : '') + '><summary>' + esc(first && C.lang === 'ar' ? 'المصاحف الأساسية' : g.label) + (first ? ' <small class="bk-vnote">(' + esc(({ ar: 'المصاحف الأساسية في التطبيق', ur: 'ایپ کے بنیادی مصاحف', en: 'the app’s main Mushafs', fr: 'les Mushafs principaux de l’application', es: 'los Mushafs principales de la aplicación', ru: 'основные мусхафы приложения' })[C.lang] || 'the app’s main Mushafs') + ')</small>' : '') + '</summary><div class="bk-vlist">' + Array.prototype.map.call(g.children, function (o) {
               var t = C.translations.filter(function (x) { return x.key === o.value; })[0];
               var sub = VSUB[o.value] != null ? VSUB[o.value] : (t ? String(t.credit || '').replace(/<[^>]+>/g, '').split('·')[0].trim() : '');
               void sub;                                       // names only: who made each one is said inside it, not in the list
@@ -1757,8 +1757,8 @@
             if (i === 0 && MU0) {
               var mua = MU0.active();
               // what the group is, under its name (the owner's words, Dec 7 2026)
-              var MUD = { ar: 'هنا مصاحفك الخاصة وإعداداتها.', ur: 'یہاں آپ کے اپنے مصاحف اور ان کی ترتیبات ہیں۔', en: 'Your own Mushafs and their settings.', fr: 'Vos propres Mushafs et leurs réglages.', es: 'Sus propios Mushafs y sus ajustes.', ru: 'Ваши собственные мусхафы и их настройки.' };
-              sec += '<details class="bk-vgrp"' + (mine ? ' open' : '') + '><summary>' + esc(MUL[C.lang] || MUL.en) + '</summary><p class="bk-vnote">' + esc(MUD[C.lang] || MUD.en) + '</p><div class="bk-vlist">' + MU0.list().filter(function (m) { return m.id !== 'g'; }).map(function (m) {
+              var MUD = { ar: 'هنا مصاحفك الخاصة وإعداداتها', ur: 'یہاں آپ کے اپنے مصاحف اور ان کی ترتیبات', en: 'your own Mushafs and their settings', fr: 'vos propres Mushafs et leurs réglages', es: 'sus propios Mushafs y sus ajustes', ru: 'ваши собственные мусхафы и их настройки' };
+              sec += '<details class="bk-vgrp"' + (mine ? ' open' : '') + '><summary>' + esc(MUL[C.lang] || MUL.en) + ' <small class="bk-vnote">(' + esc(MUD[C.lang] || MUD.en) + ')</small></summary><div class="bk-vlist">' + MU0.list().filter(function (m) { return m.id !== 'g'; }).map(function (m) {
                 return '<button type="button" data-mu="' + esc(m.id) + '"' + (m.id === mua.id ? ' class="on"' : '') + '><span>' + (root.__micon ? root.__micon('mine', 22) : '') + '<b>' + esc(MU0.name(m, C.lang)) + '</b></span><i>✓</i></button>';
               }).join('') + '<button type="button" data-mu="__manage"><span><b>' + esc(C.lang === 'ar' ? 'إدارة مصاحفي' : (MUL[C.lang] || MUL.en) + ' ⚙') + '</b></span><i></i></button></div></details>';
             }
@@ -2911,10 +2911,10 @@
         var kn = (root.__kindNames || {})[kd] || '';
         var vs = vShort();
         [].slice.call(document.querySelectorAll('.pc-stat, .bk-mstat')).forEach(function (el) {
-          el.innerHTML = root.__micon(vs.k, 24) + '<small>' + esc(vs.n) + '</small>'; el.setAttribute('aria-label', 'المصحف: ' + vs.n);
+          el.innerHTML = root.__micon(vs.k, 24) + '<small>المصاحف</small>'; el.setAttribute('aria-label', 'المصاحف — المختار: ' + vs.n);
         });
         [].slice.call(document.querySelectorAll('.bk-mkind')).concat(C.lang === 'ar' ? [pcMore] : []).forEach(function (el) {
-          el.innerHTML = root.__micon(mk, 24) + '<small>' + esc(kn) + '</small>'; el.setAttribute('aria-label', 'الوضع: ' + kn);
+          el.innerHTML = root.__micon(mk, 24) + '<small>الأوضاع</small>'; el.setAttribute('aria-label', 'الأوضاع — المختار: ' + kn);
         });
       };
       // the modes, one list: a row each, its icon and name, the one in use ticked
