@@ -2950,7 +2950,7 @@
         var tabs = document.createElement('div'); tabs.className = 'bk-ktabs'; box.appendChild(tabs);
         var pane = document.createElement('div'); pane.className = 'bk-kpane'; box.appendChild(pane);
         var go = function (k) {
-          if (k === cur) return;
+          if (k === cur) { show = KGRP(k); return fill(); }
           if (done) done();
           if (root.__pickKind) root.__pickKind(k);
           if (k !== 'exam') reopenModes();
