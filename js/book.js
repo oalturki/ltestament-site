@@ -1208,7 +1208,7 @@
       };
       var modeSync = function () {
         var m = curMode(), i = MODES.indexOf(m);
-        modeSel.value = m; modeBtn.querySelector('span').textContent = modeName(m, true);
+        modeSel.value = m; modeBtn.querySelector('span').textContent = C.lang === 'ar' && document.body.classList.contains('bk-mob') ? MD[3] : modeName(m, true);
         document.body.classList.toggle('bk-follow-on', root.classList.contains('bk-follow'));
         if (root.__strip) root.__strip();
       };
@@ -1660,7 +1660,11 @@
           if (/ — /.test(t)) return t.split(' — ')[0];
           return t.replace(/^التفسير\s+/, '').split(/\s+في\s+/)[0];
         };
-        var vSync = function () { vb.innerHTML = '<span class="bk-vfull">' + esc(vName()) + '</span><span class="bk-vshort">' + esc(vShort()) + '</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'; };
+        // the head's buttons keep fixed names, «المصاحف» and «الوضع» (the owner, Dec 7 2026: a name that changed —
+        // التجويد، الميسر، الورد اليومي — hid what the button is); what is chosen is said in the line above the bottom bar
+        root.__vName = vName;
+        var mobL = function () { return document.body.classList.contains('bk-mob'); };   // (a computer's head has room for the names)
+        var vSync = function () { if (root.__strip) setTimeout(root.__strip, 0); vb.innerHTML = '<span class="bk-vfull">' + esc(mobL() ? 'المصاحف' : vName()) + '</span><span class="bk-vshort">' + esc(mobL() ? 'المصاحف' : vShort()) + '</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'; };
         setTimeout(vSync, 0); root.__vSync = vSync;
         if (q('trSel')) q('trSel').addEventListener('change', function () { setTimeout(vSync, 0); });
         vb.onclick = function (e) {
@@ -2239,6 +2243,11 @@
         } else {
           h = ST[2]; v = '';   // recitation: what happens on a mistake is chosen in the settings, not shown on the page
         }
+        if (C.lang === 'ar' && root.__vName) {
+          // Arabic: always the Mushaf (or tafsir, translation, his own Mushaf) and the mode, with what goes with them
+          var mn = md === 'silent' ? 'تسميع صامت' : md === 'tasmee' && root.classList.contains('bk-follow') ? 'متابعة' : MD[MODES.indexOf(md)];
+          strip.innerHTML = '<b>' + esc(mu2 ? mu2.h : root.__vName()) + '</b><span>· ' + esc(mn) + (v && !mu2 ? ' · ' + esc((kt2 ? h + ' ' : '') + v) : mu2 && v ? ' · ' + esc(v) : '') + '</span>';
+        } else
         strip.innerHTML = v ? '<b>' + esc(h) + ':</b><span>' + esc(v) + '</span>' : '';
         var bt = document.querySelector('.bk-mnav'), r0 = bt ? bt.getBoundingClientRect() : null;
         strip.style.bottom = Math.round(r0 && r0.height ? window.innerHeight - r0.top + 8 : 110) + 'px';
