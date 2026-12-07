@@ -2873,3 +2873,16 @@ html body.bk-night .bk-ksel{ background:#2e2820; color:#eadfc0; border-color:rgb
 html body .bk-kcol > .bk-khd{ margin:0 -6px 4px; padding:8px 8px 7px; background:linear-gradient(180deg,#a8832a,#8a6a1e); color:#fff; font-size:.92rem; font-weight:800; text-align:center; border-radius:13px 13px 0 0; letter-spacing:0; }
 .bk-kcol.bk-kwide > .bk-khd{ margin:0 -8px 6px; }
 html body.bk-night .bk-kcol > .bk-khd{ background:linear-gradient(180deg,#6d5216,#55400f); color:#f3e6c4; }
+/* narrower first columns, so the third has room (the owner, Dec 7 2026) */
+.bk-kcas:not(.bk-vcas) .bk-kc1{ flex:0 0 78px; } .bk-kcas:not(.bk-vcas) .bk-kc2{ flex:0 0 96px; }
+.bk-kcas:not(.bk-vcas) .bk-kc3{ flex:1 1 auto; max-width:none; }
+.bk-kcas .bk-kcol{ padding-left:5px; padding-right:5px; }
+html body .bk-kcas .bk-kcol > .bk-khd{ margin-left:-5px; margin-right:-5px; font-size:.86rem; }
+.bk-kcas .bk-kcol .bk-kci.bk-ktile{ padding:8px 12px 7px 2px; }
+.bk-kcas .bk-kcol .bk-kci.bk-ktile span{ font-size:.8rem; }
+.bk-kcas .bk-kcol .bk-kci.bk-ktile i{ right:3px; }
+.bk-kpair{ display:grid; grid-template-columns:1fr 1fr; gap:5px; }
+.bk-kpair .bk-kci.bk-ktile{ margin-top:2px; padding:7px 2px 6px !important; }
+.bk-ksub{ margin:8px -5px 0; padding:5px 8px; background:#efe3bf; color:#6d5216; font-size:.78rem; font-weight:800; text-align:center; }
+.bk-kcol .bk-kset{ border-top:0; }
+html body.bk-night .bk-ksub{ background:#3a3020; color:#e6d6a8; }

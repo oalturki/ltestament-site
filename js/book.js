@@ -3120,15 +3120,20 @@
             // two kinds (the owner, Dec 7 2026): «المتابعة» — the app goes along the text with him, by his voice
             // («تلاوة») or by the reciter's pace while he reads in himself («صامت») — and «الإملاء»
             var inF = cur === 'follow' || cur === 'silent';
+            // the two side by side, then the silent's settings under a head of their own — not between them
             var fillF = function (c) {
+              var pr = document.createElement('div'); pr.className = 'bk-kpair'; c.appendChild(pr);
               [['silent', 'صامت'], ['follow', 'تلاوة']].forEach(function (x) {
                 var on2 = cur === x[0];
-                var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'bk-kci' + (on2 ? ' on' : '');
-                b2.innerHTML = root.__micon(x[0], 20) + '<span>' + x[1] + '</span>' + (on2 ? '<i class="bk-kok">✓</i>' : '');
+                var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'bk-kci bk-ktile' + (on2 ? ' on' : '');
+                b2.innerHTML = root.__micon(x[0], 20) + '<span>' + x[1] + '</span>';
                 b2.onclick = function (e) { e.stopPropagation(); if (!on2) go(x[0]); };
-                c.appendChild(b2);
-                if (on2 && x[0] === 'silent') { var sb2 = document.createElement('div'); sb2.className = 'bk-kset'; c.appendChild(sb2); setRows(sb2, 'silent'); }
+                pr.appendChild(b2);
               });
+              if (cur === 'silent') {
+                var sh = document.createElement('div'); sh.className = 'bk-ksub'; sh.textContent = 'إعدادات الصامت'; c.appendChild(sh);
+                var sb2 = document.createElement('div'); sb2.className = 'bk-kset'; c.appendChild(sb2); setRows(sb2, 'silent');
+              }
             };
             [['F', TSK.follow, 'follow'], ['hadr', TSK.hadr, 'tasmee']].forEach(function (x) {
               var on1 = x[0] === 'F' ? inF : cur === 'hadr';
