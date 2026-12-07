@@ -1668,24 +1668,32 @@
           var ts = q('trSel'); if (!ts) return;
           var ov4 = document.createElement('div'); ov4.className = 'bk-msov on bk-viewov';
           var sec = '';
-          // each group folded under its name; the group of what is shown now is open (the Mushaf at first)
-          ts.querySelectorAll('optgroup').forEach(function (g) {
-            var has = Array.prototype.some.call(g.children, function (o) { return o.value === ts.value; });
-            sec += '<details class="bk-vgrp"' + (has ? ' open' : '') + '><summary>' + esc(g.label) + '</summary><div class="bk-vlist">' + Array.prototype.map.call(g.children, function (o) {
+          // the order (the owner, Dec 7 2026): the site's own Mushafs first («المصاحف الأساسية»: the Mushaf, the tajweed
+          // Mushaf), then his own («مصاحفي»: the khatma, memorizing and review Mushafs he set up — the general Mushaf is
+          // not repeated there), then the tafsirs and the translations
+          var MU0 = window.LtMushafs, mine = MU0 && MU0.active().id !== 'g';
+          var MUL = { ar: 'مصاحفي', ur: 'میرے مصاحف', en: 'My Mushafs', fr: 'Mes Mushafs', es: 'Mis Mushafs', ru: 'Мои мусхафы' };
+          var grpHtml = function (g, first) {
+            var has = Array.prototype.some.call(g.children, function (o) { return o.value === ts.value; }) && !(first && mine);
+            return '<details class="bk-vgrp"' + (has ? ' open' : '') + '><summary>' + esc(first && C.lang === 'ar' ? 'المصاحف الأساسية' : g.label) + '</summary><div class="bk-vlist">' + Array.prototype.map.call(g.children, function (o) {
               var t = C.translations.filter(function (x) { return x.key === o.value; })[0];
               var sub = VSUB[o.value] != null ? VSUB[o.value] : (t ? String(t.credit || '').replace(/<[^>]+>/g, '').split('·')[0].trim() : '');
               void sub;                                       // names only: who made each one is said inside it, not in the list
-              return '<button type="button" data-v="' + esc(o.value) + '"' + (o.value === ts.value ? ' class="on"' : '') + '><span><b>' + esc(o.text) + '</b>' +
+              return '<button type="button" data-v="' + esc(o.value) + '"' + (first ? ' data-base="1"' : '') + (o.value === ts.value && !(first && mine) ? ' class="on"' : '') + '><span><b>' + esc(o.text) + '</b>' +
                 '</span><i>✓</i></button>';
             }).join('') + '</div></details>';
+          };
+          var gs = ts.querySelectorAll('optgroup');
+          gs.forEach(function (g, i) {
+            sec += grpHtml(g, i === 0);
+            // «مصاحفي»: his own Mushafs (the same Mushaf, each at its place and in its settings) — opened from here, and managed
+            if (i === 0 && MU0) {
+              var mua = MU0.active();
+              sec += '<details class="bk-vgrp"' + (mine ? ' open' : '') + '><summary>' + esc(MUL[C.lang] || MUL.en) + '</summary><div class="bk-vlist">' + MU0.list().filter(function (m) { return m.id !== 'g'; }).map(function (m) {
+                return '<button type="button" data-mu="' + esc(m.id) + '"' + (m.id === mua.id ? ' class="on"' : '') + '><span><b>' + esc(MU0.name(m, C.lang)) + '</b></span><i>✓</i></button>';
+              }).join('') + '<button type="button" data-mu="__manage"><span><b>' + esc(C.lang === 'ar' ? 'إدارة مصاحفي' : (MUL[C.lang] || MUL.en) + ' ⚙') + '</b></span><i></i></button></div></details>';
+            }
           });
-          // «مصاحفي»: his own Mushafs (the same Mushaf, each at its place and in its settings) — opened from here, and managed
-          if (window.LtMushafs) {
-            var MU = window.LtMushafs, mua = MU.active();
-            sec += '<details class="bk-vgrp"' + (mua.id !== 'g' ? ' open' : '') + '><summary>مصاحفي</summary><div class="bk-vlist">' + MU.list().map(function (m) {
-              return '<button type="button" data-mu="' + esc(m.id) + '"' + (m.id === mua.id ? ' class="on"' : '') + '><span><b>' + esc(MU.name(m, C.lang)) + '</b></span><i>✓</i></button>';
-            }).join('') + '<button type="button" data-mu="__manage"><span><b>إدارة مصاحفي</b></span><i></i></button></div></details>';
-          }
           ov4.innerHTML = '<section class="bk-msheet" role="dialog" aria-modal="true"><div class="bk-msgrip"></div><div class="bk-mshead"><h2>اختيار المصحف أو التفسير أو الترجمة</h2>' +
             '<button type="button" class="bk-msx" aria-label="' + esc(L.close) + '">' + svg(I.x) + '</button></div><div class="bk-msbody">' + sec + '</div></section>';
           document.body.appendChild(ov4);
@@ -1702,7 +1710,13 @@
           var grps = ov4.querySelectorAll('.bk-vgrp');            // one group open at a time
           grps.forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) grps.forEach(function (o) { if (o !== d) o.open = false; }); }); });
           ov4.querySelectorAll('[data-v]').forEach(function (b) {
-            b.onclick = function () { close4(); if (ts.value !== b.dataset.v) { ts.value = b.dataset.v; ts.dispatchEvent(new Event('change')); } };
+            b.onclick = function () {
+              close4();
+              var go = function () { if (ts.value !== b.dataset.v) { ts.value = b.dataset.v; ts.dispatchEvent(new Event('change')); } };
+              // a site Mushaf chosen while one of his own is open: back to the general Mushaf, then the one chosen
+              if (b.dataset.base && window.LtMushafs && window.LtMushafs.active().id !== 'g') { window.LtMushafs.switchTo('g'); return setTimeout(go, 400); }
+              go();
+            };
           });
           ov4.querySelectorAll('[data-mu]').forEach(function (b) {
             b.onclick = function () {
