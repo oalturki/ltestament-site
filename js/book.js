@@ -1316,7 +1316,7 @@
         root.__curKind = function () { var m = curMode(); return m === 'tasmee' ? (root.classList.contains('bk-follow') ? 'follow' : 'hadr') : m; };
         root.__pickKind = function (k, back) {
           if (k === 'exam') return examOpen(back);
-          if (k === 'follow' || k === 'hadr' || k === 'silent') { try { localStorage.setItem('lt_tkind', k); } catch (e) {} }
+          if (k === 'follow' || k === 'hadr' || k === 'silent') { try { localStorage.setItem('lt_tkind', k); if (k !== 'hadr') localStorage.setItem('lt_fkind', k); } catch (e) {} }
           if (k === 'silent') { root.classList.remove('bk-follow'); return setMode('silent'); }
           if (k === 'follow' || k === 'hadr') {
             var fol = k === 'follow', wasFol = root.classList.contains('bk-follow');
@@ -3032,6 +3032,7 @@
           box.style.setProperty('top', 'auto', 'important');
         }
         var col = function (cls) { var c = document.createElement('div'); c.className = 'bk-kcol ' + (cls || ''); box.appendChild(c); return c; };
+        var CHV = '<i class="bk-kch"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i>';
         var c1 = col('bk-kc1'), c2 = null, c3 = null;
         // a column comes out of the tile that opened it (the owner, Dec 7 2026): it stands level with the tile, and a
         // notch joins them
@@ -3094,18 +3095,37 @@
             c2.appendChild(sb); return;
           }
           if (g === 'tasmee') {
-            ['follow', 'hadr', 'silent'].forEach(function (kd) {
-              // the kind's own choices, if it has any (المتابعة has none: then no arrow, and nothing opens)
-              var st0 = kd === cur && setFor ? setFor(kd) : null, has = !!(st0 && (typeof st0 === 'string' || st0.length));
-              var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-ktile' + (kd === cur ? ' on' : '');
-              b.innerHTML = root.__micon(kd === 'hadr' ? 'tasmee' : kd, 22) + '<span>' + esc(TSK[kd]) + '</span>' + (has ? '<i class="bk-kch"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i>' : '');
+            // two kinds (the owner, Dec 7 2026): «المتابعة» — the app goes along the text with him, by his voice
+            // («تلاوة») or by the reciter's pace while he reads in himself («صامت») — and «الإملاء»
+            var inF = cur === 'follow' || cur === 'silent';
+            var fillF = function (c) {
+              [['silent', 'صامت'], ['follow', 'تلاوة']].forEach(function (x) {
+                var on2 = cur === x[0];
+                var b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'bk-kci' + (on2 ? ' on' : '');
+                b2.innerHTML = root.__micon(x[0], 20) + '<span>' + x[1] + '</span>' + (on2 ? '<i class="bk-kok">✓</i>' : '');
+                b2.onclick = function (e) { e.stopPropagation(); if (!on2) go(x[0]); };
+                c.appendChild(b2);
+                if (on2 && x[0] === 'silent') { var sb2 = document.createElement('div'); sb2.className = 'bk-kset'; c.appendChild(sb2); setRows(sb2, 'silent'); }
+              });
+            };
+            [['F', TSK.follow, 'follow'], ['hadr', TSK.hadr, 'tasmee']].forEach(function (x) {
+              var on1 = x[0] === 'F' ? inF : cur === 'hadr';
+              var st0 = x[0] === 'hadr' && on1 && setFor ? setFor('hadr') : null;
+              var has = x[0] === 'F' || !!(st0 && (typeof st0 === 'string' || st0.length));
+              var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-ktile' + (on1 ? ' on' : '');
+              b.innerHTML = root.__micon(x[2], 22) + '<span>' + esc(x[1]) + '</span>' + (has ? CHV : '');
+              var op = function () { if (x[0] === 'F') open3(b, x[1], fillF); else open3(b, x[1], function (c) { setRows(c, 'hadr'); }); };
               b.onclick = function (e) {
                 e.stopPropagation();
-                if (kd !== cur) return go(kd);
-                if (has) open3(b, TSK[kd], function (c) { setRows(c, kd); });
+                if (!on1) {
+                  if (x[0] === 'hadr') return go('hadr');
+                  var lk = 'follow'; try { lk = localStorage.getItem('lt_fkind') || 'follow'; } catch (e2) {}
+                  return go(lk);
+                }
+                if (has) op();
               };
               c2.appendChild(b);
-              if (has) setTimeout(function () { open3(b, TSK[kd], function (c) { setRows(c, kd); }); }, 0);
+              if (on1 && has) setTimeout(op, 0);
             });
             return;
           }

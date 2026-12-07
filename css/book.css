@@ -2862,3 +2862,5 @@ html body .bk-vcas.bk-kcas:not([hidden]){ direction:rtl; }
 html body .bk-rincol .bk-ctl:not([type=checkbox]){ color:#1b2a3a !important; background:#f6efdc !important; border:1px solid #e2d3a4 !important; border-radius:8px; -webkit-text-fill-color:#1b2a3a; opacity:1; }
 .bk-rincol .bk-rsec h4{ display:none; }
 .bk-rincol .bk-rsec{ padding:0 8px; }
+.bk-kcol .bk-kci .bk-kok{ color:#2e7d4f; }
+.bk-kcol .bk-kset{ padding-inline-start:0; border-top:1px dashed rgba(140,110,40,.25); }
