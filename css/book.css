@@ -3029,3 +3029,7 @@ html body .bk-hdr2 .bk-h2k{ font-weight:400 !important; font-synthesis:none; }
   html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end{ flex:0 0 28px !important; width:28px !important; }
   html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl svg{ max-width:20px; max-height:20px; }
 }
+/* the recitation options in their light column: the ayah previews and the notes were in the dark sheet's pale colours,
+   almost invisible on the cream (the owner on Android, Dec 8 2026) */
+html body .bk-rincol .bk-rprev{ color:#1b2a3a !important; background:#f3ebd6 !important; opacity:1 !important; }
+html body .bk-rincol .bk-rnote, html body .bk-rincol .bk-rhxh{ color:#5e5544 !important; opacity:1 !important; }
