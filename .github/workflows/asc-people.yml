@@ -1,0 +1,54 @@
+# Internal TestFlight testers. step=invite: invites each person to the App Store Connect team (role CUSTOMER_SUPPORT,
+# this app only). step=add: after they accept, puts them in the internal group so builds reach them without review.
+# people: one per line or separated by ';' — "First Last - email".
+name: TestFlight people
+on:
+  workflow_dispatch:
+    inputs:
+      step: { description: "invite | add | list", default: "invite" }
+      people: { description: "First Last - email; ...", default: "" }
+      group: { description: "internal group", default: "family" }
+jobs:
+  people:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q "pyjwt[crypto]" requests
+      - env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+          STEP: ${{ inputs.step }}
+          PEOPLE: ${{ inputs.people }}
+          GROUP: ${{ inputs.group }}
+        shell: python
+        run: |
+          import os, re, time, jwt, requests
+          kid, iss, p8 = os.environ["KID"].strip(), os.environ["ISS"].strip(), os.environ["P8"].strip()
+          tok = jwt.encode({"iss": iss, "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"}, p8, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+          h = {"Authorization": "Bearer " + tok}; A = "https://api.appstoreconnect.apple.com/v1"
+          aid = requests.get(A + "/apps", params={"filter[bundleId]": "com.ltestament.app"}, headers=h).json()["data"][0]["id"]
+          def mask(e): u, d = e.split("@"); return u[:2] + "***@" + d
+          ppl = []
+          for part in re.split(r"[;\n]+", os.environ["PEOPLE"]):
+              if "@" not in part: continue
+              name, email = part.rsplit("-", 1) if " - " in part or "-" in part.split("@")[0][-1:] else (part.rsplit(" ", 1))
+              email = email.strip(); n = name.strip().split(None, 1) or ["-"]
+              ppl.append((n[0], n[1] if len(n) > 1 else "-", email))
+          step = os.environ["STEP"].strip()
+          if step == "invite":
+              for f, l, e in ppl:
+                  r = requests.post(A + "/userInvitations", headers=h, json={"data": {"type": "userInvitations", "attributes": {"email": e, "firstName": f, "lastName": l, "roles": ["CUSTOMER_SUPPORT"], "allAppsVisible": False, "provisioningAllowed": False}, "relationships": {"visibleApps": {"data": [{"type": "apps", "id": aid}]}}}})
+                  print("invite", f, l, mask(e), r.status_code, "" if r.ok else r.text[:300])
+          if step == "add":
+              g = next(x for x in requests.get(A + f"/apps/{aid}/betaGroups", headers=h).json()["data"] if x["attributes"]["name"] == os.environ["GROUP"])
+              for f, l, e in ppl:
+                  r = requests.post(A + "/betaTesters", headers=h, json={"data": {"type": "betaTesters", "attributes": {"email": e, "firstName": f, "lastName": l}, "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": g["id"]}]}}}})
+                  print("add", f, l, mask(e), r.status_code, "" if r.ok else r.text[:300])
+          # always: who is where
+          us = requests.get(A + "/users", params={"limit": 200}, headers=h).json()["data"]
+          print("team users:", [(u["attributes"]["firstName"] + " " + u["attributes"]["lastName"], u["attributes"]["roles"]) for u in us])
+          inv = requests.get(A + "/userInvitations", params={"limit": 200}, headers=h).json().get("data", [])
+          print("pending invitations:", [(i["attributes"]["firstName"] + " " + i["attributes"]["lastName"], mask(i["attributes"]["email"])) for i in inv])
+          for g in requests.get(A + f"/apps/{aid}/betaGroups", headers=h).json()["data"]:
+              ts = requests.get(A + f"/betaGroups/{g['id']}/betaTesters", params={"limit": 200}, headers=h).json().get("data", [])
+              print("group", g["attributes"]["name"], [(t["attributes"].get("firstName"), t["attributes"].get("lastName")) for t in ts])
