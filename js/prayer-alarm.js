@@ -190,7 +190,8 @@
       sum.textContent = '…';
       apply().then(function (r) {
         if (!r) { sum.textContent = 'تم.'; return; }
-        sum.textContent = 'جُدول ' + arN(r.bells || 0) + ' جرسًا للأيام الخمسة القادمة، و' + arN(r.notes || 0) + ' إشعارًا' +
+        var cnt = function (n, w) { n = n || 0; return n === 0 ? 'لا ' + w[0] : n === 1 ? w[0] + ' واحد' : n === 2 ? w[1] : arN(n) + ' ' + (n <= 10 ? w[2] : w[3]); };
+        sum.textContent = 'جُدول ' + cnt(r.bells, ['جرس', 'جرسان', 'أجراس', 'جرسًا']) + ' للأيام الخمسة القادمة، و' + cnt(r.notes, ['إشعار', 'إشعاران', 'إشعارات', 'إشعارًا']) +
           (r.noteDays < DAYS ? ' لـ ' + arN(r.noteDays) + ' أيام (حدّ الجوال للإشعارات)' : '') + '.' + (r.errors ? ' (تعذّر ' + arN(r.errors) + ')' : '');
       }, function (e) { sum.textContent = 'تعذّرت الجدولة: ' + (e && e.message || e); });
     };
