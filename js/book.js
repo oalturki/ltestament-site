@@ -3191,12 +3191,26 @@
       }
       $p('.pc-spd').onclick = function (e) {
         e.stopPropagation();
-        var sp = (rep && rep.speed) || 1, i = SPEEDS.indexOf(sp);
-        rep.speed = SPEEDS[(i + 1) % SPEEDS.length];
-        if (!embed) store('lt_rec_rep', JSON.stringify(rep));
-        if (audio) audio.defaultPlaybackRate = audio.playbackRate = rep.speed;
-        if (root.__repFill) root.__repFill();
-        pFill();
+        // a list to choose from, not a tap that steps through the speeds (the owner, Dec 8 2026)
+        var old = document.querySelector('.pc-slist'); if (old) { old.remove(); return; }
+        var btn = this, sp = (rep && rep.speed) || 1, br = btn.getBoundingClientRect();
+        var ul = document.createElement('div'); ul.className = 'pc-slist';
+        [0.75, 1, 1.25, 1.5, 2].forEach(function (v) {
+          var b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = v + '×'; if (v === sp) b2.className = 'on';
+          b2.onclick = function (ev) {
+            ev.stopPropagation(); ul.remove();
+            rep.speed = v;
+            if (!embed) store('lt_rec_rep', JSON.stringify(rep));
+            if (audio) audio.defaultPlaybackRate = audio.playbackRate = rep.speed;
+            if (root.__repFill) root.__repFill();
+            pFill();
+          };
+          ul.appendChild(b2);
+        });
+        ul.style.bottom = Math.round(innerHeight - br.top + 8) + 'px';
+        ul.style.left = Math.round(Math.min(innerWidth - 84, Math.max(8, br.left + br.width / 2 - 38))) + 'px';
+        document.body.appendChild(ul);
+        setTimeout(function () { document.addEventListener('click', function off(ev) { if (!ul.contains(ev.target)) ul.remove(); document.removeEventListener('click', off, true); }, true); }, 0);
       };
       // the reciter's name: a tap lists the reciters, the choice takes effect at once
       $p('.pc-r').onclick = function (e) {

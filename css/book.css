@@ -3034,3 +3034,10 @@ html body .bk-hdr2 .bk-h2k{ font-weight:400 !important; font-synthesis:none; }
    almost invisible on the cream (the owner on Android, Dec 8 2026) */
 html body .bk-rincol .bk-rprev{ color:#1b2a3a !important; background:#f3ebd6 !important; opacity:1 !important; }
 html body .bk-rincol .bk-rnote, html body .bk-rincol .bk-rhxh{ color:#5e5544 !important; opacity:1 !important; }
+/* the speeds: a small list over the speed button */
+.pc-slist{ position:fixed; z-index:80; width:76px; background:#fbf6ec; border:1px solid rgba(176,138,42,.45); border-radius:14px; padding:5px;
+  box-shadow:0 8px 24px rgba(0,0,0,.22); display:flex; flex-direction:column; gap:2px; direction:ltr; }
+.pc-slist button{ border:0; background:none; padding:9px 0; border-radius:10px; font:700 15px/1 inherit; color:#3b2f1a; cursor:pointer; text-align:center; }
+.pc-slist button.on{ background:linear-gradient(160deg, #d4ae3c, #b8892e); color:#2a1f08; }
+body.bk-night .pc-slist{ background:#232a36; border-color:rgba(200,155,60,.4); }
+body.bk-night .pc-slist button{ color:#e8e0cc; }
