@@ -2967,3 +2967,13 @@ html[lang] body.bk-mob.bk-night .bk-pcard .pc-more.pc-more.pc-more small{ color:
 .pa-u{ font-size:.85rem; color:#6b5a35; }
 .pa-at{ margin-inline-start:auto; color:#2e5d3f; font-weight:800; font-size:.82rem; }
 .pa-row .pa-t{ font-size:.78rem; }
+.pa-rems{ display:flex; flex-direction:column; gap:4px; padding:2px 0 4px; }
+.pa-pr.off .pa-rems{ display:none; }
+.pa-rem{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; background:#fbf6e8; border-radius:9px; padding:5px 8px; }
+.pa-rem.off{ background:none; }
+.pa-rem.off .pa-min, .pa-rem.off .pa-u, .pa-rem.off [data-kind]{ display:none; }
+.pa-rl{ display:flex; align-items:center; gap:6px; font-weight:700; font-size:.9rem; min-width:96px; }
+.pa-rl input{ width:20px; height:20px; accent-color:#2e7d4f; }
+.pa-rem .pa-min{ width:52px; height:32px; }
+.pa-rem .pa-sel{ height:32px; font-size:.84rem; max-width:none; }
+.pa-rem .pa-at{ margin-inline-start:auto; }

@@ -5,6 +5,7 @@
 // «صمّتُّه» cancels the rest of that prayer's reminders. Each tap is logged with the alarm's time, for the trial.
 import SwiftUI
 import Capacitor
+import UserNotifications
 #if canImport(AlarmKit)
 import AlarmKit
 import AppIntents
@@ -135,7 +136,10 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "schedule", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cancelAll", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "log", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "clearLog", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "clearLog", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notesStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "notesRequest", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "scheduleNotes", returnType: CAPPluginReturnPromise)
     ]
 
     #if canImport(AlarmKit)
@@ -229,6 +233,65 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func log(_ call: CAPPluginCall) {
         call.resolve(["entries": PAStore.log()])
+    }
+
+    // the reminders that are notifications (silent, or with a sound): local notifications, ours marked «lt-pa-»
+    static func notifAuthName(_ s: UNAuthorizationStatus) -> String {
+        switch s {
+        case .authorized, .provisional, .ephemeral: return "authorized"
+        case .denied: return "denied"
+        case .notDetermined: return "notDetermined"
+        @unknown default: return "unknown"
+        }
+    }
+
+    @objc func notesStatus(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().getNotificationSettings { st in
+            UNUserNotificationCenter.current().getPendingNotificationRequests { reqs in
+                call.resolve(["auth": PrayerAlarmPlugin.notifAuthName(st.authorizationStatus),
+                              "pending": reqs.filter { $0.identifier.hasPrefix("lt-pa-") }.count, "allPending": reqs.count])
+            }
+        }
+    }
+
+    @objc func notesRequest(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { ok, _ in
+            call.resolve(["auth": ok ? "authorized" : "denied"])
+        }
+    }
+
+    // notes: [{ at: ms, title, body, sound: bool }]; all of ours scheduled before are replaced
+    @objc func scheduleNotes(_ call: CAPPluginCall) {
+        let c = UNUserNotificationCenter.current()
+        var items: [(Double, String, String, Bool)] = []
+        for v in call.getArray("notes") ?? [] {
+            guard let o = v as? JSObject else { continue }
+            let at = (o["at"] as? NSNumber)?.doubleValue ?? (o["at"] as? Double) ?? 0
+            if at <= 0 { continue }
+            items.append((at, (o["title"] as? String) ?? "", (o["body"] as? String) ?? "", (o["sound"] as? Bool) ?? false))
+        }
+        c.getPendingNotificationRequests { reqs in
+            c.removePendingNotificationRequests(withIdentifiers: reqs.map { $0.identifier }.filter { $0.hasPrefix("lt-pa-") })
+            let group = DispatchGroup()
+            var n = 0, errs = 0
+            let lock = NSLock()
+            for (i, it) in items.enumerated() {
+                let ct = UNMutableNotificationContent()
+                ct.title = it.1
+                if !it.2.isEmpty { ct.body = it.2 }
+                if it.3 { ct.sound = .default }
+                let d = Date(timeIntervalSince1970: it.0 / 1000)
+                let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: d)
+                let req = UNNotificationRequest(identifier: "lt-pa-\(Int(it.0))-\(i)", content: ct,
+                                                trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false))
+                group.enter()
+                c.add(req) { err in
+                    lock.lock(); if err == nil { n += 1 } else { errs += 1 }; lock.unlock()
+                    group.leave()
+                }
+            }
+            group.notify(queue: .main) { call.resolve(["scheduled": n, "errors": errs]) }
+        }
     }
 
     @objc func clearLog(_ call: CAPPluginCall) {
