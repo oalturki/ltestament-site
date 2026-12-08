@@ -23,7 +23,7 @@
 
   var dflt = function (k) { return { on: 1, pre: { on: 0, min: 10, kind: 'note' }, adh: { on: 1, kind: k === 'fajr' ? 'bell' : 'sound' }, post: { on: 0, min: 5, kind: 'note' } }; };
   function cfg() {
-    var c = { on: false, again: 5, lat: null, lng: null, place: '', p: {} };
+    var c = { on: false, again: 5, lat: null, lng: null, place: '', p: {}, sil: {} };
     try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in s) c[k] = s[k]; } catch (e) {}
     PR.forEach(function (x) {
       var o = c.p[x[0]];
@@ -38,6 +38,11 @@
     // a prayer turned off (the earlier settings): its reminders off — in the table each reminder stands alone
     PR.forEach(function (x) { var o = c.p[x[0]]; if (!o.on) { o.pre.on = o.adh.on = o.post.on = 0; o.on = 1; } });
     delete c.silence; delete c.back;
+    // silencing the phone (Shortcuts does it): Do Not Disturb or the airplane mode; by a button on the bell or by
+    // itself at a time around the adhan; until some minutes after the adhan, for each prayer
+    var sd = { on: 0, kind: 'dnd', mode: 'button', side: 0, min: 0, dur: { fajr: 25, dhuhr: 20, asr: 20, maghrib: 15, isha: 20, jumua: 50 } };
+    for (var q in sd) if (c.sil[q] == null) c.sil[q] = sd[q];
+    PR.forEach(function (x) { if (c.sil.dur[x[0]] == null) c.sil.dur[x[0]] = sd.dur[x[0]]; });
     return c;
   }
   function save(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
@@ -78,7 +83,7 @@
   };
   // every reminder of the days ahead: bells (alarms) and notifications, each in its own list
   function plan(A, c, days) {
-    var bells = [], notes = [], now = Date.now(), d0 = new Date(); d0.setHours(12, 0, 0, 0);
+    var bells = [], notes = [], sil = [], now = Date.now(), d0 = new Date(); d0.setHours(12, 0, 0, 0);
     for (var i = 0; i < days; i++) {
       var day = new Date(d0.getTime() + i * 864e5), t = times(A, c, day), fri = day.getDay() === 5;
       PR.forEach(function (x) {
@@ -91,12 +96,23 @@
           var m = w === 'adh' ? 0 : mins(w, r.min), at = adh + (w === 'pre' ? -m : m) * 60000;
           if (at <= now + 30000) return;
           var title = words(w, k, x[1], m);
-          if (r.kind === 'bell') bells.push({ at: at, title: title, group: g0 + '-' + w, prayer: x[1], stop: 'إيقاف', again: c.again || 5 });
+          var sb = c.sil.on && c.sil.mode === 'button' && (c.sil.dur[k] || 0) > 0;
+          if (r.kind === 'bell') bells.push({ at: at, title: title, group: g0 + '-' + w, prayer: x[1], stop: 'إيقاف', again: c.again || 5,
+                                              second: sb ? (c.sil.kind === 'air' ? 'air' : 'dnd') : 'again', until: adh + (c.sil.dur[k] || 0) * 60000 });
           else notes.push({ at: at, title: title, body: '', sound: r.kind === 'sound' });
         });
+        // silencing by itself: at the time chosen around the adhan, until the minutes after it
+        if (c.sil.on && c.sil.mode === 'auto' && (c.sil.dur[k] || 0) > 0) {
+          var st = adh + (c.sil.side || 0) * Math.max(0, +c.sil.min || 0) * 60000, en = adh + c.sil.dur[k] * 60000;
+          if (st < en && en > now + 30000) {
+            if (st < now + 30000) st = now + 30000;
+            if (c.sil.kind === 'air') { sil.push({ at: st, action: 'airOn', until: en }); sil.push({ at: en, action: 'airOff', until: en }); }
+            else sil.push({ at: st, action: 'dnd', until: en });
+          }
+        }
       });
     }
-    return { bells: bells, notes: notes };
+    return { bells: bells, notes: notes, sil: sil };
   }
   // how many days the notifications can cover (the phone keeps 64 at most); the bells: always five
   function noteDays(c) {
@@ -105,18 +121,19 @@
       var s = c.p[x[0]]; if (!s || !s.on || x[0] === 'jumua') return;
       ['pre', 'adh', 'post'].forEach(function (w) { if (s[w] && s[w].on && s[w].kind !== 'bell') perDay++; });
     });
+    if (c.sil && c.sil.on && c.sil.mode === 'auto') PR.forEach(function (x) { if (x[0] !== 'jumua' && (c.sil.dur[x[0]] || 0) > 0) perDay += c.sil.kind === 'air' ? 2 : 1; });
     return perDay ? Math.max(1, Math.min(DAYS, Math.floor(NOTE_CAP / perDay))) : DAYS;
   }
 
   var applying = null;
   function apply() {
     var c = cfg();
-    if (!c.on || c.lat == null) return Promise.all([nat('cancelAll').catch(function () {}), nat('scheduleNotes', { notes: [] }).catch(function () {})]);
+    if (!c.on || c.lat == null) return Promise.all([nat('cancelAll').catch(function () {}), nat('scheduleNotes', { notes: [] }).catch(function () {}), nat('setSilence', { events: [] }).catch(function () {})]);
     if (applying) return applying;
     applying = adhan().then(function (A) {
       var pb = plan(A, c, DAYS), nd = noteDays(c), lim = Date.now() + nd * 864e5;
-      var notes = plan(A, c, nd).notes.filter(function (n) { return n.at < lim; });
-      return Promise.all([nat('schedule', { alarms: pb.bells }), nat('scheduleNotes', { notes: notes })])
+      var pn = plan(A, c, nd), notes = pn.notes.filter(function (n) { return n.at < lim; }), sil = pn.sil.filter(function (n) { return n.at < lim; });
+      return Promise.all([nat('schedule', { alarms: pb.bells }), nat('scheduleNotes', { notes: notes }), nat('setSilence', { events: sil }).catch(function () { return {}; })])
         .then(function (r) { return { bells: r[0] && r[0].scheduled, notes: r[1] && r[1].scheduled, errors: ((r[0] && r[0].errors) || 0) + ((r[1] && r[1].errors) || 0), noteDays: nd }; });
     }).then(function (r) { try { localStorage.setItem('lt_palarm_at', String(Date.now())); } catch (e) {} applying = null; return r; },
             function (e) { applying = null; throw e; });
@@ -131,6 +148,36 @@
       if (!s || !s.supported) { st.textContent = 'هذه الميزة تحتاج iOS 26 أو أحدث.'; return; }
       st.hidden = true; body.hidden = false; draw(body);
     }, function () { st.textContent = 'هذه الميزة في تطبيق «مصحف العهد» على الآيفون فقط.'; });
+  }
+
+  // تصميت الجوال: the settings, and the one-time steps in the Shortcuts app
+  var STEPS = [
+    'افتح تطبيق «الاختصارات»، واضغط (+) لاختصار جديد، وسمّه «تصميت الصلاة».',
+    'أضف إجراء «إجراء التصميت الآن» من «مصحف العهد».',
+    'أضف «إذا»: النتيجة «هي» «تصميت». وفي داخلها: إجراء «وقت انتهاء التصميت» من «مصحف العهد»، ثم «تعيين التركيز»: «عدم الإزعاج» «تشغيل» «حتى الوقت»، واختر له نتيجة «وقت انتهاء التصميت».',
+    'أضف «إذا» ثانية: النتيجة «هي» «تشغيل وضع الطيران»، وفي داخلها «تعيين وضع الطيران» «تشغيل».',
+    'أضف «إذا» ثالثة: النتيجة «هي» «إطفاء وضع الطيران»، وفي داخلها «تعيين وضع الطيران» «إيقاف».',
+    'في تبويب «التحكم التلقائي» اضغط (+)، واختر «إشعار»، ثم التطبيق «مصحف العهد»، واختر «تشغيل فورًا»، ثم الاختصار «تصميت الصلاة».'
+  ];
+  function silHtml(c) {
+    var S = c.sil, opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
+    return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><b>تصميت الجوال</b>' +
+      '<label class="pa-row"><span>تفعيل تصميت الجوال</span><input type="checkbox" data-s="on"' + (S.on ? ' checked' : '') + '></label>' +
+      '<div class="pa-silb">' +
+      '<div class="pa-seg pa-seg2" data-s="kind">' + [['dnd', 'عدم الإزعاج'], ['air', 'وضع الطيران']].map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (S.kind === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="pa-seg pa-seg2" data-s="mode">' + [['button', 'بزرّ في الجرس'], ['auto', 'تلقائيًا']].map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (S.mode === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="pa-hint pa-mb"' + (S.mode === 'button' ? '' : ' hidden') + '>يظهر على الجرس زرّ «' + (S.kind === 'air' ? 'وضع الطيران' : 'صمّت الجوال') + '» مكان «أعِد التذكير»، فتقرر عند كل صلاة. ويحتاج أن يكون أحد تذكيرات الصلاة جرسًا.</p>' +
+      '<div class="pa-ma"' + (S.mode === 'auto' ? '' : ' hidden') + '><label class="pa-row"><span>يبدأ</span><span class="pa-when2"><select class="pa-sel" data-s="side">' +
+        opt(-1, 'قبل الأذان', S.side) + opt(0, 'مع الأذان', S.side) + opt(1, 'بعد الأذان', S.side) + '</select>' +
+        '<input class="pa-min" type="number" inputmode="numeric" min="1" max="120" data-s="min" value="' + (S.min || 5) + '"' + (S.side ? '' : ' hidden') + '></span></label></div>' +
+      '<b class="pa-sub">يعود الجوال إلى وضعه بعد الأذان بـ (دقائق)</b><div class="pa-durs">' + PR.map(function (x) {
+        return '<label><span>' + x[1] + '</span><input class="pa-min" type="number" inputmode="numeric" min="0" max="180" data-dur="' + x[0] + '" value="' + S.dur[x[0]] + '"></label>'; }).join('') + '</div>' +
+      '<p class="pa-hint">صفر: لا تصميت في تلك الصلاة.</p>' +
+      '<details class="pa-steps"><summary>إعداد «الاختصارات» — مرة واحدة</summary><p class="pa-hint">الآيفون لا يسمح لأي تطبيق بتصميت الجوال، فيتولاه تطبيق «الاختصارات» حين يصله إشعار من «مصحف العهد»:</p><ol>' +
+        STEPS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
+        '<button type="button" class="pa-btn pa-lite" data-a="sc">فتح «الاختصارات»</button></details>' +
+      '<button type="button" class="pa-btn" data-a="stest">جرّب: ' + (S.kind === 'air' ? 'وضع الطيران' : 'عدم الإزعاج') + ' لدقيقتين</button>' +
+      '</div></div>';
   }
 
   function draw(body) {
@@ -158,6 +205,7 @@
         '<select class="pa-sel" data-k="city"><option value="">أو اختر مدينة…</option>' + CITIES.map(function (x, i) { return opt(i, x[0], ''); }).join('') + '</select></div>' +
       '<div class="pa-grp"><b>التذكيرات</b>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p></div>' +
       '<div class="pa-grp"><b>الجرس</b><label class="pa-row"><span>«أعِد التذكير» بعد</span><span><input class="pa-min" type="number" inputmode="numeric" min="1" max="30" data-k="again" value="' + (c.again || 5) + '"> <span class="pa-u">دقائق</span></span></label></div>' +
+      silHtml(c) +
       '<p class="pa-sum"></p>' +
       '<div class="pa-grp pa-test"><b>التجربة</b><button type="button" class="pa-btn" data-a="test">جرّب الجرس بعد دقيقة</button>' +
         '<button type="button" class="pa-btn pa-lite" data-a="testn">جرّب الإشعار بعد دقيقة</button>' +
@@ -277,6 +325,38 @@
       var v = Math.max(1, Math.min(30, Math.round(+this.value || 5))); this.value = v;
       setC(function (c2) { c2.again = v; });
     };
+    var sg = body.querySelector('.pa-sil');
+    var silRe = function () { var c3 = cfg(); sg.outerHTML = silHtml(c3); sg = body.querySelector('.pa-sil'); silWire(); };
+    var silSet = function (fn, redraw) { setC(function (c3) { fn(c3.sil); }); if (redraw) silRe(); };
+    var silWire = function () {
+      sg.querySelector('[data-s="on"]').onchange = function () {
+        var on = this.checked;
+        if (on) nat('notesStatus').then(function (n) { if (n.auth !== 'authorized') return nat('notesRequest'); }).catch(function () {});
+        silSet(function (S) { S.on = on ? 1 : 0; }, true);
+      };
+      sg.querySelectorAll('.pa-seg[data-s] button').forEach(function (b) {
+        b.onclick = function () { var k = b.parentNode.getAttribute('data-s'), v = b.getAttribute('data-v'); silSet(function (S) { S[k] = v; }, true); };
+      });
+      var sd = sg.querySelector('[data-s="side"]'), sm = sg.querySelector('[data-s="min"]');
+      sd.onchange = function () { var v = +sd.value; silSet(function (S) { S.side = v; if (v && !S.min) S.min = 5; }, true); };
+      sm.onchange = function () { var v = Math.max(1, Math.min(120, Math.round(+sm.value || 5))); sm.value = v; silSet(function (S) { S.min = v; }); };
+      sg.querySelectorAll('[data-dur]').forEach(function (e) {
+        e.onchange = function () { var k = e.getAttribute('data-dur'), v = Math.max(0, Math.min(180, Math.round(+e.value || 0))); e.value = v; silSet(function (S) { S.dur[k] = v; }); };
+      });
+      sg.querySelector('[data-a="sc"]').onclick = function () { location.href = 'shortcuts://'; };
+      sg.querySelector('[data-a="stest"]').onclick = function () {
+        var b = this, k = cfg().sil.kind;
+        nat('notesStatus').then(function (n) { return n.auth === 'authorized' ? true : nat('notesRequest').then(function (r) { return r.auth === 'authorized'; }); })
+          .then(function (ok) {
+            if (!ok) { b.textContent = 'لم يُسمح للتطبيق بالإشعارات'; return; }
+            return nat('silenceTest', { kind: k, minutes: 2 }).then(function () {
+              b.textContent = 'أُرسلت الإشارة — إن كانت الأتمتة معدّة فسيتغير وضع الجوال الآن، ويعود بعد دقيقتين';
+              setTimeout(function () { b.textContent = 'جرّب: ' + (k === 'air' ? 'وضع الطيران' : 'عدم الإزعاج') + ' لدقيقتين'; }, 120000);
+            });
+          }).catch(function (e) { b.textContent = 'تعذّرت التجربة: ' + (e && e.message || e); });
+      };
+    };
+    silWire();
     body.querySelector('[data-a="test"]').onclick = function () {
       var b = this, c2 = cfg();
       ensureAuth().then(function (ok) {

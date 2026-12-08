@@ -6,9 +6,9 @@
 import SwiftUI
 import Capacitor
 import UserNotifications
+import AppIntents
 #if canImport(AlarmKit)
 import AlarmKit
-import AppIntents
 #endif
 
 public struct CapacitorView: UIViewControllerRepresentable {
@@ -40,6 +40,41 @@ enum PAStore {
         if a.count > 400 { a.removeFirst(a.count - 400) }
         UserDefaults.standard.set(a, forKey: logKey)
     }
+    // silencing the phone (Shortcuts does it; these say what, and until when): [[at, action, until]] in ms;
+    // action: "dnd" (Do Not Disturb until), "airOn", "airOff"
+    static let silKey = "lt_palarm_sil"
+    static func silEvents() -> [[String: Any]] { (UserDefaults.standard.array(forKey: silKey) as? [[String: Any]]) ?? [] }
+    static func setSilEvents(_ a: [[String: Any]]) { UserDefaults.standard.set(a, forKey: silKey) }
+    static func addSilEvent(_ e: [String: Any]) {
+        var a = silEvents().filter { (($0["at"] as? Double) ?? 0) > (Date().timeIntervalSince1970 - 86400) * 1000 }
+        a.append(e)
+        setSilEvents(a)
+    }
+    // the event for now: the nearest within three minutes
+    static func silNow() -> [String: Any]? {
+        let now = Date().timeIntervalSince1970 * 1000
+        return silEvents().filter { abs((($0["at"] as? Double) ?? 0) - now) <= 180000 }
+            .min { abs((($0["at"] as? Double) ?? 0) - now) < abs((($1["at"] as? Double) ?? 0) - now) }
+    }
+    // the signal Shortcuts listens for: a notification from the app (silent, but for the end of the airplane mode)
+    static func signal(_ action: String, at: Double?, until: Double, manual: Bool = false) {
+        let ct = UNMutableNotificationContent()
+        let f = DateFormatter(); f.locale = Locale(identifier: "ar"); f.dateFormat = "h:mm"
+        let u = f.string(from: Date(timeIntervalSince1970: until / 1000))
+        switch action {
+        case "airOn": ct.title = "وضع الطيران حتى " + u
+        case "airOff": ct.title = "انتهت مدة وضع الطيران"; ct.body = "إن بقي الجوال في وضع الطيران فأطفئه."; ct.sound = .default
+        default: ct.title = "تصميت الجوال حتى " + u
+        }
+        var trig: UNNotificationTrigger? = nil
+        if let at = at, at > Date().timeIntervalSince1970 * 1000 + 5000 {
+            let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: Date(timeIntervalSince1970: at / 1000))
+            trig = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+        }
+        let req = UNNotificationRequest(identifier: (manual ? "lt-pm-" : "lt-ps-") + "\(action)-\(Int(at ?? Date().timeIntervalSince1970 * 1000))", content: ct, trigger: trig)
+        UNUserNotificationCenter.current().add(req) { _ in }
+    }
+
     static func note(_ id: String, action: String) {
         let v = map()[id] ?? [:]
         addLog(["id": id, "group": (v["group"] as? String) ?? "", "prayer": (v["prayer"] as? String) ?? "",
@@ -56,22 +91,27 @@ struct PAMeta: AlarmMetadata {
 // one bell: its title, its stop button («إيقاف», or «أعدتُه» on the bell after the prayer) and «أعِد التذكير»
 @available(iOS 26.0, *)
 enum PABell {
-    static func schedule(at: Double, title: String, group: String, prayer: String, stop: String, again: Double) async throws -> String {
+    static func schedule(at: Double, title: String, group: String, prayer: String, stop: String, again: Double,
+                         second: String = "again", until: Double = 0) async throws -> String {
         let u = UUID()
         let back = stop != "إيقاف" && stop != "صمّتُّه"
         let stopB = AlarmButton(text: LocalizedStringResource(String.LocalizationValue(stop)), textColor: .white,
                                 systemImageName: back ? "bell.fill" : "stop.fill")
-        let againB = AlarmButton(text: "أعِد التذكير", textColor: .white, systemImageName: "arrow.clockwise")
+        let againB = second == "dnd" ? AlarmButton(text: "صمّت الجوال", textColor: .white, systemImageName: "moon.fill")
+            : second == "air" ? AlarmButton(text: "وضع الطيران", textColor: .white, systemImageName: "airplane")
+            : AlarmButton(text: "أعِد التذكير", textColor: .white, systemImageName: "arrow.clockwise")
         let alert = AlarmPresentation.Alert(title: LocalizedStringResource(String.LocalizationValue(title)),
                                             stopButton: stopB, secondaryButton: againB, secondaryButtonBehavior: .custom)
         let attrs = AlarmAttributes<PAMeta>(presentation: AlarmPresentation(alert: alert), metadata: PAMeta(group: group),
                                             tintColor: Color(red: 0.54, green: 0.42, blue: 0.12))
         let conf = AlarmManager.AlarmConfiguration<PAMeta>(
             schedule: .fixed(Date(timeIntervalSince1970: at / 1000)), attributes: attrs,
-            stopIntent: PAStopIntent(alarmID: u.uuidString), secondaryIntent: PALaterIntent(alarmID: u.uuidString))
+            stopIntent: PAStopIntent(alarmID: u.uuidString),
+            secondaryIntent: second == "again" ? PALaterIntent(alarmID: u.uuidString) as any LiveActivityIntent : PASilenceButtonIntent(alarmID: u.uuidString))
         _ = try await AlarmManager.shared.schedule(id: u, configuration: conf)
         var map = PAStore.map()
-        map[u.uuidString] = ["at": at, "group": group, "prayer": prayer, "title": title, "stop": stop, "again": again]
+        map[u.uuidString] = ["at": at, "group": group, "prayer": prayer, "title": title, "stop": stop, "again": again,
+                             "second": second, "until": until]
         PAStore.setMap(map)
         return u.uuidString
     }
@@ -82,6 +122,7 @@ enum PABell {
 struct PAStopIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "إيقاف"
     static let openAppWhenRun: Bool = false
+    static let isDiscoverable: Bool = false
     @Parameter(title: "id") var alarmID: String
     init() { self.alarmID = "" }
     init(alarmID: String) { self.alarmID = alarmID }
@@ -106,6 +147,7 @@ struct PAStopIntent: LiveActivityIntent {
 struct PALaterIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "أعِد التذكير"
     static let openAppWhenRun: Bool = false
+    static let isDiscoverable: Bool = false
     @Parameter(title: "id") var alarmID: String
     init() { self.alarmID = "" }
     init(alarmID: String) { self.alarmID = alarmID }
@@ -124,7 +166,68 @@ struct PALaterIntent: LiveActivityIntent {
         return .result()
     }
 }
+
+// «صمّت الجوال» / «وضع الطيران» on a bell: it stops, the prayer's other bells are cancelled, and the signal goes now
+@available(iOS 26.0, *)
+struct PASilenceButtonIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "صمّت الجوال"
+    static let openAppWhenRun: Bool = false
+    static let isDiscoverable: Bool = false
+    @Parameter(title: "id") var alarmID: String
+    init() { self.alarmID = "" }
+    init(alarmID: String) { self.alarmID = alarmID }
+    func perform() async throws -> some IntentResult {
+        var map = PAStore.map()
+        let v = map[alarmID] ?? [:]
+        PAStore.note(alarmID, action: (v["second"] as? String) == "air" ? "air" : "dnd")
+        let m = AlarmManager.shared
+        if let u = UUID(uuidString: alarmID) { try? m.stop(id: u) }
+        // all the prayer's bells (its group: «date-prayer-reminder»): silenced, it needs no more
+        let g = (v["group"] as? String).map { $0.components(separatedBy: "-").dropLast().joined(separator: "-") + "-" }
+        for (id, w) in map where id != alarmID && g != nil && ((w["group"] as? String) ?? "").hasPrefix(g!) {
+            if let u = UUID(uuidString: id) { try? m.cancel(id: u) }
+            map.removeValue(forKey: id)
+        }
+        map.removeValue(forKey: alarmID)
+        PAStore.setMap(map)
+        let now = Date().timeIntervalSince1970 * 1000
+        var until = (v["until"] as? Double) ?? 0
+        if until <= now { until = now + 25 * 60000 }
+        if (v["second"] as? String) == "air" {
+            PAStore.addSilEvent(["at": now, "action": "airOn", "until": until, "manual": true])
+            PAStore.addSilEvent(["at": until, "action": "airOff", "until": until, "manual": true])
+            PAStore.signal("airOn", at: nil, until: until, manual: true)
+            PAStore.signal("airOff", at: until, until: until, manual: true)
+        } else {
+            PAStore.addSilEvent(["at": now, "action": "dnd", "until": until, "manual": true])
+            PAStore.signal("dnd", at: nil, until: until, manual: true)
+        }
+        return .result()
+    }
+}
 #endif
+
+// for the user's shortcut (Shortcuts app): what to do now, and until when — the app decides, the shortcut acts
+struct PASilenceActionIntent: AppIntent {
+    static let title: LocalizedStringResource = "إجراء التصميت الآن"
+    static let description = IntentDescription("من مصحف العهد: ماذا يُفعل بالجوال الآن — تصميت، أو تشغيل وضع الطيران، أو إطفاؤه، أو لا شيء.")
+    static let openAppWhenRun: Bool = false
+    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        let a = (PAStore.silNow()?["action"] as? String) ?? ""
+        let r = a == "dnd" ? "تصميت" : a == "airOn" ? "تشغيل وضع الطيران" : a == "airOff" ? "إطفاء وضع الطيران" : "لا شيء"
+        return .result(value: r)
+    }
+}
+
+struct PASilenceUntilIntent: AppIntent {
+    static let title: LocalizedStringResource = "وقت انتهاء التصميت"
+    static let description = IntentDescription("من مصحف العهد: الوقت الذي يعود فيه الجوال إلى وضعه.")
+    static let openAppWhenRun: Bool = false
+    func perform() async throws -> some IntentResult & ReturnsValue<Date> {
+        let u = (PAStore.silNow()?["until"] as? Double) ?? (Date().timeIntervalSince1970 + 25 * 60) * 1000
+        return .result(value: Date(timeIntervalSince1970: u / 1000))
+    }
+}
 
 @objc(PrayerAlarmPlugin)
 public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
@@ -139,7 +242,9 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "clearLog", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "notesStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "notesRequest", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "scheduleNotes", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "scheduleNotes", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setSilence", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "silenceTest", returnType: CAPPluginReturnPromise)
     ]
 
     #if canImport(AlarmKit)
@@ -187,14 +292,15 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
             let append = call.getBool("append") ?? false
-            var items: [(Double, String, String, String, String, Double)] = []
+            var items: [(Double, String, String, String, String, Double, String, Double)] = []
             for v in call.getArray("alarms") ?? [] {
                 guard let o = v as? JSObject else { continue }
                 let at = (o["at"] as? NSNumber)?.doubleValue ?? (o["at"] as? Double) ?? 0
                 if at <= 0 { continue }
                 items.append((at, (o["title"] as? String) ?? "حان وقت الصلاة", (o["group"] as? String) ?? "",
                               (o["prayer"] as? String) ?? "", (o["stop"] as? String) ?? "إيقاف",
-                              (o["again"] as? NSNumber)?.doubleValue ?? (o["again"] as? Double) ?? 5))
+                              (o["again"] as? NSNumber)?.doubleValue ?? (o["again"] as? Double) ?? 5,
+                              (o["second"] as? String) ?? "again", (o["until"] as? NSNumber)?.doubleValue ?? (o["until"] as? Double) ?? 0))
             }
             Task {
                 let m = AlarmManager.shared
@@ -206,7 +312,8 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
                 var first = ""
                 for it in items {
                     do {
-                        _ = try await PABell.schedule(at: it.0, title: it.1, group: it.2, prayer: it.3, stop: it.4, again: it.5)
+                        _ = try await PABell.schedule(at: it.0, title: it.1, group: it.2, prayer: it.3, stop: it.4, again: it.5,
+                                                      second: it.6, until: it.7)
                         n += 1
                     } catch {
                         errs += 1
@@ -292,6 +399,47 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
             }
             group.notify(queue: .main) { call.resolve(["scheduled": n, "errors": errs]) }
         }
+    }
+
+    // silencing the phone: events: [{ at, action: "dnd"|"airOn"|"airOff", until }] — kept for the shortcut, and each
+    // one's signal (a notification from the app, which the user's automation answers) scheduled; ours marked «lt-ps-»
+    @objc func setSilence(_ call: CAPPluginCall) {
+        var ev: [[String: Any]] = []
+        for v in call.getArray("events") ?? [] {
+            guard let o = v as? JSObject else { continue }
+            let at = (o["at"] as? NSNumber)?.doubleValue ?? (o["at"] as? Double) ?? 0
+            let until = (o["until"] as? NSNumber)?.doubleValue ?? (o["until"] as? Double) ?? 0
+            let a = (o["action"] as? String) ?? "dnd"
+            if at > 0 { ev.append(["at": at, "action": a, "until": until]) }
+        }
+        let now = Date().timeIntervalSince1970 * 1000
+        // the ones a bell's button set off a moment ago stay; the planned ones are replaced
+        let kept = PAStore.silEvents().filter { (($0["manual"] as? Bool) ?? false) && (($0["at"] as? Double) ?? 0) > now - 86400000 }
+        PAStore.setSilEvents(kept + ev)
+        let c = UNUserNotificationCenter.current()
+        c.getPendingNotificationRequests { reqs in
+            c.removePendingNotificationRequests(withIdentifiers: reqs.map { $0.identifier }.filter { $0.hasPrefix("lt-ps-") })
+            for e in ev {
+                PAStore.signal((e["action"] as? String) ?? "dnd", at: e["at"] as? Double, until: (e["until"] as? Double) ?? 0)
+            }
+            call.resolve(["scheduled": ev.count])
+        }
+    }
+
+    // a trial: Do Not Disturb (or the airplane mode) now, for the minutes given
+    @objc func silenceTest(_ call: CAPPluginCall) {
+        let now = Date().timeIntervalSince1970 * 1000
+        let until = now + Double(call.getInt("minutes") ?? 2) * 60000
+        if call.getString("kind") == "air" {
+            PAStore.addSilEvent(["at": now, "action": "airOn", "until": until, "manual": true])
+            PAStore.addSilEvent(["at": until, "action": "airOff", "until": until, "manual": true])
+            PAStore.signal("airOn", at: nil, until: until, manual: true)
+            PAStore.signal("airOff", at: until, until: until, manual: true)
+        } else {
+            PAStore.addSilEvent(["at": now, "action": "dnd", "until": until, "manual": true])
+            PAStore.signal("dnd", at: nil, until: until, manual: true)
+        }
+        call.resolve()
     }
 
     @objc func clearLog(_ call: CAPPluginCall) {

@@ -3005,3 +3005,15 @@ html[lang] body.bk-mob.bk-night .bk-pcard .pc-more.pc-more.pc-more small{ color:
 .pa-step span{ min-width:90px; text-align:center; font-weight:700; } .pa-step span b{ font-size:1.3rem; }
 .pa-edb{ display:grid; grid-template-columns:2fr 1fr; gap:8px; margin-top:10px; }
 .pa-edb .pa-btn{ margin:0; }
+/* تصميت الجوال */
+.pa-sil.off .pa-silb{ display:none; }
+.pa-seg2{ grid-template-columns:1fr 1fr; margin:8px 0; }
+.pa-when2{ display:flex; gap:6px; align-items:center; }
+.pa-sub{ display:block; color:#6d5216 !important; font-size:.8rem !important; margin:10px 0 6px !important; }
+.pa-durs{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.pa-durs label{ display:flex; flex-direction:column; align-items:center; gap:3px; font-weight:700; font-size:.85rem; background:#fbf6e8; border-radius:10px; padding:6px 2px; }
+.pa-durs .pa-min{ width:60px; }
+.pa-steps{ margin:10px 0; background:#fbf6e8; border-radius:10px; padding:8px 10px; }
+.pa-steps summary{ font-weight:800; color:#5a4612; cursor:pointer; }
+.pa-steps ol{ margin:6px 0; padding-inline-start:20px; font-size:.85rem; line-height:1.7; }
+.pa-steps li{ margin:4px 0; }
