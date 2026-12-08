@@ -190,7 +190,7 @@
       if (c2.lat == null) return;
       adhan().then(function (A) {
         today = times(A, c2, new Date());
-        body.querySelectorAll('.pa-t').forEach(function (e) { var k = e.getAttribute('data-t'); e.textContent = 'الأذان ' + hm(today[k === 'jumua' ? 'dhuhr' : k]); });
+        body.querySelectorAll('.pa-t').forEach(function (e) { var k = e.getAttribute('data-t'); e.textContent = '(' + hm(today[k === 'jumua' ? 'dhuhr' : k]) + ')'; });
         showAt();
       });
     };
