@@ -1,0 +1,31 @@
+# Read-only: what Apple says now about the TestFlight builds (processing, beta review, external groups).
+name: TestFlight status
+on: workflow_dispatch
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pip install -q "pyjwt[crypto]" requests
+      - env:
+          KID: ${{ secrets.ASC_KEY_ID }}
+          ISS: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        shell: python
+        run: |
+          import os, time, jwt, requests
+          kid, iss, p8 = os.environ["KID"].strip(), os.environ["ISS"].strip(), os.environ["P8"].strip()
+          tok = jwt.encode({"iss": iss, "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"}, p8, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+          h = {"Authorization": "Bearer " + tok}; A = "https://api.appstoreconnect.apple.com/v1"
+          aid = requests.get(A + "/apps", params={"filter[bundleId]": "com.ltestament.app"}, headers=h).json()["data"][0]["id"]
+          bs = requests.get(A + "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 20, "include": "betaAppReviewSubmission,buildBetaDetail"}, headers=h).json()
+          inc = {(x["type"], x["id"]): x for x in bs.get("included", [])}
+          for b in bs["data"]:
+              a = b["attributes"]; rel = b["relationships"]
+              sub = (rel.get("betaAppReviewSubmission", {}).get("data") or {})
+              s = inc.get(("betaAppReviewSubmissions", sub.get("id")), {}).get("attributes", {}).get("betaReviewState", "-")
+              d = inc.get(("buildBetaDetails", (rel.get("buildBetaDetail", {}).get("data") or {}).get("id")), {}).get("attributes", {})
+              print("build", a["version"], a["processingState"], "uploaded", a["uploadedDate"][:16], "expired" if a.get("expired") else "", "| review:", s, "| external:", d.get("externalBuildState"), "| internal:", d.get("internalBuildState"))
+          for g in requests.get(A + f"/apps/{aid}/betaGroups", headers=h).json()["data"]:
+              ga = g["attributes"]
+              gb = requests.get(A + f"/betaGroups/{g['id']}/builds", headers=h).json().get("data", [])
+              print("group", ga["name"], "internal" if ga.get("isInternalGroup") else "external", "link:", ga.get("publicLink"), "enabled:", ga.get("publicLinkEnabled"), "builds:", [x["attributes"]["version"] for x in gb])
