@@ -153,13 +153,13 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
             let append = call.getBool("append") ?? false
-            var items: [(Double, String, String, String)] = []
+            var items: [(Double, String, String, String, String)] = []
             for v in call.getArray("alarms") ?? [] {
                 guard let o = v as? JSObject else { continue }
                 let at = (o["at"] as? NSNumber)?.doubleValue ?? (o["at"] as? Double) ?? 0
                 if at <= 0 { continue }
                 items.append((at, (o["title"] as? String) ?? "حان وقت الصلاة — صمّت جوالك",
-                              (o["group"] as? String) ?? "", (o["prayer"] as? String) ?? ""))
+                              (o["group"] as? String) ?? "", (o["prayer"] as? String) ?? "", (o["stop"] as? String) ?? "صمّتُّه"))
             }
             Task {
                 let m = AlarmManager.shared
@@ -171,7 +171,10 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
                 var first = ""
                 for it in items {
                     let u = UUID()
-                    let stop = AlarmButton(text: "صمّتُّه", textColor: .white, systemImageName: "bell.slash.fill")
+                    // «صمّتُّه» before the prayer; «أعدتُه» on the bell after it (the phone put back as it was)
+                    let back = it.4 != "صمّتُّه"
+                    let stop = AlarmButton(text: LocalizedStringResource(String.LocalizationValue(it.4)), textColor: .white,
+                                           systemImageName: back ? "bell.fill" : "bell.slash.fill")
                     let later = AlarmButton(text: "لاحقًا", textColor: .white, systemImageName: "clock")
                     let alert = AlarmPresentation.Alert(title: LocalizedStringResource(String.LocalizationValue(it.1)),
                                                         stopButton: stop, secondaryButton: later, secondaryButtonBehavior: .custom)
