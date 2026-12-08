@@ -254,7 +254,7 @@
             '<div class="pa-seg">' + [['off', 'لا تذكير'], ['note', 'إشعار صامت'], ['sound', 'إشعار بصوت'], ['bell', 'جرس']].map(function (x) {
               return '<button type="button" data-v="' + x[0] + '"' + (x[0] === kind ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
             (w === 'adh' || kind === 'off' ? '' : '<div class="pa-step"><button type="button" data-d="-5">−٥</button><button type="button" data-d="-1">−</button>' +
-              '<span><b>' + arN(m) + '</b> دقيقة</span><button type="button" data-d="1">+</button><button type="button" data-d="5">+٥</button></div>') +
+              '<span><b>' + arN(m) + '</b> ' + arMin(m).replace(/^\S+\s/, '') + '</span><button type="button" data-d="1">+</button><button type="button" data-d="5">+٥</button></div>') +
             '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
           ov.querySelectorAll('[data-v]').forEach(function (x) { x.onclick = function () { kind = x.getAttribute('data-v'); draw2(); }; });
           ov.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () { m = mins(w, m + (+x.getAttribute('data-d'))); draw2(); }; });
