@@ -2964,7 +2964,8 @@
         // iOS 26 home-screen apps: the page is given the screen less the status bar and stops short of the screen's
         // bottom, yet reports the home indicator's inset as if it reached it — then the bar needs no room for it
         var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-        document.body.classList.toggle('bk-short', !!sa && innerWidth < innerHeight && screen.height - innerHeight > 40);
+        var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // Android home-screen apps stop above the nav bar and need the room (realme, Dec 8 2026)
+        document.body.classList.toggle('bk-short', !!sa && ios && innerWidth < innerHeight && screen.height - innerHeight > 40);
         // phones (one page): the bottom bar's working tools stay put and the page keeps clear of them
         var fx = mq.matches && !document.body.classList.contains('bk-wide');
         if (document.body.classList.contains('bk-fixbar') !== fx) { document.body.classList.toggle('bk-fixbar', fx); requestAnimationFrame(fitAll); }
