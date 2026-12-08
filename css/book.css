@@ -2940,3 +2940,22 @@ html body.bk-mob .bk-mnav .bk-mtime b, html body.bk-mob .bk-pcard .pc-tm small{ 
 html body.bk-mob.bk-night .bk-pcard small, html body.bk-mob.bk-night .bk-mnav small, html body.bk-mob.bk-night .bk-mnav .bk-mtime b{ color:#f3ead0 !important; }
 html[lang] body.bk-mob .bk-pcard .pc-more.pc-more.pc-more small, html[lang] body.bk-mob .bk-pcard .pc-more.pc-more.pc-more.on small{ color:#111 !important; font-weight:800 !important; }
 html[lang] body.bk-mob.bk-night .bk-pcard .pc-more.pc-more.pc-more small{ color:#f3ead0 !important; }
+/* تنبيه الصلاة (the iPhone app) */
+.pa-wrap{ padding:4px 2px 12px; color:#1b2a3a; }
+.pa-note, .pa-hint{ font-size:.84rem; color:#6b5a35; margin:4px 0 10px; line-height:1.7; }
+.pa-hint{ margin:-2px 0 8px; font-size:.78rem; }
+.pa-grp{ background:#fff; border:1px solid #e2d3a4; border-radius:12px; padding:8px 12px; margin:10px 0; }
+.pa-grp > b{ display:block; color:#8a6a1e; font-size:.82rem; margin-bottom:6px; }
+.pa-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:40px; font-size:.95rem; font-weight:700; }
+.pa-row + .pa-row{ border-top:1px solid rgba(140,110,40,.12); }
+.pa-row input[type=checkbox]{ width:22px; height:22px; accent-color:#2e7d4f; }
+.pa-main{ background:#f3ead0; border:1px solid #d8c27a; border-radius:12px; padding:6px 12px; }
+.pa-t{ color:#8a6a1e; font-weight:600; margin-inline-start:6px; }
+.pa-place{ margin:0 0 8px; font-weight:700; }
+.pa-btn{ display:block; width:100%; margin:6px 0; padding:10px; border:0; border-radius:10px; background:#8a6a1e; color:#fff; font:inherit; font-weight:800; cursor:pointer; }
+.pa-btn.pa-lite{ background:#f3ead0; color:#5a4612; border:1px solid #d8c27a; }
+.pa-sel{ height:34px; border:1px solid #e2d3a4; border-radius:8px; background:#f6efdc; color:#1b2a3a; font:inherit; font-size:.88rem; padding:0 6px; max-width:60%; }
+.pa-grp > .pa-sel{ width:100%; max-width:none; }
+.pa-sum{ font-weight:700; color:#2e5d3f; margin:8px 2px; }
+.pa-log{ max-height:260px; overflow:auto; font-size:.8rem; }
+.pa-li{ padding:6px 0; border-top:1px solid rgba(140,110,40,.12); }

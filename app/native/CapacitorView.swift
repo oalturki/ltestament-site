@@ -1,0 +1,219 @@
+// The app's shell view (replaces the template's CapacitorView.swift at build time; see .github/workflows/app-ios*.yml).
+// Besides showing the site, it registers the app's own plugin: PrayerAlarm — «تنبيه الصلاة», a real alarm (AlarmKit,
+// iOS 26+) at the adhan asking the reader to silence his phone, again a few minutes later unless he taps «صمّتُّه».
+// The site (js/prayer-alarm.js) reckons the prayer times and hands the alarms over; this side schedules them, and on
+// «صمّتُّه» cancels the rest of that prayer's reminders. Each tap is logged with the alarm's time, for the trial.
+import SwiftUI
+import Capacitor
+#if canImport(AlarmKit)
+import AlarmKit
+import AppIntents
+#endif
+
+public struct CapacitorView: UIViewControllerRepresentable {
+    public func makeUIViewController(context: Context) -> CAPBridgeViewController {
+        LTBridgeViewController()
+    }
+
+    public func updateUIViewController(_ vc: CAPBridgeViewController, context: Context) {}
+}
+
+class LTBridgeViewController: CAPBridgeViewController {
+    override open func capacitorDidLoad() {
+        bridge?.registerPluginInstance(PrayerAlarmPlugin())
+    }
+}
+
+// what is scheduled (alarm id → its prayer, time and group) and the trial's log, kept in the app's own defaults
+enum PAStore {
+    static let mapKey = "lt_palarm_map"
+    static let logKey = "lt_palarm_log"
+    static func map() -> [String: [String: Any]] {
+        (UserDefaults.standard.dictionary(forKey: mapKey) as? [String: [String: Any]]) ?? [:]
+    }
+    static func setMap(_ m: [String: [String: Any]]) { UserDefaults.standard.set(m, forKey: mapKey) }
+    static func log() -> [[String: Any]] { (UserDefaults.standard.array(forKey: logKey) as? [[String: Any]]) ?? [] }
+    static func addLog(_ e: [String: Any]) {
+        var a = log()
+        a.append(e)
+        if a.count > 400 { a.removeFirst(a.count - 400) }
+        UserDefaults.standard.set(a, forKey: logKey)
+    }
+    static func note(_ id: String, action: String) {
+        let v = map()[id] ?? [:]
+        addLog(["id": id, "group": (v["group"] as? String) ?? "", "prayer": (v["prayer"] as? String) ?? "",
+                "at": (v["at"] as? Double) ?? 0, "pressed": Date().timeIntervalSince1970 * 1000, "action": action])
+    }
+}
+
+#if canImport(AlarmKit)
+@available(iOS 26.0, *)
+struct PAMeta: AlarmMetadata {
+    var group: String
+}
+
+// «صمّتُّه»: this alarm stops, and the reminders still to come for the same prayer are cancelled
+@available(iOS 26.0, *)
+struct PAStopIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "صمّتُّه"
+    static let openAppWhenRun: Bool = false
+    @Parameter(title: "id") var alarmID: String
+    init() { self.alarmID = "" }
+    init(alarmID: String) { self.alarmID = alarmID }
+    func perform() async throws -> some IntentResult {
+        PAStore.note(alarmID, action: "silenced")
+        let m = AlarmManager.shared
+        if let u = UUID(uuidString: alarmID) { try? m.stop(id: u) }
+        var map = PAStore.map()
+        let g = map[alarmID]?["group"] as? String
+        for (id, v) in map where id != alarmID && g != nil && (v["group"] as? String) == g {
+            if let u = UUID(uuidString: id) { try? m.cancel(id: u) }
+            map.removeValue(forKey: id)
+        }
+        map.removeValue(forKey: alarmID)
+        PAStore.setMap(map)
+        return .result()
+    }
+}
+
+// «لاحقًا»: this alarm stops; the next reminder of the prayer (if any was chosen) still comes
+@available(iOS 26.0, *)
+struct PALaterIntent: LiveActivityIntent {
+    static let title: LocalizedStringResource = "لاحقًا"
+    static let openAppWhenRun: Bool = false
+    @Parameter(title: "id") var alarmID: String
+    init() { self.alarmID = "" }
+    init(alarmID: String) { self.alarmID = alarmID }
+    func perform() async throws -> some IntentResult {
+        PAStore.note(alarmID, action: "later")
+        if let u = UUID(uuidString: alarmID) { try? AlarmManager.shared.stop(id: u) }
+        var map = PAStore.map()
+        map.removeValue(forKey: alarmID)
+        PAStore.setMap(map)
+        return .result()
+    }
+}
+#endif
+
+@objc(PrayerAlarmPlugin)
+public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "PrayerAlarmPlugin"
+    public let jsName = "PrayerAlarm"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "request", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "schedule", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cancelAll", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "log", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "clearLog", returnType: CAPPluginReturnPromise)
+    ]
+
+    #if canImport(AlarmKit)
+    @available(iOS 26.0, *)
+    static func authName(_ s: AlarmManager.AuthorizationState) -> String {
+        switch s {
+        case .authorized: return "authorized"
+        case .denied: return "denied"
+        case .notDetermined: return "notDetermined"
+        @unknown default: return "unknown"
+        }
+    }
+    #endif
+
+    @objc func status(_ call: CAPPluginCall) {
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            call.resolve(["supported": true, "auth": PrayerAlarmPlugin.authName(AlarmManager.shared.authorizationState),
+                          "scheduled": PAStore.map().count])
+            return
+        }
+        #endif
+        call.resolve(["supported": false])
+    }
+
+    @objc func request(_ call: CAPPluginCall) {
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            Task {
+                do {
+                    let s = try await AlarmManager.shared.requestAuthorization()
+                    call.resolve(["auth": PrayerAlarmPlugin.authName(s)])
+                } catch {
+                    call.reject(error.localizedDescription)
+                }
+            }
+            return
+        }
+        #endif
+        call.resolve(["auth": "unsupported"])
+    }
+
+    // alarms: [{ at: ms since 1970, title, group, prayer }]; append: keep what is already scheduled (the trial alarm)
+    @objc func schedule(_ call: CAPPluginCall) {
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            let append = call.getBool("append") ?? false
+            var items: [(Double, String, String, String)] = []
+            for v in call.getArray("alarms") ?? [] {
+                guard let o = v as? JSObject else { continue }
+                let at = (o["at"] as? NSNumber)?.doubleValue ?? (o["at"] as? Double) ?? 0
+                if at <= 0 { continue }
+                items.append((at, (o["title"] as? String) ?? "حان وقت الصلاة — صمّت جوالك",
+                              (o["group"] as? String) ?? "", (o["prayer"] as? String) ?? ""))
+            }
+            Task {
+                let m = AlarmManager.shared
+                var map = append ? PAStore.map() : [:]
+                if !append {
+                    for (id, _) in PAStore.map() { if let u = UUID(uuidString: id) { try? m.cancel(id: u) } }
+                }
+                var n = 0, errs = 0
+                var first = ""
+                for it in items {
+                    let u = UUID()
+                    let stop = AlarmButton(text: "صمّتُّه", textColor: .white, systemImageName: "bell.slash.fill")
+                    let later = AlarmButton(text: "لاحقًا", textColor: .white, systemImageName: "clock")
+                    let alert = AlarmPresentation.Alert(title: LocalizedStringResource(String.LocalizationValue(it.1)),
+                                                        stopButton: stop, secondaryButton: later, secondaryButtonBehavior: .custom)
+                    let attrs = AlarmAttributes<PAMeta>(presentation: AlarmPresentation(alert: alert), metadata: PAMeta(group: it.2),
+                                                        tintColor: Color(red: 0.54, green: 0.42, blue: 0.12))
+                    let conf = AlarmManager.AlarmConfiguration<PAMeta>(
+                        schedule: .fixed(Date(timeIntervalSince1970: it.0 / 1000)), attributes: attrs,
+                        stopIntent: PAStopIntent(alarmID: u.uuidString), secondaryIntent: PALaterIntent(alarmID: u.uuidString))
+                    do {
+                        _ = try await m.schedule(id: u, configuration: conf)
+                        map[u.uuidString] = ["at": it.0, "group": it.2, "prayer": it.3]
+                        n += 1
+                    } catch {
+                        errs += 1
+                        if first.isEmpty { first = error.localizedDescription }
+                    }
+                }
+                PAStore.setMap(map)
+                call.resolve(["scheduled": n, "errors": errs, "firstError": first])
+            }
+            return
+        }
+        #endif
+        call.reject("unsupported")
+    }
+
+    @objc func cancelAll(_ call: CAPPluginCall) {
+        #if canImport(AlarmKit)
+        if #available(iOS 26.0, *) {
+            for (id, _) in PAStore.map() { if let u = UUID(uuidString: id) { try? AlarmManager.shared.cancel(id: u) } }
+        }
+        #endif
+        PAStore.setMap([:])
+        call.resolve()
+    }
+
+    @objc func log(_ call: CAPPluginCall) {
+        call.resolve(["entries": PAStore.log()])
+    }
+
+    @objc func clearLog(_ call: CAPPluginCall) {
+        UserDefaults.standard.removeObject(forKey: PAStore.logKey)
+        call.resolve()
+    }
+}

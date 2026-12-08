@@ -2145,6 +2145,14 @@
       var ACL = { ar: ['حسابي', 'غير مسجّل', 'حساب:'], ur: ['میرا اکاؤنٹ', 'لاگ اِن نہیں', 'اکاؤنٹ:'], en: ['My account', 'Not signed in', 'Account:'], fr: ['Mon compte', 'Non connecté', 'Compte :'],
                   es: ['Mi cuenta', 'Sin conectar', 'Cuenta:'], ru: ['Мой аккаунт', 'Вход не выполнен', 'Аккаунт:'] }[C.lang] || ['My account', 'Not signed in', 'Account:'];
       var accSec = section('account', ACL[0], 'account');
+      // تنبيه الصلاة — the iPhone app only (its shell holds the alarm); on trial (js/prayer-alarm.js, the owner, Dec 8 2026)
+      if (C.lang === 'ar' && window.Capacitor) {
+        IC.palarm = '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/>';
+        var paSec = section('palarm', 'تنبيه الصلاة', 'palarm');
+        var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=1';
+        paJs.onload = function () { if (window.LtPrayerAlarm) window.LtPrayerAlarm.mount(paSec); };
+        document.head.appendChild(paJs);
+      }
       var SBL = { ar: 'الحسابات الفرعية', ur: 'ذیلی اکاؤنٹس', en: 'Sub-accounts', fr: 'Comptes secondaires', es: 'Subcuentas', ru: 'Дополнительные профили' };
       var subSec = section('subs', SBL[C.lang] || SBL.en, 'subs');
       var accInfo = function () { var p0 = null; try { if (localStorage.getItem('sb-nikwwjswwlwcqekbnpzq-auth-token')) p0 = JSON.parse(localStorage.getItem('lt_profile') || 'null'); } catch (e) {} return p0 || {}; };
