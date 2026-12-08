@@ -52,10 +52,34 @@ struct PAMeta: AlarmMetadata {
     var group: String
 }
 
+// one bell: its title, its stop button («إيقاف», or «أعدتُه» on the bell after the prayer) and «أعِد التذكير»
+@available(iOS 26.0, *)
+enum PABell {
+    static func schedule(at: Double, title: String, group: String, prayer: String, stop: String, again: Double) async throws -> String {
+        let u = UUID()
+        let back = stop != "إيقاف" && stop != "صمّتُّه"
+        let stopB = AlarmButton(text: LocalizedStringResource(String.LocalizationValue(stop)), textColor: .white,
+                                systemImageName: back ? "bell.fill" : "stop.fill")
+        let againB = AlarmButton(text: "أعِد التذكير", textColor: .white, systemImageName: "arrow.clockwise")
+        let alert = AlarmPresentation.Alert(title: LocalizedStringResource(String.LocalizationValue(title)),
+                                            stopButton: stopB, secondaryButton: againB, secondaryButtonBehavior: .custom)
+        let attrs = AlarmAttributes<PAMeta>(presentation: AlarmPresentation(alert: alert), metadata: PAMeta(group: group),
+                                            tintColor: Color(red: 0.54, green: 0.42, blue: 0.12))
+        let conf = AlarmManager.AlarmConfiguration<PAMeta>(
+            schedule: .fixed(Date(timeIntervalSince1970: at / 1000)), attributes: attrs,
+            stopIntent: PAStopIntent(alarmID: u.uuidString), secondaryIntent: PALaterIntent(alarmID: u.uuidString))
+        _ = try await AlarmManager.shared.schedule(id: u, configuration: conf)
+        var map = PAStore.map()
+        map[u.uuidString] = ["at": at, "group": group, "prayer": prayer, "title": title, "stop": stop, "again": again]
+        PAStore.setMap(map)
+        return u.uuidString
+    }
+}
+
 // «صمّتُّه»: this alarm stops, and the reminders still to come for the same prayer are cancelled
 @available(iOS 26.0, *)
 struct PAStopIntent: LiveActivityIntent {
-    static let title: LocalizedStringResource = "صمّتُّه"
+    static let title: LocalizedStringResource = "إيقاف"
     static let openAppWhenRun: Bool = false
     @Parameter(title: "id") var alarmID: String
     init() { self.alarmID = "" }
@@ -79,7 +103,7 @@ struct PAStopIntent: LiveActivityIntent {
 // «لاحقًا»: this alarm stops; the next reminder of the prayer (if any was chosen) still comes
 @available(iOS 26.0, *)
 struct PALaterIntent: LiveActivityIntent {
-    static let title: LocalizedStringResource = "لاحقًا"
+    static let title: LocalizedStringResource = "أعِد التذكير"
     static let openAppWhenRun: Bool = false
     @Parameter(title: "id") var alarmID: String
     init() { self.alarmID = "" }
@@ -88,8 +112,14 @@ struct PALaterIntent: LiveActivityIntent {
         PAStore.note(alarmID, action: "later")
         if let u = UUID(uuidString: alarmID) { try? AlarmManager.shared.stop(id: u) }
         var map = PAStore.map()
+        let v = map[alarmID] ?? [:]
         map.removeValue(forKey: alarmID)
         PAStore.setMap(map)
+        // «أعِد التذكير»: the same bell again after the minutes chosen
+        let mins = (v["again"] as? Double) ?? 5
+        _ = try? await PABell.schedule(at: (Date().timeIntervalSince1970 + mins * 60) * 1000,
+                                       title: (v["title"] as? String) ?? "حان وقت الصلاة", group: (v["group"] as? String) ?? "",
+                                       prayer: (v["prayer"] as? String) ?? "", stop: (v["stop"] as? String) ?? "إيقاف", again: mins)
         return .result()
     }
 }
@@ -153,46 +183,32 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
             let append = call.getBool("append") ?? false
-            var items: [(Double, String, String, String, String)] = []
+            var items: [(Double, String, String, String, String, Double)] = []
             for v in call.getArray("alarms") ?? [] {
                 guard let o = v as? JSObject else { continue }
                 let at = (o["at"] as? NSNumber)?.doubleValue ?? (o["at"] as? Double) ?? 0
                 if at <= 0 { continue }
-                items.append((at, (o["title"] as? String) ?? "حان وقت الصلاة — صمّت جوالك",
-                              (o["group"] as? String) ?? "", (o["prayer"] as? String) ?? "", (o["stop"] as? String) ?? "صمّتُّه"))
+                items.append((at, (o["title"] as? String) ?? "حان وقت الصلاة", (o["group"] as? String) ?? "",
+                              (o["prayer"] as? String) ?? "", (o["stop"] as? String) ?? "إيقاف",
+                              (o["again"] as? NSNumber)?.doubleValue ?? (o["again"] as? Double) ?? 5))
             }
             Task {
                 let m = AlarmManager.shared
-                var map = append ? PAStore.map() : [:]
                 if !append {
                     for (id, _) in PAStore.map() { if let u = UUID(uuidString: id) { try? m.cancel(id: u) } }
+                    PAStore.setMap([:])
                 }
                 var n = 0, errs = 0
                 var first = ""
                 for it in items {
-                    let u = UUID()
-                    // «صمّتُّه» before the prayer; «أعدتُه» on the bell after it (the phone put back as it was)
-                    let back = it.4 != "صمّتُّه"
-                    let stop = AlarmButton(text: LocalizedStringResource(String.LocalizationValue(it.4)), textColor: .white,
-                                           systemImageName: back ? "bell.fill" : "bell.slash.fill")
-                    let later = AlarmButton(text: "لاحقًا", textColor: .white, systemImageName: "clock")
-                    let alert = AlarmPresentation.Alert(title: LocalizedStringResource(String.LocalizationValue(it.1)),
-                                                        stopButton: stop, secondaryButton: later, secondaryButtonBehavior: .custom)
-                    let attrs = AlarmAttributes<PAMeta>(presentation: AlarmPresentation(alert: alert), metadata: PAMeta(group: it.2),
-                                                        tintColor: Color(red: 0.54, green: 0.42, blue: 0.12))
-                    let conf = AlarmManager.AlarmConfiguration<PAMeta>(
-                        schedule: .fixed(Date(timeIntervalSince1970: it.0 / 1000)), attributes: attrs,
-                        stopIntent: PAStopIntent(alarmID: u.uuidString), secondaryIntent: PALaterIntent(alarmID: u.uuidString))
                     do {
-                        _ = try await m.schedule(id: u, configuration: conf)
-                        map[u.uuidString] = ["at": it.0, "group": it.2, "prayer": it.3]
+                        _ = try await PABell.schedule(at: it.0, title: it.1, group: it.2, prayer: it.3, stop: it.4, again: it.5)
                         n += 1
                     } catch {
                         errs += 1
                         if first.isEmpty { first = error.localizedDescription }
                     }
                 }
-                PAStore.setMap(map)
                 call.resolve(["scheduled": n, "errors": errs, "firstError": first])
             }
             return

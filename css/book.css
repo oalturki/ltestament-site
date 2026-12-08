@@ -2959,3 +2959,11 @@ html[lang] body.bk-mob.bk-night .bk-pcard .pc-more.pc-more.pc-more small{ color:
 .pa-sum{ font-weight:700; color:#2e5d3f; margin:8px 2px; }
 .pa-log{ max-height:260px; overflow:auto; font-size:.8rem; }
 .pa-li{ padding:6px 0; border-top:1px solid rgba(140,110,40,.12); }
+.pa-pr{ padding:4px 0 8px; } .pa-pr + .pa-pr{ border-top:1px solid rgba(140,110,40,.15); }
+.pa-pr.off .pa-when{ display:none; }
+.pa-when{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.pa-when .pa-sel{ max-width:none; flex:0 0 auto; }
+.pa-min{ width:58px; height:34px; border:1px solid #e2d3a4; border-radius:8px; background:#fff; text-align:center; font:inherit; font-size:.95rem; font-weight:700; color:#1b2a3a; }
+.pa-u{ font-size:.85rem; color:#6b5a35; }
+.pa-at{ margin-inline-start:auto; color:#2e5d3f; font-weight:800; font-size:.82rem; }
+.pa-row .pa-t{ font-size:.78rem; }
