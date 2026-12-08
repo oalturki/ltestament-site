@@ -40,8 +40,14 @@
     });
     return adhanP;
   }
+  // Umm al-Qura: the Fajr at 18.5° under the horizon, the Isha 90 minutes after the Maghrib — 120 in Ramadan (the
+  // calendar's own rule, which the library leaves to us)
+  var ramadan = function (day) {
+    try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric' }).format(day) === '9'; } catch (e) { return false; }
+  };
   function times(A, c, day) {
     var p = A.CalculationMethod.UmmAlQura();
+    if (ramadan(day)) p.ishaInterval = 120;
     return new A.PrayerTimes(new A.Coordinates(c.lat, c.lng), day, p);
   }
 
