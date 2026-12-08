@@ -151,6 +151,7 @@
   }
 
   // تصميت الجوال: the settings, and the one-time steps in the Shortcuts app
+  var SC_URL = 'https://www.icloud.com/shortcuts/eb088153b6f64c47900d3053adf196c5';
   var STEPS = [
     'افتح تطبيق «الاختصارات»، واضغط (+) لاختصار جديد، وسمّه «تصميت الجوال».',
     'ابحث في اللوحة السفلية عن «إجراء التصميت الآن» (من «مصحف العهد») وأضفه.',
@@ -175,7 +176,10 @@
       '<b class="pa-sub">يعود الجوال إلى وضعه بعد الأذان بـ (دقائق)</b><div class="pa-durs">' + PR.map(function (x) {
         return '<label><span>' + x[1] + '</span><input class="pa-min" type="number" inputmode="numeric" min="0" max="180" data-dur="' + x[0] + '" value="' + S.dur[x[0]] + '"></label>'; }).join('') + '</div>' +
       '<p class="pa-hint">صفر: لا تصميت في تلك الصلاة.</p>' +
-      '<details class="pa-steps"><summary>إعداد «الاختصارات» — مرة واحدة</summary><p class="pa-hint">الآيفون لا يسمح لأي تطبيق بتصميت الجوال، فيتولاه تطبيق «الاختصارات» حين يصله إشعار من «مصحف العهد»:</p><ol>' +
+      '<p class="pa-hint">الآيفون لا يسمح لأي تطبيق بتصميت الجوال، فيتولاه تطبيق «الاختصارات» حين يصله إشعار من «مصحف العهد». يكفي إعداده مرة واحدة:</p>' +
+      '<button type="button" class="pa-btn" data-a="scadd">إضافة اختصار «تصميت الجوال»</button>' +
+      '<p class="pa-hint">اضغط «إضافة اختصار» في الصفحة التي تفتح، ثم ارجع وجرّب بالزر أدناه. وإن سألك الجوال عن السماح بتغيير التركيز فاختر «سماح».</p>' +
+      '<details class="pa-steps"><summary>أو أعدّه يدويًا</summary><ol>' +
         STEPS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
         '<button type="button" class="pa-btn pa-lite" data-a="sc">فتح «الاختصارات»</button></details>' +
       '<button type="button" class="pa-btn" data-a="stest">جرّب: ' + (S.kind === 'air' ? 'وضع الطيران' : 'عدم الإزعاج') + ' لدقيقتين</button>' +
@@ -346,6 +350,7 @@
         e.onchange = function () { var k = e.getAttribute('data-dur'), v = Math.max(0, Math.min(180, Math.round(+e.value || 0))); e.value = v; silSet(function (S) { S.dur[k] = v; }); };
       });
       sg.querySelector('[data-a="sc"]').onclick = function () { location.href = 'shortcuts://'; };
+      sg.querySelector('[data-a="scadd"]').onclick = function () { location.href = SC_URL; };
       sg.querySelector('[data-a="stest"]').onclick = function () {
         var b = this, k = cfg().sil.kind;
         nat('notesStatus').then(function (n) { return n.auth === 'authorized' ? true : nat('notesRequest').then(function (r) { return r.auth === 'authorized'; }); })
