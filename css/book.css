@@ -3024,10 +3024,10 @@ html body .bk-hdr2 .bk-h2k{ font-weight:400 !important; font-synthesis:none; }
    slid under «المصاحف». Tighter buttons there; the play circle keeps its size */
 @media (max-width:380px){
   html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button{ flex:0 0 22px !important; width:22px !important; }
-  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 33px !important; width:33px !important; overflow:hidden; }
+  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 31px !important; width:31px !important; overflow:hidden; }
   html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs small{ font-size:9.5px !important; letter-spacing:-.2px; white-space:nowrap; }
-  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm{ flex:0 0 28px !important; width:28px !important; }
-  html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end{ flex:0 0 26px !important; width:26px !important; font-size:.7rem !important; }
+  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm{ flex:0 0 26px !important; width:26px !important; }
+  html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end{ flex:0 0 32px !important; width:32px !important; font-size:10px !important; letter-spacing:-.3px; padding:0 !important; overflow:hidden; white-space:nowrap; }
   html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl svg{ max-width:20px; max-height:20px; }
 }
 /* the recitation options in their light column: the ayah previews and the notes were in the dark sheet's pale colours,
