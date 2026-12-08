@@ -3017,3 +3017,15 @@ html[lang] body.bk-mob.bk-night .bk-pcard .pc-more.pc-more.pc-more small{ color:
 .pa-steps summary{ font-weight:800; color:#5a4612; cursor:pointer; }
 .pa-steps ol{ margin:6px 0; padding-inline-start:20px; font-size:.85rem; line-height:1.7; }
 .pa-steps li{ margin:4px 0; }
+/* the head's surah/juz names in the QPC calligraphy: never a synthetic bold (Chrome on Android drew the outlines hollow,
+   «like a photocopy» — the owner, Dec 8 2026); the font has no bold of its own */
+html body .bk-hdr2 .bk-h2k{ font-weight:400 !important; font-synthesis:none; }
+/* narrow phones (≤380px, e.g. a realme in Chrome at 360px): the play row was 219px in a 200px cell, so the speed «1×»
+   slid under «المصاحف». Tighter buttons there; the play circle keeps its size */
+@media (max-width:380px){
+  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button{ flex:0 0 24px !important; width:24px !important; }
+  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 28px !important; width:28px !important; }
+  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm{ flex:0 0 30px !important; width:30px !important; }
+  html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end{ flex:0 0 28px !important; width:28px !important; }
+  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl svg{ max-width:20px; max-height:20px; }
+}
