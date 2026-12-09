@@ -401,24 +401,36 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     // the brightness chosen in the app; the phone's own is given back when the app is left, and the chosen one taken
     // again when it comes back
     static var brOwn: CGFloat? = nil, brMine: CGFloat? = nil, brWatch = false
+    // the screen the app is shown on (its window's scene first; UIScreen.main is retired in newer iOS)
+    static func scr(_ v: UIView?) -> UIScreen {
+        if let s = v?.window?.windowScene?.screen { return s }
+        if let s = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.screen }).first { return s }
+        return UIScreen.main
+    }
     @objc func brightness(_ call: CAPPluginCall) {
-        let v = CGFloat(call.getDouble("value") ?? 1)
+        let v = CGFloat(call.getDouble("value") ?? (call.getInt("value").map { Double($0) } ?? 1))
         DispatchQueue.main.async {
-            if PrayerAlarmPlugin.brOwn == nil { PrayerAlarmPlugin.brOwn = UIScreen.main.brightness }
+            let view = self.bridge?.viewController?.view
+            let s = PrayerAlarmPlugin.scr(view)
+            if PrayerAlarmPlugin.brOwn == nil { PrayerAlarmPlugin.brOwn = s.brightness }
             PrayerAlarmPlugin.brMine = max(0.02, min(1, v))
-            UIScreen.main.brightness = PrayerAlarmPlugin.brMine!
+            s.brightness = PrayerAlarmPlugin.brMine!
             if !PrayerAlarmPlugin.brWatch {
                 PrayerAlarmPlugin.brWatch = true
                 let nc = NotificationCenter.default
                 nc.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { _ in
-                    if let o = PrayerAlarmPlugin.brOwn { UIScreen.main.brightness = o }
+                    if let o = PrayerAlarmPlugin.brOwn { PrayerAlarmPlugin.scr(view).brightness = o }
                 }
                 nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
-                    PrayerAlarmPlugin.brOwn = UIScreen.main.brightness
-                    if let m = PrayerAlarmPlugin.brMine { UIScreen.main.brightness = m }
+                    let sc = PrayerAlarmPlugin.scr(view)
+                    PrayerAlarmPlugin.brOwn = sc.brightness
+                    if let m = PrayerAlarmPlugin.brMine { sc.brightness = m }
                 }
             }
-            call.resolve()
+            // what the screen now says, so the page can tell whether it took
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                call.resolve(["asked": Double(PrayerAlarmPlugin.brMine!), "now": Double(PrayerAlarmPlugin.scr(view).brightness)])
+            }
         }
     }
     // has the user's shortcut «تصميت الجوال» ever asked the app what to do (so it is added and runs)

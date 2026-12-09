@@ -2672,7 +2672,14 @@
       var brApply = function () {
         if (isNaN(brV)) return;
         // the app's own when it answers; if it does not (an older app), the page is dimmed as on the web
-        if (brNat) { natCap('brightness', { value: brV }).catch(function () { brNat = false; brApply(); }); return; }
+        if (brNat) {
+          natCap('brightness', { value: brV }).then(function (r) {
+            // the screen did not take it (or the app is older and says nothing): dim the page instead
+            if (!r || typeof r.now !== 'number' || Math.abs(r.now - r.asked) > 0.08) { brNat = false; brApply(); }
+          }).catch(function () { brNat = false; brApply(); });
+          if (dim) dim.style.opacity = '0';
+          return;
+        }
         if (!dim) { dim = document.createElement('div'); dim.className = 'bk-dim'; document.body.appendChild(dim); }
         dim.style.opacity = String(Math.max(0, (1 - brV) * 0.7));
       };
