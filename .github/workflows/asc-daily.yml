@@ -61,6 +61,17 @@ jobs:
                   if keep:
                       r = requests.post(A + f"/betaGroups/{fam['id']}/relationships/betaTesters", headers=h, json={"data": [{"type": "betaTesters", "id": i} for i in keep]})
                       print("family testers", len(keep), r.status_code, "" if r.ok else r.text[:400])
+          if step == "restore":
+              keep = [t["id"] for t in requests.get(A + f"/betaGroups/{fam['id']}/betaTesters", params={"limit": 200}, headers=h).json().get("data", [])]
+              r = requests.delete(A + f"/betaGroups/{fam['id']}", headers=h); print("hand family removed", r.status_code)
+              r = requests.post(A + "/betaGroups", headers=h, json={"data": {"type": "betaGroups", "attributes": {"name": "family", "isInternalGroup": True, "hasAccessToAllBuilds": True},
+                  "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})
+              print("family again, every build", r.status_code, "" if r.ok else r.text[:300]); fam = r.json()["data"]
+              r = requests.post(A + f"/betaGroups/{fam['id']}/relationships/betaTesters", headers=h, json={"data": [{"type": "betaTesters", "id": i} for i in keep]})
+              print("family testers", len(keep), r.status_code)
+              time.sleep(20)
+              print("family builds:", [x["attributes"]["version"] for x in requests.get(A + f"/betaGroups/{fam['id']}/builds", params={"limit": 5}, headers=h).json().get("data", [])])
+              raise SystemExit
           # the day's build for the family: the newest finished one, if it is not theirs already
           inb = {x["id"] for x in requests.get(A + f"/betaGroups/{fam['id']}/builds", params={"limit": 200}, headers=h).json().get("data", [])}
           b = next((x for x in requests.get(A + "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 5}, headers=h).json()["data"]
