@@ -325,8 +325,9 @@
           '<div class="kh-row kh-rdays"><span>' + esc(l.rdays) + '</span><span class="kh-wd">' + l.wd.map(function (w, i) { return '<button type="button" data-w="' + i + '">' + esc(w) + '</button>'; }).join('') + '</span></div>' +
           '<div class="kh-row"><span>' + esc(l.wird) + '</span><span class="kh-step"><button type="button" data-a="1">+</button><b class="kh-amt"></b><button type="button" data-a="-1">−</button></span></div>' +
           '<div class="kh-row"><span>' + esc(l.start) + '</span><input class="kh-start" type="date"></div>' +
-          '<div class="kh-row"><span>' + esc(l.remind) + '</span><span class="kh-rem"><input class="kh-time" type="time"><input class="kh-on" type="checkbox"></span></div>' +
-          '<p class="kh-push"></p>' +
+          // the reminder: web notifications, which the iPhone app cannot receive — not shown there (the owner, Dec 9 2026)
+          '<div class="kh-row"' + (window.Capacitor ? ' hidden' : '') + '><span>' + esc(l.remind) + '</span><span class="kh-rem"><input class="kh-time" type="time"><input class="kh-on" type="checkbox"></span></div>' +
+          '<p class="kh-push"' + (window.Capacitor ? ' hidden' : '') + '></p>' +
           '<div class="kh-btns"><button type="button" class="kh-save">' + esc(k0 ? l.saveB : l.create) + '</button><button type="button" class="kh-cancel">' + esc(l.cancel) + '</button>' +
           (k0 ? '<button type="button" class="kh-del">' + esc(l.del) + '</button>' : '') + '</div></div>';
         var $ = function (s) { return el.querySelector(s); };

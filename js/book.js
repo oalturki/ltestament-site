@@ -41,7 +41,7 @@
     try {
       var want = localStorage.getItem('lt_book_lang'); if (!want || !document.body || !document.body.classList.contains('bk')) return;
       var m = location.pathname.match(/^\/(en|fr|es|ru|ur)\/book\//), have = m ? m[1] : (/^\/book\//.test(location.pathname) ? 'ar' : null);
-      var app = /[?&]src=app/.test(location.search) || navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+      var app = !!window.Capacitor || /[?&]src=(app|ios)/.test(location.search) || navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
       if (!have || have === want || !app) return;
       location.replace((want === 'ar' ? '/book/' : '/' + want + '/book/') + location.search + location.hash);
     } catch (e) {}
@@ -2177,7 +2177,8 @@
       var HQL = { ar: 'الحلقة المباشرة', ur: 'براہِ راست حلقہ', en: 'Live circle', fr: 'Cercle en direct', es: 'Círculo en vivo', ru: 'Живой круг' };
       var hqSec = section('halaqa', HQL[C.lang] || HQL.en, 'halaqa');
       var RML = { ar: 'التذكيرات', ur: 'یاد دہانیاں', en: 'Reminders', fr: 'Rappels', es: 'Recordatorios', ru: 'Напоминания' };
-      var remSec = section('remind', RML[C.lang] || RML.en, 'remind');
+      // «التذكيرات» are web notifications (a service worker), which the iPhone app has not: the site only
+      var remSec = window.Capacitor ? document.createElement('div') : section('remind', RML[C.lang] || RML.en, 'remind');
       var fb0 = document.querySelector('.bk-fambtn');
       var recSec = fb0 ? section('rec', S2.rec) : null;
       paneM = section('marks', S2.marks);
@@ -3390,7 +3391,8 @@
           prompt: 'Чтобы сайт был на устройстве как приложение, в одно касание, установите его.',
           other: 'Держите мусхаф как приложение: в меню браузера выберите «Добавить на главный экран» или «Установить приложение».', again: 'Знакомство' } };
       var TL = TR[C.lang] || TR.en;
-      var standalone = function () { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
+      // the iPhone app counts as installed: no «add to the home screen» step in its tour
+      var standalone = function () { return !!window.Capacitor || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; };
       var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
       // a step's text: «#…» a side heading (heading type, ending in a colon), «• …» a bullet, any other line a paragraph
       var tourHTML = function (t) {
@@ -4828,7 +4830,7 @@
       // opened from the icon on the home screen: iOS keeps the address the icon was made at (#p=23 for ever), so on
       // such a launch (installed app, no page linking here, first view of the session) the last page read wins
       var fresh = false; try { fresh = !sessionStorage.getItem('lt_bk_seen'); sessionStorage.setItem('lt_bk_seen', '1'); } catch (e) {}
-      var app = (navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) && !document.referrer;
+      var app = (!!window.Capacitor || navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) && !document.referrer;
       if (m && app && fresh && saved) m = null;
       var p = m ? +m[1] : (saved || 1);
       return p >= 1 && p <= TOTAL ? p : 1;
@@ -4918,7 +4920,10 @@
                          chrome: ['Tap the icon left of the address.', 'Permissions → Microphone: turn it on.', 'Then reload the page.'],
                          app: ['Long-press the Mushaf icon on the home screen → App info.', 'Permissions → Microphone → Allow while using the app.', 'Also check Chrome\'s microphone permission in the phone\'s Settings → Apps.'],
                          pc: ['Click the lock or settings icon beside the address.', 'Set Microphone to Allow.', 'Then reload the page.'] };
-          var steps = ios ? T.ios : andr ? (app ? T.app : T.chrome) : T.pc;
+          // the iPhone app: its own row in the phone's Settings
+          var IA = ar ? ['افتح «الإعدادات» في الجوال.', 'انزل إلى «مصحف العهد».', 'فعّل «الميكروفون»، ثم ارجع إلى المصحف وأعد المحاولة.']
+                      : ['Open the phone\'s Settings.', 'Scroll to «مصحف العهد».', 'Turn on Microphone, then come back and try again.'];
+          var steps = window.Capacitor ? IA : ios ? T.ios : andr ? (app ? T.app : T.chrome) : T.pc;
           var ov = document.createElement('div'); ov.className = 'bk-micov';
           ov.innerHTML = '<div class="bk-micbox" role="dialog" aria-modal="true"><h3>' + esc(T.h) + '</h3><p>' + esc(T.p) + '</p><ol>' +
             steps.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol><button type="button">' + esc(T.ok) + '</button></div>';

@@ -24,6 +24,7 @@
   };
   function hint(lang) {
     var h = H[lang] || H.en;
+    if (window.Capacitor) return '';            // the iPhone app: no web notifications, and nothing to tell
     if (ios && !standalone) return h.ios;
     if (!ok()) return h.no;
     if (Notification.permission === 'denied') return h.denied;
