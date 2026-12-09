@@ -2661,15 +2661,25 @@
       var sun = function (big) { return svg('<circle cx="12" cy="12" r="' + (big ? 4.5 : 3) + '"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'); };
       var brV = parseFloat(load('lt_bright')); if (!(brV >= 0.05 && brV <= 1)) brV = NaN;
       br.innerHTML = '<span class="bk-brs">' + sun(false) + '</span><input type="range" min="0.05" max="1" step="0.01" value="' + (isNaN(brV) ? 1 : brV) + '" aria-label="' + esc(BRL) + '"><span class="bk-brs bk-brb">' + sun(true) + '</span>';
-      var natCap = window.Capacitor && window.Capacitor.nativePromise ? function (m, o) { return window.Capacitor.nativePromise('PrayerAlarm', m, o || {}); } : null;
+      var natCap = window.Capacitor ? function (m, o) {
+        var Cp = window.Capacitor; o = o || {};
+        if (Cp.Plugins && Cp.Plugins.PrayerAlarm && Cp.Plugins.PrayerAlarm[m]) return Cp.Plugins.PrayerAlarm[m](o);
+        if (Cp.nativePromise) return Cp.nativePromise('PrayerAlarm', m, o);
+        return Promise.reject(new Error('no-bridge'));
+      } : null;
+      var brNat = !!natCap;
       var dim = null;
       var brApply = function () {
         if (isNaN(brV)) return;
-        if (natCap) { natCap('brightness', { value: brV }).catch(function () {}); return; }
+        // the app's own when it answers; if it does not (an older app), the page is dimmed as on the web
+        if (brNat) { natCap('brightness', { value: brV }).catch(function () { brNat = false; brApply(); }); return; }
         if (!dim) { dim = document.createElement('div'); dim.className = 'bk-dim'; document.body.appendChild(dim); }
         dim.style.opacity = String(Math.max(0, (1 - brV) * 0.7));
       };
-      br.querySelector('input').addEventListener('input', function () { brV = +this.value; store('lt_bright', String(brV)); brApply(); });
+      var brIn = br.querySelector('input'), brSet = function () { brV = +brIn.value; store('lt_bright', String(brV)); brApply(); };
+      brIn.addEventListener('input', brSet); brIn.addEventListener('change', brSet);
+      // the slider's own drag, not the sheet's swipe nor the page's
+      ['touchstart', 'touchmove', 'pointerdown', 'pointermove'].forEach(function (ev) { brIn.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true }); });
       document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') brApply(); });
       brApply();
       var brRow = row(BRL, br); if (brRow) brRow.appendChild(br);
