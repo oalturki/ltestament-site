@@ -173,6 +173,7 @@
           if (st < en && en > now + 30000) {
             if (st < now + 30000) st = now + 30000;
             if (c.sil.kind === 'air') { sil.push({ at: st, action: 'airOn', until: en }); sil.push({ at: en, action: 'airOff', until: en }); }
+            else if (c.sil.kind === 'silent') { sil.push({ at: st, action: 'silOn', until: en }); sil.push({ at: en, action: 'silOff', until: en }); }
             else sil.push({ at: st, action: 'dnd', until: en });
           }
         }
@@ -187,7 +188,7 @@
       var s = c.p[x[0]]; if (!s || !s.on || x[0] === 'jumua') return;
       ['pre', 'adh', 'post'].forEach(function (w) { if (s[w] && s[w].on && s[w].kind !== 'bell') perDay++; });
     });
-    if (c.sil && c.sil.on && c.sil.p) PR.forEach(function (x) { var sp = c.sil.p[x[0]]; if (x[0] !== 'jumua' && sp && sp.on) perDay += c.sil.kind === 'air' ? 2 : 1; });
+    if (c.sil && c.sil.on && c.sil.p) PR.forEach(function (x) { var sp = c.sil.p[x[0]]; if (x[0] !== 'jumua' && sp && sp.on) perDay += c.sil.kind === 'dnd' ? 1 : 2; });
     return perDay ? Math.max(1, Math.min(DAYS, Math.floor(NOTE_CAP / perDay))) : DAYS;
   }
 
@@ -225,6 +226,7 @@
     'أضف «وقت انتهاء التصميت»، واسحبه بالضغط المطوّل إلى داخل الشرط (بين «إذا كان» و«وإلا»).',
     'أضف «تعيين التركيز» واسحبه تحته داخل الشرط، واجعله: «عدم الإزعاج» «تشغيل» حتى «الوقت»، ثم اضغط حقل الوقت مطوّلًا ← «تحديد متغير» ← اختر «وقت انتهاء التصميت».',
     'لوضع الطيران (اختياري): شرطان آخران بالطريقة نفسها: «هو» «تشغيل وضع الطيران» وفيه «تعيين وضع الطيران» «تشغيل»، و«هو» «إطفاء وضع الطيران» وفيه «تعيين وضع الطيران» «إيقاف».',
+    'للصامت (اختياري): شرطان آخران بالطريقة نفسها: «هو» «تشغيل الصامت» وفيه «تعيين الوضع الصامت» «تشغيل»، و«هو» «إطفاء الصامت» وفيه «تعيين الوضع الصامت» «إيقاف».',
     'في الاختصار نفسه اضغط شارة «التحكم التلقائي» ← «إشعار» ← اختر التطبيق «مصحف العهد». لا حاجة إلى فلتر. ثم اضغط السهم للحفظ.',
     'جرّب بالزر أدناه: يظهر الهلال 🌙 أعلى الشاشة، ويختفي بعد دقيقتين.'
   ];
@@ -285,7 +287,9 @@
     return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><b>تصميت الجوال</b>' +
       '<label class="pa-row"><span>تفعيل تصميت الجوال</span><input type="checkbox" data-s="on"' + (S.on ? ' checked' : '') + '></label>' +
       '<div class="pa-silb">' +
-      '<div class="pa-seg pa-seg2" data-s="kind">' + [['dnd', 'عدم الإزعاج'], ['air', 'وضع الطيران']].map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (S.kind === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="pa-gt"><b>نوع التصميت</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
+      '<p class="pa-qt" hidden>صامت: تصل المكالمات بالاهتزاز. عدم الإزعاج: تُحجب المكالمات إلا من تسمح لهم في إعدادات الجوال. وضع الطيران: ينقطع الجوال تمامًا.</p>' +
+      '<div class="pa-seg pa-seg3" data-s="kind">' + [['silent', 'صامت'], ['dnd', 'عدم الإزعاج'], ['air', 'وضع الطيران']].map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (S.kind === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
       '<table class="pa-tb pa-stb"><thead><tr><th></th><th>يبدأ</th><th>المدة</th></tr></thead><tbody>' +
         [['all', 'الكل', 'لكل الصلوات']].concat(PR).map(function (x) {
           var k = x[0], r = k === 'all' ? silAll(S) : S.p[k];
@@ -590,6 +594,7 @@
       sg.querySelectorAll('.pa-seg[data-s] button').forEach(function (b) {
         b.onclick = function () { var k = b.parentNode.getAttribute('data-s'), v = b.getAttribute('data-v'); silSet(function (S) { S[k] = v; }, true); };
       });
+      sg.querySelectorAll('[data-a="q"]').forEach(function (q) { q.onclick = function () { var t = q.closest('.pa-gt').nextElementSibling; t.hidden = !t.hidden; q.classList.toggle('on', !t.hidden); }; });
       sg.querySelectorAll('.pa-sc').forEach(function (bt) { bt.onclick = function () { silEdit(bt.getAttribute('data-sk')); }; });
       var stestOn = function () { body.querySelector('[data-a="stest"]').onclick = function () {
         var b = this, k = cfg().sil.kind;

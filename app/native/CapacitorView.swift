@@ -74,7 +74,7 @@ enum PAStore {
         UserDefaults.standard.set(a, forKey: logKey)
     }
     // silencing the phone (Shortcuts does it; these say what, and until when): [[at, action, until]] in ms;
-    // action: "dnd" (Do Not Disturb until), "airOn", "airOff"
+    // action: "dnd" (Do Not Disturb until), "airOn", "airOff", "silOn", "silOff" (the silent mode)
     static let silKey = "lt_palarm_sil"
     static func silEvents() -> [[String: Any]] { (UserDefaults.standard.array(forKey: silKey) as? [[String: Any]]) ?? [] }
     static func setSilEvents(_ a: [[String: Any]]) { UserDefaults.standard.set(a, forKey: silKey) }
@@ -97,6 +97,8 @@ enum PAStore {
         switch action {
         case "airOn": ct.title = "وضع الطيران حتى " + u
         case "airOff": ct.title = "انتهت مدة وضع الطيران"; ct.body = "إن بقي الجوال في وضع الطيران فأطفئه."; ct.sound = .default
+        case "silOn": ct.title = "الصامت حتى " + u
+        case "silOff": ct.title = "انتهت مدة الصامت"; ct.body = "إن بقي الجوال صامتًا فأطفئ الصامت."
         default: ct.title = "تصميت الجوال حتى " + u
         }
         var trig: UNNotificationTrigger? = nil
@@ -243,11 +245,11 @@ struct PASilenceButtonIntent: LiveActivityIntent {
 // for the user's shortcut (Shortcuts app): what to do now, and until when — the app decides, the shortcut acts
 struct PASilenceActionIntent: AppIntent {
     static let title: LocalizedStringResource = "إجراء التصميت الآن"
-    static let description = IntentDescription("من مصحف العهد: ماذا يُفعل بالجوال الآن — تصميت، أو تشغيل وضع الطيران، أو إطفاؤه، أو لا شيء.")
+    static let description = IntentDescription("من مصحف العهد: ماذا يُفعل بالجوال الآن — تصميت، أو تشغيل وضع الطيران أو الصامت، أو إطفاؤهما، أو لا شيء.")
     static let openAppWhenRun: Bool = false
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let a = (PAStore.silNow()?["action"] as? String) ?? ""
-        let r = a == "dnd" ? "تصميت" : a == "airOn" ? "تشغيل وضع الطيران" : a == "airOff" ? "إطفاء وضع الطيران" : "لا شيء"
+        let r = a == "dnd" ? "تصميت" : a == "airOn" ? "تشغيل وضع الطيران" : a == "airOff" ? "إطفاء وضع الطيران" : a == "silOn" ? "تشغيل الصامت" : a == "silOff" ? "إطفاء الصامت" : "لا شيء"
         return .result(value: r)
     }
 }
@@ -546,11 +548,13 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func silenceTest(_ call: CAPPluginCall) {
         let now = Date().timeIntervalSince1970 * 1000
         let until = now + Double(call.getInt("minutes") ?? 2) * 60000
-        if call.getString("kind") == "air" {
-            PAStore.addSilEvent(["at": now, "action": "airOn", "until": until, "manual": true])
-            PAStore.addSilEvent(["at": until, "action": "airOff", "until": until, "manual": true])
-            PAStore.signal("airOn", at: nil, until: until, manual: true)
-            PAStore.signal("airOff", at: until, until: until, manual: true)
+        let k = call.getString("kind") ?? "dnd"
+        if k == "air" || k == "silent" {
+            let on = k == "air" ? "airOn" : "silOn", off = k == "air" ? "airOff" : "silOff"
+            PAStore.addSilEvent(["at": now, "action": on, "until": until, "manual": true])
+            PAStore.addSilEvent(["at": until, "action": off, "until": until, "manual": true])
+            PAStore.signal(on, at: nil, until: until, manual: true)
+            PAStore.signal(off, at: until, until: until, manual: true)
         } else {
             PAStore.addSilEvent(["at": now, "action": "dnd", "until": until, "manual": true])
             PAStore.signal("dnd", at: nil, until: until, manual: true)

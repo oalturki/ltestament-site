@@ -3137,3 +3137,6 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-qi{ width:20px; height:20px; font-size:.72rem; font-style:italic; border-width:1px; }
 .pa-pv{ color:#6b5d3f; font-weight:700; }
 .pa-pv[hidden], .pa-citys[hidden], .pa-cenr[hidden]{ display:none !important; }
+
+.pa-seg3{ grid-template-columns:repeat(3,1fr); margin:8px 0; }
+.pa-sil .pa-gt{ margin-top:6px; }
