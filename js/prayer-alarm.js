@@ -43,6 +43,18 @@
     var sd = { on: 0, kind: 'dnd', mode: 'button', side: 0, min: 0, dur: { fajr: 25, dhuhr: 20, asr: 20, maghrib: 15, isha: 20, jumua: 50 } };
     for (var q in sd) if (c.sil[q] == null) c.sil[q] = sd[q];
     PR.forEach(function (x) { if (c.sil.dur[x[0]] == null) c.sil.dur[x[0]] = sd.dur[x[0]]; });
+    // since Dec 9 2026 each prayer has its own start (before, at or after the adhan, by minutes) and its own length,
+    // counted from the start; the button on the bell is gone (it took the place of «أعِد التذكير»)
+    if (!c.sil.p) {
+      c.sil.p = {};
+      PR.forEach(function (x) {
+        var k = x[0], side = c.sil.mode === 'auto' ? (+c.sil.side || 0) : 0, mn = side ? Math.max(1, +c.sil.min || 5) : 0, end = +c.sil.dur[k] || 0;
+        var len = Math.max(5, end - side * mn);
+        c.sil.p[k] = { on: end > 0 ? 1 : 0, side: side, min: mn || 10, dur: k === 'jumua' && c.sil.mode !== 'auto' ? Math.max(len, 50) : len };
+      });
+    }
+    PR.forEach(function (x) { if (!c.sil.p[x[0]]) c.sil.p[x[0]] = { on: 1, side: 0, min: 10, dur: x[0] === 'jumua' ? 60 : 20 }; });
+    c.sil.mode = 'auto';
     return c;
   }
   function save(c) { try { localStorage.setItem(KEY, JSON.stringify(c)); } catch (e) {} }
@@ -96,14 +108,13 @@
           var m = w === 'adh' ? 0 : mins(w, r.min), at = adh + (w === 'pre' ? -m : m) * 60000;
           if (at <= now + 30000) return;
           var title = words(w, k, x[1], m);
-          var sb = c.sil.on && c.sil.mode === 'button' && (c.sil.dur[k] || 0) > 0;
-          if (r.kind === 'bell') bells.push({ at: at, title: title, group: g0 + '-' + w, prayer: x[1], stop: 'إيقاف', again: c.again || 5,
-                                              second: sb ? (c.sil.kind === 'air' ? 'air' : 'dnd') : 'again', until: adh + (c.sil.dur[k] || 0) * 60000 });
+          if (r.kind === 'bell') bells.push({ at: at, title: title, group: g0 + '-' + w, prayer: x[1], stop: 'إيقاف', again: c.again || 5, second: 'again', until: adh });
           else notes.push({ at: at, title: title, body: '', sound: r.kind === 'sound' });
         });
         // silencing by itself: at the time chosen around the adhan, until the minutes after it
-        if (c.sil.on && c.sil.mode === 'auto' && (c.sil.dur[k] || 0) > 0) {
-          var st = adh + (c.sil.side || 0) * Math.max(0, +c.sil.min || 0) * 60000, en = adh + c.sil.dur[k] * 60000;
+        var sp = c.sil.p && c.sil.p[k];
+        if (c.sil.on && sp && sp.on && (sp.dur || 0) > 0) {
+          var st = adh + (sp.side || 0) * Math.max(0, +sp.min || 0) * 60000, en = st + sp.dur * 60000;
           if (st < en && en > now + 30000) {
             if (st < now + 30000) st = now + 30000;
             if (c.sil.kind === 'air') { sil.push({ at: st, action: 'airOn', until: en }); sil.push({ at: en, action: 'airOff', until: en }); }
@@ -121,7 +132,7 @@
       var s = c.p[x[0]]; if (!s || !s.on || x[0] === 'jumua') return;
       ['pre', 'adh', 'post'].forEach(function (w) { if (s[w] && s[w].on && s[w].kind !== 'bell') perDay++; });
     });
-    if (c.sil && c.sil.on && c.sil.mode === 'auto') PR.forEach(function (x) { if (x[0] !== 'jumua' && (c.sil.dur[x[0]] || 0) > 0) perDay += c.sil.kind === 'air' ? 2 : 1; });
+    if (c.sil && c.sil.on && c.sil.p) PR.forEach(function (x) { var sp = c.sil.p[x[0]]; if (x[0] !== 'jumua' && sp && sp.on) perDay += c.sil.kind === 'air' ? 2 : 1; });
     return perDay ? Math.max(1, Math.min(DAYS, Math.floor(NOTE_CAP / perDay))) : DAYS;
   }
 
@@ -162,20 +173,27 @@
     'في الاختصار نفسه اضغط شارة «التحكم التلقائي» ← «إشعار» ← اختر التطبيق «مصحف العهد». لا حاجة إلى فلتر. ثم اضغط السهم للحفظ.',
     'جرّب بالزر أدناه: يظهر الهلال 🌙 أعلى الشاشة، ويختفي بعد دقيقتين.'
   ];
+  var silStart = function (r) {
+    if (!r.on) return 'لا تصميت';
+    return r.side < 0 ? 'قبل الأذان بـ' + arMin(r.min) : r.side > 0 ? 'بعد الأذان بـ' + arMin(r.min) : 'عند الأذان';
+  };
+  var silAll = function (S) {
+    var f = S.p[PR[0][0]], same = PR.every(function (x) { var r = S.p[x[0]]; return r.on === f.on && r.side === f.side && (!r.side || r.min === f.min) && r.dur === f.dur; });
+    return same ? f : null;
+  };
   function silHtml(c) {
     var S = c.sil, opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
     return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><b>تصميت الجوال</b>' +
       '<label class="pa-row"><span>تفعيل تصميت الجوال</span><input type="checkbox" data-s="on"' + (S.on ? ' checked' : '') + '></label>' +
       '<div class="pa-silb">' +
       '<div class="pa-seg pa-seg2" data-s="kind">' + [['dnd', 'عدم الإزعاج'], ['air', 'وضع الطيران']].map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (S.kind === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="pa-seg pa-seg2" data-s="mode">' + [['button', 'بزرّ في الجرس'], ['auto', 'تلقائيًا']].map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (S.mode === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<p class="pa-hint pa-mb"' + (S.mode === 'button' ? '' : ' hidden') + '>يظهر على الجرس زرّ «' + (S.kind === 'air' ? 'وضع الطيران' : 'صمّت الجوال') + '» مكان «أعِد التذكير»، فتقرر عند كل صلاة. ويحتاج أن يكون أحد تذكيرات الصلاة جرسًا.</p>' +
-      '<div class="pa-ma"' + (S.mode === 'auto' ? '' : ' hidden') + '><label class="pa-row"><span>يبدأ</span><span class="pa-when2"><select class="pa-sel" data-s="side">' +
-        opt(-1, 'قبل الأذان', S.side) + opt(0, 'عند الأذان', S.side) + opt(1, 'بعد الأذان', S.side) + '</select>' +
-        '<input class="pa-min" type="number" inputmode="numeric" min="1" max="120" data-s="min" value="' + (S.min || 5) + '"' + (S.side ? '' : ' hidden') + '></span></label></div>' +
-      '<b class="pa-sub">يعود الجوال إلى وضعه بعد الأذان بـ (دقائق)</b><div class="pa-durs">' + PR.map(function (x) {
-        return '<label><span>' + x[1] + '</span><input class="pa-min" type="number" inputmode="numeric" min="0" max="180" data-dur="' + x[0] + '" value="' + S.dur[x[0]] + '"></label>'; }).join('') + '</div>' +
-      '<p class="pa-hint">صفر: لا تصميت في تلك الصلاة.</p>' +
+      '<table class="pa-tb pa-stb"><thead><tr><th></th><th>يبدأ</th><th>المدة</th></tr></thead><tbody>' +
+        [['all', 'الكل', 'لكل الصلوات']].concat(PR).map(function (x) {
+          var k = x[0], r = k === 'all' ? silAll(S) : S.p[k];
+          return '<tr><th><b>' + x[1] + '</b>' + (k === 'all' ? '<small>' + x[2] + '</small>' : '<small class="pa-t" data-t="' + k + '"></small>') + '</th>' +
+            '<td colspan="2"><button type="button" class="pa-c pa-sc" data-sk="' + k + '"><span>' + (r ? silStart(r) : 'مختلف') + '</span><span>' + (r ? (r.on ? arMin(r.dur) : '—') : 'مختلف') + '</span></button></td></tr>';
+        }).join('') + '</tbody></table>' +
+      '<p class="pa-hint">المدة تُحسب من بداية التصميت، ثم يعود الجوال إلى وضعه.</p>' +
       '<p class="pa-hint">الآيفون لا يسمح لأي تطبيق بتصميت الجوال، فيتولاه تطبيق «الاختصارات» حين يصله إشعار من «مصحف العهد». يكفي إعداده مرة واحدة:</p>' +
       '<button type="button" class="pa-btn" data-a="scadd">إضافة اختصار «تصميت الجوال»</button>' +
       '<p class="pa-hint">اضغط «إضافة اختصار» في الصفحة التي تفتح، ثم ارجع وجرّب بالزر أدناه. وإن سألك الجوال عن السماح بتغيير التركيز فاختر «سماح».</p>' +
@@ -232,7 +250,7 @@
     };
     var showAt = function () {
       var c2 = cfg();
-      body.querySelectorAll('.pa-c').forEach(function (b) {
+      body.querySelectorAll('.pa-c:not(.pa-sc)').forEach(function (b) {
         var k = b.getAttribute('data-k'), w = b.getAttribute('data-w');
         if (k === 'all') { var a = allOf(c2, w); b.innerHTML = a ? cellText(a, w, 0) : '<span class="pa-off">مختلف</span>'; return; }
         var adh = today ? today[k === 'jumua' ? 'dhuhr' : k].getTime() : 0;
@@ -296,7 +314,7 @@
     };
     // a cell's editor: the kind (none, silent, sound, bell) and the minutes
     var WL = { pre: 'قبل الأذان', adh: 'عند الأذان', post: 'بعد الأذان' };
-    body.querySelectorAll('.pa-c').forEach(function (b) {
+    body.querySelectorAll('.pa-c:not(.pa-sc)').forEach(function (b) {
       b.onclick = function () {
         var k = b.getAttribute('data-k'), w = b.getAttribute('data-w'), c2 = cfg();
         var cur = k === 'all' ? (allOf(c2, w) || { on: 1, kind: 'note', min: w === 'pre' ? 10 : 5 }) : c2.p[k][w];
@@ -349,8 +367,55 @@
       setC(function (c2) { c2.again = v; });
     };
     var sg = body.querySelector('.pa-sil');
-    var silRe = function () { var c3 = cfg(); sg.outerHTML = silHtml(c3); sg = body.querySelector('.pa-sil'); silWire(); };
+    var silRe = function () { var c3 = cfg(); sg.outerHTML = silHtml(c3); sg = body.querySelector('.pa-sil'); silWire(); showTimes(); };
     var silSet = function (fn, redraw) { setC(function (c3) { fn(c3.sil); }); if (redraw) silRe(); };
+    // a prayer's silencing: when it starts and for how long (the owner's arrangement, Dec 9 2026)
+    var silEdit = function (k) {
+      var S = cfg().sil, r0 = k === 'all' ? (silAll(S) || S.p.fajr) : S.p[k];
+      var side = r0.on ? r0.side : 'off', mn = r0.min || 10, dur = r0.dur || 20, ownM = false, ownD = false;
+      var nm = k === 'all' ? 'لكل الصلوات' : k === 'jumua' ? 'لصلاة الجمعة' : 'لصلاة ' + PR.filter(function (x) { return x[0] === k; })[0][1];
+      var MM = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 45, 60], DD = [5, 10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90, 120];
+      var ov = document.createElement('div'); ov.className = 'pa-ov';
+      var list = function (vals, cur, own, attr) {
+        if (vals.indexOf(cur) < 0) { vals = vals.concat([cur]).sort(function (a, b) { return a - b; }); }
+        return '<select ' + attr + '>' + vals.map(function (v) { return '<option value="' + v + '"' + (v === cur && !own ? ' selected' : '') + '>' + arMin(v) + '</option>'; }).join('') +
+          '<option value="own"' + (own ? ' selected' : '') + '>رقم آخر…</option></select>';
+      };
+      var draw3 = function () {
+        var line = '';
+        if (side !== 'off' && today && k !== 'all') {
+          var st = today[k === 'jumua' ? 'dhuhr' : k].getTime() + side * (side ? mn : 0) * 60000;
+          line = 'يصمت الجوال من ' + hm(new Date(st)) + ' إلى ' + hm(new Date(st + dur * 60000)) + '.';
+        } else if (side !== 'off') line = 'يصمت الجوال ' + arMin(dur) + ' من ' + (side < 0 ? 'قبل الأذان بـ' + arMin(mn) : side > 0 ? 'بعد الأذان بـ' + arMin(mn) : 'الأذان') + '.';
+        ov.innerHTML = '<div class="pa-ed"><b>ضبط التصميت ' + nm + '</b>' +
+          '<label class="pa-edf"><span>يبدأ</span><select data-side>' + [['off', 'لا تصميت'], [-1, 'قبل الأذان'], [0, 'عند الأذان'], [1, 'بعد الأذان']].map(function (x) {
+            return '<option value="' + x[0] + '"' + (String(x[0]) === String(side) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+          (side === -1 || side === 1 ? '<label class="pa-edf"><span>' + (side < 0 ? 'قبل الأذان بـ' : 'بعد الأذان بـ') + '</span>' + list(MM, mn, ownM, 'data-mn') + '</label>' +
+            (ownM ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-ownm type="number" inputmode="numeric" min="1" max="120" value="' + mn + '"></label>' : '') : '') +
+          (side !== 'off' ? '<label class="pa-edf"><span>المدة</span>' + list(DD, dur, ownD, 'data-du') + '</label>' +
+            (ownD ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-ownd type="number" inputmode="numeric" min="1" max="240" value="' + dur + '"></label>' : '') : '') +
+          (line ? '<p class="pa-edh">' + line + '</p>' : '') +
+          '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
+        ov.querySelector('[data-side]').onchange = function () { side = this.value === 'off' ? 'off' : +this.value; draw3(); };
+        var q = function (sel) { return ov.querySelector(sel); }, cl = function (v, mx) { return Math.max(1, Math.min(mx, Math.round(+v || 0))); };
+        if (q('[data-mn]')) q('[data-mn]').onchange = function () { if (this.value === 'own') { ownM = true; draw3(); q('[data-ownm]').focus(); } else { ownM = false; mn = +this.value; draw3(); } };
+        if (q('[data-du]')) q('[data-du]').onchange = function () { if (this.value === 'own') { ownD = true; draw3(); q('[data-ownd]').focus(); } else { ownD = false; dur = +this.value; draw3(); } };
+        if (q('[data-ownm]')) q('[data-ownm]').onchange = function () { mn = cl(this.value, 120); draw3(); };
+        if (q('[data-ownd]')) q('[data-ownd]').onchange = function () { dur = cl(this.value, 240); draw3(); };
+        q('[data-x]').onclick = function () { ov.remove(); };
+        q('[data-ok]').onclick = function () {
+          var i1 = q('[data-ownm]'), i2 = q('[data-ownd]'); if (i1) mn = cl(i1.value, 120); if (i2) dur = cl(i2.value, 240);
+          ov.remove();
+          silSet(function (S2) {
+            (k === 'all' ? PR.map(function (x) { return x[0]; }) : [k]).forEach(function (kk) {
+              var r = S2.p[kk]; r.on = side === 'off' ? 0 : 1; if (side !== 'off') { r.side = side; if (side) r.min = mn; r.dur = dur; }
+            });
+          }, true);
+        };
+      };
+      ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+      draw3(); document.body.appendChild(ov);
+    };
     var silWire = function () {
       sg.querySelector('[data-s="on"]').onchange = function () {
         var on = this.checked;
@@ -360,12 +425,7 @@
       sg.querySelectorAll('.pa-seg[data-s] button').forEach(function (b) {
         b.onclick = function () { var k = b.parentNode.getAttribute('data-s'), v = b.getAttribute('data-v'); silSet(function (S) { S[k] = v; }, true); };
       });
-      var sd = sg.querySelector('[data-s="side"]'), sm = sg.querySelector('[data-s="min"]');
-      sd.onchange = function () { var v = +sd.value; silSet(function (S) { S.side = v; if (v && !S.min) S.min = 5; }, true); };
-      sm.onchange = function () { var v = Math.max(1, Math.min(120, Math.round(+sm.value || 5))); sm.value = v; silSet(function (S) { S.min = v; }); };
-      sg.querySelectorAll('[data-dur]').forEach(function (e) {
-        e.onchange = function () { var k = e.getAttribute('data-dur'), v = Math.max(0, Math.min(180, Math.round(+e.value || 0))); e.value = v; silSet(function (S) { S.dur[k] = v; }); };
-      });
+      sg.querySelectorAll('.pa-sc').forEach(function (bt) { bt.onclick = function () { silEdit(bt.getAttribute('data-sk')); }; });
       sg.querySelector('[data-a="sc"]').onclick = function () { location.href = 'shortcuts://'; };
       sg.querySelector('[data-a="scadd"]').onclick = function () { location.href = SC_URL; };
       sg.querySelector('[data-a="stest"]').onclick = function () {
