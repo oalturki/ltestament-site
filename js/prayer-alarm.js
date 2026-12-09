@@ -420,10 +420,17 @@
       if (!quiet) pl.textContent = 'جارِ التحديد…';
       var got = function (lat, lng) {
         var c2 = cfg();
-        // a new reckoning only past 10 km: a minute of the times is some 25 km east or west (the owner, Dec 9 2026)
+        // a new reckoning when the times themselves change, not by a distance: the sun moves east to west, so going
+        // north or south may change nothing while a shorter way east or west does (the owner, Dec 9 2026)
         var nm = near(lat, lng), cc = CITIES.filter(function (x) { return x[0] === nm; })[0];
         if (c2.center !== 0 && cc) { lat = cc[1]; lng = cc[2]; }          // «عدّل لمركز المدينة»: the city's own times
-        var moved = c2.lat == null || Math.hypot((c2.lat - lat) * 111, (c2.lng - lng) * 111 * Math.cos(lat * Math.PI / 180)) > 10 || c2.place !== nm || !!force;
+        var differ = function () {
+          if (c2.lat == null || !window.adhan) return true;
+          var d = new Date(), t0 = times(window.adhan, c2, d), c3 = JSON.parse(JSON.stringify(c2)); c3.lat = lat; c3.lng = lng;
+          var t1 = times(window.adhan, c3, d);
+          return PK.some(function (k) { return t0[k].getTime() !== t1[k].getTime(); });
+        };
+        var moved = !!force || c2.place !== nm || differ();
         c2.lat = lat; c2.lng = lng; c2.place = nm; save(c2); pl.textContent = c2.place;
         var co = body.querySelector('.pa-coord'); if (co) co.textContent = arN(lat.toFixed(2)) + '، ' + arN(lng.toFixed(2));
         if (moved) { calcRe(); showTimes(); refresh(); }
