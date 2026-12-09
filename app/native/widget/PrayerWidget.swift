@@ -140,6 +140,15 @@ enum PWCalc {
         if defaults.object(forKey: "pw_lat") != nil { return (defaults.double(forKey: "pw_lat"), defaults.double(forKey: "pw_lng"), "موقعي") }
         return (21.4225, 39.8262, "مكة المكرمة")
     }
+    // «موقعي» shown by its name (the owner, Dec 10 2026): the city the phone is in, in Arabic, kept for when it cannot be asked
+    static func named(_ lat: Double, _ lng: Double) async -> String? {
+        let key = String(format: "pw_name_%.2f_%.2f", lat, lng)
+        if let n = defaults.string(forKey: key) { return n }
+        guard let pm = try? await CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: lat, longitude: lng), preferredLocale: Locale(identifier: "ar")).first,
+              let n = pm.locality ?? pm.subAdministrativeArea ?? pm.administrativeArea else { return defaults.string(forKey: "pw_name_last") }
+        defaults.set(n, forKey: key); defaults.set(n, forKey: "pw_name_last")
+        return n
+    }
     static func ramadan(_ d: Date) -> Bool { Calendar(identifier: .islamicUmmAlQura).component(.month, from: d) == 9 }
     static func day(_ d: Date, _ lat: Double, _ lng: Double, _ method: PWMethod = .auto) -> [PWTime] {
         let m = method.resolved(lat, lng)
@@ -171,7 +180,7 @@ struct PWEntry: TimelineEntry {
     let date: Date
     let today: [PWTime]      // the six times of the day shown
     let next: PWTime?
-    let place: String
+    var place: String
     var locale: Locale = Locale.current
     // the two shown (the owner, Dec 10 2026): the one gone and the one coming; the first of them, in larger letters, is
     // the gone one until half the way to the next — then the coming one. After the sunrise the sunrise stays first for an
@@ -184,7 +193,11 @@ struct PWEntry: TimelineEntry {
 
 struct PWProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> PWEntry { entry(at: Date(), .makkah, .auto) }
-    func snapshot(for configuration: PWConfig, in context: Context) async -> PWEntry { var e = entry(at: Date(), configuration.city, configuration.method); e.locale = configuration.digits.locale; return e }
+    func snapshot(for configuration: PWConfig, in context: Context) async -> PWEntry {
+        var e = entry(at: Date(), configuration.city, configuration.method); e.locale = configuration.digits.locale
+        if configuration.city == .here { let pl = PWCalc.place(.here); if let n = await PWCalc.named(pl.lat, pl.lng) { e.place = n } }
+        return e
+    }
     func timeline(for configuration: PWConfig, in context: Context) async -> Timeline<PWEntry> {
         let now = Date()
         let mt = configuration.method
@@ -202,7 +215,8 @@ struct PWProvider: AppIntentTimelineProvider {
         es.append(entry(at: nextMidnight.addingTimeInterval(5), configuration.city, mt))
         es.sort { $0.date < $1.date }
         let lc = configuration.digits.locale
-        es = es.map { var x = $0; x.locale = lc; return x }
+        let nm: String? = configuration.city == .here ? await PWCalc.named(pl.lat, pl.lng) : nil
+        es = es.map { var x = $0; x.locale = lc; if let n = nm { x.place = n }; return x }
         return Timeline(entries: es, policy: .atEnd)
     }
     // where the first place passes from the gone time to the coming one
