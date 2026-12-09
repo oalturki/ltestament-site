@@ -14,6 +14,7 @@ on:
 jobs:
   people:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
       - run: pip install -q "pyjwt[crypto]" requests
       - env:
@@ -55,6 +56,21 @@ jobs:
                   if not e or e in have: continue
                   r = requests.post(A + "/betaTesters", headers=h, json={"data": {"type": "betaTesters", "attributes": {"email": e, "firstName": ua["firstName"], "lastName": ua["lastName"]}, "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": g["id"]}]}}}})
                   print("sync add", ua["firstName"], ua["lastName"], mask(e), r.status_code, "" if r.ok else r.text[:300])
+          # after inviting, the run waits for the acceptance itself (GitHub's timed runs did not start here): every two
+          # minutes, for up to five hours, whoever has accepted is put in the group — the build reaches them within minutes
+          if step == "invite" and ppl:
+              want = {e.lower() for _, _, e in ppl}
+              g = next(x for x in requests.get(A + f"/apps/{aid}/betaGroups", headers=h).json()["data"] if x["attributes"]["name"] == os.environ["GROUP"])
+              for _ in range(150):
+                  time.sleep(120)
+                  tok = jwt.encode({"iss": iss, "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"}, p8, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+                  h = {"Authorization": "Bearer " + tok}
+                  for u in requests.get(A + "/users", params={"limit": 200}, headers=h).json().get("data", []):
+                      ua = u["attributes"]; e = (ua.get("username") or "").lower()
+                      if e in want:
+                          r = requests.post(A + "/betaTesters", headers=h, json={"data": {"type": "betaTesters", "attributes": {"email": e, "firstName": ua["firstName"], "lastName": ua["lastName"]}, "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": g["id"]}]}}}})
+                          print("accepted, added:", ua["firstName"], ua["lastName"], mask(e), r.status_code); want.discard(e)
+                  if not want: break
           # always: who is where
           us = requests.get(A + "/users", params={"limit": 200}, headers=h).json()["data"]
           print("team users:", [(u["attributes"]["firstName"] + " " + u["attributes"]["lastName"], u["attributes"]["roles"]) for u in us])
