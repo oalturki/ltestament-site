@@ -218,7 +218,7 @@
   }
 
   // تصميت الجوال: the settings, and the one-time steps in the Shortcuts app
-  var SC_URL = 'https://www.icloud.com/shortcuts/eb088153b6f64c47900d3053adf196c5';
+  var SC_URL = 'https://www.icloud.com/shortcuts/0258eafb6be449c09208c5f6398929bf';
   var STEPS = [
     'افتح تطبيق «الاختصارات»، واضغط (+) لاختصار جديد، وسمّه «تصميت الجوال».',
     'ابحث في اللوحة السفلية عن «إجراء التصميت الآن» (من «مصحف العهد») وأضفه.',
