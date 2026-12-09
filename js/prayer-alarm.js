@@ -317,7 +317,7 @@
           say('يجري تفعيل الوضع المختار لمدة نصف دقيقة');
           trialRun.tm = setTimeout(function () { say(''); }, 30000);
         });
-      }).catch(function (e) { say('تعذّرت التجربة: ' + (e && e.message || e)); });
+      }).catch(function (e) { say('تعذّرت التجربة، حاول مرة أخرى'); });
   }
   // the trial of each mode (the owner, Dec 9 2026): seen before it is chosen, and its leave asked at the setting up
   var tryHtml = function () {
@@ -521,9 +521,9 @@
       '</div>' +
       calcHtml(c) +
       silSetupHtml() +
-      '<div class="pa-grp pa-test"><b>التجربة</b><button type="button" class="pa-btn" data-a="test">جرّب المنبّه بعد دقيقة</button>' +
+      '<div class="pa-grp pa-test"><b class="pa-testt">التجربة</b><button type="button" class="pa-btn" data-a="test">جرّب المنبّه بعد دقيقة</button>' +
         '<button type="button" class="pa-btn pa-lite" data-a="testn">جرّب الإشعار بعد دقيقة</button>' +
-        '<button type="button" class="pa-btn pa-lite" data-a="log">سجل المنبّه</button><div class="pa-log" hidden></div></div>' +
+        '<button type="button" class="pa-btn pa-lite" data-a="log"' + (localStorage.getItem('lt_dev') === '1' ? '' : ' hidden') + '>سجل المنبّه</button><div class="pa-log" hidden></div></div>' +
       '</div></div>';
 
     var sum = body.querySelector('.pa-sum'), today = null;
@@ -567,7 +567,7 @@
         if (!r) { sum.textContent = ''; return; }
         // all well: nothing to read; a word only when something needs the reader
         sum.textContent = r.errors ? 'تعذّرت جدولة ' + arN(r.errors) + ' من التنبيهات — افتح «إعدادات المواقيت» وجرّب.' : '';
-      }, function (e) { sum.textContent = 'تعذّرت الجدولة: ' + (e && e.message || e); });
+      }, function (e) { sum.textContent = 'تعذّر ضبط التنبيهات، حاول مرة أخرى'; });
     };
     var ensureAuth = function () {
       return nat('status').then(function (s2) {
@@ -852,7 +852,7 @@
         if (!ok.bell) { sum.textContent = 'لم يُسمح للتطبيق بالمنبّه.'; return; }
         return nat('schedule', { append: true, alarms: [{ at: Date.now() + 60000, title: 'تجربة: حان وقت الصلاة', group: 'test-' + Date.now(), prayer: 'تجربة', stop: 'إيقاف', again: c2.again || 5 }] })
           .then(function () { b.textContent = 'سيرنّ المنبّه بعد دقيقة — أقفل الجوال وانتظر'; setTimeout(function () { b.textContent = 'جرّب المنبّه بعد دقيقة'; }, 60000); });
-      }).catch(function (e) { sum.textContent = 'تعذّرت التجربة: ' + (e && e.message || e); });
+      }).catch(function (e) { sum.textContent = 'تعذّرت التجربة، حاول مرة أخرى'; });
     };
     // the trial notification is one more in the list (the reminders already scheduled stay)
     body.querySelector('[data-a="testn"]').onclick = function () {
@@ -865,8 +865,12 @@
           notes.push({ at: Date.now() + 60000, title: 'تجربة: حان وقت الصلاة', body: 'إشعار بصوت', sound: true });
           return nat('scheduleNotes', { notes: notes, again: c2.again || 5 });
         }).then(function () { b.textContent = 'سيصل الإشعار بعد دقيقة — أقفل الجوال وانتظر، ثم اضغطه مطوّلًا لترى «أعِد التذكير»'; setTimeout(function () { b.textContent = 'جرّب الإشعار بعد دقيقة'; }, 60000); });
-      }).catch(function (e) { sum.textContent = 'تعذّرت التجربة: ' + (e && e.message || e); });
+      }).catch(function (e) { sum.textContent = 'تعذّرت التجربة، حاول مرة أخرى'; });
     };
+    // the alarm's log is for those who test the app: shown after five taps on «التجربة», and kept so
+    (function () { var tt = body.querySelector('.pa-testt'), lb = body.querySelector('[data-a="log"]'), n = 0, tm;
+      if (tt && lb) tt.onclick = function () { clearTimeout(tm); tm = setTimeout(function () { n = 0; }, 2000);
+        if (++n >= 5) { n = 0; var on = lb.hidden; lb.hidden = !on; try { localStorage.setItem('lt_dev', on ? '1' : '0'); } catch (e) {} } }; })();
     body.querySelector('[data-a="log"]').onclick = function () {
       var lg = body.querySelector('.pa-log');
       if (!lg.hidden) { lg.hidden = true; return; }
