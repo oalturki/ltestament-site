@@ -181,6 +181,13 @@
     var f = S.p[PR[0][0]], same = PR.every(function (x) { var r = S.p[x[0]]; return r.on === f.on && r.side === f.side && (!r.side || r.min === f.min) && r.dur === f.dur; });
     return same ? f : null;
   };
+  // a cell of the table; on «الكل», the value when every prayer has it, else «مختلف» — the start and the length apart
+  var silCol = function (S, k, len) {
+    var f = function (r) { return len ? (r.on ? arMin(r.dur) : '—') : silStart(r); };
+    if (k !== 'all') return f(S.p[k]);
+    var v = PR.map(function (x) { return f(S.p[x[0]]); });
+    return v.every(function (x) { return x === v[0]; }) ? v[0] : 'مختلف';
+  };
   function silHtml(c) {
     var S = c.sil, opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
     return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><b>تصميت الجوال</b>' +
@@ -191,7 +198,7 @@
         [['all', 'الكل', 'لكل الصلوات']].concat(PR).map(function (x) {
           var k = x[0], r = k === 'all' ? silAll(S) : S.p[k];
           return '<tr><th><b>' + x[1] + '</b>' + (k === 'all' ? '<small>' + x[2] + '</small>' : '<small class="pa-t" data-t="' + k + '"></small>') + '</th>' +
-            '<td colspan="2"><button type="button" class="pa-c pa-sc" data-sk="' + k + '"><span>' + (r ? silStart(r) : 'مختلف') + '</span><span>' + (r ? (r.on ? arMin(r.dur) : '—') : 'مختلف') + '</span></button></td></tr>';
+            '<td colspan="2"><button type="button" class="pa-c pa-sc" data-sk="' + k + '"><span>' + silCol(S, k, 0) + '</span><span>' + silCol(S, k, 1) + '</span></button></td></tr>';
         }).join('') + '</tbody></table>' +
       '<p class="pa-hint">المدة تُحسب من بداية التصميت، ثم يعود الجوال إلى وضعه.</p>' +
       '<p class="pa-hint">الآيفون لا يسمح لأي تطبيق بتصميت الجوال، فيتولاه تطبيق «الاختصارات» حين يصله إشعار من «مصحف العهد». يكفي إعداده مرة واحدة:</p>' +
