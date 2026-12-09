@@ -66,7 +66,7 @@ jobs:
           b = next((x for x in requests.get(A + "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 5}, headers=h).json()["data"]
                     if x["attributes"]["processingState"] == "VALID" and not x["attributes"].get("expired")), None)
           if b and b["id"] not in inb:
-              r = requests.post(A + f"/betaGroups/{fam['id']}/relationships/builds", headers=h, json={"data": [{"type": "builds", "id": b["id"]}]})
+              r = requests.post(A + f"/builds/{b['id']}/relationships/betaGroups", headers=h, json={"data": [{"type": "betaGroups", "id": fam["id"]}]})
               print("family gets build", b["attributes"]["version"], r.status_code, "" if r.ok else r.text[:400])
           else:
               print("family: nothing new", b and b["attributes"]["version"])
