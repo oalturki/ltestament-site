@@ -3041,3 +3041,8 @@ html body .bk-rincol .bk-rnote, html body .bk-rincol .bk-rhxh{ color:#5e5544 !im
 .pc-slist button.on{ background:linear-gradient(160deg, #d4ae3c, #b8892e); color:#2a1f08; }
 body.bk-night .pc-slist{ background:#232a36; border-color:rgba(200,155,60,.4); }
 body.bk-night .pc-slist button{ color:#e8e0cc; }
+/* the speed pill was 38px and pressed against «المقطع» on an iPhone (the owner, Dec 9 2026): a smaller box, with room around it */
+@media (min-width:381px){
+  html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end{ flex:0 0 32px !important; width:32px !important; height:26px !important; margin-inline-start:4px !important;
+    font-size:.68rem !important; padding:0 !important; white-space:nowrap; overflow:hidden; letter-spacing:-.2px; }
+}
