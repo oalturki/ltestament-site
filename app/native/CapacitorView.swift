@@ -278,6 +278,8 @@ struct PASilenceActionIntent: AppIntent {
     static let openAppWhenRun: Bool = false
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let a = (PAStore.silNow()?["action"] as? String) ?? ""
+        // the shortcut is there and runs: the app stops asking for it (the owner, Dec 9 2026)
+        UserDefaults.standard.set(Date().timeIntervalSince1970 * 1000, forKey: "lt_sc_seen")
         if a == "airOff" || a == "silOff" { PAStore.endAnswered() }
         let r = a == "dnd" ? "تصميت" : a == "airOn" ? "تشغيل وضع الطيران" : a == "airOff" ? "إطفاء وضع الطيران" : a == "silOn" ? "تشغيل الصامت" : a == "silOff" ? "إطفاء الصامت" : "لا شيء"
         return .result(value: r)
@@ -374,6 +376,7 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "heading", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "headingStop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pendingOpen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "shortcutStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "locate", returnType: CAPPluginReturnPromise)
     ]
 
@@ -388,6 +391,11 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @objc func headingStop(_ call: CAPPluginCall) { DispatchQueue.main.async { PAHeading.shared.stop(); call.resolve() } }
     @objc func locate(_ call: CAPPluginCall) { DispatchQueue.main.async { PALocate.shared.ask(call) } }
+    // has the user's shortcut «تصميت الجوال» ever asked the app what to do (so it is added and runs)
+    @objc func shortcutStatus(_ call: CAPPluginCall) {
+        call.resolve(["seen": UserDefaults.standard.double(forKey: "lt_sc_seen")])
+    }
+
     @objc func pendingOpen(_ call: CAPPluginCall) {
         DispatchQueue.main.async { let u = PAOpen.url; PAOpen.url = nil; call.resolve(u == nil ? [:] : ["url": u!]) }
     }

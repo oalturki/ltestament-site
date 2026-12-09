@@ -3179,3 +3179,10 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-stb .pa-sc.pa-sc-kind{ color:#4f5a26; }
 .pa-xbody .pa-xg{ padding-top:2px; }
 .pa-xbody .pa-xg > b{ display:none; }
+.pa-setup{ margin:6px 0 10px; padding-inline-start:20px; font-size:.86rem; line-height:1.8; color:#3b2f1a; }
+.pa-setup li{ margin-bottom:4px; }
+.pa-scpop{ max-height:86vh; overflow:auto; }
+.pa-scpop .pa-btn{ width:100%; margin-top:8px; }
+.pa-scw{ margin:8px 0; padding:8px 10px; border-radius:10px; background:#fdecea; color:#8a2a1e; font-size:.85rem; font-weight:700; line-height:1.7; }
+.pa-scw[hidden]{ display:none; }
+.pa-scwb{ border:0; background:none; color:#8a2a1e; text-decoration:underline; font:inherit; font-weight:800; padding:0; cursor:pointer; }

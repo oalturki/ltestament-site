@@ -303,6 +303,35 @@
     });
   }
 
+  // the silencing's trial: the kind of the next prayer that is silenced, for two minutes
+  function trialRun(b) {
+    var S0 = cfg().sil, nx = null, now0 = Date.now();
+    try { var tt = times(window.adhan, cfg(), new Date()); PR.forEach(function (x) { var r = S0.p[x[0]], at = tt[x[0] === 'jumua' ? 'dhuhr' : x[0]]; if (r && r.on && !nx && at && at.getTime() > now0) nx = r; }); } catch (e) {}
+    if (!nx) PR.forEach(function (x) { if (!nx && S0.p[x[0]] && S0.p[x[0]].on) nx = S0.p[x[0]]; });
+    var k = (nx && nx.kind) || S0.kind || 'dnd';
+    nat('notesStatus').then(function (n) { return n.auth === 'authorized' ? true : nat('notesRequest').then(function (r) { return r.auth === 'authorized'; }); })
+      .then(function (ok) {
+        if (!ok) { b.textContent = 'لم يُسمح للتطبيق بالإشعارات'; return; }
+        return nat('silenceTest', { kind: k, minutes: 2 }).then(function () {
+          b.textContent = 'أُرسلت الإشارة — إن كانت الأتمتة معدّة فسيتغير وضع الجوال الآن، ويعود بعد دقيقتين';
+          setTimeout(function () { b.textContent = 'جرّب تصميت الجوال لدقيقتين'; }, 120000);
+        });
+      }).catch(function (e) { b.textContent = 'تعذّرت التجربة: ' + (e && e.message || e); });
+  }
+  // has the shortcut ever run? true, false, or null when the app cannot tell (a build before it could)
+  function scSeen() { return nat('shortcutStatus').then(function (r) { return !!(r && r.seen); }, function () { return null; }); }
+  // the window that asks for the shortcut, when the silencing is on and it has never run
+  function scPop() {
+    var ov = document.createElement('div'); ov.className = 'pa-ov';
+    ov.innerHTML = '<div class="pa-ed pa-scpop"><b>خطوة واحدة قبل التصميت</b>' + setupBody() +
+      '<div class="pa-edb"><button type="button" class="pa-btn pa-lite" data-x>لاحقًا</button></div></div>';
+    ov.querySelector('[data-a="scadd"]').onclick = function () { location.href = SC_URL; };
+    ov.querySelector('[data-a="stest"]').onclick = function () { trialRun(this); };
+    ov.querySelector('[data-x]').onclick = function () { ov.remove(); };
+    ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+    document.body.appendChild(ov);
+  }
+
   // the section in the Mushaf's settings
   function mount(box) {
     box.innerHTML = '<div class="pa-wrap"><p class="pa-st">…</p><div class="pa-body" hidden></div></div>';
@@ -377,12 +406,26 @@
       '</details>' +
       '</div>';
   }
+  // the shortcut's setup, in the owner's own words (Dec 9 2026): in «الإعدادات العامة», and in the window that asks
+  // for it when the silencing is turned on before the shortcut has ever run
+  var SETUP_INTRO = 'لإضافة خدمة «تصميت الجوال» في أوقات محددة، ومنها أوقات الصلوات، فإن ذلك يتطلب منك بعض الإعدادات السريعة التي تعملها مرة واحدة في جوالك، لأن نظام الهاتف لا يسمح بذلك آليًا، وذلك باتباع الخطوات التالية:';
+  var SETUP_STEPS = [
+    'اضغط الزر أدناه، لفتح تطبيق «الاختصارات».',
+    'ستجد ضمن الصفحة اختصارًا بعنوان: «تصميت الجوال».',
+    'اضغط «إضافة اختصار» في أسفل تلك الصفحة. ولا تغيّر فيه شيئًا.',
+    'ارجع إلى «مصحف العهد»، للتحقق من تفعيل الخدمة، وذلك بالضغط على زر: «جرّب تصميت الجوال لدقيقتين» في أسفل هذه الصفحة.',
+    'إن سألك الجوال عن السماح لـ«تصميت الجوال» بتغيير التركيز، أو وضع الطيران، أو الصامت، فاختر «السماح دائمًا».',
+    'سيتغير وضع الجوال فورًا للوضع المختار، ويعود بعد دقيقتين. وبهذا اكتمل الإعداد.',
+    'يمكنك عندها ضبط الوقت الذي ترغب أن يتحول جوالك إلى أي من الأوضاع المختارة آليًا في كل صلاة، أو فترة خاصة.'
+  ];
+  var setupBody = function () {
+    return '<p class="pa-hint">' + SETUP_INTRO + '</p><ol class="pa-setup">' + SETUP_STEPS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
+      '<button type="button" class="pa-btn" data-a="scadd">إضافة الاختصار «تصميت الجوال»</button>' +
+      '<button type="button" class="pa-btn pa-lite" data-a="stest">جرّب تصميت الجوال لدقيقتين</button>';
+  };
   // the silencing's one-time setup (the shortcut), in «الإعدادات العامة»
   function silSetupHtml() {
-    return '<div class="pa-grp"><b>إعداد تصميت الجوال</b>' +
-      '<p class="pa-hint">الآيفون لا يسمح لأي تطبيق بتصميت الجوال، فيتولاه تطبيق «الاختصارات» حين يصله إشعار من «مصحف العهد». يكفي إعداده مرة واحدة:</p>' +
-      '<button type="button" class="pa-btn" data-a="scadd">إضافة اختصار «تصميت الجوال»</button>' +
-      '<p class="pa-hint">اضغط «إضافة اختصار» في الصفحة التي تفتح، ثم ارجع وجرّب بالزر أدناه. وإن سألك الجوال عن السماح بتغيير التركيز فاختر «سماح».</p>' +
+    return '<div class="pa-grp"><b>إعداد تصميت الجوال</b>' + setupBody() +
       '<details class="pa-steps"><summary>أو أعدّه يدويًا</summary><ol>' +
         STEPS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
         '<button type="button" class="pa-btn pa-lite" data-a="sc">فتح «الاختصارات»</button></details>' +
@@ -429,6 +472,7 @@
       '<p class="pa-qt" hidden>صامت: تصل المكالمات بالاهتزاز. عدم الإزعاج: تُحجب المكالمات إلا من تسمح لهم في إعدادات الجوال. وضع الطيران: ينقطع الجوال تمامًا.</p>' +
       '<label class="pa-row"><span>تفعيل تصميت الجوال</span><input type="checkbox" data-s="on"' + (S.on ? ' checked' : '') + '></label>' +
       '<div class="pa-silb">' +
+      '<p class="pa-scw" hidden>لن يعمل التصميت حتى تضيف اختصار «تصميت الجوال». <button type="button" class="pa-scwb">أضفه الآن</button></p>' +
       '<table class="pa-tb pa-stb"><thead><tr><th></th><th>الوضع</th><th>البداية</th><th>المدة</th></tr></thead><tbody>' +
         [['all', 'الكل', 'لكل الصلوات']].concat(PR).map(function (x) {
           var k = x[0], r = k === 'all' ? silAll(S) : S.p[k];
@@ -487,7 +531,6 @@
       silSetupHtml() +
       '<div class="pa-grp pa-test"><b>التجربة</b><button type="button" class="pa-btn" data-a="test">جرّب المنبّه بعد دقيقة</button>' +
         '<button type="button" class="pa-btn pa-lite" data-a="testn">جرّب الإشعار بعد دقيقة</button>' +
-        '<button type="button" class="pa-btn pa-lite" data-a="stest">جرّب تصميت الجوال لدقيقتين</button>' +
         '<button type="button" class="pa-btn pa-lite" data-a="log">سجل المنبّه</button><div class="pa-log" hidden></div></div>' +
       '</div></div>';
 
@@ -775,29 +818,17 @@
         var on = this.checked;
         if (on) nat('notesStatus').then(function (n) { if (n.auth !== 'authorized') return nat('notesRequest'); }).catch(function () {});
         silSet(function (S) { S.on = on ? 1 : 0; }, true);
+        if (on) scSeen().then(function (v) { if (v === false) scPop(); });
       };
+      var w0 = sg.querySelector('.pa-scw');
+      if (w0 && cfg().sil.on) scSeen().then(function (v) { w0.hidden = v !== false; });
+      if (w0) w0.querySelector('.pa-scwb').onclick = scPop;
       sg.querySelectorAll('.pa-seg[data-s] button').forEach(function (b) {
         b.onclick = function () { var k = b.parentNode.getAttribute('data-s'), v = b.getAttribute('data-v'); silSet(function (S) { S[k] = v; }, true); };
       });
       sg.querySelectorAll('[data-a="q"]').forEach(function (q) { q.onclick = function () { var t = q.closest('.pa-gt').nextElementSibling; t.hidden = !t.hidden; q.classList.toggle('on', !t.hidden); }; });
       sg.querySelectorAll('.pa-sc').forEach(function (bt) { bt.onclick = function () { silEdit(bt.getAttribute('data-sk'), bt.getAttribute('data-sf')); }; });
-      var stestOn = function () { body.querySelector('[data-a="stest"]').onclick = function () {
-        // the trial: the kind of the next prayer that is silenced
-        var b = this, S0 = cfg().sil, nx = null, now0 = Date.now();
-        try { var tt = times(window.adhan, cfg(), new Date()); PR.forEach(function (x) { var r = S0.p[x[0]], at = tt[x[0] === 'jumua' ? 'dhuhr' : x[0]]; if (r && r.on && !nx && at && at.getTime() > now0) nx = r; }); } catch (e) {}
-        if (!nx) PR.forEach(function (x) { if (!nx && S0.p[x[0]] && S0.p[x[0]].on) nx = S0.p[x[0]]; });
-        var k = (nx && nx.kind) || S0.kind || 'dnd';
-        nat('notesStatus').then(function (n) { return n.auth === 'authorized' ? true : nat('notesRequest').then(function (r) { return r.auth === 'authorized'; }); })
-          .then(function (ok) {
-            if (!ok) { b.textContent = 'لم يُسمح للتطبيق بالإشعارات'; return; }
-            return nat('silenceTest', { kind: k, minutes: 2 }).then(function () {
-              b.textContent = 'أُرسلت الإشارة — إن كانت الأتمتة معدّة فسيتغير وضع الجوال الآن، ويعود بعد دقيقتين';
-              setTimeout(function () { b.textContent = 'جرّب تصميت الجوال لدقيقتين'; }, 120000);
-            });
-          }).catch(function (e) { b.textContent = 'تعذّرت التجربة: ' + (e && e.message || e); });
-      };
-      };
-      stestOn();
+      document.querySelectorAll('[data-a="stest"]').forEach(function (b) { b.onclick = function () { trialRun(b); }; });
     };
     silWire();
     // the one-time settings («إعدادات المواقيت», behind the gear): opened by itself while no place is set
@@ -821,7 +852,7 @@
       new MutationObserver(showG).observe(sec, { attributes: true, attributeFilter: ['hidden'] }); showG();
     }
     body.querySelector('[data-a="sc"]').onclick = function () { location.href = 'shortcuts://'; };
-    body.querySelector('[data-a="scadd"]').onclick = function () { location.href = SC_URL; };
+    body.querySelectorAll('[data-a="scadd"]').forEach(function (b) { b.onclick = function () { location.href = SC_URL; }; });
     if (cfg().lat == null) gen(true);
     body.querySelector('[data-a="test"]').onclick = function () {
       var b = this, c2 = cfg();
