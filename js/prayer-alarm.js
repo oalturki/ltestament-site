@@ -303,18 +303,20 @@
     });
   }
 
-  // the silencing's trial: the kind of the next prayer that is silenced, for two minutes
+  // the silencing's trial (the owner, Dec 9 2026): half a minute, in silent mode, which neither cuts the internet nor
+  // the calls; but if a prayer or a time of one's own is set to airplane mode or to do-not-disturb, that one is tried,
+  // so the phone asks its leave now, at the setting up, and not first at a prayer
   function trialRun(b) {
-    var S0 = cfg().sil, nx = null, now0 = Date.now();
-    try { var tt = times(window.adhan, cfg(), new Date()); PR.forEach(function (x) { var r = S0.p[x[0]], at = tt[x[0] === 'jumua' ? 'dhuhr' : x[0]]; if (r && r.on && !nx && at && at.getTime() > now0) nx = r; }); } catch (e) {}
-    if (!nx) PR.forEach(function (x) { if (!nx && S0.p[x[0]] && S0.p[x[0]].on) nx = S0.p[x[0]]; });
-    var k = (nx && nx.kind) || S0.kind || 'dnd';
+    var S0 = cfg().sil, ks = {};
+    PR.forEach(function (x) { var r = S0.p[x[0]]; if (r && r.on) ks[r.kind || S0.kind || 'dnd'] = 1; });
+    (S0.cx || []).forEach(function (x) { if (x && x.on !== false && x.kind) ks[x.kind] = 1; });
+    var k = ks.air ? 'air' : ks.dnd ? 'dnd' : 'silent';
     nat('notesStatus').then(function (n) { return n.auth === 'authorized' ? true : nat('notesRequest').then(function (r) { return r.auth === 'authorized'; }); })
       .then(function (ok) {
         if (!ok) { b.textContent = 'لم يُسمح للتطبيق بالإشعارات'; return; }
-        return nat('silenceTest', { kind: k, minutes: 2 }).then(function () {
-          b.textContent = 'أُرسلت الإشارة — إن كانت الأتمتة معدّة فسيتغير وضع الجوال الآن، ويعود بعد دقيقتين';
-          setTimeout(function () { b.textContent = 'جرّب تصميت الجوال لدقيقتين'; }, 120000);
+        return nat('silenceTest', { kind: k, seconds: 30, minutes: 1 }).then(function () {
+          b.textContent = 'أُرسلت الإشارة — إن كانت الأتمتة معدّة فسيتغير وضع الجوال الآن، ويعود بعد نصف دقيقة';
+          setTimeout(function () { b.textContent = 'جرّب تصميت الجوال لنصف دقيقة'; }, 30000);
         });
       }).catch(function (e) { b.textContent = 'تعذّرت التجربة: ' + (e && e.message || e); });
   }
@@ -402,15 +404,15 @@
     'اضغط الزر أدناه، لفتح تطبيق «الاختصارات».',
     'ستجد ضمن الصفحة اختصارًا بعنوان: «تصميت الجوال».',
     'اضغط «إضافة اختصار» في أسفل تلك الصفحة. ولا تغيّر فيه شيئًا.',
-    'ارجع إلى «مصحف العهد»، للتحقق من تفعيل الخدمة، وذلك بالضغط على زر: «جرّب تصميت الجوال لدقيقتين» في أسفل هذه الصفحة.',
+    'ارجع إلى «مصحف العهد»، للتحقق من تفعيل الخدمة، وذلك بالضغط على زر: «جرّب تصميت الجوال لنصف دقيقة» في أسفل هذه الصفحة.',
     'إن سألك الجوال عن السماح لـ«تصميت الجوال» بتغيير التركيز، أو وضع الطيران، أو الصامت، فاختر «السماح دائمًا».',
-    'سيتغير وضع الجوال فورًا للوضع المختار، ويعود بعد دقيقتين. وبهذا اكتمل الإعداد.',
+    'سيتغير وضع الجوال فورًا للوضع المختار، ويعود بعد نصف دقيقة. وبهذا اكتمل الإعداد.',
     'يمكنك عندها ضبط الوقت الذي ترغب أن يتحول جوالك إلى أي من الأوضاع المختارة آليًا في كل صلاة، أو فترة خاصة.'
   ];
   var setupBody = function () {
     return '<p class="pa-hint">' + SETUP_INTRO + '</p><ol class="pa-setup">' + SETUP_STEPS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
       '<button type="button" class="pa-btn" data-a="scadd">إضافة الاختصار «تصميت الجوال»</button>' +
-      '<button type="button" class="pa-btn pa-lite" data-a="stest">جرّب تصميت الجوال لدقيقتين</button>';
+      '<button type="button" class="pa-btn pa-lite" data-a="stest">جرّب تصميت الجوال لنصف دقيقة</button>';
   };
   // the silencing's one-time setup (the shortcut), in «الإعدادات العامة»
   function silSetupHtml() {

@@ -631,7 +631,8 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     // a trial: Do Not Disturb (or the airplane mode) now, for the minutes given
     @objc func silenceTest(_ call: CAPPluginCall) {
         let now = Date().timeIntervalSince1970 * 1000
-        let until = now + Double(call.getInt("minutes") ?? 2) * 60000
+        let secs = call.getInt("seconds").map { Double($0) } ?? Double(call.getInt("minutes") ?? 2) * 60
+        let until = now + secs * 1000
         let k = call.getString("kind") ?? "dnd"
         if k == "air" || k == "silent" {
             let on = k == "air" ? "airOn" : "silOn", off = k == "air" ? "airOff" : "silOff"
