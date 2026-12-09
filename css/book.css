@@ -3177,3 +3177,5 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-stb .pa-sc{ display:flex; align-items:center; justify-content:center; padding:3px 2px; color:#3b2f1a; }
 .pa-stb .pa-sc-dur{ color:#8a6a1e; }
 .pa-stb .pa-sc.pa-sc-kind{ color:#4f5a26; }
+.pa-xbody .pa-xg{ padding-top:2px; }
+.pa-xbody .pa-xg > b{ display:none; }

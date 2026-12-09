@@ -2145,24 +2145,6 @@
       var ACL = { ar: ['حسابي', 'غير مسجّل', 'حساب:'], ur: ['میرا اکاؤنٹ', 'لاگ اِن نہیں', 'اکاؤنٹ:'], en: ['My account', 'Not signed in', 'Account:'], fr: ['Mon compte', 'Non connecté', 'Compte :'],
                   es: ['Mi cuenta', 'Sin conectar', 'Cuenta:'], ru: ['Мой аккаунт', 'Вход не выполнен', 'Аккаунт:'] }[C.lang] || ['My account', 'Not signed in', 'Account:'];
       var accSec = section('account', ACL[0], 'account');
-      // تنبيه الصلاة — the iPhone app only (its shell holds the alarm); on trial (js/prayer-alarm.js, the owner, Dec 8 2026)
-      if (C.lang === 'ar' && window.Capacitor) {
-        IC.palarm = '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/>';
-        var paSec = section('palarm', 'مواقيت الصلاة', 'palarm');
-        var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=40';
-        paJs.onload = function () { if (window.LtPrayerAlarm) window.LtPrayerAlarm.mount(paSec); };
-        document.head.appendChild(paJs);
-      }
-      // القبلة — its own row, in every language of the Mushaf (the owner, Dec 9 2026); the widget's «القبلة» opens it
-      // (js/qibla.js). The app only: it reads the phone's compass
-      if (window.Capacitor) {
-        IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
-        var QBL = { ar: 'القبلة', ur: 'قبلہ', en: 'Qibla', fr: 'Qibla', es: 'Alquibla', ru: 'Кибла' };
-        var qbSec = section('qibla', QBL[C.lang] || QBL.en, 'qibla');
-        var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=6';
-        qbJs.onload = function () { if (window.LtQibla) window.LtQibla.mount(qbSec, C.lang); };
-        document.head.appendChild(qbJs);
-      }
       var SBL = { ar: 'الحسابات الفرعية', ur: 'ذیلی اکاؤنٹس', en: 'Sub-accounts', fr: 'Comptes secondaires', es: 'Subcuentas', ru: 'Дополнительные профили' };
       var subSec = section('subs', SBL[C.lang] || SBL.en, 'subs');
       var accInfo = function () { var p0 = null; try { if (localStorage.getItem('sb-nikwwjswwlwcqekbnpzq-auth-token')) p0 = JSON.parse(localStorage.getItem('lt_profile') || 'null'); } catch (e) {} return p0 || {}; };
@@ -2280,6 +2262,28 @@
         r.onclick = function () { openMode(m); };
         card.appendChild(r); mRows[m] = r;
       });
+      // «الصلوات والأذكار» (the owner, Dec 9 2026): its own part, after the Mushaf's — the prayer times, the
+      // reminders (الضحى، أذكار الصباح والمساء) and the qibla; the iPhone app only
+      if (window.Capacitor) {
+        var PRL = { ar: 'الصلوات والأذكار', ur: 'نمازیں اور اذکار', en: 'Prayers and Adhkar', fr: 'Prières et adhkar', es: 'Oraciones y adhkar', ru: 'Молитвы и азкары' };
+        newCard(PRL[C.lang] || PRL.en);
+        if (C.lang === 'ar') {
+          IC.palarm = '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/>';
+          IC.xrem = '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M5 3L2 6M19 3l3 3"/>';
+          var paSec = section('palarm', 'مواقيت الصلاة', 'palarm');
+          var xrSec = section('xrem', 'التذكيرات', 'xrem');
+          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=41';
+          paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
+          document.head.appendChild(paJs);
+        }
+        // القبلة — every language of the Mushaf; the widget's «القبلة» opens it (js/qibla.js); it reads the phone's compass
+        IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
+        var QBL = { ar: 'القبلة', ur: 'قبلہ', en: 'Qibla', fr: 'Qibla', es: 'Alquibla', ru: 'Кибла' };
+        var qbSec = section('qibla', QBL[C.lang] || QBL.en, 'qibla');
+        var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=6';
+        qbJs.onload = function () { if (window.LtQibla) window.LtQibla.mount(qbSec, C.lang); };
+        document.head.appendChild(qbJs);
+      }
       // the user guide: a page per service, folded (data/guide/<lang>.html, built by tools/build_guide.py; Arabic so far)
       var GDL = { ar: ['المساعدة', 'دليل الاستخدام'] }[C.lang];
       var gdSec = GDL ? (newCard(GDL[0]), section('guide', GDL[1], 'guide')) : null;

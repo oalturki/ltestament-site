@@ -162,7 +162,7 @@
     var bells = [], notes = [], sil = [], iv = [], now = Date.now(), d0 = new Date(); d0.setHours(12, 0, 0, 0);
     for (var i = 0; i < days; i++) {
       var day = new Date(d0.getTime() + i * 864e5), t = times(A, c, day), fri = day.getDay() === 5;
-      RR.forEach(function (x) {
+      if (c.on) RR.forEach(function (x) {
         var k = x[0];
         if (k === 'jumua' ? !fri : (fri && k === 'dhuhr')) return;          // Friday's noon: the Jumu'ah's own setting
         var s = c.p[k]; if (!s || !s.on) return;
@@ -183,7 +183,7 @@
         }
       });
       // the reader's own times (a meeting, a lecture): from an hour to an hour, on the days chosen
-      if (c.sil.on) (c.sil.cx || []).forEach(function (o) {
+      if (c.on && c.sil.on) (c.sil.cx || []).forEach(function (o) {
         if (!o.days || o.days.indexOf(day.getDay()) < 0 || !o.from || !o.to) return;
         var a = o.from.split(':'), b = o.to.split(':'), d1 = new Date(day), d2 = new Date(day);
         d1.setHours(+a[0], +a[1], 0, 0); d2.setHours(+b[0], +b[1], 0, 0); if (d2 <= d1) d2 = new Date(d2.getTime() + 864e5);
@@ -233,7 +233,8 @@
   var applying = null;
   function apply() {
     var c = cfg();
-    if (!c.on || c.lat == null) return Promise.all([nat('cancelAll').catch(function () {}), nat('scheduleNotes', { notes: [] }).catch(function () {}), nat('setSilence', { events: [] }).catch(function () {})]);
+    var anyX = XR.some(function (x) { return c.x && c.x[x[0]] && c.x[x[0]].on; });
+    if ((!c.on && !anyX) || c.lat == null) return Promise.all([nat('cancelAll').catch(function () {}), nat('scheduleNotes', { notes: [] }).catch(function () {}), nat('setSilence', { events: [] }).catch(function () {})]);
     if (applying) return applying;
     applying = adhan().then(function (A) {
       var pb = plan(A, c, DAYS), nd = noteDays(c), lim = Date.now() + nd * 864e5;
@@ -243,6 +244,63 @@
     }).then(function (r) { try { localStorage.setItem('lt_palarm_at', String(Date.now())); } catch (e) {} applying = null; return r; },
             function (e) { applying = null; throw e; });
     return applying;
+  }
+
+  function authAll() {
+    return nat('status').then(function (s2) {
+      var a = s2.auth === 'authorized' ? Promise.resolve(true) : nat('request').then(function (r) { return r && r.auth === 'authorized'; });
+      return a.then(function (ok) {
+        return nat('notesStatus').then(function (n) { return n.auth === 'authorized' ? true : nat('notesRequest').then(function (r) { return r && r.auth === 'authorized'; }); })
+          .then(function (okN) { return { bell: ok, note: okN }; });
+      });
+    });
+  }
+  // «التذكيرات» — its own page in the settings (the owner, Dec 9 2026): صلاة الضحى، أذكار الصباح والمساء
+  function mountX(box) {
+    box.innerHTML = '<div class="pa-wrap"><div class="pa-body pa-xbody">' + xHtml(cfg()) + '</div></div>';
+    xWireIn(box.querySelector('.pa-xbody'));
+  }
+  function xWireIn(root) {
+    root.querySelectorAll('.pa-xc').forEach(function (b) {
+      b.onclick = function () {
+        var key = b.getAttribute('data-x'), x = XR.filter(function (y) { return y[0] === key; })[0], r0 = cfg().x[key];
+        var kind = r0.on ? r0.kind : 'off', from = r0.from, m = +r0.min || x[3], own = false, ag = +r0.again || cfg().again || 5;
+        var KD = [['off', 'لا تذكير'], ['note', 'إشعار صامت'], ['sound', 'إشعار بصوت'], ['bell', 'منبّه']];
+        var MS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 150, 180, 240];
+        var ov = document.createElement('div'); ov.className = 'pa-ov';
+        var draw3 = function () {
+          var ms = MS.slice(); if (ms.indexOf(m) < 0) { ms.push(m); ms.sort(function (p, q) { return p - q; }); }
+          ov.innerHTML = '<div class="pa-ed"><b>' + esc('ضبط تذكير ' + x[1]) + '</b>' +
+            '<label class="pa-edf"><span>نوع التنبيه</span><select data-kind>' + KD.map(function (y) {
+              return '<option value="' + y[0] + '"' + (y[0] === kind ? ' selected' : '') + '>' + y[1] + '</option>'; }).join('') + '</select></label>' +
+            (kind === 'off' ? '' :
+              '<div class="pa-seg pa-seg2" data-from>' + x[2].map(function (y) { return '<button type="button" data-v="' + y[0] + '"' + (y[0] === from ? ' class="on"' : '') + '>' + y[1] + '</button>'; }).join('') + '</div>' +
+              '<label class="pa-edf"><span>بـ</span><select data-min>' +
+                ms.map(function (v) { return '<option value="' + v + '"' + (v === m && !own ? ' selected' : '') + '>' + arMin(v) + '</option>'; }).join('') +
+                '<option value="own"' + (own ? ' selected' : '') + '>رقم آخر…</option></select></label>' +
+              (own ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-own type="number" inputmode="numeric" min="1" max="' + MAXX + '" value="' + m + '"></label>' +
+                '<p class="pa-edh">من ١ إلى ' + arN(MAXX) + ' دقيقة.</p>' : '')) +
+            (kind === 'bell' ? agHtml(ag) : '') + '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
+          ov.querySelector('[data-kind]').onchange = function () { kind = this.value; draw3(); };
+          var ag3 = ov.querySelector('[data-again]'); if (ag3) ag3.onchange = function () { ag = +this.value; };
+          ov.querySelectorAll('[data-from] button').forEach(function (bt) { bt.onclick = function () { from = bt.getAttribute('data-v'); draw3(); }; });
+          var sm = ov.querySelector('[data-min]');
+          if (sm) sm.onchange = function () { if (this.value === 'own') { own = true; draw3(); var i = ov.querySelector('[data-own]'); i.focus(); i.select(); } else { own = false; m = +this.value; draw3(); } };
+          var oi = ov.querySelector('[data-own]');
+          if (oi) { oi.oninput = function () { if (this.value !== '') m = Math.max(1, Math.min(MAXX, Math.round(+this.value || 1))); }; oi.onchange = function () { this.value = m; }; }
+          ov.querySelector('[data-x]').onclick = function () { ov.remove(); };
+          ov.querySelector('[data-ok]').onclick = function () {
+            ov.remove();
+            var c3 = cfg(), r = c3.x[key]; r.on = kind === 'off' ? 0 : 1; if (kind !== 'off') r.kind = kind; r.from = from; r.min = m; if (kind === 'bell') r.again = ag;
+            save(c3);
+            (kind === 'off' ? Promise.resolve() : authAll()).then(function () { return apply(); }).catch(function () {});
+            var g = root.querySelector('.pa-xg'), n = document.createElement('div'); n.innerHTML = xHtml(cfg()); g.replaceWith(n.firstChild); xWireIn(root);
+          };
+        };
+        ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+        draw3(); document.body.appendChild(ov);
+      };
+    });
   }
 
   // the section in the Mushaf's settings
@@ -407,7 +465,6 @@
       '<div class="pa-grp"><div class="pa-gt"><b>تنبيهات الصلوات</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
         '<p class="pa-qt" hidden>لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو منبّه يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p>' +
         '</div>' +
-      xHtml(c) +
       silHtml(c) +
       '</div>' +
       '<div class="pa-pg pa-pgen" hidden>' +
@@ -618,48 +675,6 @@
         draw2(); document.body.appendChild(ov);
       };
     });
-    // an other reminder's editor: the kind, which time it follows or precedes, and the minutes
-    var xWire = function () {
-      body.querySelectorAll('.pa-xc').forEach(function (b) {
-        b.onclick = function () {
-          var key = b.getAttribute('data-x'), x = XR.filter(function (y) { return y[0] === key; })[0], r0 = cfg().x[key];
-          var kind = r0.on ? r0.kind : 'off', from = r0.from, m = +r0.min || x[3], own = false, ag = +r0.again || cfg().again || 5;
-          var KD = [['off', 'لا تذكير'], ['note', 'إشعار صامت'], ['sound', 'إشعار بصوت'], ['bell', 'منبّه']];
-          var MS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 150, 180, 240];
-          var ov = document.createElement('div'); ov.className = 'pa-ov';
-          var draw3 = function () {
-            var ms = MS.slice(); if (ms.indexOf(m) < 0) { ms.push(m); ms.sort(function (p, q) { return p - q; }); }
-            ov.innerHTML = '<div class="pa-ed"><b>' + esc('ضبط تذكير ' + x[1]) + '</b>' +
-              '<label class="pa-edf"><span>نوع التنبيه</span><select data-kind>' + KD.map(function (y) {
-                return '<option value="' + y[0] + '"' + (y[0] === kind ? ' selected' : '') + '>' + y[1] + '</option>'; }).join('') + '</select></label>' +
-              (kind === 'off' ? '' :
-                '<div class="pa-seg pa-seg2" data-from>' + x[2].map(function (y) { return '<button type="button" data-v="' + y[0] + '"' + (y[0] === from ? ' class="on"' : '') + '>' + y[1] + '</button>'; }).join('') + '</div>' +
-                '<label class="pa-edf"><span>بـ</span><select data-min>' +
-                  ms.map(function (v) { return '<option value="' + v + '"' + (v === m && !own ? ' selected' : '') + '>' + arMin(v) + '</option>'; }).join('') +
-                  '<option value="own"' + (own ? ' selected' : '') + '>رقم آخر…</option></select></label>' +
-                (own ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-own type="number" inputmode="numeric" min="1" max="' + MAXX + '" value="' + m + '"></label>' +
-                  '<p class="pa-edh">من ١ إلى ' + arN(MAXX) + ' دقيقة.</p>' : '')) +
-              (kind === 'bell' ? agHtml(ag) : '') + '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
-            ov.querySelector('[data-kind]').onchange = function () { kind = this.value; draw3(); };
-            var ag3 = ov.querySelector('[data-again]'); if (ag3) ag3.onchange = function () { ag = +this.value; };
-            ov.querySelectorAll('[data-from] button').forEach(function (bt) { bt.onclick = function () { from = bt.getAttribute('data-v'); draw3(); }; });
-            var sm = ov.querySelector('[data-min]');
-            if (sm) sm.onchange = function () { if (this.value === 'own') { own = true; draw3(); var i = ov.querySelector('[data-own]'); i.focus(); i.select(); } else { own = false; m = +this.value; draw3(); } };
-            var oi = ov.querySelector('[data-own]');
-            if (oi) { oi.oninput = function () { if (this.value !== '') m = Math.max(1, Math.min(MAXX, Math.round(+this.value || 1))); }; oi.onchange = function () { this.value = m; }; }
-            ov.querySelector('[data-x]').onclick = function () { ov.remove(); };
-            ov.querySelector('[data-ok]').onclick = function () {
-              ov.remove();
-              setC(function (c3) { var r = c3.x[key]; r.on = kind === 'off' ? 0 : 1; if (kind !== 'off') r.kind = kind; r.from = from; r.min = m; if (kind === 'bell') r.again = ag; });
-              var g = body.querySelector('.pa-xg'), n = document.createElement('div'); n.innerHTML = xHtml(cfg()); g.replaceWith(n.firstChild); xWire();
-            };
-          };
-          ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
-          draw3(); document.body.appendChild(ov);
-        };
-      });
-    };
-    xWire();
     var sg = body.querySelector('.pa-sil');
     var silRe = function () { var c3 = cfg(); sg.outerHTML = silHtml(c3); sg = body.querySelector('.pa-sil'); silWire(); showTimes(); };
     var silSet = function (fn, redraw) { setC(function (c3) { fn(c3.sil); }); if (redraw) silRe(); };
@@ -853,5 +868,5 @@
   });
   setTimeout(function () { if (cfg().on && window.Capacitor) apply().catch(function () {}); }, 4000);
 
-  window.LtPrayerAlarm = { mount: mount, apply: apply };
+  window.LtPrayerAlarm = { mount: mount, mountX: mountX, apply: apply };
 })();
