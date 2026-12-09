@@ -3114,3 +3114,6 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-gbody{ flex:1; overflow:auto; padding:10px 16px calc(24px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling:touch; }
 .pa-hgear{ width:40px; height:40px; border-radius:50%; border:1px solid rgba(138,106,30,.35); background:none; color:#8a6a1e; display:flex; align-items:center; justify-content:center; cursor:pointer; flex:none; margin-inline-start:auto; margin-inline-end:8px; }
 .pa-hgear[hidden]{ display:none !important; }
+.pa-autov{ display:flex; align-items:center; gap:10px; }
+.pa-autov .pa-place{ font-size:.9rem; font-weight:700; color:#6b5d3f; margin:0; }
+.pa-cityr[hidden]{ display:none !important; }

@@ -45,6 +45,7 @@
     // a prayer turned off (the earlier settings): its reminders off — in the table each reminder stands alone
     RR.forEach(function (x) { var o = c.p[x[0]]; if (!o.on) { o.pre.on = o.adh.on = o.post.on = 0; o.on = 1; } });
     delete c.silence; delete c.back;
+    if (c.auto == null) c.auto = c.place && /^موقع/.test(c.place) ? 1 : 0;   // a place taken by the phone before the switch came: automatic
     // silencing the phone (Shortcuts does it): Do Not Disturb or the airplane mode; by a button on the bell or by
     // itself at a time around the adhan; until some minutes after the adhan, for each prayer
     var sd = { on: 0, kind: 'dnd', mode: 'button', side: 0, min: 0, dur: { fajr: 25, dhuhr: 20, asr: 20, maghrib: 15, isha: 20, jumua: 50 } };
@@ -320,9 +321,13 @@
       '<div class="pa-pg pa-pgen" hidden>' +
       '<div class="pa-ghd"><h3 class="pa-gh">الإعدادات العامة</h3><button type="button" class="pa-gx" data-a="ungen" aria-label="إغلاق">✕</button></div><div class="pa-gbody">' +
       '<p class="pa-hint">تُضبط مرة واحدة، ولا تحتاج إليها بعد ذلك إلا عند السفر أو لتغيير طريقة الحساب.</p>' +
-      '<div class="pa-grp"><b>الموقع</b><p class="pa-place">' + esc(c.place || 'لم يُحدَّد بعد') + '</p>' +
-        '<button type="button" class="pa-btn" data-a="geo">تحديد موقعي</button>' +
-        '<select class="pa-sel" data-k="city"><option value="">أو اختر مدينة…</option>' + CITIES.map(function (x, i) { return opt(i, x[0], ''); }).join('') + '</select></div>' +
+      // the place, as in «مؤذني» (the owner, Dec 9 2026): automatic by the phone's location, or a chosen city
+      '<div class="pa-grp pa-locg"><b>تحديد الموقع</b>' +
+        '<label class="pa-row"><span>تحديد تلقائي</span><span class="pa-autov"><small class="pa-place">' + esc(c.auto ? (c.place || '…') : '') + '</small><input type="checkbox" data-k="auto"' + (c.auto ? ' checked' : '') + '></span></label>' +
+        '<label class="pa-row pa-cityr"' + (c.auto ? ' hidden' : '') + '><span>المدينة</span><select class="pa-sel pa-selw" data-k="city">' +
+          (c.lat != null && !CITIES.some(function (x) { return x[0] === c.place; }) ? '<option value="">' + esc(c.place || '—') + '</option>' : (c.lat == null ? '<option value="">اختر…</option>' : '')) +
+          CITIES.map(function (x, i) { return opt(i, x[0], CITIES.findIndex(function (y) { return y[0] === c.place; })); }).join('') + '</select></label>' +
+      '</div>' +
       calcHtml(c) +
       silSetupHtml() +
       '<div class="pa-grp pa-test"><b>التجربة</b><button type="button" class="pa-btn" data-a="test">جرّب المنبّه بعد دقيقة</button>' +
@@ -394,14 +399,29 @@
         if (!ok.bell || !ok.note) setTimeout(function () { sum.textContent += ' تنبيه: ' + (ok.bell ? 'الإشعارات' : 'المنبّه') + ' غير مسموح به، فلن يعمل ما اخترته منه.'; }, 1500);
       });
     };
-    body.querySelector('[data-a="geo"]').onclick = function () {
-      var pl = body.querySelector('.pa-place'); pl.textContent = 'جارِ تحديد الموقع…';
-      if (!navigator.geolocation) { pl.textContent = 'تعذّر تحديد الموقع — اختر مدينتك.'; return; }
-      navigator.geolocation.getCurrentPosition(function (p) {
-        var c2 = cfg(); c2.lat = p.coords.latitude; c2.lng = p.coords.longitude; c2.place = 'موقعك الحالي (' + arN(c2.lat.toFixed(2)) + '، ' + arN(c2.lng.toFixed(2)) + ')';
-        save(c2); pl.textContent = c2.place; calcRe(); showTimes(); refresh();
-      }, function () { pl.textContent = 'تعذّر تحديد الموقع — اختر مدينتك.'; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 3600000 });
+    // the automatic place: the phone's location, named by the nearest city within 40 km, else «موقعك»
+    var near = function (lat, lng) {
+      var best = null, bd = 1e9;
+      CITIES.forEach(function (x) { var d = Math.hypot((x[1] - lat) * 111, (x[2] - lng) * 111 * Math.cos(lat * Math.PI / 180)); if (d < bd) { bd = d; best = x[0]; } });
+      return bd <= 40 ? best : 'موقعك';
     };
+    var locate = function (quiet) {
+      var pl = body.querySelector('.pa-place');
+      if (!quiet) pl.textContent = 'جارِ التحديد…';
+      if (!navigator.geolocation) { pl.textContent = 'تعذّر — اختر المدينة'; return; }
+      navigator.geolocation.getCurrentPosition(function (p) {
+        var c2 = cfg(), lat = p.coords.latitude, lng = p.coords.longitude;
+        var moved = c2.lat == null || Math.hypot((c2.lat - lat) * 111, (c2.lng - lng) * 111) > 3;
+        c2.lat = lat; c2.lng = lng; c2.place = near(lat, lng); save(c2); pl.textContent = c2.place;
+        if (moved) { calcRe(); showTimes(); refresh(); }
+      }, function () { pl.textContent = 'تعذّر — اسمح بالموقع أو اختر المدينة'; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 1800000 });
+    };
+    body.querySelector('[data-k="auto"]').onchange = function () {
+      var on = this.checked, c2 = cfg(); c2.auto = on ? 1 : 0; save(c2);
+      body.querySelector('.pa-cityr').hidden = on; body.querySelector('.pa-place').textContent = '';
+      if (on) locate(false);
+    };
+    if (cfg().auto) locate(true);       // each time the page opens: the times follow the phone when it travels
     var calcWire = function () {
       var g = body.querySelector('.pa-calc');
       var set = function (fn) { var c2 = cfg(); c2.calc = c2.calc || {}; fn(c2.calc); save(c2); var n = document.createElement('div'); n.innerHTML = calcHtml(c2); g.replaceWith(n.firstChild); calcWire(); showTimes(); refresh(); };
@@ -416,7 +436,7 @@
     body.querySelector('[data-k="city"]').onchange = function () {
       if (this.value === '') return;
       var x = CITIES[+this.value], c2 = cfg(); c2.lat = x[1]; c2.lng = x[2]; c2.place = x[0]; save(c2);
-      body.querySelector('.pa-place').textContent = x[0]; calcRe(); showTimes(); refresh();
+      calcRe(); showTimes(); refresh();
     };
     // a cell's editor: the kind (none, silent, sound, bell) and the minutes
     var WL = { pre: 'قبل الأذان', adh: 'عند الأذان', post: 'بعد الأذان' };
