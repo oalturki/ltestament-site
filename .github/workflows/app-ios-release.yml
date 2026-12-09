@@ -37,6 +37,24 @@ jobs:
           f=$(python3 -c "import json;print([i['filename'] for i in json.load(open('$I/Contents.json'))['images'] if i.get('filename')][0])")
           cp assets/AppIcon-1024.png "$I/$f"
           npx cap sync ios
+          # the prayer-times widget: its own target, added to the generated project
+          cd ios/App && (gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document) && ruby ../../native/add_widget.rb && cd ../..
+      - name: the widget's identifier at Apple (once; nothing if it is there)
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}", KID: "${{ secrets.ASC_KEY_ID }}", ISS: "${{ secrets.ASC_ISSUER_ID }}" }
+        run: |
+          pip3 install -q --break-system-packages "pyjwt[crypto]" requests 2>/dev/null || pip3 install -q "pyjwt[crypto]" requests
+          python3 - <<'PY'
+          import os, time, jwt, requests
+          tok = jwt.encode({"iss": os.environ["ISS"].strip(), "iat": int(time.time()), "exp": int(time.time()) + 900, "aud": "appstoreconnect-v1"},
+                           os.environ["P8"].strip(), algorithm="ES256", headers={"kid": os.environ["KID"].strip(), "typ": "JWT"})
+          h = {"Authorization": "Bearer " + tok}; A = "https://api.appstoreconnect.apple.com/v1"
+          ident = "com.ltestament.app.widget"
+          got = requests.get(A + "/bundleIds", params={"filter[identifier]": ident}, headers=h).json().get("data", [])
+          if any(b["attributes"]["identifier"] == ident for b in got): print("widget id: there")
+          else:
+              r = requests.post(A + "/bundleIds", headers=h, json={"data": {"type": "bundleIds", "attributes": {"identifier": ident, "name": "LT Prayer Widget", "platform": "IOS"}}})
+              print("widget id:", r.status_code, r.text[:300])
+          PY
       - name: the key, for Xcode (kept on this machine for the run only)
         env: { P8: "${{ secrets.ASC_KEY_P8 }}", KID: "${{ secrets.ASC_KEY_ID }}" }
         run: |

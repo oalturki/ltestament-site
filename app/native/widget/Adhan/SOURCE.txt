@@ -1,0 +1,1 @@
+adhan-swift (MIT), batoulapps/adhan-swift @ 2afede7ab48570b41d2429d704ae0b872838a72b — vendored for the prayer widget
