@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>لوحة المشرف — العهد الأخير</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -54,6 +54,12 @@
   .empty-list{ text-align:center; color:#8a836e; padding:30px 0; }
   .maintabs{ display:flex; gap:6px; margin-bottom:22px; border-bottom:2px solid rgba(27,27,24,0.1); }
   .maintab{ background:none; border:0; padding:10px 22px; font-weight:800; font-size:1rem; color:#6b644f; border-bottom:3px solid transparent; margin-bottom:-2px; }
+  @media (max-width:600px){ .maintabs{ flex-wrap:wrap; gap:2px; } }
+  .maintab{ white-space:nowrap; }
+  @media (max-width:600px){ .maintab{ padding:10px 12px; font-size:.92rem; } main{ padding:18px 4vw 60px; } .card{ padding:16px; } header{ padding:12px 4vw; padding-top:max(12px, env(safe-area-inset-top)); } }
+  .appback{ color:var(--parch); display:flex; align-items:center; }
+  .tbtns{ display:flex; flex-direction:column; gap:10px; } .tbtns .btn{ padding:12px 16px; font-size:1rem; }
+  #tLogBox .pa-li{ padding:6px 0; border-bottom:1px solid rgba(27,27,24,.1); font-size:.9rem; }
   .maintab.on{ color:var(--ink); border-bottom-color:var(--gold); }
   .maintab .badge{ background:var(--gold); color:var(--deep); border-radius:10px; padding:0 7px; font-size:0.75rem; margin-inline-start:4px; }
   .tag.new{ background:rgba(200,155,60,0.18); color:#7a5a17; } .tag.assigned{ background:rgba(16,27,51,0.1); color:var(--night); } .tag.answered{ background:rgba(62,124,116,0.15); color:var(--teal); } .tag.closed{ background:rgba(27,27,24,0.08); color:#6b644f; }
@@ -141,6 +147,7 @@
       <button class="maintab" data-view="viewFeedback" id="tabFeedbackBtn">الآراء والتقييمات</button>
       <button class="maintab" data-view="viewStats" id="tabStatsBtn">الإحصاءات</button>
       <button class="maintab" data-view="viewSettings" id="tabSettingsBtn">إعدادات الموقع</button>
+      <button class="maintab" data-view="viewTest" id="tabTestBtn">التجربة</button>
     </nav>
 
     <div id="viewQuestions">
@@ -210,6 +217,20 @@
 
       <div class="src-head"><h2>البحث في جوجل</h2><span class="src-note">Google Search Console · تتأخر بياناته يومين أو ثلاثة</span></div>
       <div id="stGsc"></div>
+    </div>
+
+    <div id="viewTest" hidden>
+      <div class="card">
+        <h2>التجربة</h2>
+        <div id="testApp" hidden>
+          <p class="tbtns"><button class="btn btn-gold" id="tBell">جرّب المنبّه بعد دقيقة</button>
+          <button class="btn btn-ghost" id="tNote">جرّب الإشعار بعد دقيقة</button>
+          <button class="btn btn-ghost" id="tLog">سجل المنبّه</button></p>
+          <p class="msg" id="tMsg"></p>
+          <div id="tLogBox" hidden></div>
+        </div>
+        <p id="testWeb">تعمل التجربة من تطبيق «مصحف العهد» على الجوال</p>
+      </div>
     </div>
 
     <div id="viewSettings" hidden>
@@ -383,6 +404,7 @@
     $('viewFeedback').hidden = t.dataset.view !== 'viewFeedback';
     $('viewSettings').hidden = t.dataset.view !== 'viewSettings';
     $('viewStats').hidden = t.dataset.view !== 'viewStats';
+    $('viewTest').hidden = t.dataset.view !== 'viewTest';
     if(t.dataset.view === 'viewStats') loadStatsTab();
     if(t.dataset.view === 'viewSettings') loadSettings();
   }));
@@ -639,6 +661,34 @@
     loadSettings();
   });
   start();
+</script>
+<script>
+  // «التجربة» (the owner, Dec 9 2026): the panel opened inside the app («لوحة التحكم» in the Mushaf's menu) tries
+  // the alarm and the notice on the phone itself; from a browser it only says where it works
+  (function () {
+    var inApp = !!(window.Capacitor && (window.Capacitor.nativePromise || window.Capacitor.Plugins));
+    var $ = function (id) { return document.getElementById(id); };
+    if (inApp) {
+      $('testApp').hidden = false; $('testWeb').hidden = true;
+      // the way back to the Mushaf, in the head
+      var bk = document.createElement('a'); bk.href = '/book/?src=ios'; bk.className = 'appback'; bk.setAttribute('aria-label', 'المصحف');
+      bk.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>';
+      var h = document.querySelector('header'); h.insertBefore(bk, h.firstChild);
+      var pa = function (f) {
+        return new Promise(function (ok) {
+          if (window.LtPrayerAlarm) return ok(window.LtPrayerAlarm);
+          var sc = document.createElement('script'); sc.src = '/js/prayer-alarm.js?v=49'; sc.onload = function () { ok(window.LtPrayerAlarm); }; document.head.appendChild(sc);
+        }).then(f);
+      };
+      var say = function (m) { $('tMsg').textContent = m || ''; };
+      $('tBell').onclick = function () { say(''); pa(function (P) { return P.testBell(); }).then(say); };
+      $('tNote').onclick = function () { say(''); pa(function (P) { return P.testNote(); }).then(say); };
+      $('tLog').onclick = function () {
+        var bx = $('tLogBox'); if (!bx.hidden) { bx.hidden = true; return; }
+        pa(function (P) { return P.logHtml(); }).then(function (h2) { bx.innerHTML = h2; bx.hidden = false; }, function () { say('تعذّرت قراءة السجل'); });
+      };
+    }
+  })();
 </script>
 </body>
 </html>

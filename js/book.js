@@ -2276,7 +2276,7 @@
           IC.xrem = '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M5 3L2 6M19 3l3 3"/>';
           var paSec = section('palarm', 'مواقيت الصلاة', 'palarm');
           var xrSec = section('xrem', 'التذكيرات', 'xrem');
-          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=48';
+          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=49';
           paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
           document.head.appendChild(paJs);
         }
@@ -2310,6 +2310,22 @@
           card.appendChild(r);
         });
       }
+      // «لوحة التحكم» (the owner, Dec 9 2026): for the site's team only — an account the panel knows (my_role) — and
+      // opened inside the app, where its trials of the alarm and the notice can reach the phone
+      (function () {
+        var a = document.createElement('a'); a.className = 'bk-msitem'; a.href = '/admin/';
+        a.hidden = (function () { try { return localStorage.getItem('lt_staff') !== '1'; } catch (e) { return true; } })();
+        a.innerHTML = '<span class="ic">' + svg('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>') +
+          '</span><span class="tx"><b>لوحة التحكم</b><small></small></span><span class="ch">' + svg(C.lang === 'ar' || C.lang === 'ur' ? '<path d="M15 6l-6 6 6 6"/>' : '<path d="M9 6l6 6-6 6"/>') + '</span>';
+        card.appendChild(a);
+        var tk = null; try { tk = JSON.parse(localStorage.getItem('sb-nikwwjswwlwcqekbnpzq-auth-token') || 'null'); } catch (e) {}
+        if (!tk || !tk.access_token) { a.hidden = true; try { localStorage.removeItem('lt_staff'); } catch (e) {} return; }
+        fetch('https://nikwwjswwlwcqekbnpzq.supabase.co/rest/v1/rpc/my_role', { method: 'POST', body: '{}', headers: { 'Content-Type': 'application/json',
+          apikey: 'sb_publishable_k8fRjG4b4EMj5TH9yXR3qQ_w-fqi76l', Authorization: 'Bearer ' + tk.access_token } })
+          .then(function (r) { return r.ok ? r.json() : undefined; })
+          .then(function (v) { if (v === undefined) return; a.hidden = !v; try { if (v) localStorage.setItem('lt_staff', '1'); else localStorage.removeItem('lt_staff'); } catch (e) {} })
+          .catch(function () {});
+      })();
       var pageLabel = function (p) {
         var pg2 = MAP.pages[p - 1];
         return '<b>' + esc(C.uiNames[pg2[0] - 1]) + '</b><small>' + esc(S2.page) + ' ' + uiNum(p) + ' · ' + esc(S2.juz) + ' ' + uiNum(MAP.juz[p - 1]) + '</small>';

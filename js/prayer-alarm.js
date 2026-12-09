@@ -521,9 +521,6 @@
       '</div>' +
       calcHtml(c) +
       silSetupHtml() +
-      '<div class="pa-grp pa-test"' + (localStorage.getItem('lt_dev') === '1' ? '' : ' hidden') + '><b>التجربة</b><button type="button" class="pa-btn" data-a="test">جرّب المنبّه بعد دقيقة</button>' +
-        '<button type="button" class="pa-btn pa-lite" data-a="testn">جرّب الإشعار بعد دقيقة</button>' +
-        '<button type="button" class="pa-btn pa-lite" data-a="log">سجل المنبّه</button><div class="pa-log" hidden></div></div>' +
       '</div></div>';
 
     var sum = body.querySelector('.pa-sum'), today = null;
@@ -846,46 +843,6 @@
     body.querySelectorAll('[data-a="scadd"]').forEach(function (b) { b.onclick = function () { location.href = SC_URL; }; });
     body.querySelectorAll('[data-a="stest"]').forEach(function (b) { b.onclick = function () { trialRun(b); }; });
     if (cfg().lat == null) gen(true);
-    body.querySelector('[data-a="test"]').onclick = function () {
-      var b = this, c2 = cfg();
-      ensureAuth().then(function (ok) {
-        if (!ok.bell) { sum.textContent = 'لم يُسمح للتطبيق بالمنبّه.'; return; }
-        return nat('schedule', { append: true, alarms: [{ at: Date.now() + 60000, title: 'تجربة: حان وقت الصلاة', group: 'test-' + Date.now(), prayer: 'تجربة', stop: 'إيقاف', again: c2.again || 5 }] })
-          .then(function () { b.textContent = 'سيرنّ المنبّه بعد دقيقة — أقفل الجوال وانتظر'; setTimeout(function () { b.textContent = 'جرّب المنبّه بعد دقيقة'; }, 60000); });
-      }).catch(function (e) { sum.textContent = 'تعذّرت التجربة، حاول مرة أخرى'; });
-    };
-    // the trial notification is one more in the list (the reminders already scheduled stay)
-    body.querySelector('[data-a="testn"]').onclick = function () {
-      var b = this;
-      ensureAuth().then(function (ok) {
-        if (!ok.note) { sum.textContent = 'لم يُسمح للتطبيق بالإشعارات.'; return; }
-        return adhan().then(function (A) {
-          var c2 = cfg(), nd = noteDays(c2), lim = Date.now() + nd * 864e5;
-          var notes = c2.on && c2.lat != null ? plan(A, c2, nd).notes.filter(function (n) { return n.at < lim; }).slice(0, NOTE_CAP - 1) : [];
-          notes.push({ at: Date.now() + 60000, title: 'تجربة: حان وقت الصلاة', body: 'إشعار بصوت', sound: true });
-          return nat('scheduleNotes', { notes: notes, again: c2.again || 5 });
-        }).then(function () { b.textContent = 'سيصل الإشعار بعد دقيقة — أقفل الجوال وانتظر، ثم اضغطه مطوّلًا لترى «أعِد التذكير»'; setTimeout(function () { b.textContent = 'جرّب الإشعار بعد دقيقة'; }, 60000); });
-      }).catch(function (e) { sum.textContent = 'تعذّرت التجربة، حاول مرة أخرى'; });
-    };
-    // the trials of the alarm and the notice, and the alarm's log, are for those who test the app (the owner, Dec 9
-    // 2026: a user need only try what needs a setting of his own — the silencing): shown after five taps on the title
-    // «الإعدادات العامة», and kept so
-    (function () { var tt = body.querySelector('.pa-pgen .pa-gh'), tg = body.querySelector('.pa-test'), n = 0, tm;
-      if (tt && tg) tt.onclick = function () { clearTimeout(tm); tm = setTimeout(function () { n = 0; }, 2000);
-        if (++n >= 5) { n = 0; var on = tg.hidden; tg.hidden = !on; try { localStorage.setItem('lt_dev', on ? '1' : '0'); } catch (e) {} } }; })();
-    body.querySelector('[data-a="log"]').onclick = function () {
-      var lg = body.querySelector('.pa-log');
-      if (!lg.hidden) { lg.hidden = true; return; }
-      nat('log').then(function (r) {
-        var a = (r && r.entries) || [];
-        var AC = { silenced: 'إيقاف', later: 'أعِد التذكير' };
-        lg.innerHTML = a.length ? a.slice().reverse().slice(0, 60).map(function (e) {
-          var at = new Date(e.at), pr = new Date(e.pressed), dl = Math.round((e.pressed - e.at) / 1000);
-          return '<div class="pa-li"><b>' + esc(e.prayer || '') + '</b> موعده ' + hm(at) + ' · ضُغط ' + hm(pr) + ' (' + arN(dl) + ' ث) · ' + esc(AC[e.action] || e.action) + '</div>';
-        }).join('') : '<div class="pa-li">لا شيء بعد. يُسجَّل هنا كل ضغط على أزرار المنبّه مع موعده.</div>';
-        lg.hidden = false;
-      });
-    };
     showTimes(); refresh();
   }
 
@@ -897,5 +854,34 @@
   });
   setTimeout(function () { if (cfg().on && window.Capacitor) apply().catch(function () {}); }, 4000);
 
-  window.LtPrayerAlarm = { mount: mount, mountX: mountX, apply: apply };
+  // the trials for the site's team (the owner, Dec 9 2026): in «لوحة التحكم» opened inside the app, not for users
+  function testBell() {
+    var c2 = cfg();
+    return authAll().then(function (ok) {
+      if (!ok.bell) return 'لم يُسمح للتطبيق بالمنبّه.';
+      return nat('schedule', { append: true, alarms: [{ at: Date.now() + 60000, title: 'تجربة: حان وقت الصلاة', group: 'test-' + Date.now(), prayer: 'تجربة', stop: 'إيقاف', again: c2.again || 5 }] })
+        .then(function () { return 'سيرنّ المنبّه بعد دقيقة — أقفل الجوال وانتظر'; });
+    }).catch(function () { return 'تعذّرت التجربة، حاول مرة أخرى'; });
+  }
+  function testNote() {
+    return authAll().then(function (ok) {
+      if (!ok.note) return 'لم يُسمح للتطبيق بالإشعارات.';
+      return adhan().then(function (A) {
+        var c2 = cfg(), nd = noteDays(c2), lim = Date.now() + nd * 864e5;
+        var notes = c2.on && c2.lat != null ? plan(A, c2, nd).notes.filter(function (n) { return n.at < lim; }).slice(0, NOTE_CAP - 1) : [];
+        notes.push({ at: Date.now() + 60000, title: 'تجربة: حان وقت الصلاة', body: 'إشعار بصوت', sound: true });
+        return nat('scheduleNotes', { notes: notes, again: c2.again || 5 });
+      }).then(function () { return 'سيصل الإشعار بعد دقيقة — أقفل الجوال وانتظر'; });
+    }).catch(function () { return 'تعذّرت التجربة، حاول مرة أخرى'; });
+  }
+  function logHtml() {
+    return nat('log').then(function (r) {
+      var a = (r && r.entries) || [], AC = { silenced: 'إيقاف', later: 'أعِد التذكير' };
+      return a.length ? a.slice().reverse().slice(0, 60).map(function (e) {
+        var at = new Date(e.at), pr = new Date(e.pressed), dl = Math.round((e.pressed - e.at) / 1000);
+        return '<div class="pa-li"><b>' + esc(e.prayer || '') + '</b> موعده ' + hm(at) + ' · ضُغط ' + hm(pr) + ' (' + arN(dl) + ' ث) · ' + esc(AC[e.action] || e.action) + '</div>';
+      }).join('') : '<div class="pa-li">لا شيء بعد. يُسجَّل هنا كل ضغط على أزرار المنبّه مع موعده.</div>';
+    });
+  }
+  window.LtPrayerAlarm = { mount: mount, mountX: mountX, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
 })();
