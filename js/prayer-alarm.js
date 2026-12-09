@@ -314,11 +314,11 @@
       '<tr class="pa-all" data-pr="all"><th><b>الكل</b><small>لكل الصلوات</small></th><td>' + cell('all', 'pre') + '</td><td>' + cell('all', 'adh') + '</td><td>' + cell('all', 'post') + '</td></tr>' +
       RR.map(tRow).join('') + '</tbody></table>';
     body.innerHTML =
-      '<p class="pa-note">لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو منبّه يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' +
       '<div class="pa-pg pa-pmain">' +
       '<label class="pa-row pa-main"><span>تفعيل منبّه الصلاة</span><input type="checkbox" data-k="on"' + (c.on ? ' checked' : '') + '></label>' +
       '<p class="pa-sum"></p>' +
-      '<div class="pa-grp"><b>التذكيرات</b>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p></div>' +
+      '<div class="pa-grp"><div class="pa-gt"><b>تذكيرات الصلاة</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
+        '<p class="pa-qt" hidden>لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو منبّه يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p></div>' +
       '<div class="pa-grp"><b>المنبّه</b><label class="pa-row"><span>«أعِد التذكير» بعد</span><span><input class="pa-min" type="number" inputmode="numeric" min="1" max="30" data-k="again" value="' + (c.again || 5) + '"> <span class="pa-u">دقائق</span></span></label></div>' +
       silHtml(c) +
       '</div>' +
@@ -590,6 +590,7 @@
     // the one-time settings («إعدادات المواقيت», behind the gear): opened by itself while no place is set
     // the general settings (set once): a sheet over the page, opened by the gear in the page's head; closing it
     // leaves «مواقيت الصلاة» as it was (the owner, Dec 9 2026)
+    body.querySelectorAll('[data-a="q"]').forEach(function (q) { q.onclick = function () { var t = q.closest('.pa-grp').querySelector('.pa-qt'); t.hidden = !t.hidden; q.classList.toggle('on', !t.hidden); }; });
     var pGen = body.querySelector('.pa-pgen');
     var gen = function (on) { pGen.hidden = !on; if (on) { var gb = pGen.querySelector('.pa-gbody'); if (gb) gb.scrollTop = 0; } };
     body.querySelector('[data-a="ungen"]').onclick = function () { gen(false); };
