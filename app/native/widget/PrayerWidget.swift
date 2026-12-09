@@ -102,11 +102,26 @@ enum PWMethod: String, AppEnum {
     }
 }
 
+// the digits: as the phone shows them, or Arabic (١٢٣), or Latin (123) — as in the app's «الأرقام»
+enum PWDigits: String, AppEnum {
+    case device, ar, en
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "الأرقام"
+    static var caseDisplayRepresentations: [PWDigits: DisplayRepresentation] = [.device: "مثل الجهاز", .ar: "عربية ١٢٣", .en: "لاتينية 123"]
+    var locale: Locale {
+        switch self {
+        case .device: return Locale.current
+        case .ar: return Locale(identifier: "ar_SA@numbers=arab")
+        case .en: return Locale(identifier: "en_US_POSIX")
+        }
+    }
+}
+
 struct PWConfig: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "مواقيت الصلاة"
     static var description = IntentDescription("الصلاة القادمة والوقت المتبقي عليها.")
     @Parameter(title: "المكان", default: .here) var city: PWCity
     @Parameter(title: "طريقة الحساب", default: .auto) var method: PWMethod
+    @Parameter(title: "الأرقام", default: .device) var digits: PWDigits
 }
 
 // MARK: - the times
@@ -147,7 +162,7 @@ enum PWCalc {
                 PWTime(id: k + "i", name: "العشاء", at: r(t.isha, c), isSunrise: false)]
     }
     // the digits as the phone shows them (its language and region settings): 11:45 or ١١:٤٥
-    static let clock: DateFormatter = { let f = DateFormatter(); f.locale = Locale.current; f.dateFormat = "h:mm"; return f }()
+    static func clock(_ d: Date, _ l: Locale) -> String { let f = DateFormatter(); f.locale = l; f.dateFormat = "h:mm"; return f.string(from: d) }
 }
 
 // MARK: - the timeline: one entry now and one at each time of today and tomorrow, so «the next» moves on by itself
@@ -157,11 +172,12 @@ struct PWEntry: TimelineEntry {
     let today: [PWTime]      // the six times of the day shown
     let next: PWTime?
     let place: String
+    var locale: Locale = Locale.current
 }
 
 struct PWProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> PWEntry { entry(at: Date(), .makkah, .auto) }
-    func snapshot(for configuration: PWConfig, in context: Context) async -> PWEntry { entry(at: Date(), configuration.city, configuration.method) }
+    func snapshot(for configuration: PWConfig, in context: Context) async -> PWEntry { var e = entry(at: Date(), configuration.city, configuration.method); e.locale = configuration.digits.locale; return e }
     func timeline(for configuration: PWConfig, in context: Context) async -> Timeline<PWEntry> {
         let now = Date()
         let mt = configuration.method
@@ -175,6 +191,8 @@ struct PWProvider: AppIntentTimelineProvider {
         let nextMidnight = cal.startOfDay(for: cal.date(byAdding: .day, value: 1, to: now)!)
         es.append(entry(at: nextMidnight.addingTimeInterval(5), configuration.city, mt))
         es.sort { $0.date < $1.date }
+        let lc = configuration.digits.locale
+        es = es.map { var x = $0; x.locale = lc; return x }
         return Timeline(entries: es, policy: .atEnd)
     }
     func entry(at d: Date, _ c: PWCity, _ mt: PWMethod) -> PWEntry {
@@ -202,7 +220,7 @@ struct PWSmall: View {
             Text("القادمة").font(.caption2).foregroundStyle(pwGold)
             if let n = e.next {
                 Text(n.name).font(.title2.bold()).foregroundStyle(pwInk)
-                Text(PWCalc.clock.string(from: n.at)).font(.title3.weight(.semibold)).foregroundStyle(pwInk)
+                Text(PWCalc.clock(n.at, e.locale)).font(.title3.weight(.semibold)).foregroundStyle(pwInk)
                 Spacer(minLength: 0)
                 Text(timerInterval: e.date...max(e.date, n.at), countsDown: true)
                     .font(.headline.monospacedDigit()).foregroundStyle(pwGold).multilineTextAlignment(.leading)
@@ -234,7 +252,7 @@ struct PWMedium: View {
                     HStack {
                         Text(t.name).font(.footnote.weight(on ? .bold : .regular))
                         Spacer()
-                        Text(PWCalc.clock.string(from: t.at)).font(.footnote.monospacedDigit().weight(on ? .bold : .regular))
+                        Text(PWCalc.clock(t.at, e.locale)).font(.footnote.monospacedDigit().weight(on ? .bold : .regular))
                     }
                     .foregroundStyle(on ? pwInk : (t.isSunrise ? Color.secondary : pwInk.opacity(0.85)))
                     .padding(.horizontal, 7).padding(.vertical, 1.5)
@@ -250,7 +268,7 @@ struct PWLockRect: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             if let n = e.next {
-                Text("\(n.name) \(PWCalc.clock.string(from: n.at))").font(.headline)
+                Text("\(n.name) \(PWCalc.clock(n.at, e.locale))").font(.headline)
                 Text(timerInterval: e.date...max(e.date, n.at), countsDown: true).font(.body.monospacedDigit())
             }
         }
@@ -267,11 +285,12 @@ struct PWView: View {
             case .systemMedium: PWMedium(e: e)
             case .accessoryRectangular: PWLockRect(e: e)
             case .accessoryInline:
-                if let n = e.next { Text("\(n.name) \(PWCalc.clock.string(from: n.at))") } else { Text("مواقيت الصلاة") }
+                if let n = e.next { Text("\(n.name) \(PWCalc.clock(n.at, e.locale))") } else { Text("مواقيت الصلاة") }
             default: PWSmall(e: e)
             }
         }
         .environment(\.layoutDirection, .rightToLeft)
+        .environment(\.locale, e.locale)
         .containerBackground(for: .widget) {
             if family == .systemSmall || family == .systemMedium { pwCream } else { Color.clear }
         }

@@ -24,7 +24,8 @@
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   // the digits as the phone shows them (its language and region settings): ١١:٤٥ where it writes Arabic digits, else 11:45
   var DEVAR = (function () { try { return new Intl.NumberFormat().format(1) !== '1'; } catch (e) { return true; } })();
-  var arN = function (s) { return DEVAR ? String(s).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) : String(s); };
+  var digAr = function () { try { var d = (JSON.parse(localStorage.getItem('lt_palarm') || '{}').calc || {}).digits; return d === 'ar' ? true : d === 'en' ? false : DEVAR; } catch (e) { return DEVAR; } };
+  var arN = function (s) { return digAr() ? String(s).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) : String(s); };
   var hm = function (d) { return arN(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')); };
 
   var dflt = function (k) { return { on: 1, pre: { on: 0, min: 10, kind: 'note' }, adh: { on: k === 'sunrise' ? 0 : 1, kind: k === 'fajr' ? 'bell' : 'sound' }, post: { on: 0, min: k === 'sunrise' ? 15 : 5, kind: 'note' } }; };
@@ -250,6 +251,7 @@
     var any = PK.some(function (k) { return +adj[k]; });
     return '<div class="pa-grp pa-calc"><b>طريقة الحساب</b>' +
       '<select class="pa-sel" data-c="method">' + o('auto', 'تلقائي: ' + auto[1], K.method || 'auto') + METHODS.map(function (x) { return o(x[0], x[1], K.method); }).join('') + '</select>' +
+      '<label class="pa-row"><span>الأرقام</span><select class="pa-sel pa-selw" data-c="digits">' + o('device', 'مثل الجهاز', K.digits || 'device') + o('ar', 'عربية ١٢٣', K.digits) + o('en', 'لاتينية 123', K.digits) + '</select></label>' +
       '<label class="pa-row"><span>مذهب العصر</span><select class="pa-sel pa-selw" data-c="madhab">' + o('shafi', 'الجمهور', K.madhab || 'shafi') + o('hanafi', 'الحنفي', K.madhab) + '</select></label>' +
       '<label class="pa-row"><span>احتياط دقيقة</span><input type="checkbox" data-c="ihtiyat"' + (ihtiyat(c) ? ' checked' : '') + '></label>' +
       '<p class="pa-hint">الشروق قبل دقيقة، والعصر والمغرب والعشاء بعد دقيقة، كما في «مؤذني» الذي تؤذّن عليه المساجد في المملكة.</p>' +
@@ -393,6 +395,7 @@
       var g = body.querySelector('.pa-calc');
       var set = function (fn) { var c2 = cfg(); c2.calc = c2.calc || {}; fn(c2.calc); save(c2); var n = document.createElement('div'); n.innerHTML = calcHtml(c2); g.replaceWith(n.firstChild); calcWire(); showTimes(); refresh(); };
       g.querySelector('[data-c="method"]').onchange = function () { var v = this.value; set(function (K) { K.method = v; delete K.ihtiyat; }); };
+      g.querySelector('[data-c="digits"]').onchange = function () { var v = this.value; set(function (K) { K.digits = v; }); body.innerHTML = ''; draw(body); };
       g.querySelector('[data-c="madhab"]').onchange = function () { var v = this.value; set(function (K) { K.madhab = v; }); };
       g.querySelector('[data-c="ihtiyat"]').onchange = function () { var v = this.checked ? 1 : 0; set(function (K) { K.ihtiyat = v; }); };
       g.querySelectorAll('[data-adj]').forEach(function (e) { e.onchange = function () { var k = e.getAttribute('data-adj'), v = +e.value; set(function (K) { K.adj = K.adj || {}; K.adj[k] = v; }); }; });
