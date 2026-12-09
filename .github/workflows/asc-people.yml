@@ -71,16 +71,6 @@ jobs:
                           r = requests.post(A + "/betaTesters", headers=h, json={"data": {"type": "betaTesters", "attributes": {"email": e, "firstName": ua["firstName"], "lastName": ua["lastName"]}, "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": g["id"]}]}}}})
                           print("accepted, added:", ua["firstName"], ua["lastName"], mask(e), r.status_code); want.discard(e)
                   if not want: break
-          # every build Apple has finished is put in the internal group (it stopped doing so by itself after build 27)
-          if step in ("sync", "list"):
-              g = next(x for x in requests.get(A + f"/apps/{aid}/betaGroups", headers=h).json()["data"] if x["attributes"]["name"] == os.environ["GROUP"])
-              inb = {x["id"] for x in requests.get(A + f"/betaGroups/{g['id']}/builds", params={"limit": 200}, headers=h).json().get("data", [])}
-              for b in requests.get(A + "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 5}, headers=h).json()["data"]:
-                  ba = b["attributes"]
-                  if b["id"] in inb or ba["processingState"] != "VALID" or ba.get("expired"): continue
-                  d = requests.get(A + f"/builds/{b['id']}/buildBetaDetail", headers=h).json().get("data", {}).get("attributes", {})
-                  r = requests.post(A + f"/betaGroups/{g['id']}/relationships/builds", headers=h, json={"data": [{"type": "builds", "id": b["id"]}]})
-                  print("build", ba["version"], "internal:", d.get("internalBuildState"), "-> group", r.status_code, "" if r.ok else r.text[:400])
           # always: who is where
           us = requests.get(A + "/users", params={"limit": 200}, headers=h).json()["data"]
           print("team users:", [(u["attributes"]["firstName"] + " " + u["attributes"]["lastName"], u["attributes"]["roles"]) for u in us])
