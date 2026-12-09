@@ -135,7 +135,7 @@
     p.rounding = A.Rounding.None;
     var t = new A.PrayerTimes(new A.Coordinates(c.lat, c.lng), day, p), ih = ihtiyat(c), adj = (c.calc && c.calc.adj) || {}, out = {};
     PK.forEach(function (k) {
-      var m = (+adj[k] || 0) + (ih ? (k === 'sunrise' ? -1 : (k === 'asr' || k === 'maghrib' || k === 'isha') ? 1 : 0) : 0);
+      var m = (+adj[k] || 0) + (+((c.calc && c.calc.hrs) || 0)) * 60 + (ih ? (k === 'sunrise' ? -1 : (k === 'asr' || k === 'maghrib' || k === 'isha') ? 1 : 0) : 0);
       out[k] = new Date(Math.round((t[k].getTime() + m * 60000) / 60000) * 60000);
     });
     return out;
@@ -250,19 +250,23 @@
     var o = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
     var adj = K.adj || {}, sm = function (v) { return v > 0 ? '+' + arN(v) : v < 0 ? '−' + arN(-v) : '٠'; };
     var any = PK.some(function (k) { return +adj[k]; });
+    var today0 = null; try { if (window.adhan && c.lat != null) today0 = times(window.adhan, c, new Date()); } catch (e) {}
     return '<div class="pa-grp pa-calc"><b>طريقة الحساب</b>' +
       '<select class="pa-sel" data-c="method">' + o('auto', 'تلقائي: ' + auto[1], K.method || 'auto') + METHODS.map(function (x) { return o(x[0], x[1], K.method); }).join('') + '</select>' +
       '<label class="pa-row"><span>الأرقام</span><select class="pa-sel pa-selw" data-c="digits">' + o('device', 'مثل الجهاز', K.digits || 'device') + o('en', 'عربية 123', K.digits) + o('ar', 'هندية ١٢٣', K.digits) + '</select></label>' +
       '<label class="pa-row"><span>مذهب العصر</span><select class="pa-sel pa-selw" data-c="madhab">' + o('shafi', 'الجمهور', K.madhab || 'shafi') + o('hanafi', 'الحنفي', K.madhab) + '</select></label>' +
       '<label class="pa-row"><span>احتياط دقيقة</span><input type="checkbox" data-c="ihtiyat"' + (ihtiyat(c) ? ' checked' : '') + '></label>' +
       '<p class="pa-hint">الشروق قبل دقيقة، والعصر والمغرب والعشاء بعد دقيقة، كما في «مؤذني» الذي تؤذّن عليه المساجد في المملكة.</p>' +
-      '<details class="pa-steps pa-adj"' + (any ? ' open' : '') + '><summary>تعديل الأوقات يدويًا</summary>' +
+      // the times by hand, as «مؤذني» shows them (the owner, Dec 9 2026): each time, its minutes −/+; and hours
+      '<details class="pa-steps pa-adj"' + (any || +K.hrs ? ' open' : '') + '><summary>تعديل الأوقات يدويًا</summary>' +
         PK.map(function (k) {
-          var v = +adj[k] || 0, opts = '';
-          for (var i = -10; i <= 10; i++) opts += o(i, i ? sm(i) + ' د' : 'بلا تعديل', v);
-          return '<label class="pa-row"><span>' + PKN[k] + '</span><select class="pa-sel pa-selw" data-adj="' + k + '">' + opts + '</select></label>';
+          var v = +adj[k] || 0, t = today0 ? hm(today0[k]) : '';
+          return '<div class="pa-adjr"><span>' + PKN[k] + ' <b>' + t + '</b></span><span class="pa-adjv">' + arN(v) + ' د</span>' +
+            '<span class="pa-adjs"><button type="button" data-adjd="' + k + '" data-d="-1">−</button><button type="button" data-adjd="' + k + '" data-d="1">+</button></span></div>';
         }).join('') +
-        '<p class="pa-hint">لمطابقة مسجد حيّك إن اختلف أذانه: «+» يؤخّر الوقت، و«−» يقدّمه.</p></details>' +
+        '<div class="pa-adjr pa-adjh"><span>ساعات</span><span class="pa-adjv">' + arN(+K.hrs || 0) + ' س</span>' +
+          '<span class="pa-adjs"><button type="button" data-adjd="hrs" data-d="-1">−</button><button type="button" data-adjd="hrs" data-d="1">+</button></span></div>' +
+      '</details>' +
       '</div>';
   }
   // the silencing's one-time setup (the shortcut), in «الإعدادات العامة»
@@ -436,7 +440,15 @@
       g.querySelector('[data-c="digits"]').onchange = function () { var v = this.value; set(function (K) { K.digits = v; }); body.innerHTML = ''; draw(body); };
       g.querySelector('[data-c="madhab"]').onchange = function () { var v = this.value; set(function (K) { K.madhab = v; }); };
       g.querySelector('[data-c="ihtiyat"]').onchange = function () { var v = this.checked ? 1 : 0; set(function (K) { K.ihtiyat = v; }); };
-      g.querySelectorAll('[data-adj]').forEach(function (e) { e.onchange = function () { var k = e.getAttribute('data-adj'), v = +e.value; set(function (K) { K.adj = K.adj || {}; K.adj[k] = v; }); }; });
+      g.querySelectorAll('[data-adjd]').forEach(function (e) {
+        e.onclick = function () {
+          var k = e.getAttribute('data-adjd'), d = +e.getAttribute('data-d');
+          set(function (K) {
+            if (k === 'hrs') { K.hrs = Math.max(-3, Math.min(3, (+K.hrs || 0) + d)); return; }
+            K.adj = K.adj || {}; K.adj[k] = Math.max(-30, Math.min(30, (+K.adj[k] || 0) + d));
+          });
+        };
+      });
     };
     var calcRe = function () { var g = body.querySelector('.pa-calc'), n = document.createElement('div'); n.innerHTML = calcHtml(cfg()); g.replaceWith(n.firstChild); calcWire(); };
     calcWire();

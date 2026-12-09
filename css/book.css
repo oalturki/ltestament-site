@@ -3117,3 +3117,12 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-autov{ display:flex; align-items:center; gap:10px; }
 .pa-autov .pa-place{ font-size:.9rem; font-weight:700; color:#6b5d3f; margin:0; }
 .pa-cityr[hidden]{ display:none !important; }
+/* the times by hand: a row per time — its name and time, its minutes, and −/+ (as «مؤذني») */
+.pa-adjr{ display:flex; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid #efe6cc; }
+.pa-adjr:last-child{ border-bottom:0; }
+.pa-adjr > span:first-child{ flex:1; font-weight:700; color:#3b2f1a; } .pa-adjr > span:first-child b{ font-weight:600; color:#6b5d3f; margin-inline-start:4px; }
+.pa-adjh{ margin-top:8px; border-top:1px solid #e2d3a4; }
+.pa-adjv{ min-width:44px; text-align:center; font-weight:800; color:#3b2f1a; }
+.pa-adjs{ display:flex; background:#f1ebdb; border-radius:20px; overflow:hidden; }
+.pa-adjs button{ width:44px; height:36px; border:0; background:none; font-family:inherit; font-weight:800; font-size:1.3rem; line-height:1; color:#3b2f1a; cursor:pointer; }
+.pa-adjs button + button{ border-inline-start:1px solid #dccfa9; }
