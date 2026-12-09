@@ -3140,3 +3140,4 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 
 .pa-seg3{ grid-template-columns:repeat(3,1fr); margin:8px 0; }
 .pa-sil .pa-gt{ margin-top:6px; }
+.pa-seg3 button{ font-size:.88rem; white-space:nowrap; padding:10px 2px; }
