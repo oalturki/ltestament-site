@@ -356,7 +356,7 @@
         '<p class="pa-qt" hidden>لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو منبّه يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p>' +
         // the bell's repeat, with the reminders it belongs to (the owner, Dec 9 2026)
         '<label class="pa-row pa-again"><span>تكرار التنبيه بعد</span><span><input class="pa-min" type="number" inputmode="numeric" min="1" max="30" data-k="again" value="' + (c.again || 5) + '"> <span class="pa-u">دقائق</span></span></label>' +
-        '<p class="pa-hint pa-againh">(خاص بالمنبّه)</p></div>' +
+        '</div>' +
       xHtml(c) +
       silHtml(c) +
       '</div>' +
