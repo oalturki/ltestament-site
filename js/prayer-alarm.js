@@ -251,7 +251,7 @@
     var any = PK.some(function (k) { return +adj[k]; });
     return '<div class="pa-grp pa-calc"><b>طريقة الحساب</b>' +
       '<select class="pa-sel" data-c="method">' + o('auto', 'تلقائي: ' + auto[1], K.method || 'auto') + METHODS.map(function (x) { return o(x[0], x[1], K.method); }).join('') + '</select>' +
-      '<label class="pa-row"><span>الأرقام</span><select class="pa-sel pa-selw" data-c="digits">' + o('device', 'مثل الجهاز', K.digits || 'device') + o('ar', 'عربية ١٢٣', K.digits) + o('en', 'لاتينية 123', K.digits) + '</select></label>' +
+      '<label class="pa-row"><span>الأرقام</span><select class="pa-sel pa-selw" data-c="digits">' + o('device', 'مثل الجهاز', K.digits || 'device') + o('en', 'عربية 123', K.digits) + o('ar', 'هندية ١٢٣', K.digits) + '</select></label>' +
       '<label class="pa-row"><span>مذهب العصر</span><select class="pa-sel pa-selw" data-c="madhab">' + o('shafi', 'الجمهور', K.madhab || 'shafi') + o('hanafi', 'الحنفي', K.madhab) + '</select></label>' +
       '<label class="pa-row"><span>احتياط دقيقة</span><input type="checkbox" data-c="ihtiyat"' + (ihtiyat(c) ? ' checked' : '') + '></label>' +
       '<p class="pa-hint">الشروق قبل دقيقة، والعصر والمغرب والعشاء بعد دقيقة، كما في «مؤذني» الذي تؤذّن عليه المساجد في المملكة.</p>' +

@@ -102,11 +102,11 @@ enum PWMethod: String, AppEnum {
     }
 }
 
-// the digits: as the phone shows them, or Arabic (١٢٣), or Latin (123) — as in the app's «الأرقام»
+// the digits: as the phone shows them, or «عربية» 123, or «هندية» ١٢٣ (the owner's names, Dec 9 2026) — as in the app's «الأرقام»
 enum PWDigits: String, AppEnum {
     case device, ar, en
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "الأرقام"
-    static var caseDisplayRepresentations: [PWDigits: DisplayRepresentation] = [.device: "مثل الجهاز", .ar: "عربية ١٢٣", .en: "لاتينية 123"]
+    static var caseDisplayRepresentations: [PWDigits: DisplayRepresentation] = [.device: "مثل الجهاز", .en: "عربية 123", .ar: "هندية ١٢٣"]
     var locale: Locale {
         switch self {
         case .device: return Locale.current
