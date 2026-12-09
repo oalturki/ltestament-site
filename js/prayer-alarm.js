@@ -159,7 +159,7 @@
   };
   // every reminder of the days ahead: bells (alarms) and notifications, each in its own list
   function plan(A, c, days) {
-    var bells = [], notes = [], sil = [], now = Date.now(), d0 = new Date(); d0.setHours(12, 0, 0, 0);
+    var bells = [], notes = [], sil = [], iv = [], now = Date.now(), d0 = new Date(); d0.setHours(12, 0, 0, 0);
     for (var i = 0; i < days; i++) {
       var day = new Date(d0.getTime() + i * 864e5), t = times(A, c, day), fri = day.getDay() === 5;
       RR.forEach(function (x) {
@@ -175,20 +175,19 @@
           if (r.kind === 'bell') bells.push({ at: at, title: title, group: g0 + '-' + w, prayer: x[1], stop: 'إيقاف', again: r.again || c.again || 5, second: 'again', until: adh });
           else notes.push({ at: at, title: title, body: '', sound: r.kind === 'sound' });
         });
-        // silencing by itself: at the time chosen around the adhan, until the minutes after it
+        // silencing by itself: at the time chosen around the adhan, for the minutes chosen — gathered, then sent below
         var sp = c.sil.p && c.sil.p[k];
         if (c.sil.on && sp && sp.on && (sp.dur || 0) > 0) {
-          var st = adh + (sp.side || 0) * Math.max(0, +sp.min || 0) * 60000, en = st + sp.dur * 60000;
-          if (st < en && en > now + 30000) {
-            // a silencing already under way is not begun again (each new reckoning would send its signal once more);
-            // its end still comes
-            var begun = st < now + 30000;
-            var sk = sp.kind || c.sil.kind;
-            if (sk === 'air') { if (!begun) sil.push({ at: st, action: 'airOn', until: en }); sil.push({ at: en, action: 'airOff', until: en }); }
-            else if (sk === 'silent') { if (!begun) sil.push({ at: st, action: 'silOn', until: en }); sil.push({ at: en, action: 'silOff', until: en }); }
-            else if (!begun) sil.push({ at: st, action: 'dnd', until: en });
-          }
+          var st = adh + (sp.side || 0) * Math.max(0, +sp.min || 0) * 60000;
+          iv.push({ st: st, en: st + sp.dur * 60000, kind: sp.kind || c.sil.kind || 'dnd' });
         }
+      });
+      // the reader's own times (a meeting, a lecture): from an hour to an hour, on the days chosen
+      if (c.sil.on) (c.sil.cx || []).forEach(function (o) {
+        if (!o.days || o.days.indexOf(day.getDay()) < 0 || !o.from || !o.to) return;
+        var a = o.from.split(':'), b = o.to.split(':'), d1 = new Date(day), d2 = new Date(day);
+        d1.setHours(+a[0], +a[1], 0, 0); d2.setHours(+b[0], +b[1], 0, 0); if (d2 <= d1) d2 = new Date(d2.getTime() + 864e5);
+        iv.push({ st: d1.getTime(), en: d2.getTime(), kind: o.kind || 'dnd' });
       });
       // the other reminders: minutes after one time, or before another
       XR.forEach(function (x) {
@@ -200,6 +199,22 @@
         else notes.push({ at: at, title: x[1], body: '', sound: r.kind === 'sound' });
       });
     }
+    // the silencings, joined where they meet (a meeting into the noon prayer): each begins at its own time, and the
+    // phone comes back only when the last of them ends; one under way is not begun again
+    iv.sort(function (a, b) { return a.st - b.st; });
+    for (var j = 0; j < iv.length;) {
+      var grp = [iv[j]], E = iv[j].en; j++;
+      while (j < iv.length && iv[j].st <= E) { grp.push(iv[j]); E = Math.max(E, iv[j].en); j++; }
+      if (E <= now + 30000) continue;
+      var kinds = {};
+      grp.forEach(function (g) {
+        kinds[g.kind] = 1;
+        if (g.st < now + 30000) return;
+        sil.push({ at: g.st, action: g.kind === 'air' ? 'airOn' : g.kind === 'silent' ? 'silOn' : 'dnd', until: E });
+      });
+      if (kinds.air) sil.push({ at: E, action: 'airOff', until: E });
+      if (kinds.silent) sil.push({ at: E, action: 'silOff', until: E });
+    }
     return { bells: bells, notes: notes, sil: sil };
   }
   // how many days the notifications can cover (the phone keeps 64 at most); the bells: always five
@@ -210,6 +225,7 @@
       ['pre', 'adh', 'post'].forEach(function (w) { if (s[w] && s[w].on && s[w].kind !== 'bell') perDay++; });
     });
     XR.forEach(function (x) { var r = c.x && c.x[x[0]]; if (r && r.on && r.kind !== 'bell') perDay++; });
+    if (c.sil && c.sil.on) (c.sil.cx || []).forEach(function (o) { perDay += (o.kind === 'dnd' ? 1 : 3) * Math.min(1, (o.days || []).length); });
     if (c.sil && c.sil.on && c.sil.p) PR.forEach(function (x) { var sp = c.sil.p[x[0]]; if (x[0] !== 'jumua' && sp && sp.on) perDay += (sp.kind || c.sil.kind) === 'dnd' ? 1 : 3; });
     return perDay ? Math.max(1, Math.min(DAYS, Math.floor(NOTE_CAP / perDay))) : DAYS;
   }
@@ -331,6 +347,18 @@
       return '<button type="button" class="pa-xc' + (r.on ? '' : ' off') + '" data-x="' + x[0] + '"><b>' + x[1] + '</b><span>' + esc(xSum(x, r)) + '</span></button>';
     }).join('') + '</div>';
   }
+  // the reader's own times of silence (the owner, Dec 9 2026)
+  var DN = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var cxDays = function (d) {
+    d = (d || []).slice().sort();
+    if (d.length === 7) return 'كل يوم';
+    if (d.join() === '0,1,2,3,4') return 'أيام العمل';
+    return d.map(function (i) { return DN[i]; }).join('، ');
+  };
+  var cxRow = function (o, i) {
+    return '<button type="button" class="pa-cxr" data-cx="' + i + '"><b>' + esc(o.name || 'وقت آخر') + '</b>' +
+      '<span><bdi dir="ltr">' + arN(o.from) + '–' + arN(o.to) + '</bdi> · ' + esc(cxDays(o.days)) + '</span><i class="pa-k pa-sk">' + SKB[o.kind || 'dnd'] + '</i></button>';
+  };
   function silHtml(c) {
     var S = c.sil, opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
     return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><div class="pa-gt"><b>تصميت الجوال</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
@@ -344,6 +372,7 @@
             '<td colspan="2"><button type="button" class="pa-c pa-sc" data-sk="' + k + '"><span>' + silCol(S, k, 0) + '</span><span>' + silCol(S, k, 1) + '</span></button></td></tr>';
         }).join('') + '</tbody></table>' +
       '<p class="pa-hint">المدة تُحسب من بداية التصميت، ثم يعود الجوال إلى وضعه.</p>' +
+      '<div class="pa-cxl">' + (S.cx || []).map(cxRow).join('') + '<button type="button" class="pa-btn pa-lite pa-cxadd" data-cx="new">+ إضافة وقت آخر</button></div>' +
       '</div></div>';
   }
 
@@ -677,7 +706,44 @@
       ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
       draw3(); document.body.appendChild(ov);
     };
+    // a time of the reader's own: a name, from, to, the days, and the kind
+    var cxEdit = function (ix) {
+      var S = cfg().sil, o0 = ix === 'new' ? { name: '', from: '09:00', to: '10:00', days: [0, 1, 2, 3, 4], kind: 'silent' } : S.cx[+ix];
+      var o = JSON.parse(JSON.stringify(o0));
+      var ov = document.createElement('div'); ov.className = 'pa-ov';
+      var draw4 = function () {
+        ov.innerHTML = '<div class="pa-ed"><b>' + (ix === 'new' ? 'إضافة وقت آخر' : 'ضبط ' + esc(o.name || 'وقت آخر')) + '</b>' +
+          '<label class="pa-edf"><span>الاسم (اختياري)</span><input data-nm type="text" maxlength="30" value="' + esc(o.name || '') + '"></label>' +
+          '<label class="pa-edf"><span>من</span><input data-fr type="time" value="' + o.from + '"></label>' +
+          '<label class="pa-edf"><span>إلى</span><input data-to type="time" value="' + o.to + '"></label>' +
+          '<div class="pa-edf pa-cxd"><span>الأيام</span><div>' + [6, 0, 1, 2, 3, 4, 5].map(function (i) {
+            return '<button type="button" data-d="' + i + '"' + (o.days.indexOf(i) >= 0 ? ' class="on"' : '') + '>' + DN[i].replace(/^ال/, '') + '</button>'; }).join('') + '</div></div>' +
+          '<label class="pa-edf"><span>نوع التصميت</span><select data-ck>' + [['silent', 'صامت'], ['dnd', 'عدم الإزعاج'], ['air', 'وضع الطيران']].map(function (x) {
+            return '<option value="' + x[0] + '"' + (x[0] === o.kind ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+          '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button>' +
+            (ix === 'new' ? '' : '<button type="button" class="pa-btn pa-lite" data-del>حذف</button>') +
+            '<button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
+        var q = function (sl) { return ov.querySelector(sl); };
+        q('[data-nm]').oninput = function () { o.name = this.value.trim(); };
+        q('[data-fr]').onchange = function () { if (this.value) o.from = this.value; };
+        q('[data-to]').onchange = function () { if (this.value) o.to = this.value; };
+        q('[data-ck]').onchange = function () { o.kind = this.value; };
+        ov.querySelectorAll('[data-d]').forEach(function (b) {
+          b.onclick = function () { var d = +b.getAttribute('data-d'), i = o.days.indexOf(d); if (i >= 0) o.days.splice(i, 1); else o.days.push(d); b.classList.toggle('on', i < 0); };
+        });
+        q('[data-x]').onclick = function () { ov.remove(); };
+        if (q('[data-del]')) q('[data-del]').onclick = function () { ov.remove(); silSet(function (S2) { S2.cx.splice(+ix, 1); }, true); };
+        q('[data-ok]').onclick = function () {
+          if (!o.days.length || o.from === o.to) return;
+          ov.remove();
+          silSet(function (S2) { S2.cx = S2.cx || []; if (ix === 'new') S2.cx.push(o); else S2.cx[+ix] = o; }, true);
+        };
+      };
+      ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+      draw4(); document.body.appendChild(ov);
+    };
     var silWire = function () {
+      sg.querySelectorAll('[data-cx]').forEach(function (b) { b.onclick = function () { cxEdit(b.getAttribute('data-cx')); }; });
       sg.querySelector('[data-s="on"]').onchange = function () {
         var on = this.checked;
         if (on) nat('notesStatus').then(function (n) { if (n.auth !== 'authorized') return nat('notesRequest'); }).catch(function () {});
