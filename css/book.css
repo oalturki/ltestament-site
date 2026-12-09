@@ -3085,3 +3085,15 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 /* the qibla ring: red until the phone points to the Kaaba, then green (the owner, Dec 9 2026) */
 .qb-ptr{ border-top-color:#c0392b; } .qb-ptr::after{ background:rgba(192,57,43,.5); }
 .qb-loc[hidden]{ display:none !important; }
+/* القبلة, the owner's arrangement (Dec 9 2026): a thicker ring, a soft grey face that turns light green at the qibla,
+   the four directions written out and upright, the Kaaba drawn clearly and upright on the ring */
+.qb-ring{ fill:#eeebe4 !important; stroke-width:9 !important; transition:stroke .2s, fill .25s; }
+.qb-wrap.on .qb-ring{ fill:#e1f3e6 !important; stroke-width:9 !important; }
+.qb-in{ stroke:#d8d2c2 !important; }
+.qb-cd{ position:absolute; transform:translate(-50%,-50%); font-weight:800; font-size:1rem; color:#3b2f1a; white-space:nowrap; pointer-events:none; }
+.qb-cd.qb-n{ color:#b3261e; }
+.qb-kab{ position:absolute; width:44px; height:44px; transform:translate(-50%,-50%); border-radius:50%; background:#fffdf7; box-shadow:0 2px 8px rgba(0,0,0,.28); display:flex; align-items:center; justify-content:center; z-index:3; }
+.qb-kab[hidden]{ display:none; }
+.qb-kab svg{ width:32px; height:32px; }
+.qb-wrap.on .qb-kab{ box-shadow:0 0 0 3px #1f8a4c, 0 2px 8px rgba(0,0,0,.28); }
+.qb-ptr{ top:-14px !important; }

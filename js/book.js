@@ -2159,7 +2159,7 @@
         IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
         var QBL = { ar: 'القبلة', ur: 'قبلہ', en: 'Qibla', fr: 'Qibla', es: 'Alquibla', ru: 'Кибла' };
         var qbSec = section('qibla', QBL[C.lang] || QBL.en, 'qibla');
-        var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=4';
+        var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=5';
         qbJs.onload = function () { if (window.LtQibla) window.LtQibla.mount(qbSec, C.lang); };
         document.head.appendChild(qbJs);
       }
