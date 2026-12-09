@@ -264,6 +264,17 @@
         '<p class="pa-hint">لمطابقة مسجد حيّك إن اختلف أذانه: «+» يؤخّر الوقت، و«−» يقدّمه.</p></details>' +
       '</div>';
   }
+  // the silencing's one-time setup (the shortcut), in «الإعدادات العامة»
+  function silSetupHtml() {
+    return '<div class="pa-grp"><b>إعداد تصميت الجوال</b>' +
+      '<p class="pa-hint">الآيفون لا يسمح لأي تطبيق بتصميت الجوال، فيتولاه تطبيق «الاختصارات» حين يصله إشعار من «مصحف العهد». يكفي إعداده مرة واحدة:</p>' +
+      '<button type="button" class="pa-btn" data-a="scadd">إضافة اختصار «تصميت الجوال»</button>' +
+      '<p class="pa-hint">اضغط «إضافة اختصار» في الصفحة التي تفتح، ثم ارجع وجرّب بالزر أدناه. وإن سألك الجوال عن السماح بتغيير التركيز فاختر «سماح».</p>' +
+      '<details class="pa-steps"><summary>أو أعدّه يدويًا</summary><ol>' +
+        STEPS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
+        '<button type="button" class="pa-btn pa-lite" data-a="sc">فتح «الاختصارات»</button></details>' +
+      '</div>';
+  }
   function silHtml(c) {
     var S = c.sil, opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
     return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><b>تصميت الجوال</b>' +
@@ -277,13 +288,6 @@
             '<td colspan="2"><button type="button" class="pa-c pa-sc" data-sk="' + k + '"><span>' + silCol(S, k, 0) + '</span><span>' + silCol(S, k, 1) + '</span></button></td></tr>';
         }).join('') + '</tbody></table>' +
       '<p class="pa-hint">المدة تُحسب من بداية التصميت، ثم يعود الجوال إلى وضعه.</p>' +
-      '<p class="pa-hint">الآيفون لا يسمح لأي تطبيق بتصميت الجوال، فيتولاه تطبيق «الاختصارات» حين يصله إشعار من «مصحف العهد». يكفي إعداده مرة واحدة:</p>' +
-      '<button type="button" class="pa-btn" data-a="scadd">إضافة اختصار «تصميت الجوال»</button>' +
-      '<p class="pa-hint">اضغط «إضافة اختصار» في الصفحة التي تفتح، ثم ارجع وجرّب بالزر أدناه. وإن سألك الجوال عن السماح بتغيير التركيز فاختر «سماح».</p>' +
-      '<details class="pa-steps"><summary>أو أعدّه يدويًا</summary><ol>' +
-        STEPS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
-        '<button type="button" class="pa-btn pa-lite" data-a="sc">فتح «الاختصارات»</button></details>' +
-      '<button type="button" class="pa-btn" data-a="stest">جرّب: ' + (S.kind === 'air' ? 'وضع الطيران' : 'عدم الإزعاج') + ' لدقيقتين</button>' +
       '</div></div>';
   }
 
@@ -306,18 +310,27 @@
       RR.map(tRow).join('') + '</tbody></table>';
     body.innerHTML =
       '<p class="pa-note">لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو جرس يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' +
+      '<div class="pa-pg pa-pmain">' +
       '<label class="pa-row pa-main"><span>تفعيل منبّه الصلاة</span><input type="checkbox" data-k="on"' + (c.on ? ' checked' : '') + '></label>' +
+      '<button type="button" class="pa-gbar" data-a="gen" aria-label="إعدادات المواقيت"><span class="pa-gsum"></span><i class="pa-gear"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i></button>' +
+      '<p class="pa-sum"></p>' +
+      '<div class="pa-grp"><b>التذكيرات</b>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p></div>' +
+      '<div class="pa-grp"><b>الجرس</b><label class="pa-row"><span>«أعِد التذكير» بعد</span><span><input class="pa-min" type="number" inputmode="numeric" min="1" max="30" data-k="again" value="' + (c.again || 5) + '"> <span class="pa-u">دقائق</span></span></label></div>' +
+      silHtml(c) +
+      '</div>' +
+      '<div class="pa-pg pa-pgen" hidden>' +
+      '<button type="button" class="pa-back" data-a="ungen">› رجوع إلى المنبّه</button><h3 class="pa-gh">إعدادات المواقيت</h3>' +
+      '<p class="pa-hint">تُضبط مرة واحدة، ولا تحتاج إليها بعد ذلك إلا عند السفر أو لتغيير طريقة الحساب.</p>' +
       '<div class="pa-grp"><b>الموقع</b><p class="pa-place">' + esc(c.place || 'لم يُحدَّد بعد') + '</p>' +
         '<button type="button" class="pa-btn" data-a="geo">تحديد موقعي</button>' +
         '<select class="pa-sel" data-k="city"><option value="">أو اختر مدينة…</option>' + CITIES.map(function (x, i) { return opt(i, x[0], ''); }).join('') + '</select></div>' +
       calcHtml(c) +
-      '<div class="pa-grp"><b>التذكيرات</b>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p></div>' +
-      '<div class="pa-grp"><b>الجرس</b><label class="pa-row"><span>«أعِد التذكير» بعد</span><span><input class="pa-min" type="number" inputmode="numeric" min="1" max="30" data-k="again" value="' + (c.again || 5) + '"> <span class="pa-u">دقائق</span></span></label></div>' +
-      silHtml(c) +
-      '<p class="pa-sum"></p>' +
+      silSetupHtml() +
       '<div class="pa-grp pa-test"><b>التجربة</b><button type="button" class="pa-btn" data-a="test">جرّب الجرس بعد دقيقة</button>' +
         '<button type="button" class="pa-btn pa-lite" data-a="testn">جرّب الإشعار بعد دقيقة</button>' +
-        '<button type="button" class="pa-btn pa-lite" data-a="log">سجل الجرس</button><div class="pa-log" hidden></div></div>';
+        '<button type="button" class="pa-btn pa-lite" data-a="stest">جرّب تصميت الجوال لدقيقتين</button>' +
+        '<button type="button" class="pa-btn pa-lite" data-a="log">سجل الجرس</button><div class="pa-log" hidden></div></div>' +
+      '</div>';
 
     var sum = body.querySelector('.pa-sum'), today = null;
     var cellText = function (r, w, adh) {
@@ -522,21 +535,33 @@
         b.onclick = function () { var k = b.parentNode.getAttribute('data-s'), v = b.getAttribute('data-v'); silSet(function (S) { S[k] = v; }, true); };
       });
       sg.querySelectorAll('.pa-sc').forEach(function (bt) { bt.onclick = function () { silEdit(bt.getAttribute('data-sk')); }; });
-      sg.querySelector('[data-a="sc"]').onclick = function () { location.href = 'shortcuts://'; };
-      sg.querySelector('[data-a="scadd"]').onclick = function () { location.href = SC_URL; };
-      sg.querySelector('[data-a="stest"]').onclick = function () {
+      var stestOn = function () { body.querySelector('[data-a="stest"]').onclick = function () {
         var b = this, k = cfg().sil.kind;
         nat('notesStatus').then(function (n) { return n.auth === 'authorized' ? true : nat('notesRequest').then(function (r) { return r.auth === 'authorized'; }); })
           .then(function (ok) {
             if (!ok) { b.textContent = 'لم يُسمح للتطبيق بالإشعارات'; return; }
             return nat('silenceTest', { kind: k, minutes: 2 }).then(function () {
               b.textContent = 'أُرسلت الإشارة — إن كانت الأتمتة معدّة فسيتغير وضع الجوال الآن، ويعود بعد دقيقتين';
-              setTimeout(function () { b.textContent = 'جرّب: ' + (k === 'air' ? 'وضع الطيران' : 'عدم الإزعاج') + ' لدقيقتين'; }, 120000);
+              setTimeout(function () { b.textContent = 'جرّب تصميت الجوال لدقيقتين'; }, 120000);
             });
           }).catch(function (e) { b.textContent = 'تعذّرت التجربة: ' + (e && e.message || e); });
       };
+      };
+      stestOn();
     };
     silWire();
+    // the one-time settings («إعدادات المواقيت», behind the gear): opened by itself while no place is set
+    var pMain = body.querySelector('.pa-pmain'), pGen = body.querySelector('.pa-pgen');
+    var gen = function (on) { pMain.hidden = on; pGen.hidden = !on; var sc0 = body.closest('.bk-msbody') || document.scrollingElement; if (sc0) sc0.scrollTop = 0; if (!on) gsum(); };
+    var gsum = function () {
+      var c2 = cfg(), m = METHODS.filter(function (x) { return x[0] === methodOf(c2); })[0];
+      body.querySelector('.pa-gsum').textContent = c2.lat == null ? 'حدّد موقعك من الإعدادات' : (c2.place || '') + ' · ' + m[1].replace(/ \(.*\)$/, '') + (ihtiyat(c2) ? ' · احتياط دقيقة' : '');
+    };
+    body.querySelectorAll('[data-a="gen"]').forEach(function (b) { b.onclick = function () { gen(true); }; });
+    body.querySelector('[data-a="ungen"]').onclick = function () { gen(false); };
+    body.querySelector('[data-a="sc"]').onclick = function () { location.href = 'shortcuts://'; };
+    body.querySelector('[data-a="scadd"]').onclick = function () { location.href = SC_URL; };
+    gsum(); if (cfg().lat == null) gen(true);
     body.querySelector('[data-a="test"]').onclick = function () {
       var b = this, c2 = cfg();
       ensureAuth().then(function (ok) {

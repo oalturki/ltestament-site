@@ -3097,3 +3097,10 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .qb-kab svg{ width:32px; height:32px; }
 .qb-wrap.on .qb-kab{ box-shadow:0 0 0 3px #1f8a4c, 0 2px 8px rgba(0,0,0,.28); }
 .qb-ptr{ top:-14px !important; }
+/* مواقيت الصلاة: the daily page, and the one-time settings behind the gear (the owner, Dec 9 2026) */
+.pa-pg[hidden]{ display:none !important; }
+.pa-gbar{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0; padding:10px 12px; border:1px solid #e2d3a4; border-radius:12px; background:#fbf6e8; font:inherit; color:#3b2f1a; cursor:pointer; text-align:start; }
+.pa-gsum{ font-size:.88rem; font-weight:700; color:#5e5544; }
+.pa-gear{ color:#8a6a1e; display:flex; flex:0 0 auto; }
+.pa-back{ border:0; background:none; font:inherit; font-weight:800; color:#8a6a1e; padding:6px 0; cursor:pointer; }
+.pa-gh{ margin:4px 0 2px; font-size:1.15rem; color:#1b2a3a; }
