@@ -3186,12 +3186,12 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-scw{ margin:8px 0; padding:8px 10px; border-radius:10px; background:#fdecea; color:#8a2a1e; font-size:.85rem; font-weight:700; line-height:1.7; }
 .pa-scw[hidden]{ display:none; }
 .pa-scwb{ border:0; background:none; color:#8a2a1e; text-decoration:underline; font:inherit; font-weight:800; padding:0; cursor:pointer; }
-/* a phone on its side (the owner, Dec 9 2026): the bars become two fixed columns at the left — the recitation's at the
-   screen's edge, the page's (index, juz, layouts, search, meaning, menu, page) beside it; always shown; the pages beside. Two pages only: one large page keeps the bars that hide and show, for the most lines */
+/* a phone on its side (the owner, Dec 9 2026): the bars become two fixed columns — the recitation's at the left edge,
+   the page's (index, juz, layouts, search, meaning, menu, page) at the right (the owner's second thought); always shown; the pages beside. Two pages only: one large page keeps the bars that hide and show, for the most lines */
 @media (orientation:landscape) and (max-height:500px){
   html body.bk-mob:has(.bk-book.bk-spread):not(.bk-wide) .bk-bar, html body.bk-mob:has(.bk-book.bk-spread).bk-chrome-off:not(.bk-wide) .bk-bar{
-    position:fixed !important; top:0 !important; bottom:0 !important; right:auto !important; left:calc(58px + env(safe-area-inset-left)) !important; width:52px !important;
-    min-height:0 !important; height:auto !important; padding:8px 0 !important; border-radius:0 !important; border:0 !important; border-inline-start:1px solid rgba(201,162,64,.25) !important;
+    position:fixed !important; top:0 !important; bottom:0 !important; left:auto !important; right:env(safe-area-inset-right) !important; width:52px !important;
+    min-height:0 !important; height:auto !important; padding:8px 0 !important; border-radius:0 !important; border:0 !important; border-left:1px solid rgba(201,162,64,.25) !important;
     flex-direction:column !important; justify-content:space-evenly !important; align-items:center !important; gap:2px !important;
     transform:none !important; opacity:1 !important; pointer-events:auto !important; box-shadow:none !important; background:#f8f2e4 !important; }
   html body.bk-mob:has(.bk-book.bk-spread):not(.bk-wide) .bk-bar > *{ order:0 !important; margin:0 !important; }
@@ -3208,7 +3208,7 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
   html body.bk-mob:has(.bk-book.bk-spread):not(.bk-wide) .bk-pcard .pc-ctl > *{ margin:0 !important; }
   html body.bk-mob:has(.bk-book.bk-spread).bk-dock:not(.bk-wide) .bk-pcard .pc-more.pc-more{ order:3; position:static !important; flex:0 0 auto; }
   html body.bk-mob:has(.bk-book.bk-spread):not(.bk-wide) .bk-mnav{ display:none !important; }
-  html body.bk-mob:has(.bk-book.bk-spread):not(.bk-wide) .bk-stage{ margin-left:calc(112px + env(safe-area-inset-left)) !important; }
+  html body.bk-mob:has(.bk-book.bk-spread):not(.bk-wide) .bk-stage{ margin-left:calc(58px + env(safe-area-inset-left)) !important; margin-right:calc(52px + env(safe-area-inset-right)) !important; }
   html body.bk-mob:has(.bk-book.bk-spread) .bk-mshow{ display:none !important; }
 }
 /* a phone on its side: no room kept under the pages for the bottom bar — with two pages it is a column at the left,
