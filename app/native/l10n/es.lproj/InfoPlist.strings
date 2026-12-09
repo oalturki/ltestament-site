@@ -1,0 +1,4 @@
+"NSLocationWhenInUseUsageDescription" = "Para calcular los horarios de oración y la alquibla donde estés. Tu ubicación no se envía a ningún sitio.";
+"NSMicrophoneUsageDescription" = "La app escucha tu recitación solo mientras la comprueba, para compararla con el Mushaf.";
+"NSAlarmKitUsageDescription" = "Para que la app te despierte con una alarma en los horarios de oración que elijas.";
+"CFBundleDisplayName" = "مصحف العهد";

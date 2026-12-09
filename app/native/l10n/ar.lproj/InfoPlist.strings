@@ -1,0 +1,4 @@
+"NSLocationWhenInUseUsageDescription" = "لحساب مواقيت الصلاة واتجاه القبلة في مكانك. لا يُرسل موقعك إلى أي جهة.";
+"NSMicrophoneUsageDescription" = "يستمع التطبيق إلى تلاوتك أثناء التسميع فقط، ليقارنها بنص المصحف.";
+"NSAlarmKitUsageDescription" = "ليوقظك التطبيق بمنبّه عند مواقيت الصلاة التي تختارها.";
+"CFBundleDisplayName" = "مصحف العهد";

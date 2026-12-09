@@ -1,0 +1,4 @@
+"NSLocationWhenInUseUsageDescription" = "Pour calculer les heures de prière et la qibla là où vous êtes. Votre position n’est envoyée nulle part.";
+"NSMicrophoneUsageDescription" = "L’application écoute votre récitation uniquement pendant la vérification, pour la comparer au Mushaf.";
+"NSAlarmKitUsageDescription" = "Pour que l’application vous réveille par une alarme aux heures de prière choisies.";
+"CFBundleDisplayName" = "مصحف العهد";

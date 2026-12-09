@@ -2149,7 +2149,7 @@
       if (C.lang === 'ar' && window.Capacitor) {
         IC.palarm = '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/>';
         var paSec = section('palarm', 'مواقيت الصلاة', 'palarm');
-        var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=23';
+        var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=24';
         paJs.onload = function () { if (window.LtPrayerAlarm) window.LtPrayerAlarm.mount(paSec); };
         document.head.appendChild(paJs);
       }
@@ -2159,7 +2159,7 @@
         IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
         var QBL = { ar: 'القبلة', ur: 'قبلہ', en: 'Qibla', fr: 'Qibla', es: 'Alquibla', ru: 'Кибла' };
         var qbSec = section('qibla', QBL[C.lang] || QBL.en, 'qibla');
-        var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=5';
+        var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=6';
         qbJs.onload = function () { if (window.LtQibla) window.LtQibla.mount(qbSec, C.lang); };
         document.head.appendChild(qbJs);
       }

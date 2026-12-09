@@ -1,0 +1,4 @@
+"NSLocationWhenInUseUsageDescription" = "آپ کے مقام پر اوقاتِ نماز اور سمتِ قبلہ معلوم کرنے کے لیے۔ آپ کا مقام کہیں نہیں بھیجا جاتا۔";
+"NSMicrophoneUsageDescription" = "ایپ صرف جانچ کے دوران آپ کی تلاوت سنتی ہے، تاکہ اسے مصحف سے ملائے۔";
+"NSAlarmKitUsageDescription" = "تاکہ ایپ آپ کے چنے ہوئے اوقاتِ نماز پر الارم سے جگائے۔";
+"CFBundleDisplayName" = "مصحف العهد";

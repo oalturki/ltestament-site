@@ -408,13 +408,20 @@
     var locate = function (quiet) {
       var pl = body.querySelector('.pa-place');
       if (!quiet) pl.textContent = 'جارِ التحديد…';
-      if (!navigator.geolocation) { pl.textContent = 'تعذّر — اختر المدينة'; return; }
-      navigator.geolocation.getCurrentPosition(function (p) {
-        var c2 = cfg(), lat = p.coords.latitude, lng = p.coords.longitude;
-        var moved = c2.lat == null || Math.hypot((c2.lat - lat) * 111, (c2.lng - lng) * 111) > 3;
+      var got = function (lat, lng) {
+        var c2 = cfg();
+        // a new reckoning only past 10 km: a minute of the times is some 25 km east or west (the owner, Dec 9 2026)
+        var moved = c2.lat == null || Math.hypot((c2.lat - lat) * 111, (c2.lng - lng) * 111 * Math.cos(lat * Math.PI / 180)) > 10;
         c2.lat = lat; c2.lng = lng; c2.place = near(lat, lng); save(c2); pl.textContent = c2.place;
         if (moved) { calcRe(); showTimes(); refresh(); }
-      }, function () { pl.textContent = 'تعذّر — اسمح بالموقع أو اختر المدينة'; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 1800000 });
+      };
+      var fail = function () { pl.textContent = 'تعذّر — اسمح بالموقع أو اختر المدينة'; };
+      // in the app, the phone's own location (one prompt, in the phone's language); in a browser, the browser's
+      nat('locate').then(function (r) { got(r.lat, r.lng); }, function (e) {
+        if (/denied/.test(String(e && e.message || e))) return fail();
+        if (!navigator.geolocation) return fail();
+        navigator.geolocation.getCurrentPosition(function (p) { got(p.coords.latitude, p.coords.longitude); }, fail, { enableHighAccuracy: false, timeout: 15000, maximumAge: 1800000 });
+      });
     };
     body.querySelector('[data-k="auto"]').onchange = function () {
       var on = this.checked, c2 = cfg(); c2.auto = on ? 1 : 0; save(c2);

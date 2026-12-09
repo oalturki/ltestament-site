@@ -1,0 +1,4 @@
+"NSLocationWhenInUseUsageDescription" = "To work out the prayer times and the qibla where you are. Your location is sent nowhere.";
+"NSMicrophoneUsageDescription" = "The app listens to your recitation only while checking it, to compare it with the Mushaf.";
+"NSAlarmKitUsageDescription" = "So the app can wake you with an alarm at the prayer times you choose.";
+"CFBundleDisplayName" = "مصحف العهد";

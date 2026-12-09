@@ -279,6 +279,37 @@ final class PAHeading: NSObject, CLLocationManagerDelegate {
     func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool { false }
 }
 
+// the place for the prayer times and the qibla, from the phone itself: one permission prompt (the app's, in the
+// phone's language) rather than the web view's own, which asks again for the site in English (the owner, Dec 9 2026)
+final class PALocate: NSObject, CLLocationManagerDelegate {
+    static let shared = PALocate()
+    let m = CLLocationManager()
+    var waiting: [CAPPluginCall] = []
+    override init() { super.init(); m.delegate = self; m.desiredAccuracy = kCLLocationAccuracyKilometer }
+    func ask(_ call: CAPPluginCall) {
+        waiting.append(call)
+        switch m.authorizationStatus {
+        case .notDetermined: m.requestWhenInUseAuthorization()
+        case .denied, .restricted: finish(nil, "denied")
+        default: m.requestLocation()
+        }
+    }
+    func finish(_ l: CLLocation?, _ err: String?) {
+        let w = waiting; waiting = []
+        for c in w { if let l = l { c.resolve(["lat": l.coordinate.latitude, "lng": l.coordinate.longitude]) } else { c.reject(err ?? "failed") } }
+    }
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if waiting.isEmpty { return }
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways: manager.requestLocation()
+        case .denied, .restricted: finish(nil, "denied")
+        default: break
+        }
+    }
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) { finish(locations.last, nil) }
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) { if !waiting.isEmpty { finish(manager.location, manager.location == nil ? "failed" : nil) } }
+}
+
 // a link the app was opened by (the widget's «القبلة»: ltestament://qibla), kept until the page asks for it
 enum PAOpen {
     static var url: String?
@@ -310,7 +341,8 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "headingStart", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "heading", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "headingStop", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "pendingOpen", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "pendingOpen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "locate", returnType: CAPPluginReturnPromise)
     ]
 
     @objc func headingStart(_ call: CAPPluginCall) {
@@ -323,6 +355,7 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
     @objc func headingStop(_ call: CAPPluginCall) { DispatchQueue.main.async { PAHeading.shared.stop(); call.resolve() } }
+    @objc func locate(_ call: CAPPluginCall) { DispatchQueue.main.async { PALocate.shared.ask(call) } }
     @objc func pendingOpen(_ call: CAPPluginCall) {
         DispatchQueue.main.async { let u = PAOpen.url; PAOpen.url = nil; call.resolve(u == nil ? [:] : ["url": u!]) }
     }

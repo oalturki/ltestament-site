@@ -27,6 +27,10 @@ jobs:
           cp native/CapacitorView.swift ios/App/App/CapacitorView.swift
           P=ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSAlarmKitUsageDescription string 'ليذكّرك التطبيق بجرس عند الأذان بتصميت جوالك، في الصلوات التي تختارها.'" $P
+          # the app speaks the Mushaf's six languages: the system's own words (its prompts) come in the phone's language
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDevelopmentRegion ar" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string ar" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" -c "Add :CFBundleLocalizations:0 string ar" -c "Add :CFBundleLocalizations:1 string en" -c "Add :CFBundleLocalizations:2 string fr" -c "Add :CFBundleLocalizations:3 string es" -c "Add :CFBundleLocalizations:4 string ru" -c "Add :CFBundleLocalizations:5 string ur" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleAllowMixedLocalizations bool true" $P
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.ltestament.app" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string ltestament" $P
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'لحساب مواقيت الصلاة في مكانك، لتنبيه الصلاة. لا يُرسل موقعك إلى أي جهة.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'يستمع التطبيق إلى تلاوتك أثناء التسميع فقط، ليقارنها بنص المصحف. Used only during recitation checking.'" $P
@@ -39,7 +43,7 @@ jobs:
           cp assets/AppIcon-1024.png "$I/$f"
           npx cap sync ios
           # the prayer-times widget: its own target, added to the generated project
-          cd ios/App && (gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document) && ruby ../../native/add_widget.rb && cd ../..
+          cd ios/App && (gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document) && ruby ../../native/add_widget.rb && ruby ../../native/add_l10n.rb && cd ../..
       - name: the widget's identifier at Apple (once; nothing if it is there)
         env: { P8: "${{ secrets.ASC_KEY_P8 }}", KID: "${{ secrets.ASC_KEY_ID }}", ISS: "${{ secrets.ASC_ISSUER_ID }}" }
         run: |

@@ -120,13 +120,16 @@
     };
     // the place, when the prayer alarm has none yet (kept there, so both use it)
     locB.onclick = function () {
-      if (!navigator.geolocation) { pl.textContent = L.nol; return; }
-      navigator.geolocation.getCurrentPosition(function (p) {
+      var got = function (lat, lng) {
         var c = {}; try { c = JSON.parse(localStorage.getItem('lt_palarm') || '{}'); } catch (e) {}
-        c.lat = p.coords.latitude; c.lng = p.coords.longitude; c.place = L.here;
+        c.lat = lat; c.lng = lng; c.place = L.here; c.auto = 1;
         try { localStorage.setItem('lt_palarm', JSON.stringify(c)); } catch (e) {}
         setPlace();
-      }, function () { pl.textContent = L.nol; }, { timeout: 15000, maximumAge: 3600000 });
+      };
+      nat('locate').then(function (r) { got(r.lat, r.lng); }, function () {
+        if (!navigator.geolocation) { pl.textContent = L.nol; return; }
+        navigator.geolocation.getCurrentPosition(function (p) { got(p.coords.latitude, p.coords.longitude); }, function () { pl.textContent = L.nol; }, { timeout: 15000, maximumAge: 3600000 });
+      });
     };
     var stop = function () {
       if (!running) return; running = false;
