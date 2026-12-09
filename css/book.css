@@ -3105,3 +3105,12 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-back{ border:0; background:none; font:inherit; font-weight:800; color:#8a6a1e; padding:6px 0; cursor:pointer; }
 .pa-gh{ margin:4px 0 2px; font-size:1.15rem; color:#1b2a3a; }
 .pa-sum:empty{ display:none; }
+/* the general settings: a sheet over «مواقيت الصلاة», from the gear in the head; ✕ leaves the page as it was */
+.pa-pgen{ position:fixed; inset:0; z-index:70; background:#fffdf7; display:flex; flex-direction:column; direction:rtl; padding-top:env(safe-area-inset-top); }
+.pa-pgen[hidden]{ display:none !important; }
+.pa-ghd{ display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid #eadfbf; }
+.pa-ghd .pa-gh{ margin:0; }
+.pa-gx{ width:38px; height:38px; border-radius:50%; border:1px solid #e2d3a4; background:#fbf6e8; font-size:1rem; color:#3b2f1a; cursor:pointer; }
+.pa-gbody{ flex:1; overflow:auto; padding:10px 16px calc(24px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling:touch; }
+.pa-hgear{ width:40px; height:40px; border-radius:50%; border:1px solid rgba(138,106,30,.35); background:none; color:#8a6a1e; display:flex; align-items:center; justify-content:center; cursor:pointer; flex:none; margin-inline-start:auto; margin-inline-end:8px; }
+.pa-hgear[hidden]{ display:none !important; }
