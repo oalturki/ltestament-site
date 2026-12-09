@@ -35,7 +35,7 @@ jobs:
           ppl = []
           for part in re.split(r"[;\n]+", os.environ["PEOPLE"]):
               if "@" not in part: continue
-              name, email = part.rsplit("-", 1) if " - " in part or "-" in part.split("@")[0][-1:] else (part.rsplit(" ", 1))
+              name, email = part.rsplit(" - ", 1) if " - " in part else part.rsplit(None, 1)
               email = email.strip(); n = name.strip().split(None, 1) or ["-"]
               ppl.append((n[0], n[1] if len(n) > 1 else "-", email))
           step = os.environ["STEP"].strip()
