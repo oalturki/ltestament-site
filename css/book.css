@@ -3147,3 +3147,12 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-xc span{ font-size:.82rem; color:#2e5d3f; font-weight:700; }
 .pa-xc.off span{ color:#9a8f78; }
 .pa-ed .pa-seg2{ margin:12px 0 4px; }
+
+/* section titles: a band (the owner, Dec 9 2026 — golden olive) */
+.pa-grp{ padding:0 12px 10px; overflow:hidden; }
+.pa-grp > b, .pa-grp > .pa-gt{ display:flex; align-items:center; gap:8px; margin:0 -12px 10px; padding:10px 14px; background:#7c7a34; color:#fff; font-size:1.02rem; font-weight:800; }
+.pa-grp > .pa-gt b{ color:#fff; font-size:1.02rem; }
+.pa-grp > .pa-gt .pa-q{ border-color:#fff; color:#fff; }
+.pa-grp > .pa-gt .pa-q.on{ background:#fff; color:#7c7a34; }
+.pa-again{ margin-top:10px; }
+.pa-againh{ margin-top:0; }
