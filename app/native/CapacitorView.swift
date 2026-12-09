@@ -451,6 +451,8 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
                 let m = AlarmManager.shared
                 if !append {
                     for (id, _) in PAStore.map() { if let u = UUID(uuidString: id) { try? m.cancel(id: u) } }
+                    // and any the list lost (an older build's, the bell after the prayer): every alarm the app has
+                    for a in (try? m.alarms) ?? [] { try? m.cancel(id: a.id) }
                     PAStore.setMap([:])
                 }
                 var n = 0, errs = 0
@@ -477,6 +479,7 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         #if canImport(AlarmKit)
         if #available(iOS 26.0, *) {
             for (id, _) in PAStore.map() { if let u = UUID(uuidString: id) { try? AlarmManager.shared.cancel(id: u) } }
+            for a in (try? AlarmManager.shared.alarms) ?? [] { try? AlarmManager.shared.cancel(id: a.id) }
         }
         #endif
         PAStore.setMap([:])
