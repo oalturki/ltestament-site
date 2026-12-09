@@ -307,19 +307,24 @@
   // the calls; but if a prayer or a time of one's own is set to airplane mode or to do-not-disturb, that one is tried,
   // so the phone asks its leave now, at the setting up, and not first at a prayer
   function trialRun(b) {
-    var S0 = cfg().sil, ks = {};
-    PR.forEach(function (x) { var r = S0.p[x[0]]; if (r && r.on) ks[r.kind || S0.kind || 'dnd'] = 1; });
-    (S0.cx || []).forEach(function (x) { if (x && x.on !== false && x.kind) ks[x.kind] = 1; });
-    var k = ks.air ? 'air' : ks.dnd ? 'dnd' : 'silent';
+    var k = b.getAttribute('data-k') || 'silent', box = b.closest('.pa-try'), t = box && box.querySelector('.pa-tryt');
+    var say = function (m) { if (t) { t.textContent = m; t.hidden = !m; } };
+    clearTimeout(trialRun.tm);
     nat('notesStatus').then(function (n) { return n.auth === 'authorized' ? true : nat('notesRequest').then(function (r) { return r.auth === 'authorized'; }); })
       .then(function (ok) {
-        if (!ok) { b.textContent = 'لم يُسمح للتطبيق بالإشعارات'; return; }
+        if (!ok) { say('لم يُسمح للتطبيق بالإشعارات'); return; }
         return nat('silenceTest', { kind: k, seconds: 30, minutes: 1 }).then(function () {
-          b.textContent = 'أُرسلت الإشارة — إن كانت الأتمتة معدّة فسيتغير وضع الجوال الآن، ويعود بعد نصف دقيقة';
-          setTimeout(function () { b.textContent = 'جرّب تصميت الجوال لنصف دقيقة'; }, 30000);
+          say('أُرسلت الإشارة — سيتغير وضع الجوال الآن، ويعود بعد نصف دقيقة');
+          trialRun.tm = setTimeout(function () { say(''); }, 30000);
         });
-      }).catch(function (e) { b.textContent = 'تعذّرت التجربة: ' + (e && e.message || e); });
+      }).catch(function (e) { say('تعذّرت التجربة: ' + (e && e.message || e)); });
   }
+  // the trial of each mode (the owner, Dec 9 2026): seen before it is chosen, and its leave asked at the setting up
+  var tryHtml = function () {
+    return '<div class="pa-try"><span>جرّب لنصف دقيقة:</span><div class="pa-tryb">' +
+      [['silent', 'الصامت'], ['dnd', 'عدم الإزعاج'], ['air', 'الطيران']].map(function (x) { return '<button type="button" class="pa-btn pa-lite" data-a="stest" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+      '</div><p class="pa-tryt" hidden></p></div>';
+  };
   // has the shortcut ever run? true, false, or null when the app cannot tell (a build before it could)
   function scSeen() { return nat('shortcutStatus').then(function (r) { return !!(r && r.seen); }, function () { return null; }); }
   // the window that asks for the shortcut, when the silencing is on and it has never run
@@ -328,7 +333,7 @@
     ov.innerHTML = '<div class="pa-ed pa-scpop"><b>خطوة واحدة قبل التصميت</b>' + setupBody() +
       '<div class="pa-edb"><button type="button" class="pa-btn pa-lite" data-x>لاحقًا</button></div></div>';
     ov.querySelector('[data-a="scadd"]').onclick = function () { location.href = SC_URL; };
-    ov.querySelector('[data-a="stest"]').onclick = function () { trialRun(this); };
+    ov.querySelectorAll('[data-a="stest"]').forEach(function (b) { b.onclick = function () { trialRun(b); }; });
     ov.querySelector('[data-x]').onclick = function () { ov.remove(); };
     ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
     document.body.appendChild(ov);
@@ -404,15 +409,15 @@
     'اضغط الزر أدناه، لفتح تطبيق «الاختصارات».',
     'ستجد ضمن الصفحة اختصارًا بعنوان: «تصميت الجوال».',
     'اضغط «إضافة اختصار» في أسفل تلك الصفحة. ولا تغيّر فيه شيئًا.',
-    'ارجع إلى «مصحف العهد»، للتحقق من تفعيل الخدمة، وذلك بالضغط على زر: «جرّب تصميت الجوال لنصف دقيقة» في أسفل هذه الصفحة.',
+    'ارجع إلى «ضبط التصميت»، وجرّب كل وضع بالضغط على زره في أسفل هذه الصفحة: الصامت، عدم الإزعاج، الطيران.',
     'إن سألك الجوال عن السماح لـ«تصميت الجوال» بتغيير التركيز، أو وضع الطيران، أو الصامت، فاختر «السماح دائمًا».',
-    'سيتغير وضع الجوال فورًا للوضع المختار، ويعود بعد نصف دقيقة. وبهذا اكتمل الإعداد.',
+    'سيتغير وضع الجوال فورًا للوضع الذي جرّبته، ويعود بعد نصف دقيقة. وبهذا اكتمل الإعداد.',
     'يمكنك عندها ضبط الوقت الذي ترغب أن يتحول جوالك إلى أي من الأوضاع المختارة آليًا في كل صلاة، أو فترة خاصة.'
   ];
   var setupBody = function () {
     return '<p class="pa-hint">' + SETUP_INTRO + '</p><ol class="pa-setup">' + SETUP_STEPS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
       '<button type="button" class="pa-btn" data-a="scadd">إضافة الاختصار «تصميت الجوال»</button>' +
-      '<button type="button" class="pa-btn pa-lite" data-a="stest">جرّب تصميت الجوال لنصف دقيقة</button>';
+      tryHtml();
   };
   // the silencing's one-time setup (the shortcut), in «الإعدادات العامة»
   function silSetupHtml() {
@@ -456,7 +461,7 @@
   function silHtml(c) {
     var S = c.sil, opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
     return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><div class="pa-gt"><b>تصميت الجوال</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
-      '<p class="pa-qt" hidden>صامت: تصل المكالمات بالاهتزاز. عدم الإزعاج: تُحجب المكالمات إلا من تسمح لهم في إعدادات الجوال. وضع الطيران: ينقطع الجوال تمامًا.</p>' +
+      '<div class="pa-qt" hidden><p>صامت: تصل المكالمات بالاهتزاز. عدم الإزعاج: تُحجب المكالمات إلا من تسمح لهم في إعدادات الجوال. وضع الطيران: ينقطع الجوال تمامًا.</p>' + tryHtml() + '</div>' +
       '<label class="pa-row"><span>تفعيل تصميت الجوال</span><input type="checkbox" data-s="on"' + (S.on ? ' checked' : '') + '></label>' +
       '<div class="pa-silb">' +
       '<p class="pa-scw" hidden>لن يعمل التصميت حتى تضيف اختصار «تصميت الجوال». <button type="button" class="pa-scwb">أضفه الآن</button></p>' +
@@ -839,6 +844,7 @@
       new MutationObserver(showG).observe(sec, { attributes: true, attributeFilter: ['hidden'] }); showG();
     }
     body.querySelectorAll('[data-a="scadd"]').forEach(function (b) { b.onclick = function () { location.href = SC_URL; }; });
+    body.querySelectorAll('[data-a="stest"]').forEach(function (b) { b.onclick = function () { trialRun(b); }; });
     if (cfg().lat == null) gen(true);
     body.querySelector('[data-a="test"]').onclick = function () {
       var b = this, c2 = cfg();

@@ -3255,3 +3255,11 @@ body.bk-night .bk-pcsel button{ color:#e0c27a; }
 /* the settings, as tall as what they hold (the owner, Dec 9 2026): the page shows beneath them */
 .bk-msov.bk-msside .bk-msheet{ height:auto; max-height:100%; align-self:flex-start; }
 body.bk-mob .bk-msov.bk-msside.bk-msview{ background:transparent; }
+
+/* the trial of each silencing mode */
+.pa-try{ margin-top:8px; }
+.pa-try > span{ display:block; font-weight:700; margin-bottom:6px; }
+.pa-tryb{ display:flex; gap:6px; }
+.pa-tryb .pa-btn{ flex:1 1 0; margin:0; padding:9px 4px; font-size:.9rem; }
+.pa-tryt{ margin:6px 0 0; font-size:.85rem; color:#6d5216; }
+div.pa-qt > p{ margin:0; }
