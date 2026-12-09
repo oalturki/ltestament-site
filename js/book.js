@@ -2149,7 +2149,7 @@
       if (C.lang === 'ar' && window.Capacitor) {
         IC.palarm = '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/>';
         var paSec = section('palarm', 'منبّه الصلاة', 'palarm');
-        var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=10';
+        var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=11';
         paJs.onload = function () { if (window.LtPrayerAlarm) window.LtPrayerAlarm.mount(paSec); };
         document.head.appendChild(paJs);
       }

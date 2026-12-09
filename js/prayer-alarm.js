@@ -310,6 +310,7 @@
         var MS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 45, 60, 75, 90, 120];
         var who = k === 'all' ? 'كل الصلوات' : nm;
         var ttl = w === 'pre' ? 'ضبط المنبّه قبل ' + who : w === 'adh' ? 'ضبط المنبّه مع أذان ' + who : 'ضبط المنبّه بعد ' + who;
+        var own = false;
         var draw2 = function () {
           var ms = MS.filter(function (v) { return mins(w, v) === v; }); if (ms.indexOf(m) < 0) { ms.push(m); ms.sort(function (x, y) { return x - y; }); }
           var kd = KD.filter(function (x) { return x[0] === kind; })[0];
@@ -318,10 +319,16 @@
               return '<option value="' + x[0] + '"' + (x[0] === kind ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
             '<p class="pa-edh">' + kd[2] + '</p>' +
             (w === 'adh' || kind === 'off' ? '' : '<label class="pa-edf"><span>' + (w === 'pre' ? 'قبل الأذان بـ' : 'بعد الأذان بـ') + '</span><select data-min>' +
-              ms.map(function (v) { return '<option value="' + v + '"' + (v === m ? ' selected' : '') + '>' + arMin(v) + '</option>'; }).join('') + '</select></label>') +
+              ms.map(function (v) { return '<option value="' + v + '"' + (v === m && !own ? ' selected' : '') + '>' + arMin(v) + '</option>'; }).join('') +
+              '<option value="own"' + (own ? ' selected' : '') + '>رقم آخر…</option></select></label>' +
+              (own ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-own type="number" inputmode="numeric" min="1" max="' + (w === 'pre' ? MAXB : MAXA) + '" value="' + m + '"></label>' +
+                '<p class="pa-edh">من ١ إلى ' + arN(w === 'pre' ? MAXB : MAXA) + ' دقيقة.</p>' : '')) +
             '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
           ov.querySelector('[data-kind]').onchange = function () { kind = this.value; draw2(); };
-          var sm2 = ov.querySelector('[data-min]'); if (sm2) sm2.onchange = function () { m = +this.value; };
+          var sm2 = ov.querySelector('[data-min]');
+          if (sm2) sm2.onchange = function () { if (this.value === 'own') { own = true; draw2(); var i = ov.querySelector('[data-own]'); i.focus(); i.select(); } else { own = false; m = +this.value; draw2(); } };
+          var oi = ov.querySelector('[data-own]'); if (oi) oi.oninput = function () { if (this.value !== '') m = mins(w, this.value); };
+          if (oi) oi.onchange = function () { m = mins(w, this.value); this.value = m; };
           ov.querySelector('[data-x]').onclick = function () { ov.remove(); };
           ov.querySelector('[data-ok]').onclick = function () {
             ov.remove();
