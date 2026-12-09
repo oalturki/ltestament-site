@@ -314,7 +314,7 @@
       .then(function (ok) {
         if (!ok) { say('لم يُسمح للتطبيق بالإشعارات'); return; }
         return nat('silenceTest', { kind: k, seconds: 30, minutes: 1 }).then(function () {
-          say('أُرسلت الإشارة — سيتغير وضع الجوال الآن، ويعود بعد نصف دقيقة');
+          say('يجري تفعيل الوضع المختار لمدة نصف دقيقة');
           trialRun.tm = setTimeout(function () { say(''); }, 30000);
         });
       }).catch(function (e) { say('تعذّرت التجربة: ' + (e && e.message || e)); });
