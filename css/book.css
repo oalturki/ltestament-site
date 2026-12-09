@@ -3211,3 +3211,12 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
   html body.bk-mob:has(.bk-book.bk-spread):not(.bk-wide) .bk-stage{ margin-left:calc(112px + env(safe-area-inset-left)) !important; }
   html body.bk-mob:has(.bk-book.bk-spread) .bk-mshow{ display:none !important; }
 }
+/* a phone on its side: no room kept under the pages for the bottom bar — with two pages it is a column at the left,
+   with one large page it hides (and floats over the page when shown) — so the bottom shows one line more (the owner) */
+@media (orientation:landscape) and (max-height:500px){
+  html body.bk-mob.bk-fixbar:has(.bk-book.bk-spread):not(.bk-wide) .bk-stage,
+  html body.bk-mob.bk-fixbar.bk-chrome-off:not(.bk-wide) .bk-stage,
+  html body.bk-mob.bk-fixbar.bk-short:not(.bk-wide):has(.bk-book.bk-spread) .bk-stage,
+  html body.bk-mob.bk-fixbar.bk-short.bk-chrome-off:not(.bk-wide) .bk-stage{ padding-bottom:0 !important; }
+  html body.bk-mob.bk-chrome-off:not(.bk-wide) .bk-book .bk-page.bk-mpage{ padding-bottom:env(safe-area-inset-bottom) !important; }
+}
