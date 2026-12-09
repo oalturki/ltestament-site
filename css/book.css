@@ -3171,3 +3171,9 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-cxd > div{ display:flex; flex-wrap:wrap; gap:5px; flex:0 0 100%; margin-top:6px; }
 .pa-cxd button{ flex:1 0 12%; padding:8px 0; border:1px solid #e2d3a4; border-radius:9px; background:#fff; font:inherit; font-size:.78rem; font-weight:800; color:#5a4612; cursor:pointer; }
 .pa-cxd button.on{ background:#8a6a1e; border-color:#8a6a1e; color:#fff; }
+.pa-stb .pa-sc{ min-height:46px; font-size:.82rem; font-weight:800; }
+.pa-stb .pa-sc-kind{ color:#4f5a26; }
+.pa-stb thead th:nth-child(2), .pa-stb thead th:nth-child(3), .pa-stb thead th:nth-child(4){ width:auto; }
+.pa-stb .pa-sc{ display:flex; align-items:center; justify-content:center; padding:3px 2px; color:#3b2f1a; }
+.pa-stb .pa-sc-dur{ color:#8a6a1e; }
+.pa-stb .pa-sc.pa-sc-kind{ color:#4f5a26; }
