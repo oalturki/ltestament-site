@@ -536,7 +536,8 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
                 ct.title = it.1
                 if !it.2.isEmpty { ct.body = it.2 }
                 if it.3 { ct.sound = .default }
-                ct.categoryIdentifier = PANoteActions.category
+                // plain notifications (the owner, Dec 9 2026): the iPhone shows a notification's buttons only on a long press,
+                // so «أعِد التذكير» stays with the bell alone
                 ct.userInfo = ["again": againMin]
                 let d = Date(timeIntervalSince1970: it.0 / 1000)
                 let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: d)
