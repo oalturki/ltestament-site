@@ -1,8 +1,11 @@
 # Internal TestFlight testers. step=invite: invites each person to the App Store Connect team (role CUSTOMER_SUPPORT,
 # this app only). step=add: after they accept, puts them in the internal group so builds reach them without review.
+# step=sync (also hourly by itself): every team member not yet in the group is added.
 # people: one per line or separated by ';' — "First Last - email".
 name: TestFlight people
 on:
+  schedule:
+    - cron: '17 * * * *'   # every hour: whoever accepted the team invitation joins the internal group by itself
   workflow_dispatch:
     inputs:
       step: { description: "invite | add | list", default: "invite" }
@@ -17,9 +20,9 @@ jobs:
           KID: ${{ secrets.ASC_KEY_ID }}
           ISS: ${{ secrets.ASC_ISSUER_ID }}
           P8: ${{ secrets.ASC_KEY_P8 }}
-          STEP: ${{ inputs.step }}
+          STEP: ${{ inputs.step || 'sync' }}
           PEOPLE: ${{ inputs.people }}
-          GROUP: ${{ inputs.group }}
+          GROUP: ${{ inputs.group || 'family' }}
         shell: python
         run: |
           import os, re, time, jwt, requests
@@ -44,6 +47,14 @@ jobs:
               for f, l, e in ppl:
                   r = requests.post(A + "/betaTesters", headers=h, json={"data": {"type": "betaTesters", "attributes": {"email": e, "firstName": f, "lastName": l}, "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": g["id"]}]}}}})
                   print("add", f, l, mask(e), r.status_code, "" if r.ok else r.text[:300])
+          if step == "sync":
+              g = next(x for x in requests.get(A + f"/apps/{aid}/betaGroups", headers=h).json()["data"] if x["attributes"]["name"] == os.environ["GROUP"])
+              have = {(t["attributes"].get("email") or "").lower() for t in requests.get(A + f"/betaGroups/{g['id']}/betaTesters", params={"limit": 200}, headers=h).json().get("data", [])}
+              for u in requests.get(A + "/users", params={"limit": 200}, headers=h).json()["data"]:
+                  ua = u["attributes"]; e = (ua.get("username") or "").lower()
+                  if not e or e in have: continue
+                  r = requests.post(A + "/betaTesters", headers=h, json={"data": {"type": "betaTesters", "attributes": {"email": e, "firstName": ua["firstName"], "lastName": ua["lastName"]}, "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": g["id"]}]}}}})
+                  print("sync add", ua["firstName"], ua["lastName"], mask(e), r.status_code, "" if r.ok else r.text[:300])
           # always: who is where
           us = requests.get(A + "/users", params={"limit": 200}, headers=h).json()["data"]
           print("team users:", [(u["attributes"]["firstName"] + " " + u["attributes"]["lastName"], u["attributes"]["roles"]) for u in us])
