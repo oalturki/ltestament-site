@@ -173,6 +173,13 @@ struct PWEntry: TimelineEntry {
     let next: PWTime?
     let place: String
     var locale: Locale = Locale.current
+    // the two shown (the owner, Dec 10 2026): the one gone and the one coming; the first of them, in larger letters, is
+    // the gone one until half the way to the next — then the coming one. After the sunrise the sunrise stays first for an
+    // hour; after Isha, Isha stays first until the middle of the night (half way from Maghrib to Fajr)
+    var top: PWTime? = nil
+    var topPast = false
+    var other: PWTime? = nil
+    var otherPast = false
 }
 
 struct PWProvider: AppIntentTimelineProvider {
@@ -184,9 +191,12 @@ struct PWProvider: AppIntentTimelineProvider {
         var es = [entry(at: now, configuration.city, mt)]
         let pl = PWCalc.place(configuration.city)
         let cal = Calendar.current
-        let days = [now, cal.date(byAdding: .day, value: 1, to: now)!]
-        for t in days.flatMap({ PWCalc.day($0, pl.lat, pl.lng, mt) }) where t.at > now {
-            es.append(entry(at: t.at.addingTimeInterval(1), configuration.city, mt))
+        let days = [cal.date(byAdding: .day, value: -1, to: now)!, now, cal.date(byAdding: .day, value: 1, to: now)!]
+        let all = days.flatMap { PWCalc.day($0, pl.lat, pl.lng, mt) }
+        var marks: [Date] = all.map { $0.at }
+        for i in 0..<max(0, all.count - 1) { marks.append(PWProvider.turn(all[i], all[i + 1], all)) }
+        for t in marks where t > now && t < now.addingTimeInterval(36 * 3600) {
+            es.append(entry(at: t.addingTimeInterval(1), configuration.city, mt))
         }
         let nextMidnight = cal.startOfDay(for: cal.date(byAdding: .day, value: 1, to: now)!)
         es.append(entry(at: nextMidnight.addingTimeInterval(5), configuration.city, mt))
@@ -195,15 +205,31 @@ struct PWProvider: AppIntentTimelineProvider {
         es = es.map { var x = $0; x.locale = lc; return x }
         return Timeline(entries: es, policy: .atEnd)
     }
+    // where the first place passes from the gone time to the coming one
+    static func turn(_ prev: PWTime, _ next: PWTime, _ all: [PWTime]) -> Date {
+        if prev.isSunrise { return min(prev.at.addingTimeInterval(3600), next.at) }
+        if prev.name == "العشاء", let mg = all.last(where: { $0.name == "المغرب" && $0.at < prev.at }) {
+            return Date(timeIntervalSince1970: (mg.at.timeIntervalSince1970 + next.at.timeIntervalSince1970) / 2)
+        }
+        return Date(timeIntervalSince1970: (prev.at.timeIntervalSince1970 + next.at.timeIntervalSince1970) / 2)
+    }
     func entry(at d: Date, _ c: PWCity, _ mt: PWMethod) -> PWEntry {
         let pl = PWCalc.place(c)
         let cal = Calendar.current
+        let yesterday = PWCalc.day(cal.date(byAdding: .day, value: -1, to: d)!, pl.lat, pl.lng, mt)
         let today = PWCalc.day(d, pl.lat, pl.lng, mt)
         let tomorrow = PWCalc.day(cal.date(byAdding: .day, value: 1, to: d)!, pl.lat, pl.lng, mt)
-        let next = (today + tomorrow).first { $0.at > d }
+        let all = yesterday + today + tomorrow
+        let next = all.first { $0.at > d }
+        let prev = all.last { $0.at <= d }
         // after Isha the list turns to tomorrow's
         let shown = (today.last.map { d > $0.at } ?? false) ? tomorrow : today
-        return PWEntry(date: d, today: shown, next: next, place: pl.label)
+        var e = PWEntry(date: d, today: shown, next: next, place: pl.label)
+        if let p = prev, let n = next {
+            if d < PWProvider.turn(p, n, all) { e.top = p; e.topPast = true; e.other = n; e.otherPast = false }
+            else { e.top = n; e.topPast = false; e.other = p; e.otherPast = true }
+        } else { e.top = next }
+        return e
     }
 }
 
@@ -213,18 +239,42 @@ let pwGold = Color(red: 0.72, green: 0.54, blue: 0.18)
 let pwInk = Color(red: 0.11, green: 0.16, blue: 0.23)
 let pwCream = Color(red: 0.97, green: 0.945, blue: 0.89)
 
+// «مضى» counts up from a time gone, «بقي» down to a time coming
+struct PWCount: View {
+    let t: PWTime; let past: Bool; let from: Date
+    var body: some View {
+        HStack(spacing: 3) {
+            Text(past ? "مضى" : "بقي")
+            if past { Text(timerInterval: t.at...Date.distantFuture, countsDown: false).monospacedDigit() }
+            else { Text(timerInterval: from...max(from, t.at), countsDown: true).monospacedDigit() }
+        }
+    }
+}
+
+// one of the two: the name and its time, then «مضى/بقي» and the count
+struct PWRow: View {
+    let e: PWEntry; let t: PWTime; let past: Bool; let big: Bool
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 5) {
+                Text(t.name).font(big ? .title3.bold() : .footnote.weight(.semibold))
+                Text(PWCalc.clock(t.at, e.locale)).font((big ? Font.headline : Font.footnote).monospacedDigit())
+            }
+            .foregroundStyle(big ? pwInk : pwInk.opacity(0.75))
+            PWCount(t: t, past: past, from: e.date)
+                .font(big ? .subheadline.weight(.semibold) : .caption)
+                .foregroundStyle(big ? pwGold : Color.secondary)
+        }
+    }
+}
+
 struct PWSmall: View {
     let e: PWEntry
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("القادمة").font(.caption2).foregroundStyle(pwGold)
-            if let n = e.next {
-                Text(n.name).font(.title2.bold()).foregroundStyle(pwInk)
-                Text(PWCalc.clock(n.at, e.locale)).font(.title3.weight(.semibold)).foregroundStyle(pwInk)
-                Spacer(minLength: 0)
-                Text(timerInterval: e.date...max(e.date, n.at), countsDown: true)
-                    .font(.headline.monospacedDigit()).foregroundStyle(pwGold).multilineTextAlignment(.leading)
-            }
+        VStack(alignment: .leading, spacing: 6) {
+            if let t = e.top { PWRow(e: e, t: t, past: e.topPast, big: true) }
+            if let o = e.other { PWRow(e: e, t: o, past: e.otherPast, big: false) }
+            Spacer(minLength: 0)
             Text(e.place).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -235,13 +285,9 @@ struct PWMedium: View {
     let e: PWEntry
     var body: some View {
         HStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 3) {
-                Text("القادمة").font(.caption2).foregroundStyle(pwGold)
-                if let n = e.next {
-                    Text(n.name).font(.title3.bold()).foregroundStyle(pwInk)
-                    Text(timerInterval: e.date...max(e.date, n.at), countsDown: true)
-                        .font(.subheadline.monospacedDigit().weight(.semibold)).foregroundStyle(pwGold)
-                }
+            VStack(alignment: .leading, spacing: 5) {
+                if let t = e.top { PWRow(e: e, t: t, past: e.topPast, big: true) }
+                if let o = e.other { PWRow(e: e, t: o, past: e.otherPast, big: false) }
                 Spacer(minLength: 0)
                 // the qibla, opened in the app (ltestament://qibla → js/qibla.js)
                 Link(destination: URL(string: "ltestament://qibla")!) {
@@ -250,10 +296,10 @@ struct PWMedium: View {
                 }
                 Text(e.place).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             }
-            .frame(width: 92, alignment: .leading)
+            .frame(width: 112, alignment: .leading)
             VStack(spacing: 2) {
                 ForEach(e.today) { t in
-                    let on = t.id == e.next?.id
+                    let on = t.id == e.top?.id
                     HStack {
                         Text(t.name).font(.footnote.weight(on ? .bold : .regular))
                         Spacer()
@@ -272,9 +318,11 @@ struct PWLockRect: View {
     let e: PWEntry
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
-            if let n = e.next {
-                Text("\(n.name) \(PWCalc.clock(n.at, e.locale))").font(.headline)
-                Text(timerInterval: e.date...max(e.date, n.at), countsDown: true).font(.body.monospacedDigit())
+            if let t = e.top {
+                HStack(spacing: 4) { Text("\(t.name) \(PWCalc.clock(t.at, e.locale))").font(.headline); PWCount(t: t, past: e.topPast, from: e.date).font(.body) }
+            }
+            if let o = e.other {
+                HStack(spacing: 4) { Text("\(o.name) \(PWCalc.clock(o.at, e.locale))"); PWCount(t: o, past: e.otherPast, from: e.date) }.font(.caption)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -290,7 +338,7 @@ struct PWView: View {
             case .systemMedium: PWMedium(e: e)
             case .accessoryRectangular: PWLockRect(e: e)
             case .accessoryInline:
-                if let n = e.next { Text("\(n.name) \(PWCalc.clock(n.at, e.locale))") } else { Text("مواقيت الصلاة") }
+                if let n = e.top { Text("\(n.name) \(PWCalc.clock(n.at, e.locale))") } else { Text("مواقيت الصلاة") }
             default: PWSmall(e: e)
             }
         }
@@ -306,7 +354,7 @@ struct PrayerTimesWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "lt.prayer", intent: PWConfig.self, provider: PWProvider()) { e in PWView(e: e) }
             .configurationDisplayName("مواقيت الصلاة")
-            .description("الصلاة القادمة والوقت المتبقي عليها، والشروق.")
+            .description("الصلاة الماضية وما مضى عليها، والقادمة وما بقي عليها.")
             .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }
 }
