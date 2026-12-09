@@ -85,10 +85,56 @@
   var ramadan = function (day) {
     try { return new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { month: 'numeric' }).format(day) === '9'; } catch (e) { return false; }
   };
+  // the ways of reckoning (the owner's list from «إلا صلاتي», Dec 9 2026): the library's own, and those it lacks by
+  // their angles
+  var METHODS = [
+    ['ummalqura', 'أم القرى (السعودية)', function (A) { return A.CalculationMethod.UmmAlQura(); }],
+    ['mwl', 'رابطة العالم الإسلامي', function (A) { return A.CalculationMethod.MuslimWorldLeague(); }],
+    ['egypt', 'الهيئة المصرية العامة للمساحة', function (A) { return A.CalculationMethod.Egyptian(); }],
+    ['karachi', 'جامعة العلوم الإسلامية بكراتشي', function (A) { return A.CalculationMethod.Karachi(); }],
+    ['isna', 'الجمعية الإسلامية لأمريكا الشمالية (إسنا)', function (A) { return A.CalculationMethod.NorthAmerica(); }],
+    ['moon', 'لجنة رؤية الهلال', function (A) { return A.CalculationMethod.MoonsightingCommittee(); }],
+    ['dubai', 'هيئة الشؤون الإسلامية (الإمارات)', function (A) { return A.CalculationMethod.Dubai(); }],
+    ['kuwait', 'الكويت', function (A) { return A.CalculationMethod.Kuwait(); }],
+    ['qatar', 'قطر', function (A) { return A.CalculationMethod.Qatar(); }],
+    ['algeria', 'وزارة الشؤون الدينية (الجزائر)', function (A) { var p = A.CalculationMethod.Other(); p.fajrAngle = 18; p.ishaAngle = 17; return p; }],
+    ['tunisia', 'وزارة الشؤون الدينية (تونس)', function (A) { var p = A.CalculationMethod.Other(); p.fajrAngle = 18; p.ishaAngle = 18; return p; }],
+    ['singapore', 'المجلس الديني الإسلامي (سنغافورة)', function (A) { return A.CalculationMethod.Singapore(); }],
+    ['malaysia', 'دائرة التنمية الإسلامية (ماليزيا)', function (A) { var p = A.CalculationMethod.Other(); p.fajrAngle = 20; p.ishaAngle = 18; return p; }],
+    ['indonesia', 'وزارة الشؤون الدينية (إندونيسيا)', function (A) { var p = A.CalculationMethod.Other(); p.fajrAngle = 20; p.ishaAngle = 18; return p; }],
+    ['turkey', 'رئاسة الشؤون الدينية (تركيا)', function (A) { return A.CalculationMethod.Turkey(); }],
+    ['tehran', 'معهد الجيوفيزياء (طهران)', function (A) { return A.CalculationMethod.Tehran(); }]
+  ];
+  // «تلقائي»: Umm al-Qura inside the Kingdom (by the place), else the country's way by the phone's time zone, else the
+  // Muslim World League
+  var TZM = { 'Africa/Cairo': 'egypt', 'Asia/Karachi': 'karachi', 'Asia/Dubai': 'dubai', 'Asia/Muscat': 'dubai', 'Asia/Kuwait': 'kuwait',
+    'Asia/Qatar': 'qatar', 'Asia/Bahrain': 'qatar', 'Africa/Algiers': 'algeria', 'Africa/Tunis': 'tunisia', 'Asia/Singapore': 'singapore',
+    'Asia/Kuala_Lumpur': 'malaysia', 'Asia/Jakarta': 'indonesia', 'Europe/Istanbul': 'turkey', 'Asia/Tehran': 'tehran', 'Asia/Riyadh': 'ummalqura' };
+  var inKSA = function (c) { return c.lat != null && c.lat > 16 && c.lat < 32.3 && c.lng > 34.4 && c.lng < 55.7; };
+  function methodOf(c) {
+    var m = c.calc && c.calc.method;
+    if (m && m !== 'auto') return m;
+    if (inKSA(c)) return 'ummalqura';
+    var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    return TZM[tz] || (/^America\//.test(tz) ? 'isna' : 'mwl');
+  }
+  // the minute of caution (as «مؤذني», which the mosques of the Kingdom follow): the sunrise a minute earlier, Asr,
+  // Maghrib and Isha a minute later; on by itself with Umm al-Qura
+  var ihtiyat = function (c) { var v = c.calc && c.calc.ihtiyat; return v == null ? methodOf(c) === 'ummalqura' : !!v; };
+  var PK = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  // the day's times, each a Date on the whole minute: the method, the Asr's school, Ramadan's Isha in Umm al-Qura,
+  // the caution and the reader's own minutes
   function times(A, c, day) {
-    var p = A.CalculationMethod.UmmAlQura();
-    if (ramadan(day)) p.ishaInterval = 120;
-    return new A.PrayerTimes(new A.Coordinates(c.lat, c.lng), day, p);
+    var mk = methodOf(c), p = (METHODS.filter(function (x) { return x[0] === mk; })[0] || METHODS[0])[2](A);
+    if (mk === 'ummalqura' && ramadan(day)) p.ishaInterval = 120;
+    if (c.calc && c.calc.madhab === 'hanafi') p.madhab = A.Madhab.Hanafi;
+    p.rounding = A.Rounding.None;
+    var t = new A.PrayerTimes(new A.Coordinates(c.lat, c.lng), day, p), ih = ihtiyat(c), adj = (c.calc && c.calc.adj) || {}, out = {};
+    PK.forEach(function (k) {
+      var m = (+adj[k] || 0) + (ih ? (k === 'sunrise' ? -1 : (k === 'asr' || k === 'maghrib' || k === 'isha') ? 1 : 0) : 0);
+      out[k] = new Date(Math.round((t[k].getTime() + m * 60000) / 60000) * 60000);
+    });
+    return out;
   }
 
   var mins = function (w, v) { return Math.max(1, Math.min(w === 'pre' ? MAXB : MAXA, Math.round(+v || 0))); };
@@ -193,6 +239,27 @@
     var v = PR.map(function (x) { return f(S.p[x[0]]); });
     return v.every(function (x) { return x === v[0]; }) ? v[0] : 'مختلف';
   };
+  // how the times are reckoned: the way, the Asr's school, the caution, and the reader's own minutes for each time
+  var PKN = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+  function calcHtml(c) {
+    var K = c.calc || {}, auto = METHODS.filter(function (x) { return x[0] === methodOf({ lat: c.lat, lng: c.lng }); })[0];
+    var o = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
+    var adj = K.adj || {}, sm = function (v) { return v > 0 ? '+' + arN(v) : v < 0 ? '−' + arN(-v) : '٠'; };
+    var any = PK.some(function (k) { return +adj[k]; });
+    return '<div class="pa-grp pa-calc"><b>طريقة الحساب</b>' +
+      '<select class="pa-sel" data-c="method">' + o('auto', 'تلقائي: ' + auto[1], K.method || 'auto') + METHODS.map(function (x) { return o(x[0], x[1], K.method); }).join('') + '</select>' +
+      '<label class="pa-row"><span>مذهب العصر</span><select class="pa-sel pa-selw" data-c="madhab">' + o('shafi', 'الجمهور', K.madhab || 'shafi') + o('hanafi', 'الحنفي', K.madhab) + '</select></label>' +
+      '<label class="pa-row"><span>احتياط دقيقة</span><input type="checkbox" data-c="ihtiyat"' + (ihtiyat(c) ? ' checked' : '') + '></label>' +
+      '<p class="pa-hint">الشروق قبل دقيقة، والعصر والمغرب والعشاء بعد دقيقة، كما في «مؤذني» الذي تؤذّن عليه المساجد في المملكة.</p>' +
+      '<details class="pa-steps pa-adj"' + (any ? ' open' : '') + '><summary>تعديل الأوقات يدويًا</summary>' +
+        PK.map(function (k) {
+          var v = +adj[k] || 0, opts = '';
+          for (var i = -10; i <= 10; i++) opts += o(i, i ? sm(i) + ' د' : 'بلا تعديل', v);
+          return '<label class="pa-row"><span>' + PKN[k] + '</span><select class="pa-sel pa-selw" data-adj="' + k + '">' + opts + '</select></label>';
+        }).join('') +
+        '<p class="pa-hint">لمطابقة مسجد حيّك إن اختلف أذانه: «+» يؤخّر الوقت، و«−» يقدّمه.</p></details>' +
+      '</div>';
+  }
   function silHtml(c) {
     var S = c.sil, opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
     return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><b>تصميت الجوال</b>' +
@@ -239,6 +306,7 @@
       '<div class="pa-grp"><b>الموقع</b><p class="pa-place">' + esc(c.place || 'لم يُحدَّد بعد') + '</p>' +
         '<button type="button" class="pa-btn" data-a="geo">تحديد موقعي</button>' +
         '<select class="pa-sel" data-k="city"><option value="">أو اختر مدينة…</option>' + CITIES.map(function (x, i) { return opt(i, x[0], ''); }).join('') + '</select></div>' +
+      calcHtml(c) +
       '<div class="pa-grp"><b>التذكيرات</b>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p></div>' +
       '<div class="pa-grp"><b>الجرس</b><label class="pa-row"><span>«أعِد التذكير» بعد</span><span><input class="pa-min" type="number" inputmode="numeric" min="1" max="30" data-k="again" value="' + (c.again || 5) + '"> <span class="pa-u">دقائق</span></span></label></div>' +
       silHtml(c) +
@@ -316,13 +384,23 @@
       if (!navigator.geolocation) { pl.textContent = 'تعذّر تحديد الموقع — اختر مدينتك.'; return; }
       navigator.geolocation.getCurrentPosition(function (p) {
         var c2 = cfg(); c2.lat = p.coords.latitude; c2.lng = p.coords.longitude; c2.place = 'موقعك الحالي (' + arN(c2.lat.toFixed(2)) + '، ' + arN(c2.lng.toFixed(2)) + ')';
-        save(c2); pl.textContent = c2.place; showTimes(); refresh();
+        save(c2); pl.textContent = c2.place; calcRe(); showTimes(); refresh();
       }, function () { pl.textContent = 'تعذّر تحديد الموقع — اختر مدينتك.'; }, { enableHighAccuracy: false, timeout: 15000, maximumAge: 3600000 });
     };
+    var calcWire = function () {
+      var g = body.querySelector('.pa-calc');
+      var set = function (fn) { var c2 = cfg(); c2.calc = c2.calc || {}; fn(c2.calc); save(c2); var n = document.createElement('div'); n.innerHTML = calcHtml(c2); g.replaceWith(n.firstChild); calcWire(); showTimes(); refresh(); };
+      g.querySelector('[data-c="method"]').onchange = function () { var v = this.value; set(function (K) { K.method = v; delete K.ihtiyat; }); };
+      g.querySelector('[data-c="madhab"]').onchange = function () { var v = this.value; set(function (K) { K.madhab = v; }); };
+      g.querySelector('[data-c="ihtiyat"]').onchange = function () { var v = this.checked ? 1 : 0; set(function (K) { K.ihtiyat = v; }); };
+      g.querySelectorAll('[data-adj]').forEach(function (e) { e.onchange = function () { var k = e.getAttribute('data-adj'), v = +e.value; set(function (K) { K.adj = K.adj || {}; K.adj[k] = v; }); }; });
+    };
+    var calcRe = function () { var g = body.querySelector('.pa-calc'), n = document.createElement('div'); n.innerHTML = calcHtml(cfg()); g.replaceWith(n.firstChild); calcWire(); };
+    calcWire();
     body.querySelector('[data-k="city"]').onchange = function () {
       if (this.value === '') return;
       var x = CITIES[+this.value], c2 = cfg(); c2.lat = x[1]; c2.lng = x[2]; c2.place = x[0]; save(c2);
-      body.querySelector('.pa-place').textContent = x[0]; showTimes(); refresh();
+      body.querySelector('.pa-place').textContent = x[0]; calcRe(); showTimes(); refresh();
     };
     // a cell's editor: the kind (none, silent, sound, bell) and the minutes
     var WL = { pre: 'قبل الأذان', adh: 'عند الأذان', post: 'بعد الأذان' };
