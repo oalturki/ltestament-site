@@ -1007,7 +1007,7 @@
                    ru: ['Оглавление', 'Главная', 'Сура', 'Джуз', 'Хизб', 'аят', 'аятов', 'мекканская', 'мединская', 'Хизб', '¼', '½', '¾', 'Найти суру'] }[C.lang] || null;
         HB = HB || ['Index', 'Home page', 'Surah', 'Juz', 'Hizb', 'verse', 'verses', 'Meccan', 'Medinan', 'Hizb', '¼', '½', '¾', 'Find a surah'];
         var hb = document.createElement('button'); hb.type = 'button'; hb.className = 'bk-hamb'; hb.title = HB[0]; hb.setAttribute('aria-label', HB[0]);
-        hb.innerHTML = svg('<path d="M4 6h16M4 12h16M4 18h16"/>') + '<span class="bk-tlbl">' + esc(HB[0]) + '</span>';
+        hb.innerHTML = svg('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>') + '<span class="bk-tlbl">' + esc(HB[0]) + '</span>';
         bar.insertBefore(hb, bar.firstChild);
         var IDX = null, idxTab = 'surah';
         var idxOpen = function () {

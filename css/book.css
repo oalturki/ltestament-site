@@ -3186,3 +3186,28 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-scw{ margin:8px 0; padding:8px 10px; border-radius:10px; background:#fdecea; color:#8a2a1e; font-size:.85rem; font-weight:700; line-height:1.7; }
 .pa-scw[hidden]{ display:none; }
 .pa-scwb{ border:0; background:none; color:#8a2a1e; text-decoration:underline; font:inherit; font-weight:800; padding:0; cursor:pointer; }
+/* a phone on its side (the owner, Dec 9 2026): the bars become two fixed columns at the left — the recitation's at the
+   screen's edge, the page's (index, juz, layouts, search, meaning, menu, page) beside it; always shown; the pages beside */
+@media (orientation:landscape) and (max-height:500px){
+  html body.bk-mob:not(.bk-wide) .bk-bar, html body.bk-mob.bk-chrome-off:not(.bk-wide) .bk-bar{
+    position:fixed !important; top:0 !important; bottom:0 !important; right:auto !important; left:calc(58px + env(safe-area-inset-left)) !important; width:52px !important;
+    min-height:0 !important; height:auto !important; padding:8px 0 !important; border-radius:0 !important; border:0 !important; border-inline-start:1px solid rgba(201,162,64,.25) !important;
+    flex-direction:column !important; justify-content:space-evenly !important; align-items:center !important; gap:2px !important;
+    transform:none !important; opacity:1 !important; pointer-events:auto !important; box-shadow:none !important; background:#f8f2e4 !important; }
+  html body.bk-mob:not(.bk-wide) .bk-bar > *{ order:0 !important; margin:0 !important; }
+  html body.bk-mob:not(.bk-wide) .bk-bar .bk-orail{ flex-direction:column !important; padding:2px 0 !important; background:none !important; }
+  html body.bk-mob:not(.bk-wide) .bk-bar .bk-orail button{ width:42px !important; height:32px !important; padding:0 !important; justify-content:center; }
+  html body.bk-mob:not(.bk-wide) .bk-bar .bk-orail button small{ display:none !important; }
+  html body.bk-mob:not(.bk-wide) .bk-bar > button, html body.bk-mob:not(.bk-wide) .bk-bar > select{ width:42px !important; min-height:30px !important; height:32px !important; flex:0 0 auto !important; }
+  html body.bk-mob.bk-dock.bk-pcon.bk-pcon:not(.bk-wide) .bk-pcard, html body.bk-mob.bk-dock.bk-pcon.bk-chrome-off:not(.bk-wide) .bk-pcard{ top:0 !important; bottom:0 !important; height:auto !important;
+    position:fixed !important; top:0 !important; bottom:0 !important; left:env(safe-area-inset-left) !important; right:auto !important; width:58px !important;
+    border-radius:0 !important; margin:0 !important; padding:6px 0 !important; transform:none !important; opacity:1 !important; pointer-events:auto !important;
+    display:flex !important; flex-direction:column !important; align-items:center; justify-content:center; background:#f8f2e4 !important; box-shadow:none !important; }
+  html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat{ order:1; flex:0 0 auto; }
+  html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl.pc-ctl{ order:2; flex-direction:column !important; height:auto !important; width:100% !important; gap:0 !important; justify-content:space-evenly; flex:1 1 auto; align-items:center; }
+  html body.bk-mob:not(.bk-wide) .bk-pcard .pc-ctl > *{ margin:0 !important; }
+  html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more.pc-more{ order:3; position:static !important; flex:0 0 auto; }
+  html body.bk-mob:not(.bk-wide) .bk-mnav{ display:none !important; }
+  html body.bk-mob:not(.bk-wide) .bk-stage{ margin-left:calc(112px + env(safe-area-inset-left)) !important; }
+  html body.bk-mob .bk-mshow{ display:none !important; }
+}
