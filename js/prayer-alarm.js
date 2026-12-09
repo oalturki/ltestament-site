@@ -521,9 +521,9 @@
       '</div>' +
       calcHtml(c) +
       silSetupHtml() +
-      '<div class="pa-grp pa-test"><b class="pa-testt">التجربة</b><button type="button" class="pa-btn" data-a="test">جرّب المنبّه بعد دقيقة</button>' +
+      '<div class="pa-grp pa-test"' + (localStorage.getItem('lt_dev') === '1' ? '' : ' hidden') + '><b>التجربة</b><button type="button" class="pa-btn" data-a="test">جرّب المنبّه بعد دقيقة</button>' +
         '<button type="button" class="pa-btn pa-lite" data-a="testn">جرّب الإشعار بعد دقيقة</button>' +
-        '<button type="button" class="pa-btn pa-lite" data-a="log"' + (localStorage.getItem('lt_dev') === '1' ? '' : ' hidden') + '>سجل المنبّه</button><div class="pa-log" hidden></div></div>' +
+        '<button type="button" class="pa-btn pa-lite" data-a="log">سجل المنبّه</button><div class="pa-log" hidden></div></div>' +
       '</div></div>';
 
     var sum = body.querySelector('.pa-sum'), today = null;
@@ -867,10 +867,12 @@
         }).then(function () { b.textContent = 'سيصل الإشعار بعد دقيقة — أقفل الجوال وانتظر، ثم اضغطه مطوّلًا لترى «أعِد التذكير»'; setTimeout(function () { b.textContent = 'جرّب الإشعار بعد دقيقة'; }, 60000); });
       }).catch(function (e) { sum.textContent = 'تعذّرت التجربة، حاول مرة أخرى'; });
     };
-    // the alarm's log is for those who test the app: shown after five taps on «التجربة», and kept so
-    (function () { var tt = body.querySelector('.pa-testt'), lb = body.querySelector('[data-a="log"]'), n = 0, tm;
-      if (tt && lb) tt.onclick = function () { clearTimeout(tm); tm = setTimeout(function () { n = 0; }, 2000);
-        if (++n >= 5) { n = 0; var on = lb.hidden; lb.hidden = !on; try { localStorage.setItem('lt_dev', on ? '1' : '0'); } catch (e) {} } }; })();
+    // the trials of the alarm and the notice, and the alarm's log, are for those who test the app (the owner, Dec 9
+    // 2026: a user need only try what needs a setting of his own — the silencing): shown after five taps on the title
+    // «الإعدادات العامة», and kept so
+    (function () { var tt = body.querySelector('.pa-pgen .pa-gh'), tg = body.querySelector('.pa-test'), n = 0, tm;
+      if (tt && tg) tt.onclick = function () { clearTimeout(tm); tm = setTimeout(function () { n = 0; }, 2000);
+        if (++n >= 5) { n = 0; var on = tg.hidden; tg.hidden = !on; try { localStorage.setItem('lt_dev', on ? '1' : '0'); } catch (e) {} } }; })();
     body.querySelector('[data-a="log"]').onclick = function () {
       var lg = body.querySelector('.pa-log');
       if (!lg.hidden) { lg.hidden = true; return; }
