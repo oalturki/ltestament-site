@@ -3104,3 +3104,4 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-gear{ color:#8a6a1e; display:flex; flex:0 0 auto; }
 .pa-back{ border:0; background:none; font:inherit; font-weight:800; color:#8a6a1e; padding:6px 0; cursor:pointer; }
 .pa-gh{ margin:4px 0 2px; font-size:1.15rem; color:#1b2a3a; }
+.pa-sum:empty{ display:none; }

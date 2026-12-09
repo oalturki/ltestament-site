@@ -16,7 +16,7 @@
   var DAYS = 5;             // days scheduled ahead; renewed whenever the app is opened
   var MAXB = 180, MAXA = 60; // minutes allowed before and after the adhan
   var NOTE_CAP = 60;        // the phone keeps 64 notifications scheduled at most
-  var KINDS = [['bell', 'جرس'], ['sound', 'إشعار بصوت'], ['note', 'إشعار صامت']];
+  var KINDS = [['bell', 'منبّه'], ['sound', 'إشعار بصوت'], ['note', 'إشعار صامت']];
   var CITIES = [['مكة المكرمة', 21.4225, 39.8262], ['المدينة المنورة', 24.4672, 39.6111], ['الرياض', 24.7136, 46.6753], ['جدة', 21.4858, 39.1925],
     ['الدمام', 26.4207, 50.0888], ['الخبر', 26.2172, 50.1971], ['الطائف', 21.2703, 40.4158], ['بريدة', 26.3592, 43.9818], ['حائل', 27.5114, 41.7208],
     ['تبوك', 28.3838, 36.5550], ['أبها', 18.2164, 42.5053], ['جازان', 16.8892, 42.5511], ['نجران', 17.5656, 44.2289], ['الأحساء', 25.3833, 49.5860]];
@@ -297,7 +297,7 @@
     var WL = { pre: 'قبل الأذان', adh: 'عند الأذان', post: 'بعد الأذان' };
     // the table (the owner, Dec 8 2026): a row for each prayer (its adhan under its name), a column for each
     // reminder — before, with, after — and a first row «الكل» that sets a column for every prayer at once
-    var KS = { bell: 'جرس', sound: 'صوت', note: 'صامت' };
+    var KS = { bell: 'منبّه', sound: 'صوت', note: 'صامت' };
     var cell = function (k, w) {
       return '<button type="button" class="pa-c" data-k="' + k + '" data-w="' + w + '"></button>';
     };
@@ -309,13 +309,13 @@
       '<tr class="pa-all" data-pr="all"><th><b>الكل</b><small>لكل الصلوات</small></th><td>' + cell('all', 'pre') + '</td><td>' + cell('all', 'adh') + '</td><td>' + cell('all', 'post') + '</td></tr>' +
       RR.map(tRow).join('') + '</tbody></table>';
     body.innerHTML =
-      '<p class="pa-note">لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو جرس يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' +
+      '<p class="pa-note">لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو منبّه يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' +
       '<div class="pa-pg pa-pmain">' +
       '<label class="pa-row pa-main"><span>تفعيل منبّه الصلاة</span><input type="checkbox" data-k="on"' + (c.on ? ' checked' : '') + '></label>' +
       '<button type="button" class="pa-gbar" data-a="gen" aria-label="إعدادات المواقيت"><span class="pa-gsum"></span><i class="pa-gear"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></i></button>' +
       '<p class="pa-sum"></p>' +
       '<div class="pa-grp"><b>التذكيرات</b>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p></div>' +
-      '<div class="pa-grp"><b>الجرس</b><label class="pa-row"><span>«أعِد التذكير» بعد</span><span><input class="pa-min" type="number" inputmode="numeric" min="1" max="30" data-k="again" value="' + (c.again || 5) + '"> <span class="pa-u">دقائق</span></span></label></div>' +
+      '<div class="pa-grp"><b>المنبّه</b><label class="pa-row"><span>«أعِد التذكير» بعد</span><span><input class="pa-min" type="number" inputmode="numeric" min="1" max="30" data-k="again" value="' + (c.again || 5) + '"> <span class="pa-u">دقائق</span></span></label></div>' +
       silHtml(c) +
       '</div>' +
       '<div class="pa-pg pa-pgen" hidden>' +
@@ -326,10 +326,10 @@
         '<select class="pa-sel" data-k="city"><option value="">أو اختر مدينة…</option>' + CITIES.map(function (x, i) { return opt(i, x[0], ''); }).join('') + '</select></div>' +
       calcHtml(c) +
       silSetupHtml() +
-      '<div class="pa-grp pa-test"><b>التجربة</b><button type="button" class="pa-btn" data-a="test">جرّب الجرس بعد دقيقة</button>' +
+      '<div class="pa-grp pa-test"><b>التجربة</b><button type="button" class="pa-btn" data-a="test">جرّب المنبّه بعد دقيقة</button>' +
         '<button type="button" class="pa-btn pa-lite" data-a="testn">جرّب الإشعار بعد دقيقة</button>' +
         '<button type="button" class="pa-btn pa-lite" data-a="stest">جرّب تصميت الجوال لدقيقتين</button>' +
-        '<button type="button" class="pa-btn pa-lite" data-a="log">سجل الجرس</button><div class="pa-log" hidden></div></div>' +
+        '<button type="button" class="pa-btn pa-lite" data-a="log">سجل المنبّه</button><div class="pa-log" hidden></div></div>' +
       '</div>';
 
     var sum = body.querySelector('.pa-sum'), today = null;
@@ -368,12 +368,11 @@
       showAt();
       if (!c2.on) { sum.textContent = 'المنبّه متوقف.'; return; }
       if (c2.lat == null) { sum.textContent = 'حدّد موقعك أو مدينتك ليبدأ المنبّه.'; return; }
-      sum.textContent = '…';
+      sum.textContent = '';
       apply().then(function (r) {
-        if (!r) { sum.textContent = 'تم.'; return; }
-        var cnt = function (n, w) { n = n || 0; return n === 0 ? 'لا ' + w[0] : n === 1 ? w[0] + ' واحد' : n === 2 ? w[1] : arN(n) + ' ' + (n <= 10 ? w[2] : w[3]); };
-        sum.textContent = 'جُدول ' + cnt(r.bells, ['جرس', 'جرسان', 'أجراس', 'جرسًا']) + ' للأيام الخمسة القادمة، و' + cnt(r.notes, ['إشعار', 'إشعاران', 'إشعارات', 'إشعارًا']) +
-          (r.noteDays < DAYS ? ' لـ ' + arN(r.noteDays) + ' أيام (حدّ الجوال للإشعارات)' : '') + '.' + (r.errors ? ' (تعذّر ' + arN(r.errors) + ')' : '');
+        if (!r) { sum.textContent = ''; return; }
+        // all well: nothing to read; a word only when something needs the reader
+        sum.textContent = r.errors ? 'تعذّرت جدولة ' + arN(r.errors) + ' من التنبيهات — افتح «إعدادات المواقيت» وجرّب.' : '';
       }, function (e) { sum.textContent = 'تعذّرت الجدولة: ' + (e && e.message || e); });
     };
     var ensureAuth = function () {
@@ -432,7 +431,7 @@
         // the editor, as the owner arranged it (Dec 9 2026): a title that says what is set, then two lists — the kind and
         // the minutes — and a line saying what the kind does
         var KD = [['off', 'لا تذكير', 'لا شيء في هذا الوقت.'], ['note', 'إشعار صامت', 'يظهر على الشاشة بلا صوت.'],
-          ['sound', 'إشعار بصوت', 'بصوت الإشعارات المعتاد.'], ['bell', 'جرس', 'منبّه يرنّ حتى توقفه، ولو كان الجوال على الصامت.']];
+          ['sound', 'إشعار بصوت', 'بصوت الإشعارات المعتاد.'], ['bell', 'منبّه', 'يرنّ حتى توقفه، ولو كان الجوال على الصامت.']];
         var MS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 45, 60, 75, 90, 120];
         var who = k === 'all' ? 'كل الصلوات' : nm;
         var sr = k === 'sunrise', ev = sr ? 'الشروق' : 'الأذان';
@@ -567,7 +566,7 @@
       ensureAuth().then(function (ok) {
         if (!ok.bell) { sum.textContent = 'لم يُسمح للتطبيق بالمنبّه.'; return; }
         return nat('schedule', { append: true, alarms: [{ at: Date.now() + 60000, title: 'تجربة: حان وقت الصلاة', group: 'test-' + Date.now(), prayer: 'تجربة', stop: 'إيقاف', again: c2.again || 5 }] })
-          .then(function () { b.textContent = 'سيرنّ الجرس بعد دقيقة — أقفل الجوال وانتظر'; setTimeout(function () { b.textContent = 'جرّب الجرس بعد دقيقة'; }, 60000); });
+          .then(function () { b.textContent = 'سيرنّ المنبّه بعد دقيقة — أقفل الجوال وانتظر'; setTimeout(function () { b.textContent = 'جرّب المنبّه بعد دقيقة'; }, 60000); });
       }).catch(function (e) { sum.textContent = 'تعذّرت التجربة: ' + (e && e.message || e); });
     };
     // the trial notification is one more in the list (the reminders already scheduled stay)
@@ -592,7 +591,7 @@
         lg.innerHTML = a.length ? a.slice().reverse().slice(0, 60).map(function (e) {
           var at = new Date(e.at), pr = new Date(e.pressed), dl = Math.round((e.pressed - e.at) / 1000);
           return '<div class="pa-li"><b>' + esc(e.prayer || '') + '</b> موعده ' + hm(at) + ' · ضُغط ' + hm(pr) + ' (' + arN(dl) + ' ث) · ' + esc(AC[e.action] || e.action) + '</div>';
-        }).join('') : '<div class="pa-li">لا شيء بعد. يُسجَّل هنا كل ضغط على أزرار الجرس مع موعده.</div>';
+        }).join('') : '<div class="pa-li">لا شيء بعد. يُسجَّل هنا كل ضغط على أزرار المنبّه مع موعده.</div>';
         lg.hidden = false;
       });
     };
