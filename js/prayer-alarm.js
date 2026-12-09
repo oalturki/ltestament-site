@@ -317,7 +317,7 @@
       '<div class="pa-pg pa-pmain">' +
       '<label class="pa-row pa-main"><span>تفعيل منبّه الصلاة</span><input type="checkbox" data-k="on"' + (c.on ? ' checked' : '') + '></label>' +
       '<p class="pa-sum"></p>' +
-      '<div class="pa-grp"><div class="pa-gt"><b>تذكيرات الصلاة</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
+      '<div class="pa-grp"><div class="pa-gt"><b>تنبيهات الصلوات</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
         '<p class="pa-qt" hidden>لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو منبّه يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p></div>' +
       '<div class="pa-grp"><b>المنبّه</b><label class="pa-row"><span>«أعِد التذكير» بعد</span><span><input class="pa-min" type="number" inputmode="numeric" min="1" max="30" data-k="again" value="' + (c.again || 5) + '"> <span class="pa-u">دقائق</span></span></label></div>' +
       silHtml(c) +
