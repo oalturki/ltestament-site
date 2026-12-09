@@ -2102,6 +2102,8 @@
       };
       var goSec = function (k) {
         Object.keys(secs).forEach(function (x) { secs[x].hidden = x !== k; });
+        // «العرض»: the page behind is left clear, so its colour and brightness are seen while they are set
+        ov.classList.toggle('bk-msview', k === 'view');
         menu.hidden = !!k; quick.hidden = !!k; backB.hidden = !k;
         // the tour and the font's credit: at the end of the settings list only, not under each page
         sbody.querySelectorAll('.bk-mstour, .bk-msfoot').forEach(function (e) { e.hidden = !!k; });

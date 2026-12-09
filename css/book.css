@@ -3251,3 +3251,7 @@ body[data-paper="yellow"].bk-mob, body[data-paper="yellow"] .bk-stage{ backgroun
 .bk-brs{ display:flex; color:#8a6a1e; } .bk-brs svg{ width:16px; height:16px; } .bk-brb svg{ width:24px; height:24px; }
 .bk-dim{ position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; z-index:99999; }
 body.bk-night .bk-pcsel button{ color:#e0c27a; }
+
+/* the settings, as tall as what they hold (the owner, Dec 9 2026): the page shows beneath them */
+.bk-msov.bk-msside .bk-msheet{ height:auto; max-height:100%; align-self:flex-start; }
+body.bk-mob .bk-msov.bk-msside.bk-msview{ background:transparent; }
