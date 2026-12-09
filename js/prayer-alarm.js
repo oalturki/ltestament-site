@@ -344,17 +344,6 @@
 
   // تصميت الجوال: the settings, and the one-time steps in the Shortcuts app
   var SC_URL = 'https://www.icloud.com/shortcuts/2ad0007e3de345ccaecafc2d78132a66';
-  var STEPS = [
-    'افتح تطبيق «الاختصارات»، واضغط (+) لاختصار جديد، وسمّه «تصميت الجوال».',
-    'ابحث في اللوحة السفلية عن «إجراء التصميت الآن» (من «مصحف العهد») وأضفه.',
-    'من شارة «برمجة نصية» ← «تدفق التحكم» أضف «الشرط»، واجعله: «إجراء التصميت الآن» «هو» واكتب «تصميت».',
-    'أضف «وقت انتهاء التصميت»، واسحبه بالضغط المطوّل إلى داخل الشرط (بين «إذا كان» و«وإلا»).',
-    'أضف «تعيين التركيز» واسحبه تحته داخل الشرط، واجعله: «عدم الإزعاج» «تشغيل» حتى «الوقت»، ثم اضغط حقل الوقت مطوّلًا ← «تحديد متغير» ← اختر «وقت انتهاء التصميت».',
-    'لوضع الطيران (اختياري): شرطان آخران بالطريقة نفسها: «هو» «تشغيل وضع الطيران» وفيه «تعيين نمط الطيران» «تشغيل»، و«هو» «إطفاء وضع الطيران» وفيه «تعيين نمط الطيران» «إيقاف».',
-    'للصامت (اختياري): شرطان آخران بالطريقة نفسها: «هو» «تشغيل الصامت» وفيه «تعيين نمط الصامت» «تشغيل»، و«هو» «إطفاء الصامت» وفيه «تعيين نمط الصامت» «إيقاف».',
-    'في الاختصار نفسه اضغط شارة «التحكم التلقائي» ← «إشعار» ← اختر التطبيق «مصحف العهد». لا حاجة إلى فلتر. ثم اضغط السهم للحفظ.',
-    'جرّب بالزر أدناه: يظهر الهلال 🌙 أعلى الشاشة، ويختفي بعد دقيقتين.'
-  ];
   var SKB = { silent: 'صامت', dnd: 'بلا إزعاج', air: 'طيران' };
   var silStart = function (r) {
     if (!r.on) return 'لا تصميت';
@@ -425,11 +414,7 @@
   };
   // the silencing's one-time setup (the shortcut), in «الإعدادات العامة»
   function silSetupHtml() {
-    return '<div class="pa-grp"><b>إعداد تصميت الجوال</b>' + setupBody() +
-      '<details class="pa-steps"><summary>أو أعدّه يدويًا</summary><ol>' +
-        STEPS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
-        '<button type="button" class="pa-btn pa-lite" data-a="sc">فتح «الاختصارات»</button></details>' +
-      '</div>';
+    return '<div class="pa-grp"><b>إعداد تصميت الجوال</b>' + setupBody() + '</div>';
   }
   // a bell's repeat, set with the bell itself (the owner, Dec 9 2026)
   var AG = [1, 2, 3, 5, 10, 15, 20, 30];
@@ -851,7 +836,6 @@
       var showG = function () { gear.hidden = !!sec.hidden; if (sec.hidden) gen(false); };
       new MutationObserver(showG).observe(sec, { attributes: true, attributeFilter: ['hidden'] }); showG();
     }
-    body.querySelector('[data-a="sc"]').onclick = function () { location.href = 'shortcuts://'; };
     body.querySelectorAll('[data-a="scadd"]').forEach(function (b) { b.onclick = function () { location.href = SC_URL; }; });
     if (cfg().lat == null) gen(true);
     body.querySelector('[data-a="test"]').onclick = function () {
