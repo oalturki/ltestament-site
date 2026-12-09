@@ -49,8 +49,18 @@ jobs:
               if ts:
                   r = requests.delete(A + f"/betaGroups/{fam['id']}/relationships/betaTesters", headers=h, json={"data": [{"type": "betaTesters", "id": ts[0]["id"]}]})
                   print("owner out of family", r.status_code, "" if r.ok else r.text[:300])
-              r = requests.patch(A + f"/betaGroups/{fam['id']}", headers=h, json={"data": {"type": "betaGroups", "id": fam["id"], "attributes": {"hasAccessToAllBuilds": False}}})
-              print("family by hand", r.status_code, "" if r.ok else r.text[:400])
+              # Apple will not turn an existing group to builds given by hand: «family» is made again so, with the same
+              # people (all but the owner)
+              if fam["attributes"].get("hasAccessToAllBuilds"):
+                  keep = [t["id"] for t in requests.get(A + f"/betaGroups/{fam['id']}/betaTesters", params={"limit": 200}, headers=h).json().get("data", [])
+                          if not ts or t["id"] != ts[0]["id"]]
+                  r = requests.delete(A + f"/betaGroups/{fam['id']}", headers=h); print("old family removed", r.status_code, "" if r.ok else r.text[:300])
+                  r = requests.post(A + "/betaGroups", headers=h, json={"data": {"type": "betaGroups", "attributes": {"name": "family", "isInternalGroup": True, "hasAccessToAllBuilds": False},
+                      "relationships": {"app": {"data": {"type": "apps", "id": aid}}}}})
+                  print("new family", r.status_code, "" if r.ok else r.text[:400]); fam = r.json()["data"]
+                  if keep:
+                      r = requests.post(A + f"/betaGroups/{fam['id']}/relationships/betaTesters", headers=h, json={"data": [{"type": "betaTesters", "id": i} for i in keep]})
+                      print("family testers", len(keep), r.status_code, "" if r.ok else r.text[:400])
           # the day's build for the family: the newest finished one, if it is not theirs already
           inb = {x["id"] for x in requests.get(A + f"/betaGroups/{fam['id']}/builds", params={"limit": 200}, headers=h).json().get("data", [])}
           b = next((x for x in requests.get(A + "/builds", params={"filter[app]": aid, "sort": "-uploadedDate", "limit": 5}, headers=h).json()["data"]

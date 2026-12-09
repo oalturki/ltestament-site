@@ -53,7 +53,7 @@ jobs:
               have = {(t["attributes"].get("email") or "").lower() for t in requests.get(A + f"/betaGroups/{g['id']}/betaTesters", params={"limit": 200}, headers=h).json().get("data", [])}
               for u in requests.get(A + "/users", params={"limit": 200}, headers=h).json()["data"]:
                   ua = u["attributes"]; e = (ua.get("username") or "").lower()
-                  if not e or e in have: continue
+                  if not e or e in have or "ACCOUNT_HOLDER" in ua.get("roles", []): continue
                   r = requests.post(A + "/betaTesters", headers=h, json={"data": {"type": "betaTesters", "attributes": {"email": e, "firstName": ua["firstName"], "lastName": ua["lastName"]}, "relationships": {"betaGroups": {"data": [{"type": "betaGroups", "id": g["id"]}]}}}})
                   print("sync add", ua["firstName"], ua["lastName"], mask(e), r.status_code, "" if r.ok else r.text[:300])
           # after inviting, the run waits for the acceptance itself (GitHub's timed runs did not start here): every two
