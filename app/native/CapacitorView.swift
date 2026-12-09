@@ -377,6 +377,8 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "headingStop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pendingOpen", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shortcutStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "brightness", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "locate", returnType: CAPPluginReturnPromise)
     ]
 
@@ -391,6 +393,34 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @objc func headingStop(_ call: CAPPluginCall) { DispatchQueue.main.async { PAHeading.shared.stop(); call.resolve() } }
     @objc func locate(_ call: CAPPluginCall) { DispatchQueue.main.async { PALocate.shared.ask(call) } }
+    // the screen kept on while the Mushaf is open (the web's wake lock does not hold inside the app's view)
+    @objc func keepAwake(_ call: CAPPluginCall) {
+        let on = call.getBool("on") ?? true
+        DispatchQueue.main.async { UIApplication.shared.isIdleTimerDisabled = on; call.resolve() }
+    }
+    // the brightness chosen in the app; the phone's own is given back when the app is left, and the chosen one taken
+    // again when it comes back
+    static var brOwn: CGFloat? = nil, brMine: CGFloat? = nil, brWatch = false
+    @objc func brightness(_ call: CAPPluginCall) {
+        let v = CGFloat(call.getDouble("value") ?? 1)
+        DispatchQueue.main.async {
+            if PrayerAlarmPlugin.brOwn == nil { PrayerAlarmPlugin.brOwn = UIScreen.main.brightness }
+            PrayerAlarmPlugin.brMine = max(0.02, min(1, v))
+            UIScreen.main.brightness = PrayerAlarmPlugin.brMine!
+            if !PrayerAlarmPlugin.brWatch {
+                PrayerAlarmPlugin.brWatch = true
+                let nc = NotificationCenter.default
+                nc.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { _ in
+                    if let o = PrayerAlarmPlugin.brOwn { UIScreen.main.brightness = o }
+                }
+                nc.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { _ in
+                    PrayerAlarmPlugin.brOwn = UIScreen.main.brightness
+                    if let m = PrayerAlarmPlugin.brMine { UIScreen.main.brightness = m }
+                }
+            }
+            call.resolve()
+        }
+    }
     // has the user's shortcut «تصميت الجوال» ever asked the app what to do (so it is added and runs)
     @objc func shortcutStatus(_ call: CAPPluginCall) {
         call.resolve(["seen": UserDefaults.standard.double(forKey: "lt_sc_seen")])

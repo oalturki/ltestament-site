@@ -2192,6 +2192,8 @@
                 ['Keep the screen on', 'The screen stays on while the Mushaf is open'];
       var wkOn = load('lt_wake') !== '0', wkLock = null;
       var wake = function () {
+        // the app: the phone's own idle timer, which the web's wake lock does not reach inside the app's view
+        if (window.Capacitor && window.Capacitor.nativePromise) { window.Capacitor.nativePromise('PrayerAlarm', 'keepAwake', { on: !!wkOn }).catch(function () {}); }
         if (!('wakeLock' in navigator)) return;
         if (wkOn && document.visibilityState === 'visible' && !wkLock) {
           // let go by the system while the Mushaf is still in front (the microphone starting, the sound's session
@@ -2224,7 +2226,7 @@
         } catch (e) {}
       };
       wake();
-      if ('wakeLock' in navigator) {
+      if ('wakeLock' in navigator || window.Capacitor) {
         var wr = document.createElement('label'); wr.className = 'bk-msitem bk-mswake';
         wr.innerHTML = '<span class="ic">' + svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>') + '</span>' +
           '<span class="tx"><b>' + esc(WKL[0]) + '</b><small>' + esc(WKL[1]) + '</small></span><input type="checkbox" class="bk-mswk"' + (wkOn ? ' checked' : '') + '>';
@@ -2625,23 +2627,53 @@
       // night: dark paper, light text — or as the device is set
       var NTL = { ar: ['الوضع الليلي', 'فاتح', 'ليلي', 'حسب الجهاز'], ur: ['رات کا انداز', 'روشن', 'رات', 'آلے کے مطابق'], en: ['Night mode', 'Light', 'Night', 'As device'],
                   fr: ['Mode nuit', 'Clair', 'Nuit', 'Selon l’appareil'], es: ['Modo noche', 'Claro', 'Noche', 'Según el dispositivo'], ru: ['Ночной режим', 'Светлый', 'Ночной', 'Как в системе'] }[C.lang] || ['Night mode', 'Light', 'Night', 'As device'];
-      var nt = document.createElement('span'); nt.className = 'bk-fwsel bk-ntsel';
-      var mqD = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null, ntV = 'light';
+      // the page's colour (the owner, Dec 9 2026): the colours Mushafs are printed in — white, cream, light blue, the
+      // yellow of old books — and night, or as the device is set; each shown as its own swatch. Night keeps its key
+      // (lt_night) for those who chose it before
+      var PCL = { ar: ['لون الصفحة', 'أبيض', 'كريمي', 'أزرق فاتح', 'أصفر', 'ليلي', 'حسب الجهاز'], ur: ['صفحے کا رنگ', 'سفید', 'کریمی', 'ہلکا نیلا', 'زرد', 'رات', 'آلے کے مطابق'],
+                  en: ['Page colour', 'White', 'Cream', 'Light blue', 'Yellow', 'Night', 'As the device'], fr: ['Couleur de la page', 'Blanc', 'Crème', 'Bleu clair', 'Jaune', 'Nuit', 'Selon l’appareil'],
+                  es: ['Color de la página', 'Blanco', 'Crema', 'Azul claro', 'Amarillo', 'Noche', 'Según el dispositivo'], ru: ['Цвет страницы', 'Белый', 'Кремовый', 'Голубой', 'Жёлтый', 'Ночной', 'Как в системе'] }[C.lang] ||
+                ['Page colour', 'White', 'Cream', 'Light blue', 'Yellow', 'Night', 'As the device'];
+      var PV = ['white', 'cream', 'blue', 'yellow', 'night', 'auto'];
+      var nt = document.createElement('span'); nt.className = 'bk-pcsel';
+      var mqD = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null, ntV = 'cream';
+      var PTC = { white: '#f4f4f2', cream: '#FBF7EC', blue: '#e8f0f6', yellow: '#f3e9cc' };
       var ntApply = function () {
         var on = ntV === 'night' || (ntV === 'auto' && mqD && mqD.matches);
         document.body.classList.toggle('bk-night', !!on);
-        var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', on ? '#17150f' : '#FBF7EC');
+        var pc = on || ntV === 'auto' || ntV === 'cream' ? '' : ntV;
+        if (pc) document.body.setAttribute('data-paper', pc); else document.body.removeAttribute('data-paper');
+        var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', on ? '#17150f' : (PTC[pc] || '#FBF7EC'));
       };
       var ntSet = function (v) {
-        ntV = v; store('lt_night', v);
+        ntV = v; store('lt_paper', v); store('lt_night', v === 'night' ? 'night' : v === 'auto' ? 'auto' : 'light');
         nt.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
         ntApply();
       };
-      nt.innerHTML = ['light', 'night', 'auto'].map(function (v, i) { return '<button type="button" data-v="' + v + '">' + esc(NTL[i + 1]) + '</button>'; }).join('');
+      nt.innerHTML = PV.map(function (v, i) { return '<button type="button" data-v="' + v + '"><i class="bk-pcdot bk-pc-' + v + '"></i><span>' + esc(PCL[i + 1]) + '</span></button>'; }).join('');
       nt.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); ntSet(b.dataset.v); } });
       if (mqD) { if (mqD.addEventListener) mqD.addEventListener('change', ntApply); else if (mqD.addListener) mqD.addListener(ntApply); }
-      ntSet(['light', 'night', 'auto'].indexOf(load('lt_night')) >= 0 ? load('lt_night') : 'light');
-      var ntRow = row(NTL[0], nt); if (ntRow) ntRow.appendChild(nt);
+      (function () { var pv = load('lt_paper'), nv = load('lt_night'); ntSet(PV.indexOf(pv) >= 0 ? pv : nv === 'night' ? 'night' : nv === 'auto' ? 'auto' : 'cream'); })();
+      // the brightness (the owner, Dec 9 2026): the screen's own in the app (given back when the app is left); on the
+      // web, where a page may not touch it, the page is dimmed
+      var BRL = { ar: 'السطوع', ur: 'چمک', en: 'Brightness', fr: 'Luminosité', es: 'Brillo', ru: 'Яркость' }[C.lang] || 'Brightness';
+      var br = document.createElement('span'); br.className = 'bk-brsel';
+      var sun = function (big) { return svg('<circle cx="12" cy="12" r="' + (big ? 4.5 : 3) + '"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'); };
+      var brV = parseFloat(load('lt_bright')); if (!(brV >= 0.05 && brV <= 1)) brV = NaN;
+      br.innerHTML = '<span class="bk-brs">' + sun(false) + '</span><input type="range" min="0.05" max="1" step="0.01" value="' + (isNaN(brV) ? 1 : brV) + '" aria-label="' + esc(BRL) + '"><span class="bk-brs bk-brb">' + sun(true) + '</span>';
+      var natCap = window.Capacitor && window.Capacitor.nativePromise ? function (m, o) { return window.Capacitor.nativePromise('PrayerAlarm', m, o || {}); } : null;
+      var dim = null;
+      var brApply = function () {
+        if (isNaN(brV)) return;
+        if (natCap) { natCap('brightness', { value: brV }).catch(function () {}); return; }
+        if (!dim) { dim = document.createElement('div'); dim.className = 'bk-dim'; document.body.appendChild(dim); }
+        dim.style.opacity = String(Math.max(0, (1 - brV) * 0.7));
+      };
+      br.querySelector('input').addEventListener('input', function () { brV = +this.value; store('lt_bright', String(brV)); brApply(); });
+      document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') brApply(); });
+      brApply();
+      var brRow = row(BRL, br); if (brRow) brRow.appendChild(br);
+      var ntRow = row(PCL[0], nt); if (ntRow) ntRow.appendChild(nt);
       if (q('tajSel')) moves.push([q('tajSel'), row((TJL[C.lang] || TJL.en).label, q('tajSel'))]);
       if (q('tajKey')) moves.push([q('tajKey'), row('', q('tajKey'))]);
       group(listenSec);
