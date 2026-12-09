@@ -60,10 +60,53 @@ enum PWCity: String, AppEnum {
     }
 }
 
+// the ways of reckoning, as in «منبّه الصلاة» (js/prayer-alarm.js, METHODS); «تلقائي»: Umm al-Qura in the Kingdom, else
+// the country's way by the phone's time zone, else the Muslim World League
+enum PWMethod: String, AppEnum {
+    case auto, ummalqura, mwl, egypt, karachi, isna, moon, dubai, kuwait, qatar, algeria, tunisia, singapore, malaysia, indonesia, turkey, tehran
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "طريقة الحساب"
+    static var caseDisplayRepresentations: [PWMethod: DisplayRepresentation] = [
+        .auto: "تلقائي", .ummalqura: "أم القرى (السعودية)", .mwl: "رابطة العالم الإسلامي", .egypt: "الهيئة المصرية العامة للمساحة",
+        .karachi: "جامعة العلوم الإسلامية بكراتشي", .isna: "الجمعية الإسلامية لأمريكا الشمالية", .moon: "لجنة رؤية الهلال",
+        .dubai: "هيئة الشؤون الإسلامية (الإمارات)", .kuwait: "الكويت", .qatar: "قطر", .algeria: "الجزائر", .tunisia: "تونس",
+        .singapore: "سنغافورة", .malaysia: "ماليزيا", .indonesia: "إندونيسيا", .turkey: "تركيا", .tehran: "طهران",
+    ]
+    static let tz: [String: PWMethod] = ["Africa/Cairo": .egypt, "Asia/Karachi": .karachi, "Asia/Dubai": .dubai, "Asia/Muscat": .dubai,
+        "Asia/Kuwait": .kuwait, "Asia/Qatar": .qatar, "Asia/Bahrain": .qatar, "Africa/Algiers": .algeria, "Africa/Tunis": .tunisia,
+        "Asia/Singapore": .singapore, "Asia/Kuala_Lumpur": .malaysia, "Asia/Jakarta": .indonesia, "Europe/Istanbul": .turkey,
+        "Asia/Tehran": .tehran, "Asia/Riyadh": .ummalqura]
+    func resolved(_ lat: Double, _ lng: Double) -> PWMethod {
+        if self != .auto { return self }
+        if lat > 16 && lat < 32.3 && lng > 34.4 && lng < 55.7 { return .ummalqura }
+        let id = TimeZone.current.identifier
+        return PWMethod.tz[id] ?? (id.hasPrefix("America/") ? .isna : .mwl)
+    }
+    var params: CalculationParameters {
+        switch self {
+        case .ummalqura, .auto: return CalculationMethod.ummAlQura.params
+        case .mwl: return CalculationMethod.muslimWorldLeague.params
+        case .egypt: return CalculationMethod.egyptian.params
+        case .karachi: return CalculationMethod.karachi.params
+        case .isna: return CalculationMethod.northAmerica.params
+        case .moon: return CalculationMethod.moonsightingCommittee.params
+        case .dubai: return CalculationMethod.dubai.params
+        case .kuwait: return CalculationMethod.kuwait.params
+        case .qatar: return CalculationMethod.qatar.params
+        case .singapore: return CalculationMethod.singapore.params
+        case .turkey: return CalculationMethod.turkey.params
+        case .tehran: return CalculationMethod.tehran.params
+        case .algeria: return CalculationParameters(fajrAngle: 18, ishaAngle: 17)
+        case .tunisia: return CalculationParameters(fajrAngle: 18, ishaAngle: 18)
+        case .malaysia, .indonesia: return CalculationParameters(fajrAngle: 20, ishaAngle: 18)
+        }
+    }
+}
+
 struct PWConfig: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "مواقيت الصلاة"
     static var description = IntentDescription("الصلاة القادمة والوقت المتبقي عليها.")
     @Parameter(title: "المكان", default: .here) var city: PWCity
+    @Parameter(title: "طريقة الحساب", default: .auto) var method: PWMethod
 }
 
 // MARK: - the times
@@ -83,19 +126,25 @@ enum PWCalc {
         return (21.4225, 39.8262, "مكة المكرمة")
     }
     static func ramadan(_ d: Date) -> Bool { Calendar(identifier: .islamicUmmAlQura).component(.month, from: d) == 9 }
-    static func day(_ d: Date, _ lat: Double, _ lng: Double) -> [PWTime] {
-        var p = CalculationMethod.ummAlQura.params
-        if ramadan(d) { p.ishaInterval = 120 }
+    static func day(_ d: Date, _ lat: Double, _ lng: Double, _ method: PWMethod = .auto) -> [PWTime] {
+        let m = method.resolved(lat, lng)
+        var p = m.params
+        if m == .ummalqura && ramadan(d) { p.ishaInterval = 120 }
+        p.rounding = .none
         let dc = Calendar.current.dateComponents([.year, .month, .day], from: d)
         guard let t = PrayerTimes(coordinates: Coordinates(latitude: lat, longitude: lng), date: dc, calculationParameters: p) else { return [] }
         let friday = Calendar.current.component(.weekday, from: d) == 6
+        // the minute of caution with Umm al-Qura (as «مؤذني»): the sunrise a minute earlier, Asr, Maghrib, Isha a minute later
+        let ih = m == .ummalqura
+        func r(_ x: Date, _ add: Double) -> Date { Date(timeIntervalSince1970: ((x.timeIntervalSince1970 + add * 60) / 60).rounded() * 60) }
         let k = "\(dc.year!)-\(dc.month!)-\(dc.day!)"
-        return [PWTime(id: k + "f", name: "الفجر", at: t.fajr, isSunrise: false),
-                PWTime(id: k + "s", name: "الشروق", at: t.sunrise, isSunrise: true),
-                PWTime(id: k + "d", name: friday ? "الجمعة" : "الظهر", at: t.dhuhr, isSunrise: false),
-                PWTime(id: k + "a", name: "العصر", at: t.asr, isSunrise: false),
-                PWTime(id: k + "m", name: "المغرب", at: t.maghrib, isSunrise: false),
-                PWTime(id: k + "i", name: "العشاء", at: t.isha, isSunrise: false)]
+        let c: Double = ih ? 1 : 0
+        return [PWTime(id: k + "f", name: "الفجر", at: r(t.fajr, 0), isSunrise: false),
+                PWTime(id: k + "s", name: "الشروق", at: r(t.sunrise, -c), isSunrise: true),
+                PWTime(id: k + "d", name: friday ? "الجمعة" : "الظهر", at: r(t.dhuhr, 0), isSunrise: false),
+                PWTime(id: k + "a", name: "العصر", at: r(t.asr, c), isSunrise: false),
+                PWTime(id: k + "m", name: "المغرب", at: r(t.maghrib, c), isSunrise: false),
+                PWTime(id: k + "i", name: "العشاء", at: r(t.isha, c), isSunrise: false)]
     }
     static let clock: DateFormatter = { let f = DateFormatter(); f.locale = Locale(identifier: "ar"); f.dateFormat = "h:mm"; return f }()
 }
@@ -110,27 +159,28 @@ struct PWEntry: TimelineEntry {
 }
 
 struct PWProvider: AppIntentTimelineProvider {
-    func placeholder(in context: Context) -> PWEntry { entry(at: Date(), .makkah) }
-    func snapshot(for configuration: PWConfig, in context: Context) async -> PWEntry { entry(at: Date(), configuration.city) }
+    func placeholder(in context: Context) -> PWEntry { entry(at: Date(), .makkah, .auto) }
+    func snapshot(for configuration: PWConfig, in context: Context) async -> PWEntry { entry(at: Date(), configuration.city, configuration.method) }
     func timeline(for configuration: PWConfig, in context: Context) async -> Timeline<PWEntry> {
         let now = Date()
-        var es = [entry(at: now, configuration.city)]
+        let mt = configuration.method
+        var es = [entry(at: now, configuration.city, mt)]
         let pl = PWCalc.place(configuration.city)
         let cal = Calendar.current
         let days = [now, cal.date(byAdding: .day, value: 1, to: now)!]
-        for t in days.flatMap({ PWCalc.day($0, pl.lat, pl.lng) }) where t.at > now {
-            es.append(entry(at: t.at.addingTimeInterval(1), configuration.city))
+        for t in days.flatMap({ PWCalc.day($0, pl.lat, pl.lng, mt) }) where t.at > now {
+            es.append(entry(at: t.at.addingTimeInterval(1), configuration.city, mt))
         }
         let nextMidnight = cal.startOfDay(for: cal.date(byAdding: .day, value: 1, to: now)!)
-        es.append(entry(at: nextMidnight.addingTimeInterval(5), configuration.city))
+        es.append(entry(at: nextMidnight.addingTimeInterval(5), configuration.city, mt))
         es.sort { $0.date < $1.date }
         return Timeline(entries: es, policy: .atEnd)
     }
-    func entry(at d: Date, _ c: PWCity) -> PWEntry {
+    func entry(at d: Date, _ c: PWCity, _ mt: PWMethod) -> PWEntry {
         let pl = PWCalc.place(c)
         let cal = Calendar.current
-        let today = PWCalc.day(d, pl.lat, pl.lng)
-        let tomorrow = PWCalc.day(cal.date(byAdding: .day, value: 1, to: d)!, pl.lat, pl.lng)
+        let today = PWCalc.day(d, pl.lat, pl.lng, mt)
+        let tomorrow = PWCalc.day(cal.date(byAdding: .day, value: 1, to: d)!, pl.lat, pl.lng, mt)
         let next = (today + tomorrow).first { $0.at > d }
         // after Isha the list turns to tomorrow's
         let shown = (today.last.map { d > $0.at } ?? false) ? tomorrow : today
