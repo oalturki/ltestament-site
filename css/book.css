@@ -3061,13 +3061,13 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-calc .pa-selw{ width:auto; min-width:120px; }
 .pa-adj .pa-row{ margin:4px 0; }
 /* القبلة: the compass page */
-.qb{ text-align:center; padding:10px 6px 20px; direction:rtl; color:#1b2a3a; }
+.qb{ text-align:center; padding:10px 6px 20px; color:#1b2a3a; }
 .qb-top{ font-size:1.45rem; font-weight:800; color:#8a6a1e; margin:6px 0 2px; }
 .qb-pl{ font-size:.92rem; color:#6b5d3f; margin:0 0 14px; }
 .qb-wrap{ position:relative; width:min(78vw,320px); aspect-ratio:1; margin:6px auto 12px; }
 .qb-rot{ position:absolute; inset:0; transition:transform .12s linear; }
 .qb-dial{ width:100%; height:100%; display:block; direction:ltr; }
-.qb-ring{ fill:#fbf6ea; stroke:#d9c693; stroke-width:2; }
+.qb-ring{ fill:#fbf6ea; stroke:#c0392b; stroke-width:4; transition:stroke .2s; }
 .qb-in{ fill:none; stroke:#eadfbf; stroke-width:1; }
 .qb-tl{ stroke:#5a4612; stroke-width:2; } .qb-ts{ stroke:#b9a66d; stroke-width:1; }
 .qb-card{ font:800 15px/1 system-ui, sans-serif; fill:#3b2f1a; text-anchor:middle; } .qb-card.qb-n{ fill:#b3261e; }
@@ -3075,8 +3075,13 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .qb-ptr{ position:absolute; z-index:2; top:-10px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:11px solid transparent; border-right:11px solid transparent; border-top:20px solid #8a6a1e; }
 .qb-ptr::after{ content:''; position:absolute; left:-1px; top:8px; width:2px; height:calc(min(78vw,320px)/2 - 2px); background:rgba(138,106,30,.55); }
 .qb-wrap.on .qb-ptr{ border-top-color:#1f8a4c; } .qb-wrap.on .qb-ptr::after{ background:rgba(31,138,76,.7); }
-.qb-wrap.on .qb-ring{ stroke:#1f8a4c; stroke-width:4; }
+.qb-wrap.on .qb-ring{ stroke:#1f8a4c; stroke-width:5; }
 .qb-now{ font-size:1.25rem; font-weight:800; margin:4px 0; }
 .qb-acc{ font-size:.88rem; color:#6b5d3f; margin:2px 0; }
 .qb-hint{ font-size:.85rem; color:#9a4a12; margin:6px 0; }
 .qb-go[hidden]{ display:none !important; }
+
+.qb-card.qb-cw{ font-size:10px; }
+/* the qibla ring: red until the phone points to the Kaaba, then green (the owner, Dec 9 2026) */
+.qb-ptr{ border-top-color:#c0392b; } .qb-ptr::after{ background:rgba(192,57,43,.5); }
+.qb-loc[hidden]{ display:none !important; }

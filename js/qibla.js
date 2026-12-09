@@ -6,10 +6,26 @@
 (function () {
   'use strict';
   var KAABA = [21.4225, 39.8262];
+  // the words in the Mushaf's own language (the owner: these settings follow the reader's language, Dec 9 2026)
+  var T = {
+    ar: { dir: 'اتجاه القبلة', km: 'كم عن مكة', ph: 'اتجاه الجوال', acc: 'دقة البوصلة', g: 'جيدة', m: 'متوسطة', w: 'ضعيفة', cal: 'حرّك الجوال في الهواء على شكل ٨ لمعايرة البوصلة، وابتعد عن المعادن والمغناطيس.',
+          noc: 'لا توجد بوصلة في هذا الجهاز.', loc: 'حدّد موقعك ليُعرف اتجاه القبلة.', locB: 'تحديد موقعي', here: 'موقعي', start: 'تشغيل البوصلة', tap: 'اضغط «تشغيل البوصلة»', deny: 'لم يُسمح بالوصول إلى البوصلة.', none: 'لم تصل قراءة البوصلة.', nol: 'تعذّر تحديد الموقع.', card: ['ش', 'ق', 'ج', 'غ'] },
+    ur: { dir: 'سمتِ قبلہ', km: 'کلومیٹر مکہ سے', ph: 'فون کا رخ', acc: 'قطب نما کی درستی', g: 'اچھی', m: 'درمیانی', w: 'کمزور', cal: 'قطب نما درست کرنے کے لیے فون کو ہوا میں ۸ کی شکل میں گھمائیں، اور دھات و مقناطیس سے دور رہیں۔',
+          noc: 'اس آلے میں قطب نما نہیں۔', loc: 'سمتِ قبلہ کے لیے اپنا مقام بتائیں۔', locB: 'میرا مقام', here: 'میرا مقام', start: 'قطب نما شروع کریں', tap: '«قطب نما شروع کریں» دبائیں', deny: 'قطب نما کی اجازت نہیں ملی۔', none: 'قطب نما کی ریڈنگ نہیں آئی۔', nol: 'مقام معلوم نہ ہو سکا۔', card: ['شمال', 'مشرق', 'جنوب', 'مغرب'] },
+    en: { dir: 'Qibla direction', km: 'km from Makkah', ph: 'Phone heading', acc: 'Compass accuracy', g: 'good', m: 'fair', w: 'poor', cal: 'Move the phone in a figure 8 to calibrate the compass, away from metal and magnets.',
+          noc: 'This device has no compass.', loc: 'Set your location to find the qibla.', locB: 'Use my location', here: 'My location', start: 'Start the compass', tap: 'Tap «Start the compass»', deny: 'Access to the compass was not allowed.', none: 'No compass reading came.', nol: 'The location could not be found.', card: ['N', 'E', 'S', 'W'] },
+    fr: { dir: 'Direction de la qibla', km: 'km de La Mecque', ph: 'Cap du téléphone', acc: 'Précision de la boussole', g: 'bonne', m: 'moyenne', w: 'faible', cal: 'Décrivez un 8 avec le téléphone pour calibrer la boussole, loin du métal et des aimants.',
+          noc: 'Cet appareil n’a pas de boussole.', loc: 'Indiquez votre position pour trouver la qibla.', locB: 'Ma position', here: 'Ma position', start: 'Lancer la boussole', tap: 'Touchez «Lancer la boussole»', deny: 'Accès à la boussole refusé.', none: 'Aucune lecture de la boussole.', nol: 'Position introuvable.', card: ['N', 'E', 'S', 'O'] },
+    es: { dir: 'Dirección de la alquibla', km: 'km de La Meca', ph: 'Rumbo del teléfono', acc: 'Precisión de la brújula', g: 'buena', m: 'media', w: 'baja', cal: 'Mueve el teléfono en forma de 8 para calibrar la brújula, lejos de metales e imanes.',
+          noc: 'Este dispositivo no tiene brújula.', loc: 'Indica tu ubicación para hallar la alquibla.', locB: 'Mi ubicación', here: 'Mi ubicación', start: 'Iniciar la brújula', tap: 'Pulsa «Iniciar la brújula»', deny: 'No se permitió el acceso a la brújula.', none: 'No llegó lectura de la brújula.', nol: 'No se pudo hallar la ubicación.', card: ['N', 'E', 'S', 'O'] },
+    ru: { dir: 'Направление киблы', km: 'км до Мекки', ph: 'Направление телефона', acc: 'Точность компаса', g: 'хорошая', m: 'средняя', w: 'низкая', cal: 'Опишите телефоном восьмёрку, чтобы откалибровать компас, вдали от металла и магнитов.',
+          noc: 'В этом устройстве нет компаса.', loc: 'Укажите своё место, чтобы найти киблу.', locB: 'Моё место', here: 'Моё место', start: 'Включить компас', tap: 'Нажмите «Включить компас»', deny: 'Доступ к компасу не разрешён.', none: 'Компас не передал данных.', nol: 'Не удалось определить место.', card: ['С', 'В', 'Ю', 'З'] }
+  };
+  var L = T.ar, LANG = 'ar';
   var arN = function (s) {
     var dev = true; try { dev = new Intl.NumberFormat().format(1) !== '1'; } catch (e) {}
     var d = ''; try { d = (JSON.parse(localStorage.getItem('lt_palarm') || '{}').calc || {}).digits || ''; } catch (e) {}
-    var ar = d === 'ar' ? true : d === 'en' ? false : dev;
+    var ar = d === 'ar' ? true : d === 'en' ? false : (LANG === 'ar' || LANG === 'ur') && dev;
     return ar ? String(s).replace(/\d/g, function (x) { return '٠١٢٣٤٥٦٧٨٩'[x]; }) : String(s);
   };
   var nat = function (m, o) { return window.Capacitor && window.Capacitor.nativePromise ? window.Capacitor.nativePromise('PrayerAlarm', m, o || {}) : Promise.reject(new Error('web')); };
@@ -32,28 +48,33 @@
       var long = i % 30 === 0, a = i * Math.PI / 180, r1 = long ? 90 : 95, r2 = 102;
       s += '<line x1="' + (Math.sin(a) * r1).toFixed(2) + '" y1="' + (-Math.cos(a) * r1).toFixed(2) + '" x2="' + (Math.sin(a) * r2).toFixed(2) + '" y2="' + (-Math.cos(a) * r2).toFixed(2) + '" class="' + (long ? 'qb-tl' : 'qb-ts') + '"/>';
     }
-    [['ش', 0, 'qb-n'], ['ق', 90, ''], ['ج', 180, ''], ['غ', 270, '']].forEach(function (x) {
+    [[L.card[0], 0, 'qb-n'], [L.card[1], 90, ''], [L.card[2], 180, ''], [L.card[3], 270, '']].forEach(function (x) {
       var a = x[1] * Math.PI / 180;
-      s += '<text x="' + (Math.sin(a) * 72).toFixed(2) + '" y="' + (-Math.cos(a) * 72 + 6).toFixed(2) + '" class="qb-card ' + x[2] + '" transform="rotate(' + x[1] + ' ' + (Math.sin(a) * 72).toFixed(2) + ' ' + (-Math.cos(a) * 72).toFixed(2) + ')">' + x[0] + '</text>';
+      s += '<text x="' + (Math.sin(a) * 72).toFixed(2) + '" y="' + (-Math.cos(a) * 72 + 6).toFixed(2) + '" class="qb-card ' + x[2] + (x[0].length > 2 ? ' qb-cw' : '') + '" transform="rotate(' + x[1] + ' ' + (Math.sin(a) * 72).toFixed(2) + ' ' + (-Math.cos(a) * 72).toFixed(2) + ')">' + x[0] + '</text>';
     });
     s += '<g class="qb-kaaba"><circle r="13" cy="-104" class="qb-kb"/><rect x="-6" y="-110" width="12" height="12" rx="1.5" class="qb-kc"/><rect x="-6" y="-107" width="12" height="2" class="qb-kg"/></g>';
     return s + '</svg>';
   }
 
-  function mount(box) {
-    box.innerHTML = '<div class="qb"><p class="qb-top"></p><p class="qb-pl"></p>' +
+  function mount(box, lang) {
+    LANG = T[lang] ? lang : 'ar'; L = T[LANG];
+    var rtl = LANG === 'ar' || LANG === 'ur';
+    box.innerHTML = '<div class="qb" dir="' + (rtl ? 'rtl' : 'ltr') + '"><p class="qb-top"></p><p class="qb-pl"></p><button type="button" class="pa-btn qb-loc" hidden>' + L.locB + '</button>' +
       '<div class="qb-wrap"><div class="qb-ptr"></div><div class="qb-rot">' + dial() + '</div></div>' +
       '<p class="qb-now"></p><p class="qb-acc"></p><p class="qb-hint" hidden></p>' +
-      '<button type="button" class="pa-btn qb-go" hidden>تشغيل البوصلة</button></div>';
+      '<button type="button" class="pa-btn qb-go" hidden>' + L.start + '</button></div>';
     var top = box.querySelector('.qb-top'), pl = box.querySelector('.qb-pl'), rot = box.querySelector('.qb-rot'), kb = box.querySelector('.qb-kaaba');
     var now = box.querySelector('.qb-now'), acc = box.querySelector('.qb-acc'), hint = box.querySelector('.qb-hint'), go = box.querySelector('.qb-go'), wrap = box.querySelector('.qb-wrap');
+    var locB = box.querySelector('.qb-loc');
     var q = null, head = null, shown = 0, running = false, timer = null, webOn = false;
     var setPlace = function () {
       var c = place();
-      if (!c) { q = null; top.textContent = 'حدّد موقعك أولًا'; pl.textContent = 'من «منبّه الصلاة»: «تحديد موقعي» أو اختر مدينة.'; return; }
+      if (!c) { q = null; top.textContent = L.dir; pl.textContent = L.loc; locB.hidden = false; return; }
+      locB.hidden = true;
       q = bearing(c.lat, c.lng);
-      top.textContent = 'اتجاه القبلة ' + arN(Math.round(q)) + '°';
-      pl.textContent = (c.place || '') + ' · ' + arN(Math.round(km(c.lat, c.lng)).toLocaleString('en').replace(/,/g, '٬')) + ' كم عن مكة';
+      top.textContent = L.dir + ' ' + arN(Math.round(q)) + '°';
+      var nm = c.place || ''; if (LANG !== 'ar' && /[\u0600-\u06ff]/.test(nm) && /\(/.test(nm)) nm = L.here;
+      pl.textContent = (nm ? nm + ' · ' : '') + arN(Math.round(km(c.lat, c.lng))) + ' ' + L.km;
       kb.setAttribute('transform', 'rotate(' + q.toFixed(1) + ')');
     };
     var draw = function (h, a) {
@@ -61,12 +82,12 @@
       // the shortest way round, so the dial does not spin back through 360
       var t = -h; while (t - shown > 180) t -= 360; while (t - shown < -180) t += 360; shown = t;
       rot.style.transform = 'rotate(' + shown.toFixed(1) + 'deg)';
-      now.textContent = 'اتجاه الجوال ' + arN(Math.round((h + 360) % 360)) + '°';
+      now.textContent = L.ph + ' ' + arN(Math.round((h + 360) % 360)) + '°';
       var d = q == null ? 999 : Math.abs(((h - q + 540) % 360) - 180);
       wrap.classList.toggle('on', d <= 3);
       if (a != null && a >= 0) {
-        acc.textContent = 'دقة البوصلة: ' + (a <= 10 ? 'جيدة' : a <= 25 ? 'متوسطة' : 'ضعيفة') + ' (±' + arN(Math.round(a)) + '°)';
-        hint.hidden = a <= 25; hint.textContent = 'حرّك الجوال في الهواء على شكل ٨ لمعايرة البوصلة، وابتعد عن المعادن والمغناطيس.';
+        acc.textContent = L.acc + ': ' + (a <= 10 ? L.g : a <= 25 ? L.m : L.w) + ' (±' + arN(Math.round(a)) + '°)';
+        hint.hidden = a <= 25; hint.textContent = L.cal;
       }
     };
     var tick = function () {
@@ -78,18 +99,28 @@
     };
     var start = function () {
       if (running) return; running = true; setPlace();
-      if (window.Capacitor) { nat('headingStart').then(function (r) { if (r && r.available === false) now.textContent = 'لا توجد بوصلة في هذا الجهاز.'; }).catch(function () {}); timer = setInterval(tick, 120); return; }
+      if (window.Capacitor) { nat('headingStart').then(function (r) { if (r && r.available === false) now.textContent = L.noc; }).catch(function () {}); timer = setInterval(tick, 120); return; }
       var need = window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function';
-      if (need && !webOn) { go.hidden = false; now.textContent = 'اضغط «تشغيل البوصلة»'; return; }
+      if (need && !webOn) { go.hidden = false; now.textContent = L.tap; return; }
       listen();
     };
     var listen = function () {
       webOn = true; go.hidden = true;
       window.addEventListener('deviceorientationabsolute', onWeb, true); window.addEventListener('deviceorientation', onWeb, true);
-      setTimeout(function () { if (head == null) now.textContent = 'لم تصل قراءة البوصلة — جرّب من تطبيق «مصحف العهد» على الجوال.'; }, 3000);
+      setTimeout(function () { if (head == null) now.textContent = L.none; }, 3000);
     };
     go.onclick = function () {
-      DeviceOrientationEvent.requestPermission().then(function (s) { if (s === 'granted') listen(); else now.textContent = 'لم يُسمح بالوصول إلى البوصلة.'; }).catch(function () {});
+      DeviceOrientationEvent.requestPermission().then(function (s) { if (s === 'granted') listen(); else now.textContent = L.deny; }).catch(function () {});
+    };
+    // the place, when the prayer alarm has none yet (kept there, so both use it)
+    locB.onclick = function () {
+      if (!navigator.geolocation) { pl.textContent = L.nol; return; }
+      navigator.geolocation.getCurrentPosition(function (p) {
+        var c = {}; try { c = JSON.parse(localStorage.getItem('lt_palarm') || '{}'); } catch (e) {}
+        c.lat = p.coords.latitude; c.lng = p.coords.longitude; c.place = L.here;
+        try { localStorage.setItem('lt_palarm', JSON.stringify(c)); } catch (e) {}
+        setPlace();
+      }, function () { pl.textContent = L.nol; }, { timeout: 15000, maximumAge: 3600000 });
     };
     var stop = function () {
       if (!running) return; running = false;

@@ -2152,11 +2152,15 @@
         var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=19';
         paJs.onload = function () { if (window.LtPrayerAlarm) window.LtPrayerAlarm.mount(paSec); };
         document.head.appendChild(paJs);
-        // القبلة — its own row (the owner, Dec 9 2026), and the widget's «القبلة» opens it (js/qibla.js)
+      }
+      // القبلة — its own row, in every language of the Mushaf (the owner, Dec 9 2026); the widget's «القبلة» opens it
+      // (js/qibla.js). The app only: it reads the phone's compass
+      if (window.Capacitor) {
         IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
-        var qbSec = section('qibla', 'القبلة', 'qibla');
-        var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=1';
-        qbJs.onload = function () { if (window.LtQibla) window.LtQibla.mount(qbSec); };
+        var QBL = { ar: 'القبلة', ur: 'قبلہ', en: 'Qibla', fr: 'Qibla', es: 'Alquibla', ru: 'Кибла' };
+        var qbSec = section('qibla', QBL[C.lang] || QBL.en, 'qibla');
+        var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=3';
+        qbJs.onload = function () { if (window.LtQibla) window.LtQibla.mount(qbSec, C.lang); };
         document.head.appendChild(qbJs);
       }
       var SBL = { ar: 'الحسابات الفرعية', ur: 'ذیلی اکاؤنٹس', en: 'Sub-accounts', fr: 'Comptes secondaires', es: 'Subcuentas', ru: 'Дополнительные профили' };
