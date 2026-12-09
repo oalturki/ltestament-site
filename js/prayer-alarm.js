@@ -171,10 +171,12 @@
         if (c.sil.on && sp && sp.on && (sp.dur || 0) > 0) {
           var st = adh + (sp.side || 0) * Math.max(0, +sp.min || 0) * 60000, en = st + sp.dur * 60000;
           if (st < en && en > now + 30000) {
-            if (st < now + 30000) st = now + 30000;
-            if (c.sil.kind === 'air') { sil.push({ at: st, action: 'airOn', until: en }); sil.push({ at: en, action: 'airOff', until: en }); }
-            else if (c.sil.kind === 'silent') { sil.push({ at: st, action: 'silOn', until: en }); sil.push({ at: en, action: 'silOff', until: en }); }
-            else sil.push({ at: st, action: 'dnd', until: en });
+            // a silencing already under way is not begun again (each new reckoning would send its signal once more);
+            // its end still comes
+            var begun = st < now + 30000;
+            if (c.sil.kind === 'air') { if (!begun) sil.push({ at: st, action: 'airOn', until: en }); sil.push({ at: en, action: 'airOff', until: en }); }
+            else if (c.sil.kind === 'silent') { if (!begun) sil.push({ at: st, action: 'silOn', until: en }); sil.push({ at: en, action: 'silOff', until: en }); }
+            else if (!begun) sil.push({ at: st, action: 'dnd', until: en });
           }
         }
       });
