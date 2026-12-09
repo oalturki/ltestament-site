@@ -301,6 +301,10 @@
         '<button type="button" class="pa-btn pa-lite" data-a="sc">فتح «الاختصارات»</button></details>' +
       '</div>';
   }
+  var hasBell = function (c) {
+    return RR.some(function (x) { var s = c.p[x[0]]; return s && ['pre', 'adh', 'post'].some(function (w) { return s[w] && s[w].on && s[w].kind === 'bell'; }); }) ||
+      XR.some(function (x) { var r = c.x && c.x[x[0]]; return r && r.on && r.kind === 'bell'; });
+  };
   var XK = { note: 'إشعار صامت', sound: 'إشعار بصوت', bell: 'منبّه' };
   var xSum = function (x, r) {
     if (!r.on) return 'لا تذكير';
@@ -355,8 +359,8 @@
       '<div class="pa-grp"><div class="pa-gt"><b>تنبيهات الصلوات</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
         '<p class="pa-qt" hidden>لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو منبّه يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p>' +
         // the bell's repeat, with the reminders it belongs to (the owner, Dec 9 2026)
-        '<label class="pa-row pa-again"><span>تكرار التنبيه بعد</span><span><input class="pa-min" type="number" inputmode="numeric" min="1" max="30" data-k="again" value="' + (c.again || 5) + '"> <span class="pa-u">دقائق</span></span></label>' +
-        '<p class="pa-hint pa-againh">(خاص بالمنبّه)</p></div>' +
+        '<label class="pa-row pa-again"' + (hasBell(c) ? '' : ' hidden') + '><span>تكرار التنبيه بعد</span><span><input class="pa-min" type="number" inputmode="numeric" min="1" max="30" data-k="again" value="' + (c.again || 5) + '"> <span class="pa-u">دقائق</span></span></label>' +
+        '<p class="pa-hint pa-againh"' + (hasBell(c) ? '' : ' hidden') + '>(خاص بالمنبّه)</p></div>' +
       xHtml(c) +
       silHtml(c) +
       '</div>' +
@@ -436,7 +440,11 @@
         });
       });
     };
-    var setC = function (fn) { var c2 = cfg(); fn(c2); save(c2); refresh(); };
+    var setC = function (fn) {
+      var c2 = cfg(); fn(c2); save(c2); refresh();
+      // the bell's repeat shows only while some reminder is a bell
+      var hb = hasBell(c2); body.querySelectorAll('.pa-again, .pa-againh').forEach(function (e) { e.hidden = !hb; });
+    };
 
     body.querySelector('[data-k="on"]').onchange = function () {
       var el = this;

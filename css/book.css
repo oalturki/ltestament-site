@@ -3156,3 +3156,4 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-grp > .pa-gt .pa-q.on{ background:#fff; color:#7c7a34; }
 .pa-again{ margin-top:10px; }
 .pa-againh{ margin-top:0; }
+.pa-again[hidden], .pa-againh[hidden]{ display:none !important; }
