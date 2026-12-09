@@ -6081,21 +6081,3 @@
     io.observe(el);
   });
 })();
-// a measuring box for a phone we cannot hold: open the book with «#vpdbg» in the address (Dec 8 2026, the band under the
-// dock on a realme in Chrome). Shows the window's heights and where the dock and its children end.
-(function () {
-  if (!/vpdbg/.test(location.hash)) return;
-  setTimeout(function () {
-    var q = function (s) { return document.querySelector(s); }, r = function (e) { if (!e) return '-'; var b = e.getBoundingClientRect(); return Math.round(b.top) + '→' + Math.round(b.bottom); };
-    var probe = document.createElement('div'); probe.style.cssText = 'position:fixed;bottom:0;height:env(safe-area-inset-bottom,0px);width:1px'; document.body.appendChild(probe);
-    var pc = q('.bk-pcard'), cs = pc ? getComputedStyle(pc) : {};
-    var kids = pc ? [].map.call(pc.children, function (k) { return (k.className || k.tagName).toString().slice(0, 14) + ' ' + r(k) + (getComputedStyle(k).display === 'none' ? ' (x)' : ''); }).join('<br>') : '';
-    var box = document.createElement('div');
-    box.style.cssText = 'position:fixed;top:60px;left:8px;right:8px;z-index:99999;background:#fff;color:#000;font:12px/1.4 monospace;direction:ltr;text-align:left;padding:8px;border:2px solid #c00;max-height:70vh;overflow:auto';
-    box.innerHTML = 'inner ' + innerWidth + 'x' + innerHeight + ' | vv ' + (window.visualViewport ? Math.round(visualViewport.height) : '-') + ' | doc ' + document.documentElement.clientHeight + ' | screen ' + screen.height + ' | dpr ' + devicePixelRatio +
-      '<br>safe-bottom ' + probe.getBoundingClientRect().height + ' | standalone ' + matchMedia('(display-mode: standalone)').matches +
-      '<br>pcard ' + r(pc) + ' pad ' + cs.paddingBottom + ' bottom ' + cs.bottom + ' h ' + cs.height + '<br>mnav ' + r(q('.bk-mnav')) + '<br>' + kids +
-      '<br><button onclick="this.parentNode.remove()">×</button>';
-    document.body.appendChild(box);
-  }, 2500);
-})();
