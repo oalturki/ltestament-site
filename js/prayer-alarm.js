@@ -9,6 +9,10 @@
   'use strict';
   var KEY = 'lt_palarm';
   var PR = [['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'], ['maghrib', 'المغرب'], ['isha', 'العشاء'], ['jumua', 'الجمعة']];
+  // the reminders' rows: the prayers and the sunrise (to wake before it, Fajr's last moment, or to know when the time
+  // after it that prayer is not offered has passed — the owner, Dec 9 2026). The sunrise has no silencing and is not
+  // in «الكل» (that row is for the prayers)
+  var RR = [PR[0], ['sunrise', 'الشروق']].concat(PR.slice(1));
   var DAYS = 5;             // days scheduled ahead; renewed whenever the app is opened
   var MAXB = 180, MAXA = 60; // minutes allowed before and after the adhan
   var NOTE_CAP = 60;        // the phone keeps 64 notifications scheduled at most
@@ -21,11 +25,11 @@
   var arN = function (s) { return String(s).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
   var hm = function (d) { return arN(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')); };
 
-  var dflt = function (k) { return { on: 1, pre: { on: 0, min: 10, kind: 'note' }, adh: { on: 1, kind: k === 'fajr' ? 'bell' : 'sound' }, post: { on: 0, min: 5, kind: 'note' } }; };
+  var dflt = function (k) { return { on: 1, pre: { on: 0, min: 10, kind: 'note' }, adh: { on: k === 'sunrise' ? 0 : 1, kind: k === 'fajr' ? 'bell' : 'sound' }, post: { on: 0, min: k === 'sunrise' ? 15 : 5, kind: 'note' } }; };
   function cfg() {
     var c = { on: false, again: 5, lat: null, lng: null, place: '', p: {}, sil: {} };
     try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); for (var k in s) c[k] = s[k]; } catch (e) {}
-    PR.forEach(function (x) {
+    RR.forEach(function (x) {
       var o = c.p[x[0]];
       if (!o) { c.p[x[0]] = dflt(x[0]); return; }
       if (o.adh) return;
@@ -36,7 +40,7 @@
       c.p[x[0]] = n;
     });
     // a prayer turned off (the earlier settings): its reminders off — in the table each reminder stands alone
-    PR.forEach(function (x) { var o = c.p[x[0]]; if (!o.on) { o.pre.on = o.adh.on = o.post.on = 0; o.on = 1; } });
+    RR.forEach(function (x) { var o = c.p[x[0]]; if (!o.on) { o.pre.on = o.adh.on = o.post.on = 0; o.on = 1; } });
     delete c.silence; delete c.back;
     // silencing the phone (Shortcuts does it): Do Not Disturb or the airplane mode; by a button on the bell or by
     // itself at a time around the adhan; until some minutes after the adhan, for each prayer
@@ -90,6 +94,7 @@
   var mins = function (w, v) { return Math.max(1, Math.min(w === 'pre' ? MAXB : MAXA, Math.round(+v || 0))); };
   var arMin = function (n) { return arN(n) + (n === 1 ? ' دقيقة' : n === 2 ? ' دقيقتين' : n <= 10 ? ' دقائق' : ' دقيقة'); };
   var words = function (w, k, n, m) {
+    if (k === 'sunrise') return w === 'pre' ? 'يقترب الشروق — بعد ' + arMin(m) + '، آخر وقت الفجر' : w === 'adh' ? 'الشروق: طلعت الشمس' : 'مضى على الشروق ' + arMin(m);
     var nm = k === 'jumua' ? 'صلاة الجمعة' : 'صلاة ' + n, adhn = k === 'jumua' ? 'أذان الجمعة' : 'أذان ' + n;
     return w === 'pre' ? 'يقترب ' + adhn + ' — بعد ' + arMin(m) : w === 'adh' ? 'حان وقت ' + nm : 'مضى على ' + adhn + ' ' + arMin(m);
   };
@@ -98,7 +103,7 @@
     var bells = [], notes = [], sil = [], now = Date.now(), d0 = new Date(); d0.setHours(12, 0, 0, 0);
     for (var i = 0; i < days; i++) {
       var day = new Date(d0.getTime() + i * 864e5), t = times(A, c, day), fri = day.getDay() === 5;
-      PR.forEach(function (x) {
+      RR.forEach(function (x) {
         var k = x[0];
         if (k === 'jumua' ? !fri : (fri && k === 'dhuhr')) return;          // Friday's noon: the Jumu'ah's own setting
         var s = c.p[k]; if (!s || !s.on) return;
@@ -128,7 +133,7 @@
   // how many days the notifications can cover (the phone keeps 64 at most); the bells: always five
   function noteDays(c) {
     var perDay = 0;
-    PR.forEach(function (x) {
+    RR.forEach(function (x) {
       var s = c.p[x[0]]; if (!s || !s.on || x[0] === 'jumua') return;
       ['pre', 'adh', 'post'].forEach(function (w) { if (s[w] && s[w].on && s[w].kind !== 'bell') perDay++; });
     });
@@ -227,7 +232,7 @@
     };
     var table = '<table class="pa-tb"><thead><tr><th></th><th>قبل الأذان</th><th>عند الأذان</th><th>بعد الأذان</th></tr></thead><tbody>' +
       '<tr class="pa-all" data-pr="all"><th><b>الكل</b><small>لكل الصلوات</small></th><td>' + cell('all', 'pre') + '</td><td>' + cell('all', 'adh') + '</td><td>' + cell('all', 'post') + '</td></tr>' +
-      PR.map(tRow).join('') + '</tbody></table>';
+      RR.map(tRow).join('') + '</tbody></table>';
     body.innerHTML =
       '<p class="pa-note">لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو جرس يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' +
       '<label class="pa-row pa-main"><span>تفعيل منبّه الصلاة</span><input type="checkbox" data-k="on"' + (c.on ? ' checked' : '') + '></label>' +
@@ -326,7 +331,7 @@
         var k = b.getAttribute('data-k'), w = b.getAttribute('data-w'), c2 = cfg();
         var cur = k === 'all' ? (allOf(c2, w) || { on: 1, kind: 'note', min: w === 'pre' ? 10 : 5 }) : c2.p[k][w];
         var kind = cur.on ? cur.kind : 'off', m = cur.min || (w === 'pre' ? 10 : 5);
-        var nm = k === 'all' ? 'كل الصلوات' : (PR.filter(function (x) { return x[0] === k; })[0] || [0, ''])[1];
+        var nm = k === 'all' ? 'كل الصلوات' : (RR.filter(function (x) { return x[0] === k; })[0] || [0, ''])[1];
         var ov = document.createElement('div'); ov.className = 'pa-ov';
         // the editor, as the owner arranged it (Dec 9 2026): a title that says what is set, then two lists — the kind and
         // the minutes — and a line saying what the kind does
@@ -334,7 +339,8 @@
           ['sound', 'إشعار بصوت', 'بصوت الإشعارات المعتاد.'], ['bell', 'جرس', 'منبّه يرنّ حتى توقفه، ولو كان الجوال على الصامت.']];
         var MS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 45, 60, 75, 90, 120];
         var who = k === 'all' ? 'كل الصلوات' : nm;
-        var ttl = w === 'pre' ? 'ضبط المنبّه قبل ' + who : w === 'adh' ? 'ضبط المنبّه عند أذان ' + who : 'ضبط المنبّه بعد ' + who;
+        var sr = k === 'sunrise', ev = sr ? 'الشروق' : 'الأذان';
+        var ttl = w === 'pre' ? 'ضبط المنبّه قبل ' + who : w === 'adh' ? (sr ? 'ضبط المنبّه عند الشروق' : 'ضبط المنبّه عند أذان ' + who) : 'ضبط المنبّه بعد ' + who;
         var own = false;
         var draw2 = function () {
           var ms = MS.filter(function (v) { return mins(w, v) === v; }); if (ms.indexOf(m) < 0) { ms.push(m); ms.sort(function (x, y) { return x - y; }); }
@@ -343,7 +349,7 @@
             '<label class="pa-edf"><span>نوع التنبيه</span><select data-kind>' + KD.map(function (x) {
               return '<option value="' + x[0] + '"' + (x[0] === kind ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
             '<p class="pa-edh">' + kd[2] + '</p>' +
-            (w === 'adh' || kind === 'off' ? '' : '<label class="pa-edf"><span>' + (w === 'pre' ? 'قبل الأذان بـ' : 'بعد الأذان بـ') + '</span><select data-min>' +
+            (w === 'adh' || kind === 'off' ? '' : '<label class="pa-edf"><span>' + (w === 'pre' ? 'قبل ' + ev + ' بـ' : 'بعد ' + ev + ' بـ') + '</span><select data-min>' +
               ms.map(function (v) { return '<option value="' + v + '"' + (v === m && !own ? ' selected' : '') + '>' + arMin(v) + '</option>'; }).join('') +
               '<option value="own"' + (own ? ' selected' : '') + '>رقم آخر…</option></select></label>' +
               (own ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-own type="number" inputmode="numeric" min="1" max="' + (w === 'pre' ? MAXB : MAXA) + '" value="' + m + '"></label>' +
