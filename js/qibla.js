@@ -8,17 +8,17 @@
   var KAABA = [21.4225, 39.8262];
   // the words in the Mushaf's own language (the owner: these settings follow the reader's language, Dec 9 2026)
   var T = {
-    ar: { dir: 'اتجاه القبلة', km: 'كم عن مكة', ph: 'اتجاه الجوال', acc: 'دقة البوصلة', g: 'جيدة', m: 'متوسطة', w: 'ضعيفة', cal: 'حرّك الجوال في الهواء على شكل ٨ لمعايرة البوصلة، وابتعد عن المعادن والمغناطيس.',
+    ar: { upd: 'حدّث «مصحف العهد» من TestFlight لتعمل البوصلة.', dir: 'اتجاه القبلة', km: 'كم عن مكة', ph: 'اتجاه الجوال', acc: 'دقة البوصلة', g: 'جيدة', m: 'متوسطة', w: 'ضعيفة', cal: 'حرّك الجوال في الهواء على شكل ٨ لمعايرة البوصلة، وابتعد عن المعادن والمغناطيس.',
           noc: 'لا توجد بوصلة في هذا الجهاز.', loc: 'حدّد موقعك ليُعرف اتجاه القبلة.', locB: 'تحديد موقعي', here: 'موقعي', start: 'تشغيل البوصلة', tap: 'اضغط «تشغيل البوصلة»', deny: 'لم يُسمح بالوصول إلى البوصلة.', none: 'لم تصل قراءة البوصلة.', nol: 'تعذّر تحديد الموقع.', card: ['ش', 'ق', 'ج', 'غ'] },
-    ur: { dir: 'سمتِ قبلہ', km: 'کلومیٹر مکہ سے', ph: 'فون کا رخ', acc: 'قطب نما کی درستی', g: 'اچھی', m: 'درمیانی', w: 'کمزور', cal: 'قطب نما درست کرنے کے لیے فون کو ہوا میں ۸ کی شکل میں گھمائیں، اور دھات و مقناطیس سے دور رہیں۔',
+    ur: { upd: 'قطب نما کے لیے «مصحف العهد» کو TestFlight سے اپڈیٹ کریں۔', dir: 'سمتِ قبلہ', km: 'کلومیٹر مکہ سے', ph: 'فون کا رخ', acc: 'قطب نما کی درستی', g: 'اچھی', m: 'درمیانی', w: 'کمزور', cal: 'قطب نما درست کرنے کے لیے فون کو ہوا میں ۸ کی شکل میں گھمائیں، اور دھات و مقناطیس سے دور رہیں۔',
           noc: 'اس آلے میں قطب نما نہیں۔', loc: 'سمتِ قبلہ کے لیے اپنا مقام بتائیں۔', locB: 'میرا مقام', here: 'میرا مقام', start: 'قطب نما شروع کریں', tap: '«قطب نما شروع کریں» دبائیں', deny: 'قطب نما کی اجازت نہیں ملی۔', none: 'قطب نما کی ریڈنگ نہیں آئی۔', nol: 'مقام معلوم نہ ہو سکا۔', card: ['شمال', 'مشرق', 'جنوب', 'مغرب'] },
-    en: { dir: 'Qibla direction', km: 'km from Makkah', ph: 'Phone heading', acc: 'Compass accuracy', g: 'good', m: 'fair', w: 'poor', cal: 'Move the phone in a figure 8 to calibrate the compass, away from metal and magnets.',
+    en: { upd: 'Update «مصحف العهد» from TestFlight for the compass to work.', dir: 'Qibla direction', km: 'km from Makkah', ph: 'Phone heading', acc: 'Compass accuracy', g: 'good', m: 'fair', w: 'poor', cal: 'Move the phone in a figure 8 to calibrate the compass, away from metal and magnets.',
           noc: 'This device has no compass.', loc: 'Set your location to find the qibla.', locB: 'Use my location', here: 'My location', start: 'Start the compass', tap: 'Tap «Start the compass»', deny: 'Access to the compass was not allowed.', none: 'No compass reading came.', nol: 'The location could not be found.', card: ['N', 'E', 'S', 'W'] },
-    fr: { dir: 'Direction de la qibla', km: 'km de La Mecque', ph: 'Cap du téléphone', acc: 'Précision de la boussole', g: 'bonne', m: 'moyenne', w: 'faible', cal: 'Décrivez un 8 avec le téléphone pour calibrer la boussole, loin du métal et des aimants.',
+    fr: { upd: 'Mettez à jour «مصحف العهد» depuis TestFlight pour la boussole.', dir: 'Direction de la qibla', km: 'km de La Mecque', ph: 'Cap du téléphone', acc: 'Précision de la boussole', g: 'bonne', m: 'moyenne', w: 'faible', cal: 'Décrivez un 8 avec le téléphone pour calibrer la boussole, loin du métal et des aimants.',
           noc: 'Cet appareil n’a pas de boussole.', loc: 'Indiquez votre position pour trouver la qibla.', locB: 'Ma position', here: 'Ma position', start: 'Lancer la boussole', tap: 'Touchez «Lancer la boussole»', deny: 'Accès à la boussole refusé.', none: 'Aucune lecture de la boussole.', nol: 'Position introuvable.', card: ['N', 'E', 'S', 'O'] },
-    es: { dir: 'Dirección de la alquibla', km: 'km de La Meca', ph: 'Rumbo del teléfono', acc: 'Precisión de la brújula', g: 'buena', m: 'media', w: 'baja', cal: 'Mueve el teléfono en forma de 8 para calibrar la brújula, lejos de metales e imanes.',
+    es: { upd: 'Actualiza «مصحف العهد» desde TestFlight para usar la brújula.', dir: 'Dirección de la alquibla', km: 'km de La Meca', ph: 'Rumbo del teléfono', acc: 'Precisión de la brújula', g: 'buena', m: 'media', w: 'baja', cal: 'Mueve el teléfono en forma de 8 para calibrar la brújula, lejos de metales e imanes.',
           noc: 'Este dispositivo no tiene brújula.', loc: 'Indica tu ubicación para hallar la alquibla.', locB: 'Mi ubicación', here: 'Mi ubicación', start: 'Iniciar la brújula', tap: 'Pulsa «Iniciar la brújula»', deny: 'No se permitió el acceso a la brújula.', none: 'No llegó lectura de la brújula.', nol: 'No se pudo hallar la ubicación.', card: ['N', 'E', 'S', 'O'] },
-    ru: { dir: 'Направление киблы', km: 'км до Мекки', ph: 'Направление телефона', acc: 'Точность компаса', g: 'хорошая', m: 'средняя', w: 'низкая', cal: 'Опишите телефоном восьмёрку, чтобы откалибровать компас, вдали от металла и магнитов.',
+    ru: { upd: 'Обновите «مصحف العهد» через TestFlight, чтобы работал компас.', dir: 'Направление киблы', km: 'км до Мекки', ph: 'Направление телефона', acc: 'Точность компаса', g: 'хорошая', m: 'средняя', w: 'низкая', cal: 'Опишите телефоном восьмёрку, чтобы откалибровать компас, вдали от металла и магнитов.',
           noc: 'В этом устройстве нет компаса.', loc: 'Укажите своё место, чтобы найти киблу.', locB: 'Моё место', here: 'Моё место', start: 'Включить компас', tap: 'Нажмите «Включить компас»', deny: 'Доступ к компасу не разрешён.', none: 'Компас не передал данных.', nol: 'Не удалось определить место.', card: ['С', 'В', 'Ю', 'З'] }
   };
   var L = T.ar, LANG = 'ar';
@@ -99,7 +99,8 @@
     };
     var start = function () {
       if (running) return; running = true; setPlace();
-      if (window.Capacitor) { nat('headingStart').then(function (r) { if (r && r.available === false) now.textContent = L.noc; }).catch(function () {}); timer = setInterval(tick, 120); return; }
+      // an app installed before the compass came (build 18) has no «headingStart»: say to update it
+      if (window.Capacitor) { nat('headingStart').then(function (r) { if (r && r.available === false) now.textContent = L.noc; }).catch(function () { now.textContent = L.upd; }); timer = setInterval(tick, 120); return; }
       var need = window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function';
       if (need && !webOn) { go.hidden = false; now.textContent = L.tap; return; }
       listen();
