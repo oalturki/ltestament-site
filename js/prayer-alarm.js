@@ -303,15 +303,25 @@
         var kind = cur.on ? cur.kind : 'off', m = cur.min || (w === 'pre' ? 10 : 5);
         var nm = k === 'all' ? 'كل الصلوات' : (PR.filter(function (x) { return x[0] === k; })[0] || [0, ''])[1];
         var ov = document.createElement('div'); ov.className = 'pa-ov';
+        // the editor, as the owner arranged it (Dec 9 2026): a title that says what is set, then two lists — the kind and
+        // the minutes — and a line saying what the kind does
+        var KD = [['off', 'لا تذكير', 'لا شيء في هذا الوقت.'], ['note', 'إشعار صامت', 'يظهر على الشاشة بلا صوت.'],
+          ['sound', 'إشعار بصوت', 'بصوت الإشعارات المعتاد.'], ['bell', 'جرس', 'منبّه يرنّ حتى توقفه، ولو كان الجوال على الصامت.']];
+        var MS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 45, 60, 75, 90, 120];
+        var who = k === 'all' ? 'كل الصلوات' : nm;
+        var ttl = w === 'pre' ? 'ضبط المنبّه قبل ' + who : w === 'adh' ? 'ضبط المنبّه مع أذان ' + who : 'ضبط المنبّه بعد ' + who;
         var draw2 = function () {
-          ov.innerHTML = '<div class="pa-ed"><b>' + esc(nm) + ' — ' + WL[w] + '</b>' +
-            '<div class="pa-seg">' + [['off', 'لا تذكير'], ['note', 'إشعار صامت'], ['sound', 'إشعار بصوت'], ['bell', 'جرس']].map(function (x) {
-              return '<button type="button" data-v="' + x[0] + '"' + (x[0] === kind ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
-            (w === 'adh' || kind === 'off' ? '' : '<div class="pa-step"><button type="button" data-d="-5">−٥</button><button type="button" data-d="-1">−</button>' +
-              '<span><b>' + arN(m) + '</b> ' + arMin(m).replace(/^\S+\s/, '') + '</span><button type="button" data-d="1">+</button><button type="button" data-d="5">+٥</button></div>') +
+          var ms = MS.filter(function (v) { return mins(w, v) === v; }); if (ms.indexOf(m) < 0) { ms.push(m); ms.sort(function (x, y) { return x - y; }); }
+          var kd = KD.filter(function (x) { return x[0] === kind; })[0];
+          ov.innerHTML = '<div class="pa-ed"><b>' + esc(ttl) + '</b>' +
+            '<label class="pa-edf"><span>نوع التنبيه</span><select data-kind>' + KD.map(function (x) {
+              return '<option value="' + x[0] + '"' + (x[0] === kind ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+            '<p class="pa-edh">' + kd[2] + '</p>' +
+            (w === 'adh' || kind === 'off' ? '' : '<label class="pa-edf"><span>' + (w === 'pre' ? 'قبل الأذان بـ' : 'بعد الأذان بـ') + '</span><select data-min>' +
+              ms.map(function (v) { return '<option value="' + v + '"' + (v === m ? ' selected' : '') + '>' + arMin(v) + '</option>'; }).join('') + '</select></label>') +
             '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
-          ov.querySelectorAll('[data-v]').forEach(function (x) { x.onclick = function () { kind = x.getAttribute('data-v'); draw2(); }; });
-          ov.querySelectorAll('[data-d]').forEach(function (x) { x.onclick = function () { m = mins(w, m + (+x.getAttribute('data-d'))); draw2(); }; });
+          ov.querySelector('[data-kind]').onchange = function () { kind = this.value; draw2(); };
+          var sm2 = ov.querySelector('[data-min]'); if (sm2) sm2.onchange = function () { m = +this.value; };
           ov.querySelector('[data-x]').onclick = function () { ov.remove(); };
           ov.querySelector('[data-ok]').onclick = function () {
             ov.remove();
