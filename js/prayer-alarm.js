@@ -144,7 +144,7 @@
     applying = adhan().then(function (A) {
       var pb = plan(A, c, DAYS), nd = noteDays(c), lim = Date.now() + nd * 864e5;
       var pn = plan(A, c, nd), notes = pn.notes.filter(function (n) { return n.at < lim; }), sil = pn.sil.filter(function (n) { return n.at < lim; });
-      return Promise.all([nat('schedule', { alarms: pb.bells }), nat('scheduleNotes', { notes: notes }), nat('setSilence', { events: sil }).catch(function () { return {}; })])
+      return Promise.all([nat('schedule', { alarms: pb.bells }), nat('scheduleNotes', { notes: notes, again: c.again || 5 }), nat('setSilence', { events: sil }).catch(function () { return {}; })])
         .then(function (r) { return { bells: r[0] && r[0].scheduled, notes: r[1] && r[1].scheduled, errors: ((r[0] && r[0].errors) || 0) + ((r[1] && r[1].errors) || 0), noteDays: nd }; });
     }).then(function (r) { try { localStorage.setItem('lt_palarm_at', String(Date.now())); } catch (e) {} applying = null; return r; },
             function (e) { applying = null; throw e; });
@@ -465,8 +465,8 @@
           var c2 = cfg(), nd = noteDays(c2), lim = Date.now() + nd * 864e5;
           var notes = c2.on && c2.lat != null ? plan(A, c2, nd).notes.filter(function (n) { return n.at < lim; }).slice(0, NOTE_CAP - 1) : [];
           notes.push({ at: Date.now() + 60000, title: 'تجربة: حان وقت الصلاة', body: 'إشعار بصوت', sound: true });
-          return nat('scheduleNotes', { notes: notes });
-        }).then(function () { b.textContent = 'سيصل الإشعار بعد دقيقة — أقفل الجوال وانتظر'; setTimeout(function () { b.textContent = 'جرّب الإشعار بعد دقيقة'; }, 60000); });
+          return nat('scheduleNotes', { notes: notes, again: c2.again || 5 });
+        }).then(function () { b.textContent = 'سيصل الإشعار بعد دقيقة — أقفل الجوال وانتظر، ثم اضغطه مطوّلًا لترى «أعِد التذكير»'; setTimeout(function () { b.textContent = 'جرّب الإشعار بعد دقيقة'; }, 60000); });
       }).catch(function (e) { sum.textContent = 'تعذّرت التجربة: ' + (e && e.message || e); });
     };
     body.querySelector('[data-a="log"]').onclick = function () {

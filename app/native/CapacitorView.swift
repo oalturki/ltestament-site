@@ -22,6 +22,37 @@ public struct CapacitorView: UIViewControllerRepresentable {
 class LTBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(PrayerAlarmPlugin())
+        PANoteActions.shared.install()
+    }
+}
+
+// the reminders that are notifications carry «أعِد التذكير» (long press or pull down on the notification), as the bell
+// does: it shows the same reminder again after the minutes set (Dec 9 2026 — those at home who miss the adhan).
+// Ours are the only notifications of this app, so its delegate is ours; it also lets them show while the app is open.
+final class PANoteActions: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = PANoteActions()
+    static let category = "lt-pa-r", again = "lt-again"
+    func install() {
+        let c = UNUserNotificationCenter.current()
+        let act = UNNotificationAction(identifier: Self.again, title: "أعِد التذكير", options: [])
+        c.setNotificationCategories([UNNotificationCategory(identifier: Self.category, actions: [act], intentIdentifiers: [], options: [])])
+        c.delegate = self
+    }
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) {
+        done([.banner, .list, .sound])
+    }
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler done: @escaping () -> Void) {
+        defer { done() }
+        guard response.actionIdentifier == Self.again else { return }
+        let old = response.notification.request.content
+        let mins = max(1, (old.userInfo["again"] as? Int) ?? 5)
+        let ct = UNMutableNotificationContent()
+        ct.title = old.title; ct.body = old.body; ct.sound = old.sound; ct.categoryIdentifier = Self.category; ct.userInfo = old.userInfo
+        // «lt-pr-»: not among the «lt-pa-» that a new plan clears
+        center.add(UNNotificationRequest(identifier: "lt-pr-\(Int(Date().timeIntervalSince1970))", content: ct,
+                                         trigger: UNTimeIntervalNotificationTrigger(timeInterval: TimeInterval(mins * 60), repeats: false))) { _ in }
     }
 }
 
@@ -371,6 +402,7 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func scheduleNotes(_ call: CAPPluginCall) {
         let c = UNUserNotificationCenter.current()
         var items: [(Double, String, String, Bool)] = []
+        let againMin = call.getInt("again") ?? 5
         for v in call.getArray("notes") ?? [] {
             guard let o = v as? JSObject else { continue }
             let at = (o["at"] as? NSNumber)?.doubleValue ?? (o["at"] as? Double) ?? 0
@@ -387,6 +419,8 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
                 ct.title = it.1
                 if !it.2.isEmpty { ct.body = it.2 }
                 if it.3 { ct.sound = .default }
+                ct.categoryIdentifier = PANoteActions.category
+                ct.userInfo = ["again": againMin]
                 let d = Date(timeIntervalSince1970: it.0 / 1000)
                 let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: d)
                 let req = UNNotificationRequest(identifier: "lt-pa-\(Int(it.0))-\(i)", content: ct,
