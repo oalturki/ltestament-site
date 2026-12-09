@@ -171,7 +171,7 @@
       '<div class="pa-seg pa-seg2" data-s="mode">' + [['button', 'بزرّ في الجرس'], ['auto', 'تلقائيًا']].map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (S.mode === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
       '<p class="pa-hint pa-mb"' + (S.mode === 'button' ? '' : ' hidden') + '>يظهر على الجرس زرّ «' + (S.kind === 'air' ? 'وضع الطيران' : 'صمّت الجوال') + '» مكان «أعِد التذكير»، فتقرر عند كل صلاة. ويحتاج أن يكون أحد تذكيرات الصلاة جرسًا.</p>' +
       '<div class="pa-ma"' + (S.mode === 'auto' ? '' : ' hidden') + '><label class="pa-row"><span>يبدأ</span><span class="pa-when2"><select class="pa-sel" data-s="side">' +
-        opt(-1, 'قبل الأذان', S.side) + opt(0, 'مع الأذان', S.side) + opt(1, 'بعد الأذان', S.side) + '</select>' +
+        opt(-1, 'قبل الأذان', S.side) + opt(0, 'عند الأذان', S.side) + opt(1, 'بعد الأذان', S.side) + '</select>' +
         '<input class="pa-min" type="number" inputmode="numeric" min="1" max="120" data-s="min" value="' + (S.min || 5) + '"' + (S.side ? '' : ' hidden') + '></span></label></div>' +
       '<b class="pa-sub">يعود الجوال إلى وضعه بعد الأذان بـ (دقائق)</b><div class="pa-durs">' + PR.map(function (x) {
         return '<label><span>' + x[1] + '</span><input class="pa-min" type="number" inputmode="numeric" min="0" max="180" data-dur="' + x[0] + '" value="' + S.dur[x[0]] + '"></label>'; }).join('') + '</div>' +
@@ -189,7 +189,7 @@
   function draw(body) {
     var c = cfg();
     var opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
-    var WL = { pre: 'قبل الأذان', adh: 'مع الأذان', post: 'بعد الأذان' };
+    var WL = { pre: 'قبل الأذان', adh: 'عند الأذان', post: 'بعد الأذان' };
     // the table (the owner, Dec 8 2026): a row for each prayer (its adhan under its name), a column for each
     // reminder — before, with, after — and a first row «الكل» that sets a column for every prayer at once
     var KS = { bell: 'جرس', sound: 'صوت', note: 'صامت' };
@@ -200,7 +200,7 @@
       return '<tr data-pr="' + x[0] + '"><th><b>' + x[1] + '</b><small class="pa-t" data-t="' + x[0] + '"></small></th>' +
         cell(x[0], 'pre').replace(/^/, '<td>') + '</td><td>' + cell(x[0], 'adh') + '</td><td>' + cell(x[0], 'post') + '</td></tr>';
     };
-    var table = '<table class="pa-tb"><thead><tr><th></th><th>قبل الأذان</th><th>مع الأذان</th><th>بعد الأذان</th></tr></thead><tbody>' +
+    var table = '<table class="pa-tb"><thead><tr><th></th><th>قبل الأذان</th><th>عند الأذان</th><th>بعد الأذان</th></tr></thead><tbody>' +
       '<tr class="pa-all" data-pr="all"><th><b>الكل</b><small>لكل الصلوات</small></th><td>' + cell('all', 'pre') + '</td><td>' + cell('all', 'adh') + '</td><td>' + cell('all', 'post') + '</td></tr>' +
       PR.map(tRow).join('') + '</tbody></table>';
     body.innerHTML =
@@ -295,7 +295,7 @@
       body.querySelector('.pa-place').textContent = x[0]; showTimes(); refresh();
     };
     // a cell's editor: the kind (none, silent, sound, bell) and the minutes
-    var WL = { pre: 'قبل الأذان', adh: 'مع الأذان', post: 'بعد الأذان' };
+    var WL = { pre: 'قبل الأذان', adh: 'عند الأذان', post: 'بعد الأذان' };
     body.querySelectorAll('.pa-c').forEach(function (b) {
       b.onclick = function () {
         var k = b.getAttribute('data-k'), w = b.getAttribute('data-w'), c2 = cfg();
@@ -309,7 +309,7 @@
           ['sound', 'إشعار بصوت', 'بصوت الإشعارات المعتاد.'], ['bell', 'جرس', 'منبّه يرنّ حتى توقفه، ولو كان الجوال على الصامت.']];
         var MS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 45, 60, 75, 90, 120];
         var who = k === 'all' ? 'كل الصلوات' : nm;
-        var ttl = w === 'pre' ? 'ضبط المنبّه قبل ' + who : w === 'adh' ? 'ضبط المنبّه مع أذان ' + who : 'ضبط المنبّه بعد ' + who;
+        var ttl = w === 'pre' ? 'ضبط المنبّه قبل ' + who : w === 'adh' ? 'ضبط المنبّه عند أذان ' + who : 'ضبط المنبّه بعد ' + who;
         var own = false;
         var draw2 = function () {
           var ms = MS.filter(function (v) { return mins(w, v) === v; }); if (ms.indexOf(m) < 0) { ms.push(m); ms.sort(function (x, y) { return x - y; }); }
