@@ -167,7 +167,7 @@ enum PABell {
         let alert = AlarmPresentation.Alert(title: LocalizedStringResource(String.LocalizationValue(title)),
                                             stopButton: stopB, secondaryButton: againB, secondaryButtonBehavior: .custom)
         let attrs = AlarmAttributes<PAMeta>(presentation: AlarmPresentation(alert: alert), metadata: PAMeta(group: group),
-                                            tintColor: Color(red: 0.54, green: 0.42, blue: 0.12))
+                                            tintColor: Color(red: 0.93, green: 0.76, blue: 0.33))
         let conf = AlarmManager.AlarmConfiguration<PAMeta>(
             schedule: .fixed(Date(timeIntervalSince1970: at / 1000)), attributes: attrs,
             stopIntent: PAStopIntent(alarmID: u.uuidString),

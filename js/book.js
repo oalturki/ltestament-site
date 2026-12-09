@@ -2276,7 +2276,7 @@
           IC.xrem = '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M5 3L2 6M19 3l3 3"/>';
           var paSec = section('palarm', 'مواقيت الصلاة', 'palarm');
           var xrSec = section('xrem', 'التذكيرات', 'xrem');
-          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=49';
+          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=50';
           paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
           document.head.appendChild(paJs);
         }

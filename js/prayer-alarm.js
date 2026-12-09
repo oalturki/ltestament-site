@@ -152,10 +152,12 @@
 
   var mins = function (w, v) { return Math.max(1, Math.min(w === 'pre' ? MAXB : MAXA, Math.round(+v || 0))); };
   var arMin = function (n) { return arN(n) + (n === 1 ? ' دقيقة' : n === 2 ? ' دقيقتين' : n <= 10 ? ' دقائق' : ' دقيقة'); };
+  // short, so the alarm's one line shows it whole (the owner, Dec 10 2026): «العشاء بعد ١٠ د», «مضى على العشاء ١٠ د»
   var words = function (w, k, n, m) {
-    if (k === 'sunrise') return w === 'pre' ? 'يقترب الشروق — بعد ' + arMin(m) + '، آخر وقت الفجر' : w === 'adh' ? 'الشروق: طلعت الشمس' : 'مضى على الشروق ' + arMin(m);
-    var nm = k === 'jumua' ? 'صلاة الجمعة' : 'صلاة ' + n, adhn = k === 'jumua' ? 'أذان الجمعة' : 'أذان ' + n;
-    return w === 'pre' ? 'يقترب ' + adhn + ' — بعد ' + arMin(m) : w === 'adh' ? 'حان وقت ' + nm : 'مضى على ' + adhn + ' ' + arMin(m);
+    var d = arN(m) + ' د';
+    if (k === 'sunrise') return w === 'pre' ? 'الشروق بعد ' + d : w === 'adh' ? 'طلعت الشمس' : 'مضى على الشروق ' + d;
+    var nm = k === 'jumua' ? 'الجمعة' : n;
+    return w === 'pre' ? nm + ' بعد ' + d : w === 'adh' ? 'حان وقت ' + (k === 'jumua' ? 'صلاة الجمعة' : 'صلاة ' + n) : 'مضى على ' + nm + ' ' + d;
   };
   // every reminder of the days ahead: bells (alarms) and notifications, each in its own list
   function plan(A, c, days) {
