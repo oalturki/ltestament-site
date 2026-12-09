@@ -243,6 +243,11 @@ struct PWMedium: View {
                         .font(.subheadline.monospacedDigit().weight(.semibold)).foregroundStyle(pwGold)
                 }
                 Spacer(minLength: 0)
+                // the qibla, opened in the app (ltestament://qibla → js/qibla.js)
+                Link(destination: URL(string: "ltestament://qibla")!) {
+                    HStack(spacing: 3) { Image(systemName: "location.north.circle.fill"); Text("القبلة") }
+                        .font(.caption.bold()).foregroundStyle(pwGold)
+                }
                 Text(e.place).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(width: 92, alignment: .leading)

@@ -2152,6 +2152,12 @@
         var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=19';
         paJs.onload = function () { if (window.LtPrayerAlarm) window.LtPrayerAlarm.mount(paSec); };
         document.head.appendChild(paJs);
+        // القبلة — its own row (the owner, Dec 9 2026), and the widget's «القبلة» opens it (js/qibla.js)
+        IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
+        var qbSec = section('qibla', 'القبلة', 'qibla');
+        var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=1';
+        qbJs.onload = function () { if (window.LtQibla) window.LtQibla.mount(qbSec); };
+        document.head.appendChild(qbJs);
       }
       var SBL = { ar: 'الحسابات الفرعية', ur: 'ذیلی اکاؤنٹس', en: 'Sub-accounts', fr: 'Comptes secondaires', es: 'Subcuentas', ru: 'Дополнительные профили' };
       var subSec = section('subs', SBL[C.lang] || SBL.en, 'subs');
@@ -2356,6 +2362,7 @@
         RS.sum().then(function (sm) { rsBox.innerHTML = RS.html(sm, C.lang); RS.wire(rsBox); });
       };
       var open = function () { goSec(null); fillPanes(); fillMenu(); ov.classList.add('on'); }, shut = function () { ov.classList.remove('on'); };
+      window.LtOpenSec = function (k) { open(); goSec(k); };
       moreBtn.onclick = open;
       // larger screens: a gear in the top bar opens the same drawer
       if (bar) {

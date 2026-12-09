@@ -25,6 +25,7 @@ jobs:
           cp native/CapacitorView.swift ios/App/App/CapacitorView.swift
           P=ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSAlarmKitUsageDescription string 'ليذكّرك التطبيق بجرس عند الأذان بتصميت جوالك، في الصلوات التي تختارها.'" $P
+          /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.ltestament.app" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string ltestament" $P
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'لحساب مواقيت الصلاة في مكانك، لتنبيه الصلاة. لا يُرسل موقعك إلى أي جهة.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'يستمع التطبيق إلى تلاوتك أثناء التسميع فقط، ليقارنها بنص المصحف. Used only during recitation checking.'" $P
           /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" -c "Add :UIBackgroundModes:0 string audio" $P

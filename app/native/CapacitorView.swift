@@ -6,6 +6,7 @@
 import SwiftUI
 import Capacitor
 import UserNotifications
+import CoreLocation
 import AppIntents
 #if canImport(AlarmKit)
 import AlarmKit
@@ -23,6 +24,7 @@ class LTBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(PrayerAlarmPlugin())
         PANoteActions.shared.install()
+        PAOpen.watch()
     }
 }
 
@@ -261,6 +263,35 @@ struct PASilenceUntilIntent: AppIntent {
 }
 
 @objc(PrayerAlarmPlugin)
+// the compass for the qibla (js/qibla.js asks «heading» a few times a second while its page is open): the phone's
+// heading from true north, and how sure the phone is of it (degrees of error; less is better)
+final class PAHeading: NSObject, CLLocationManagerDelegate {
+    static let shared = PAHeading()
+    let m = CLLocationManager()
+    var last: CLHeading?
+    override init() { super.init(); m.delegate = self; m.headingFilter = 0.5 }
+    func start() {
+        if m.authorizationStatus == .notDetermined { m.requestWhenInUseAuthorization() }
+        if CLLocationManager.headingAvailable() { m.startUpdatingHeading() }
+    }
+    func stop() { m.stopUpdatingHeading() }
+    func locationManager(_ manager: CLLocationManager, didUpdateHeading h: CLHeading) { last = h }
+    func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool { false }
+}
+
+// a link the app was opened by (the widget's «القبلة»: ltestament://qibla), kept until the page asks for it
+enum PAOpen {
+    static var url: String?
+    static var obs: NSObjectProtocol?
+    static func watch() {
+        if obs != nil { return }
+        if let u = ApplicationDelegateProxy.shared.lastURL { url = u.absoluteString }   // opened cold by the link
+        obs = NotificationCenter.default.addObserver(forName: Notification.Name.capacitorOpenURL, object: nil, queue: .main) { n in
+            if let d = n.object as? [String: Any], let u = d["url"] as? URL { url = u.absoluteString }
+        }
+    }
+}
+
 public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "PrayerAlarmPlugin"
     public let jsName = "PrayerAlarm"
@@ -275,8 +306,26 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "notesRequest", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scheduleNotes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setSilence", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "silenceTest", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "silenceTest", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "headingStart", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "heading", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "headingStop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pendingOpen", returnType: CAPPluginReturnPromise)
     ]
+
+    @objc func headingStart(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { PAHeading.shared.start(); call.resolve(["available": CLLocationManager.headingAvailable()]) }
+    }
+    @objc func heading(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let h = PAHeading.shared.last else { call.resolve(["ok": false]); return }
+            call.resolve(["ok": true, "heading": h.trueHeading >= 0 ? h.trueHeading : h.magneticHeading, "accuracy": h.headingAccuracy, "true": h.trueHeading >= 0])
+        }
+    }
+    @objc func headingStop(_ call: CAPPluginCall) { DispatchQueue.main.async { PAHeading.shared.stop(); call.resolve() } }
+    @objc func pendingOpen(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { let u = PAOpen.url; PAOpen.url = nil; call.resolve(u == nil ? [:] : ["url": u!]) }
+    }
 
     #if canImport(AlarmKit)
     @available(iOS 26.0, *)
