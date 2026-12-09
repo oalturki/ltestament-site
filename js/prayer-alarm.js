@@ -327,10 +327,16 @@
       '<p class="pa-hint">تُضبط مرة واحدة، ولا تحتاج إليها بعد ذلك إلا عند السفر أو لتغيير طريقة الحساب.</p>' +
       // the place, as in «مؤذني» (the owner, Dec 9 2026): automatic by the phone's location, or a chosen city
       '<div class="pa-grp pa-locg"><b>تحديد الموقع</b>' +
-        '<label class="pa-row"><span>تحديد تلقائي</span><span class="pa-autov"><small class="pa-place">' + esc(c.auto ? (c.place || '…') : '') + '</small><input type="checkbox" data-k="auto"' + (c.auto ? ' checked' : '') + '></span></label>' +
-        '<label class="pa-row pa-cityr"' + (c.auto ? ' hidden' : '') + '><span>المدينة</span><select class="pa-sel pa-selw" data-k="city">' +
+        '<div class="pa-row"><span class="pa-gt">تلقائي<button type="button" class="pa-q pa-qi" data-a="q" aria-label="ⓘ">i</button></span><input type="checkbox" data-k="auto"' + (c.auto ? ' checked' : '') + '></div>' +
+        '<p class="pa-qt" hidden>يُحدَّد موقعك من الجوال عند فتح الصفحة، ويحدث تلقائياً عند تغير موقعك.</p>' +
+        '<div class="pa-row pa-cenr"' + (c.auto ? '' : ' hidden') + '><span class="pa-gt">عدّل لمركز المدينة<button type="button" class="pa-q pa-qi" data-a="q" aria-label="ⓘ">i</button></span><input type="checkbox" data-k="center"' + (c.center !== 0 ? ' checked' : '') + '></div>' +
+        '<p class="pa-qt" hidden>تُحسب المواقيت على مركز مدينتك لا على موقعك الدقيق، لتطابق مواقيت المساجد والتقويم.</p>' +
+        '<div class="pa-row"><span>المدينة</span><span class="pa-place pa-pv"' + (c.auto ? '' : ' hidden') + '>' + esc(c.auto ? (c.place || '…') : '') + '</span>' +
+          '<select class="pa-sel pa-selw pa-citys" data-k="city"' + (c.auto ? ' hidden' : '') + '>' +
           (c.lat != null && !CITIES.some(function (x) { return x[0] === c.place; }) ? '<option value="">' + esc(c.place || '—') + '</option>' : (c.lat == null ? '<option value="">اختر…</option>' : '')) +
-          CITIES.map(function (x, i) { return opt(i, x[0], CITIES.findIndex(function (y) { return y[0] === c.place; })); }).join('') + '</select></label>' +
+          CITIES.map(function (x, i) { return opt(i, x[0], CITIES.findIndex(function (y) { return y[0] === c.place; })); }).join('') + '</select></div>' +
+        '<div class="pa-row"><span>المنطقة الزمنية</span><span class="pa-pv" dir="ltr">' + esc((function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ''; } })()) + '</span></div>' +
+        '<div class="pa-row"><span>الإحداثيات</span><span class="pa-pv pa-coord">' + (c.lat != null ? arN(c.lat.toFixed(2)) + '، ' + arN(c.lng.toFixed(2)) : '—') + '</span></div>' +
       '</div>' +
       calcHtml(c) +
       silSetupHtml() +
@@ -409,14 +415,17 @@
       CITIES.forEach(function (x) { var d = Math.hypot((x[1] - lat) * 111, (x[2] - lng) * 111 * Math.cos(lat * Math.PI / 180)); if (d < bd) { bd = d; best = x[0]; } });
       return bd <= 40 ? best : 'موقعك';
     };
-    var locate = function (quiet) {
+    var locate = function (quiet, force) {
       var pl = body.querySelector('.pa-place');
       if (!quiet) pl.textContent = 'جارِ التحديد…';
       var got = function (lat, lng) {
         var c2 = cfg();
         // a new reckoning only past 10 km: a minute of the times is some 25 km east or west (the owner, Dec 9 2026)
-        var moved = c2.lat == null || Math.hypot((c2.lat - lat) * 111, (c2.lng - lng) * 111 * Math.cos(lat * Math.PI / 180)) > 10;
-        c2.lat = lat; c2.lng = lng; c2.place = near(lat, lng); save(c2); pl.textContent = c2.place;
+        var nm = near(lat, lng), cc = CITIES.filter(function (x) { return x[0] === nm; })[0];
+        if (c2.center !== 0 && cc) { lat = cc[1]; lng = cc[2]; }          // «عدّل لمركز المدينة»: the city's own times
+        var moved = c2.lat == null || Math.hypot((c2.lat - lat) * 111, (c2.lng - lng) * 111 * Math.cos(lat * Math.PI / 180)) > 10 || c2.place !== nm || !!force;
+        c2.lat = lat; c2.lng = lng; c2.place = nm; save(c2); pl.textContent = c2.place;
+        var co = body.querySelector('.pa-coord'); if (co) co.textContent = arN(lat.toFixed(2)) + '، ' + arN(lng.toFixed(2));
         if (moved) { calcRe(); showTimes(); refresh(); }
       };
       var fail = function () { pl.textContent = 'تعذّر — اسمح بالموقع أو اختر المدينة'; };
@@ -429,9 +438,11 @@
     };
     body.querySelector('[data-k="auto"]').onchange = function () {
       var on = this.checked, c2 = cfg(); c2.auto = on ? 1 : 0; save(c2);
-      body.querySelector('.pa-cityr').hidden = on; body.querySelector('.pa-place').textContent = '';
+      body.querySelector('.pa-citys').hidden = on; body.querySelector('.pa-place').hidden = !on; body.querySelector('.pa-cenr').hidden = !on;
+      body.querySelector('.pa-place').textContent = '';
       if (on) locate(false);
     };
+    body.querySelector('[data-k="center"]').onchange = function () { var c2 = cfg(); c2.center = this.checked ? 1 : 0; save(c2); locate(false, true); };
     if (cfg().auto) locate(true);       // each time the page opens: the times follow the phone when it travels
     var calcWire = function () {
       var g = body.querySelector('.pa-calc');
@@ -455,6 +466,7 @@
     body.querySelector('[data-k="city"]').onchange = function () {
       if (this.value === '') return;
       var x = CITIES[+this.value], c2 = cfg(); c2.lat = x[1]; c2.lng = x[2]; c2.place = x[0]; save(c2);
+      var co = body.querySelector('.pa-coord'); if (co) co.textContent = arN(x[1].toFixed(2)) + '، ' + arN(x[2].toFixed(2));
       calcRe(); showTimes(); refresh();
     };
     // a cell's editor: the kind (none, silent, sound, bell) and the minutes
@@ -590,7 +602,7 @@
     // the one-time settings («إعدادات المواقيت», behind the gear): opened by itself while no place is set
     // the general settings (set once): a sheet over the page, opened by the gear in the page's head; closing it
     // leaves «مواقيت الصلاة» as it was (the owner, Dec 9 2026)
-    body.querySelectorAll('[data-a="q"]').forEach(function (q) { q.onclick = function () { var t = q.closest('.pa-grp').querySelector('.pa-qt'); t.hidden = !t.hidden; q.classList.toggle('on', !t.hidden); }; });
+    body.querySelectorAll('[data-a="q"]').forEach(function (q) { q.onclick = function () { var t = (q.closest('.pa-row') || q.closest('.pa-gt')).nextElementSibling; t.hidden = !t.hidden; q.classList.toggle('on', !t.hidden); }; });
     var pGen = body.querySelector('.pa-pgen');
     var gen = function (on) { pGen.hidden = !on; if (on) { var gb = pGen.querySelector('.pa-gbody'); if (gb) gb.scrollTop = 0; } };
     body.querySelector('[data-a="ungen"]').onclick = function () { gen(false); };
