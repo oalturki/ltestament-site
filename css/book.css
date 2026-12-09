@@ -3141,3 +3141,9 @@ body.bk-night .pc-slist button{ color:#e8e0cc; }
 .pa-seg3{ grid-template-columns:repeat(3,1fr); margin:8px 0; }
 .pa-sil .pa-gt{ margin-top:6px; }
 .pa-seg3 button{ font-size:.88rem; white-space:nowrap; padding:10px 2px; }
+
+.pa-xc{ width:100%; display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 0; padding:12px; border:1px solid #e8dcb6; border-radius:12px; background:#fff; font:inherit; color:#1b2a3a; cursor:pointer; text-align:start; }
+.pa-xc b{ font-size:.95rem; white-space:nowrap; }
+.pa-xc span{ font-size:.82rem; color:#2e5d3f; font-weight:700; }
+.pa-xc.off span{ color:#9a8f78; }
+.pa-ed .pa-seg2{ margin:12px 0 4px; }
