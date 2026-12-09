@@ -96,9 +96,9 @@ enum PAStore {
         let u = f.string(from: Date(timeIntervalSince1970: until / 1000))
         switch action {
         case "airOn": ct.title = "وضع الطيران حتى " + u
-        case "airOff": ct.title = "انتهت مدة وضع الطيران"; ct.body = "إن بقي الجوال في وضع الطيران فأطفئه."; ct.sound = .default
+        case "airOff": ct.title = "انتهى وضع الطيران"
         case "silOn": ct.title = "الصامت حتى " + u
-        case "silOff": ct.title = "انتهت مدة الصامت"; ct.body = "إن بقي الجوال صامتًا فأطفئ الصامت."
+        case "silOff": ct.title = "انتهى الصامت"
         default: ct.title = "تصميت الجوال حتى " + u
         }
         var trig: UNNotificationTrigger? = nil
@@ -108,6 +108,35 @@ enum PAStore {
         }
         let req = UNNotificationRequest(identifier: (manual ? "lt-pm-" : "lt-ps-") + "\(action)-\(Int(at ?? Date().timeIntervalSince1970 * 1000))", content: ct, trigger: trig)
         UNUserNotificationCenter.current().add(req) { _ in }
+        // the end's backup (the owner, Dec 9 2026): two minutes after, shown only if the shortcut did not answer —
+        // the shortcut asks «إجراء التصميت الآن» first, and that cancels it
+        if action == "airOff" || action == "silOff" {
+            let bt = UNMutableNotificationContent()
+            if action == "airOff" { bt.title = "لم يُطفأ وضع الطيران تلقائيًا"; bt.body = "أطفئه من مركز التحكم." }
+            else { bt.title = "لم يُطفأ الصامت تلقائيًا"; bt.body = "أطفئه من زر الجوال أو مركز التحكم." }
+            bt.sound = .default
+            let bAt = Date(timeIntervalSince1970: (at ?? Date().timeIntervalSince1970 * 1000) / 1000 + 120)
+            let bc = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: bAt)
+            let br = UNNotificationRequest(identifier: (manual ? "lt-pq-" : "lt-pb-") + "\(action)-\(Int(at ?? Date().timeIntervalSince1970 * 1000))", content: bt,
+                                           trigger: UNCalendarNotificationTrigger(dateMatching: bc, repeats: false))
+            UNUserNotificationCenter.current().add(br) { _ in }
+        }
+    }
+    // the shortcut answered an end: no backup, and the end's signal leaves the list
+    static func endAnswered() {
+        let c = UNUserNotificationCenter.current()
+        let soon = Date().addingTimeInterval(600)
+        c.getPendingNotificationRequests { reqs in
+            let ids = reqs.filter { r in
+                guard r.identifier.hasPrefix("lt-pb-") || r.identifier.hasPrefix("lt-pq-") else { return false }
+                guard let t = (r.trigger as? UNCalendarNotificationTrigger)?.nextTriggerDate() else { return true }
+                return t <= soon
+            }.map { $0.identifier }
+            c.removePendingNotificationRequests(withIdentifiers: ids)
+        }
+        c.getDeliveredNotifications { ns in
+            c.removeDeliveredNotifications(withIdentifiers: ns.map { $0.request.identifier }.filter { ($0.hasPrefix("lt-ps-") || $0.hasPrefix("lt-pm-")) && ($0.contains("airOff") || $0.contains("silOff")) })
+        }
     }
 
     static func note(_ id: String, action: String) {
@@ -249,6 +278,7 @@ struct PASilenceActionIntent: AppIntent {
     static let openAppWhenRun: Bool = false
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let a = (PAStore.silNow()?["action"] as? String) ?? ""
+        if a == "airOff" || a == "silOff" { PAStore.endAnswered() }
         let r = a == "dnd" ? "تصميت" : a == "airOn" ? "تشغيل وضع الطيران" : a == "airOff" ? "إطفاء وضع الطيران" : a == "silOn" ? "تشغيل الصامت" : a == "silOff" ? "إطفاء الصامت" : "لا شيء"
         return .result(value: r)
     }
@@ -536,7 +566,7 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         PAStore.setSilEvents(kept + ev)
         let c = UNUserNotificationCenter.current()
         c.getPendingNotificationRequests { reqs in
-            c.removePendingNotificationRequests(withIdentifiers: reqs.map { $0.identifier }.filter { $0.hasPrefix("lt-ps-") })
+            c.removePendingNotificationRequests(withIdentifiers: reqs.map { $0.identifier }.filter { $0.hasPrefix("lt-ps-") || $0.hasPrefix("lt-pb-") })
             for e in ev {
                 PAStore.signal((e["action"] as? String) ?? "dnd", at: e["at"] as? Double, until: (e["until"] as? Double) ?? 0)
             }
