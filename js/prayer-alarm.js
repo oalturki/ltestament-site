@@ -22,7 +22,9 @@
     ['تبوك', 28.3838, 36.5550], ['أبها', 18.2164, 42.5053], ['جازان', 16.8892, 42.5511], ['نجران', 17.5656, 44.2289], ['الأحساء', 25.3833, 49.5860]];
 
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var arN = function (s) { return String(s).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
+  // the digits as the phone shows them (its language and region settings): ١١:٤٥ where it writes Arabic digits, else 11:45
+  var DEVAR = (function () { try { return new Intl.NumberFormat().format(1) !== '1'; } catch (e) { return true; } })();
+  var arN = function (s) { return DEVAR ? String(s).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }) : String(s); };
   var hm = function (d) { return arN(String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')); };
 
   var dflt = function (k) { return { on: 1, pre: { on: 0, min: 10, kind: 'note' }, adh: { on: k === 'sunrise' ? 0 : 1, kind: k === 'fajr' ? 'bell' : 'sound' }, post: { on: 0, min: k === 'sunrise' ? 15 : 5, kind: 'note' } }; };

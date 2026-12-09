@@ -146,7 +146,8 @@ enum PWCalc {
                 PWTime(id: k + "m", name: "المغرب", at: r(t.maghrib, c), isSunrise: false),
                 PWTime(id: k + "i", name: "العشاء", at: r(t.isha, c), isSunrise: false)]
     }
-    static let clock: DateFormatter = { let f = DateFormatter(); f.locale = Locale(identifier: "ar"); f.dateFormat = "h:mm"; return f }()
+    // the digits as the phone shows them (its language and region settings): 11:45 or ١١:٤٥
+    static let clock: DateFormatter = { let f = DateFormatter(); f.locale = Locale.current; f.dateFormat = "h:mm"; return f }()
 }
 
 // MARK: - the timeline: one entry now and one at each time of today and tomorrow, so «the next» moves on by itself
