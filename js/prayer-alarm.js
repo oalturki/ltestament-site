@@ -155,9 +155,9 @@
   // short, so the alarm's one line shows it whole (the owner, Dec 10 2026): «العشاء بعد ١٠ د», «مضى على العشاء ١٠ د»
   var words = function (w, k, n, m) {
     var d = arN(m) + ' د';
-    if (k === 'sunrise') return w === 'pre' ? 'الشروق بعد ' + d : w === 'adh' ? 'طلعت الشمس' : 'مضى على الشروق ' + d;
+    if (k === 'sunrise') return w === 'pre' ? 'تشرق الشمس بعد ' + d : w === 'adh' ? 'طلعت الشمس' : 'مضى على الشروق ' + d;
     var nm = k === 'jumua' ? 'الجمعة' : n;
-    return w === 'pre' ? nm + ' بعد ' + d : w === 'adh' ? 'حان وقت ' + (k === 'jumua' ? 'صلاة الجمعة' : 'صلاة ' + n) : 'مضى على ' + nm + ' ' + d;
+    return w === 'pre' ? nm + ' بعد ' + d : w === 'adh' ? 'أذان ' + nm : 'مضى على ' + nm + ' ' + d;
   };
   // every reminder of the days ahead: bells (alarms) and notifications, each in its own list
   function plan(A, c, days) {
