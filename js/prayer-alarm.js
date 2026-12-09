@@ -371,7 +371,7 @@
       '<p class="pa-qt" hidden>صامت: تصل المكالمات بالاهتزاز. عدم الإزعاج: تُحجب المكالمات إلا من تسمح لهم في إعدادات الجوال. وضع الطيران: ينقطع الجوال تمامًا.</p>' +
       '<label class="pa-row"><span>تفعيل تصميت الجوال</span><input type="checkbox" data-s="on"' + (S.on ? ' checked' : '') + '></label>' +
       '<div class="pa-silb">' +
-      '<table class="pa-tb pa-stb"><thead><tr><th></th><th>الوضع</th><th>يبدأ</th><th>المدة</th></tr></thead><tbody>' +
+      '<table class="pa-tb pa-stb"><thead><tr><th></th><th>الوضع</th><th>البداية</th><th>المدة</th></tr></thead><tbody>' +
         [['all', 'الكل', 'لكل الصلوات']].concat(PR).map(function (x) {
           var k = x[0], r = k === 'all' ? silAll(S) : S.p[k];
           return '<tr><th><b>' + x[1] + '</b>' + (k === 'all' ? '<small>' + x[2] + '</small>' : '<small class="pa-t" data-t="' + k + '"></small>') + '</th>' +
@@ -686,7 +686,7 @@
         ov.innerHTML = '<div class="pa-ed"><b>' + FT[f] + nm + '</b>' +
           (f !== 'kind' ? '' : '<label class="pa-edf"><span>الوضع</span><select data-skind>' + [['off', 'لا تصميت'], ['silent', 'صامت'], ['dnd', 'عدم الإزعاج'], ['air', 'وضع الطيران']].map(function (x) {
             return '<option value="' + x[0] + '"' + (x[0] === kind ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>') +
-          (f !== 'start' ? '' : '<label class="pa-edf"><span>يبدأ</span><select data-side>' + [[-1, 'قبل الأذان'], [0, 'عند الأذان'], [1, 'بعد الأذان']].map(function (x) {
+          (f !== 'start' ? '' : '<label class="pa-edf"><span>البداية</span><select data-side>' + [[-1, 'قبل الأذان'], [0, 'عند الأذان'], [1, 'بعد الأذان']].map(function (x) {
             return '<option value="' + x[0] + '"' + (String(x[0]) === String(side) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>') +
           (f === 'start' && (side === -1 || side === 1) ? '<label class="pa-edf"><span>' + (side < 0 ? 'قبل الأذان بـ' : 'بعد الأذان بـ') + '</span>' + list(MM, mn, ownM, 'data-mn') + '</label>' +
             (ownM ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-ownm type="number" inputmode="numeric" min="1" max="120" value="' + mn + '"></label>' : '') : '') +
