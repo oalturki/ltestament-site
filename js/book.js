@@ -2677,7 +2677,8 @@
         if (brNat) {
           natCap('brightness', { value: brV }).then(function (r) {
             // the screen did not take it (or the app is older and says nothing): dim the page instead
-            if (!r || typeof r.now !== 'number' || Math.abs(r.now - r.asked) > 0.08) { brNat = false; brApply(); }
+            // an older app says nothing back: dim the page instead (a newer one has set the screen; trust it)
+            if (!r || typeof r.now !== 'number') { brNat = false; brApply(); }
           }).catch(function () { brNat = false; brApply(); });
           if (dim) dim.style.opacity = '0';
           return;
