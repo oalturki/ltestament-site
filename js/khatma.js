@@ -421,7 +421,8 @@
           if (o.tagName === 'P') { o.innerHTML = '<b>الحروف المقروءة:</b> ' + grp(all); return; }
           var ds = String(all); while (ds.length < 6) ds = '0' + ds;
           o.innerHTML = '<p class="kh-odol">الحروف المقروءة في الختمة:</p><div class="kh-odod" dir="ltr">' + ds.split('').map(function (c) { return '<i>' + num(+c, lang) + '</i>'; }).join('') + '</div>' +
-            (day ? '<p class="kh-odot">وفي ورد اليوم: ' + grp(day) + ' ' + (lang === 'ar' ? (day === 1 ? 'حرف' : day === 2 ? 'حرفان' : day % 100 >= 3 && day % 100 <= 10 ? 'أحرف' : 'حرفًا') : '') + '.</p>' : '');
+            (day ? '<p class="kh-odot">وفي ورد اليوم: ' + grp(day) + ' ' + (lang === 'ar' ? (day === 1 ? 'حرف' : day === 2 ? 'حرفان' : day % 100 >= 3 && day % 100 <= 10 ? 'أحرف' : 'حرفًا') : '') + '.</p>' : '') +
+            '<p class="kh-odoh">(من قرأ حرفًا من كتاب الله فله به حسنة، والحسنة بعشر أمثالها.)</p>';
         });
       });
     };

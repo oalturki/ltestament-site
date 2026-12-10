@@ -3429,3 +3429,4 @@ body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength]
 .kh-odod i{ font-style:normal; width:30px; height:42px; display:flex; align-items:center; justify-content:center; border-radius:5px; font-size:1.5rem; font-weight:800; color:#f6e7b8; background:linear-gradient(#151109,#3a3122 50%,#151109); }
 .kh-odot{ margin:6px 0 0; font-size:.92rem; font-weight:700; }
 .kh-cl{ margin:0 0 6px !important; }
+.kh-odoh{ margin:8px 6px 4px; font-size:.95rem; font-weight:700; color:#2f6b45; line-height:1.7; }
