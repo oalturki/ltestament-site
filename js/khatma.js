@@ -333,21 +333,21 @@
     var report = function (k) {
       if (!k) return;
       var s = stat(k), n = function (x) { return num(x, lang); }, T = s.total, bh = s.fin ? 0 : (s.behind || 0), rest = Math.max(0, T - s.done - bh);
-      var plan = k.pray ? pagesText(s.per, lang) + ' ' + l.afterPr + ' • ' + pagesText(s.perDay, lang) + ' يوميًا'
+      var plan = k.pray ? pagesText(s.per, lang) + ' ' + l.afterPr
         : (s.unit === 'page' ? amountText(s.per, lang) : unitText(s.per, s.unit, lang)) + ' ' + (k.rdays === 127 ? 'يوميًا' : l.perDay);
       var hy = function (d) { try { return parse(d).toLocaleDateString('ar-SA-u-ca-islamic-umalqura' + (lang === 'ar' ? '' : '-nu-latn'), { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d; } };
-      var box = function (t, v, c) { return '<div class="kh-rbox"><span style="color:' + c + '">' + esc(t) + '</span><b style="color:' + c + '">' + n(v) + ' <small>صفحة</small></b></div>'; };
+      var box = function (t, v, c) { return '<div class="kh-rbox"><span style="background:' + c + '">' + esc(t) + '</span><b style="color:' + c + '">' + n(v) + ' <small>صفحة</small></b></div>'; };
       var key = function (c, t, d) { return '<li><i style="background:' + c + '"></i><b>' + esc(t) + ':</b> ' + esc(d) + '</li>'; };
       el.innerHTML = '<div class="kh-rep">' +
         '<h3>مؤشر إتمام ختمة القرآن الكريم</h3><p class="kh-rname">' + esc(k.name) + '</p>' +
-        '<p class="kh-rplan"><b>الخطة:</b> ' + esc(plan) + '</p>' +
-        '<p class="kh-rdates"><span><b>' + esc(l.start) + ':</b> ' + esc(hy(k.start)) + '</span><span><b>' + esc(l.ends) + ':</b> ' + esc(hy(s.end)) + '</span></p>' +
+        '<p class="kh-rplan"><b>الخطة:</b> ' + esc(plan) + (k.pray ? '<br>' + esc(pagesText(s.perDay, lang)) + ' يوميًا' : '') + '</p>' +
+        '<p class="kh-rdates"><span><b>البداية:</b> ' + esc(hy(k.start)) + '</span><span><b>النهاية:</b> ' + esc(hy(s.end)) + '</span></p>' +
         gauge(s, lang, true) +
         '<p class="kh-rcnt">' + n(s.done) + ' / ' + n(T) + ' صفحة</p>' +
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
         (bh ? '<p class="kh-rurge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</p>' : '') +
         '<div class="kh-rkey"><h4>مفتاح المؤشر</h4><ul>' + key('#2f7d4c', 'المنجز (أخضر)', 'تمت قراءته في الوقت.') + key('#c0392b', 'التأخر (أحمر)', 'صفحات متأخرة عن الجدول.') + key('#cfd2d4', 'المتبقي (رمادي)', 'لم يُنجز بعد.') + '</ul></div>' +
-        '<div class="kh-rboxes">' + box('الهدف الكلي', T, '#1b2a3a') + box('المنجز', s.done, '#2f7d4c') + box('التأخر', bh, '#c0392b') + box('المتبقي', rest, '#7b7f83') + '</div>' +
+        '<div class="kh-rboxes">' + box('الهدف الكلي', T, '#1b2a3a') + box('المنجز', s.done, '#2f7d4c') + box('التأخر', bh, '#c0392b') + box('المتبقي', rest, '#6f7377') + '</div>' +
         '<button type="button" class="kh-rback">‹ ' + esc(l.title) + '</button></div>';
       el.querySelector('.kh-rback').onclick = draw;
       el.scrollTop = 0; if (el.parentNode) el.parentNode.scrollTop = 0;
