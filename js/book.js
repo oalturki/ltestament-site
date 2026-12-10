@@ -2248,6 +2248,16 @@
         };
         lgList.appendChild(b);
       });
+      // the languages in a row at the top of the settings, all six at a glance (the owner, Dec 10 2026), as on the
+      // site's front page; the language page in the list goes
+      var LGR = [['ar', 'عربي'], ['en', 'EN'], ['fr', 'FR'], ['es', 'ES'], ['ru', 'RU'], ['ur', 'اردو']];
+      var lgRow = document.createElement('div'); lgRow.className = 'bk-lgrow';
+      LGR.forEach(function (g) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = g[0] === C.lang ? 'on' : ''; b.lang = g[0]; b.textContent = g[1];
+        b.onclick = function () { var x = lgList.querySelectorAll('.bk-lg')[LANGS.map(function (y) { return y[0]; }).indexOf(g[0])]; if (x) x.click(); };
+        lgRow.appendChild(b);
+      });
+      sbody.insertBefore(lgRow, sbody.firstChild);
       // keep the screen on while the Mushaf is open (Screen Wake Lock), as Mushaf apps do; a switch to turn it off
       var WKL = { ar: ['إبقاء الشاشة مضاءة', 'لا تنطفئ الشاشة ما دام المصحف مفتوحًا'], ur: ['اسکرین روشن رکھیں', 'مصحف کھلا رہے تو اسکرین بند نہیں ہوگی'],
                   en: ['Keep the screen on', 'The screen stays on while the Mushaf is open'], fr: ['Garder l’écran allumé', 'L’écran reste allumé tant que le Mushaf est ouvert'],

@@ -3296,3 +3296,10 @@ html.bk-uni[dir="ltr"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk{ direction:l
 /* the modes' and Mushafs' tiles in the longer languages: the names whole */
 html.bk-uni:not([lang="ar"]) .bk-kcas:not(.bk-vcas) .bk-kc1{ flex:0 0 96px; }
 html.bk-uni:not([lang="ar"]) .bk-kcas .bk-ktile span{ font-size:.72rem; line-height:1.1; white-space:normal; overflow-wrap:anywhere; hyphens:auto; }
+
+/* the six languages in a row at the top of the settings (the owner, Dec 10 2026) */
+.bk-lgrow{ display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:2px 0 12px; direction:ltr; }
+.bk-lgrow button{ flex:1 1 0; min-width:44px; max-width:72px; height:38px; border-radius:10px; border:1px solid rgba(184,137,46,.45); background:#fffdf7; color:#5c4614; font:inherit; font-weight:700; font-size:.9rem; cursor:pointer; padding:0 4px; }
+.bk-lgrow button.on{ background:#b8892e; border-color:#b8892e; color:#fff; }
+body.bk-night .bk-lgrow button{ background:#2a251c; color:#e0c27a; } body.bk-night .bk-lgrow button.on{ background:#b8892e; color:#1b1709; }
+.bk-msitem[data-s="lang"]{ display:none !important; }
