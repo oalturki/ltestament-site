@@ -352,16 +352,39 @@ struct PWMedium: View {
 
 struct PWLockRect: View {
     let e: PWEntry
+    // the lock screen (the owner, Dec 11 2026): a live count takes all the width it is given and pushed the names into
+    // two lines; now each line is fixed — the prayer and its time, its count on its own line, the other prayer small
     var body: some View {
-        VStack(alignment: .leading, spacing: 1) {
+        VStack(alignment: .leading, spacing: 0) {
             if let t = e.top {
-                HStack(spacing: 4) { Text("\(t.name) \(PWCalc.clock(t.at, e.locale))").font(.headline); PWCount(t: t, past: e.topPast, from: e.date).font(.body) }
+                HStack(spacing: 5) {
+                    Text(t.name).font(.headline)
+                    Text(PWCalc.clock(t.at, e.locale)).font(.headline.monospacedDigit())
+                }
+                .lineLimit(1)
+                HStack(spacing: 4) {
+                    Text(e.topPast ? "مضى" : "بقي").font(.subheadline)
+                    count(t, e.topPast).font(.title3.weight(.semibold).monospacedDigit())
+                        .frame(width: 92, alignment: .leading)
+                }
+                .lineLimit(1)
             }
             if let o = e.other {
-                HStack(spacing: 4) { Text("\(o.name) \(PWCalc.clock(o.at, e.locale))"); PWCount(t: o, past: e.otherPast, from: e.date) }.font(.caption)
+                HStack(spacing: 3) {
+                    Text(o.name)
+                    Text(PWCalc.clock(o.at, e.locale)).monospacedDigit()
+                    Text("·")
+                    Text(e.otherPast ? "مضى" : "بقي")
+                    count(o, e.otherPast).monospacedDigit().frame(width: 52, alignment: .leading)
+                }
+                .font(.caption2).lineLimit(1).foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    @ViewBuilder func count(_ t: PWTime, _ past: Bool) -> some View {
+        if past { Text(timerInterval: t.at...Date.distantFuture, countsDown: false) }
+        else { Text(timerInterval: e.date...max(e.date, t.at), countsDown: true) }
     }
 }
 
