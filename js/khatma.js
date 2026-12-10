@@ -176,6 +176,20 @@
     return { cnt: cnt, pr: last.pr, from: to >= from ? from : 0, to: to >= from ? to : 0, left: Math.max(0, to - from + 1),
       behind: ahead ? 0 : Math.max(0, Math.min(total, (cnt - 1) * n) - dn), dn: dn, first: first };
   }
+  // the gauge (the owner, Dec 10 2026): a half circle from the right — green what is read, red what is behind
+  // (it goes once he catches up), the rest pale, a mark where he should be now, and the share read in its middle
+  function gauge(s, lang) {
+    var r = 60, cx = 80, cy = 78, rtl = lang === 'ar' || lang === 'ur';
+    var pt = function (t) { var a = Math.PI * Math.min(1, Math.max(0, t)); return [(cx + (rtl ? 1 : -1) * r * Math.cos(a)).toFixed(1), (cy - r * Math.sin(a)).toFixed(1)]; };
+    var arc = function (t0, t1, c) { if (t1 - t0 < 0.002) return ''; var a = pt(t0), b = pt(t1);
+      return '<path d="M' + a[0] + ' ' + a[1] + ' A' + r + ' ' + r + ' 0 0 ' + (rtl ? 0 : 1) + ' ' + b[0] + ' ' + b[1] + '" fill="none" stroke="' + c + '" stroke-width="14"/>'; };
+    var T = s.total || 1, d = s.done / T, w = s.fin ? d : Math.min(1, (s.done + (s.behind || 0)) / T);
+    var mk = '';
+    if (!s.fin && !s.notYet && s.behind > 0) { var aa = Math.PI * w, dx = (rtl ? 1 : -1) * Math.cos(aa), dy = Math.sin(aa);
+      mk = '<line x1="' + (cx + 48 * dx).toFixed(1) + '" y1="' + (cy - 48 * dy).toFixed(1) + '" x2="' + (cx + 72 * dx).toFixed(1) + '" y2="' + (cy - 72 * dy).toFixed(1) + '" stroke="#1b2a3a" stroke-width="2.5"/>'; }
+    return '<svg class="kh-gsvg" viewBox="0 0 160 92" aria-hidden="true">' + arc(0, 1, '#e8dfc9') + arc(0, d, '#2f6b45') + arc(d, w, '#c0392b') + mk +
+      '<text x="80" y="76" text-anchor="middle" font-size="22" font-weight="800" fill="#2f6b45">' + num(s.pct, lang) + (lang === 'ar' ? '٪' : '%') + '</text></svg>';
+  }
   // where a khatma stands today
   function stat(k) {
     if (k.pray) {
@@ -219,7 +233,7 @@
       newK: 'ختمة جديدة', sugg: 'مقترحة', all: 'الكل', custom: 'ختمة مخصّصة', customS: 'تختار مدتها وأيام قراءتها وتقسيم وردها', kDays: 'ختمة', daily: 'الورد اليومي', approx: 'تقريبًا', from: 'من', to: 'إلى', juz: 'الجزء', page: 'صفحة', surah: 'سورة',
       days: 'المدة (الأيام)', rdays: 'أيام القراءة', every: 'كل يوم', wird: 'الورد', perDay: 'في كل يوم قراءة', start: 'تبدأ', remind: 'وقت التذكير',
       create: 'إنشاء', saveB: 'حفظ', cancel: 'إلغاء', del: 'حذف', edit: 'تعديل', delAsk: 'حذف هذه الختمة؟ يُحذف معها تقدّمك فيها، ومصحفها الخاص إن وُجد.', yesDel: 'نعم، احذف', read: 'اقرأ', today: 'ورد اليوم', pages: 'صفحات', p1: 'ص',
-      onTime: 'على الموعد', behind: 'متأخر', ahead: 'أتممت ورد اليوم', ends: 'تنتهي', done: 'تمّت الختمة، تقبّل الله.', rest: 'لا ورد اليوم',
+      onTime: 'في الموعد.', behind: 'متأخر', ahead: 'أتممت ورد اليوم.', ends: 'تنتهي', done: 'تمّت الختمة، تقبّل الله.', rest: 'لا ورد اليوم.',
       wd: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], cont: 'أكمل', of: 'من', jz: 'جزء', note: 'يُحتسب التقدم من الصفحات التي تقرؤها في مصحف الختمة.', finished: 'المكتملة', started: 'كل ختماتي',
       muT: 'مصحف الختمة', muQ: 'في أيّ مصحف تقرأ هذه الختمة؟ تُحسب فيها الصفحات التي تقرؤها في ذلك المصحف وحده.', muNew: 'مصحف خاص بهذه الختمة',
       muNewS: 'يُنشأ مصحف باسمها، له موضعه وإعداداته.', muBusy: 'مرتبط بختمة أخرى', muIn: 'تُقرأ في', muChg: 'تغيير المصحف', muLink: 'اربطها بمصحف', muNone: 'لم تُربط بمصحف بعد، فلا يُحسب فيها شيء.' },
@@ -318,13 +332,12 @@
       ls.forEach(function (k) {
         var s = stat(k);
         var state = s.notYet ? '<span>' + esc(l.start) + ' ' + esc(hijri(k.start, lang)) + '</span>' : s.fin ? '<span class="kh-ok">' + esc(lang === 'ar' ? 'تمّت ' + nth(k.no || 1, lang) + '، تقبّل الله.' : l.done) + '</span>'
-          : s.behind > 0 ? '<span class="kh-late">' + esc(l.behind) + ' ' + esc(pagesText(s.behind, lang)) + '</span>'
+          : s.behind > 0 ? '<span class="kh-late">' + esc(l.behind) + ' ' + esc(pagesText(s.behind, lang)) + (lang === 'ar' ? '.' : '') + '</span>'
           : !s.isDay ? '<span>' + esc(l.rest) + '</span>'
           : s.left === 0 ? '<span class="kh-ok">' + esc(l.ahead) + '</span>' : '<span>' + esc(l.onTime) + '</span>';
         h += '<div class="kh-card' + (s.fin ? ' fin' : '') + '" style="--kc:' + esc(k.color || COLORS[0]) + '"><div class="kh-top"><i class="kh-no">' + num(k.no || 1, lang) + '</i><b>' + esc(k.name) + '</b>' +
           '<button type="button" class="kh-edit" data-e="' + k.id + '">' + esc(l.edit) + '</button></div>' +
-          '<div class="kh-bar"><i style="width:' + s.pct + '%"></i></div>' +
-          '<div class="kh-meta"><span>' + num(s.done, lang) + ' / ' + num(s.total, lang) + ' · ' + num(s.pct, lang) + '٪</span>' + state + '</div>' +
+          '<div class="kh-gauge">' + gauge(s, lang) + '<div class="kh-meta"><span>' + num(s.done, lang) + ' / ' + num(s.total, lang) + '</span>' + state + '</div></div>' +
           (s.fin ? '' : '<div class="kh-today"><span><b>' + esc(k.pray && s.prName ? 'ورد ' + s.prName : l.today) + ':</b> ' + (s.to ? (unitName(s, lang) ? esc(unitName(s, lang)) + ' · ' : '') + esc(l.p1) + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') : '—') + '</span>' +
             '<button type="button" class="kh-read" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">' + esc(s.done ? l.cont : l.read) + '</button></div>') +
           (s.fin ? '' : muLine(k)) +
