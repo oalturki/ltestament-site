@@ -1821,7 +1821,7 @@
         };
         // the head's buttons keep fixed names, «المصاحف» and «الوضع» (the owner, Dec 7 2026: a name that changed —
         // التجويد، الميسر، الورد اليومي — hid what the button is); what is chosen is said in the line above the bottom bar
-        root.__vName = vName;
+        root.__vName = vName; root.__vShort = vShort;
         var vAnchor = null;
         root.__openViews = function (an) { vAnchor = an || null; vb.click(); };
         var mobL = function () { return document.body.classList.contains('bk-mob'); };   // (a computer's head has room for the names)
@@ -3202,7 +3202,7 @@
         var ts0 = document.querySelector('[data-bk="trSel"]'), v0 = ts0 ? ts0.value : '', mu0 = window.LtMushafs && window.LtMushafs.active();
         var vk0 = v0 === '__taj' ? 'tajweed' : !v0 ? 'mushaf' : /^arabic_/.test(v0) ? 'tafsir' : 'trans';
         if (mu0 && mu0.id !== 'g' && (!v0 || v0 === '__taj')) vk0 = 'mine';
-        var nm0 = vk0 === 'mushaf' ? tt('العام') : vk0 === 'tajweed' ? tt('التجويد') : vk0 === 'mine' && window.LtMushafs ? (mu0.name || window.LtMushafs.name(mu0, C.lang)).replace(/^مصحف\s+/, '') : (root.__vName ? root.__vName() : '');
+        var nm0 = vk0 === 'mushaf' ? tt('العام') : vk0 === 'tajweed' ? tt('التجويد') : vk0 === 'mine' && window.LtMushafs ? (mu0.name || window.LtMushafs.name(mu0, C.lang)).replace(/^مصحف\s+/, '') : (root.__vShort ? root.__vShort() : root.__vName ? root.__vName() : '');
         return { k: vk0, n: nm0 };
       };
       root.__statSync = function () {
@@ -3211,10 +3211,12 @@
         var kn = (root.__kindNames || {})[kd] || '';
         var vs = vShort();
         [].slice.call(document.querySelectorAll('.pc-stat, .bk-mstat')).forEach(function (el) {
-          el.innerHTML = root.__micon(vs.k, 24) + '<small>' + esc(tt('المصاحف')) + '</small>'; el.setAttribute('aria-label', tt('المصاحف — المختار: ') + vs.n);
+          // two lines, no picture (the owner, Dec 10 2026): «المصاحف», and under it the one shown
+          el.classList.add('bk-two'); el.innerHTML = '<small>' + esc(tt('المصاحف')) + '</small><b>' + esc(vs.n) + '</b>'; el.setAttribute('aria-label', tt('المصاحف — المختار: ') + vs.n);
         });
         [].slice.call(document.querySelectorAll('.bk-mkind')).concat(UNI ? [pcMore] : []).forEach(function (el) {
-          el.innerHTML = root.__micon(mk, 24) + '<small>' + esc(tt('الأوضاع')) + '</small>'; el.setAttribute('aria-label', tt('الأوضاع — المختار: ') + kn);
+          var KSH = C.lang === 'ar' ? { follow: 'متابعة', hadr: 'إملاء', silent: 'صامت' } : {};
+          el.classList.add('bk-two'); el.innerHTML = '<small>' + esc(tt('الأوضاع')) + '</small><b>' + esc(KSH[kd] || kn) + '</b>'; el.setAttribute('aria-label', tt('الأوضاع — المختار: ') + kn);
         });
       };
       // the modes, one list: a row each, its icon and name, the one in use ticked

@@ -3312,3 +3312,12 @@ body.bk-night .bk-lgrow button{ background:#2a251c; color:#e0c27a; } body.bk-nig
 .kh-prf select{ font:inherit; padding:6px 8px; border-radius:8px; border:1px solid rgba(184,137,46,.45); background:#fffdf7; }
 .kh-prf .kh-q{ width:22px; height:22px; border-radius:50%; border:1px solid #b8892e; background:none; color:#8a6a1e; font:inherit; font-size:.8rem; font-weight:800; line-height:1; cursor:pointer; vertical-align:middle; margin-inline-start:4px; padding:0; }
 .kh-prf .kh-qt{ margin:0 0 8px; padding:8px 10px; border-radius:10px; background:#f6efdc; color:#5c4614; font-size:.9rem; line-height:1.7; }
+
+/* «المصاحف» and «الأوضاع» at the bottom: two lines, the name of the button over what is chosen (the owner, Dec 10 2026) */
+html body.bk-mob .bk-two.bk-two{ flex-direction:column !important; justify-content:center !important; align-items:center !important; gap:1px !important; padding:2px 2px !important; overflow:hidden; }
+html body.bk-mob .bk-two.bk-two small{ font-size:.6rem !important; font-weight:600 !important; color:#8a6a1e !important; line-height:1.1 !important; white-space:nowrap; opacity:.85; margin:0 !important; }
+html body.bk-mob .bk-two.bk-two b{ font-size:.84rem; font-weight:800; color:#3d2f0c; line-height:1.15; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; unicode-bidi:plaintext; }
+html.bk-uni:not([lang="ar"]):not([lang="ur"]) body.bk-mob .bk-two.bk-two b{ font-size:.7rem; letter-spacing:-.01em; }
+html body.bk-night.bk-mob .bk-two.bk-two b{ color:#e8d3a0; }
+html body.bk-mob .bk-pcard .bk-two.bk-two.bk-two small, html body.bk-mob .bk-mnav .bk-two.bk-two.bk-two small{ font-size:.6rem !important; font-weight:600 !important; color:#8a6a1e !important; }
+html body.bk-mob .bk-pcard .bk-two.bk-two.bk-two b, html body.bk-mob .bk-mnav .bk-two.bk-two.bk-two b{ color:#3d2f0c; }
