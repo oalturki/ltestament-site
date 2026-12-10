@@ -3350,3 +3350,12 @@ html body.bk-mob .bk-pcard .bk-two.bk-two.bk-two b, html body.bk-mob .bk-mnav .b
 
 .kh-form .kh-prs[hidden]{ display:none; }
 .kh-form .kh-prs button.on::before{ content:'✓ '; }
+
+/* «هل تريد الخروج دون حفظ الختمة؟» over the form */
+.bk-leave{ position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; background:rgba(27,42,58,.35); padding:20px; }
+.bk-leavebox{ background:#fbf6ea; border-radius:16px; padding:20px 18px 16px; max-width:320px; width:100%; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+.bk-leavebox p{ margin:0 0 16px; font-weight:800; font-size:1.1rem; color:#1b2a3a; }
+.bk-leavebox div{ display:flex; gap:10px; }
+.bk-leavebox button{ flex:1; min-height:46px; border-radius:12px; font:inherit; font-weight:800; font-size:1rem; cursor:pointer; }
+.bk-leavebox .bk-stay{ background:#2f6b45; color:#fff; border:0; }
+.bk-leavebox .bk-go{ background:#fff; color:#1b2a3a; border:1px solid #d9c88f; }

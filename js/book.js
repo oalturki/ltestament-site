@@ -2575,8 +2575,18 @@
       window.addEventListener('resize', function () { setTimeout(root.__strip, 300); });
       // a form being filled in (a new khatma…) is not lost to a stray tap outside (the owner, Dec 10 2026)
       var filling = function () { var f = ov.querySelector('.kh-form'); return !!(f && f.offsetParent); };
-      ov.addEventListener('click', function (e) { if (e.target === ov && !filling()) shut(); });
-      ov.querySelector('.bk-msx').onclick = shut;
+      // leaving it asks first; «البقاء» stands out, «الخروج» goes back to «ختماتي», not to the Mushaf
+      var askLeave = function () {
+        if (ov.querySelector('.bk-leave')) return;
+        var q = document.createElement('div'); q.className = 'bk-leave';
+        q.innerHTML = '<div class="bk-leavebox"><p>هل تريد الخروج دون حفظ الختمة؟</p><div><button type="button" class="bk-stay">البقاء</button><button type="button" class="bk-go">الخروج</button></div></div>';
+        ov.appendChild(q);
+        q.querySelector('.bk-stay').onclick = function () { q.remove(); };
+        q.querySelector('.bk-go').onclick = function () { q.remove(); var c = ov.querySelector('.kh-form .kh-cancel'); if (c) c.click(); };
+        q.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === q) q.remove(); });
+      };
+      ov.addEventListener('click', function (e) { if (e.target === ov) { if (filling()) askLeave(); else shut(); } });
+      ov.querySelector('.bk-msx').onclick = function () { if (filling()) askLeave(); else shut(); };
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
       function row(label, el) {
         if (!el) return null;
