@@ -184,23 +184,41 @@
   // the gauge (the owner, Dec 10 2026, after his design): a half circle in a gold rim, from the left like a car's
   // dial — green what is read, red what is behind (it goes once he catches up), grey what is left — a gold needle on
   // what is read, the share read in its middle; big: the labels around it too
+  var GID = 0;
   function gauge(s, lang, big) {
-    // a closed half ring in a raised gold frame, shut at the bottom by a thick gold base; no words around it —
-    // the key of three colours goes under it (the owner, Dec 10 2026)
-    var ro = 70, ri = 48, cx = 80, cy = 82, T = s.total || 1, d = s.done / T, w = s.fin ? d : Math.max(d, Math.min(1, (s.done + (s.behind || 0)) / T));
-    var P = function (t, rr) { var a = Math.PI * Math.min(1, Math.max(0, t)); return (cx - rr * Math.cos(a)).toFixed(1) + ' ' + (cy - rr * Math.sin(a)).toFixed(1); };
-    var seg = function (t0, t1, fill, stroke, sw) { if (t1 - t0 < 0.002) return '';
-      return '<path d="M' + P(t0, ro) + ' A' + ro + ' ' + ro + ' 0 0 1 ' + P(t1, ro) + ' L' + P(t1, ri) + ' A' + ri + ' ' + ri + ' 0 0 0 ' + P(t0, ri) + ' Z" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"' : '') + '/>'; };
+    // after the owner's design: a ring between two raised gold rims, shut at both ends, the colours shaded,
+    // gold lines between them, a gold needle from the middle to what is read (Dec 10 2026)
+    var id = 'kg' + (++GID), ro = 70, ri = 46, cx = 80, cy = 84, T = s.total || 1, d = s.done / T, w = s.fin ? d : Math.max(d, Math.min(1, (s.done + (s.behind || 0)) / T));
+    var P = function (t, rr) { var a = Math.PI * Math.min(1, Math.max(0, t)); return (cx - rr * Math.cos(a)).toFixed(2) + ' ' + (cy - rr * Math.sin(a)).toFixed(2); };
+    var band = function (t0, t1, a, b, fill) { if (t1 - t0 < 0.002) return '';
+      return '<path d="M' + P(t0, a) + ' A' + a + ' ' + a + ' 0 0 1 ' + P(t1, a) + ' L' + P(t1, b) + ' A' + b + ' ' + b + ' 0 0 0 ' + P(t0, b) + ' Z" fill="' + fill + '"/>'; };
+    var line = function (t) { return '<path d="M' + P(t, ri) + ' L' + P(t, ro) + '" stroke="url(#' + id + 'g)" stroke-width="2.2"/>'; };
     var pc = function (n) { return num(n, lang) + (lang === 'ar' ? '٪' : '%'); };
-    var tx = function (x, y, t, c, fs) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + c + '">' + esc(t) + '</text>'; };
-    var aa = Math.PI * Math.min(1, Math.max(0, d)), sd = function (rr, da) { return (cx - rr * Math.cos(aa + da)).toFixed(1) + ',' + (cy - rr * Math.sin(aa + da)).toFixed(1); };
-    var h = seg(0, 1, '#d3d6d8') + seg(0, d, '#2f7d4c') + seg(d, w, '#c0392b') +
-      seg(0, 1, 'none', '#b8892e', 5) + seg(0, 1, 'none', '#f6e7b8', 1.2) +                       // the raised frame: gold, with a light edge
-      '<rect x="' + (cx - ro - 5) + '" y="' + (cy - 1) + '" width="' + (2 * ro + 10) + '" height="6" rx="2" fill="#b8892e"/>' +
-      '<polygon points="' + sd(ri - 2, 0) + ' ' + sd(ri - 12, 0.15) + ' ' + sd(ri - 12, -0.15) + '" fill="#8a6a1e"/>' +
-      tx(80, cy - 15, pc(s.pct), '#b8892e', big ? 16 : 18) + tx(80, cy - 5, 'نسبة الإنجاز', '#8a6a1e', big ? 7 : 8.5);
-    if (big) h += tx(cx - ro + 8, cy + 16, pc(0), '#6b6250', 7) + tx(cx + ro - 8, cy + 16, pc(100), '#6b6250', 7);
-    var svg = '<svg class="kh-gsvg' + (big ? ' big' : '') + '" viewBox="' + (big ? '2 6 156 96' : '2 6 156 84') + '" aria-hidden="true">' + h + '</svg>';
+    var tx = function (x, y, t, c, fs, extra) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + c + '"' + (extra || '') + '>' + esc(t) + '</text>'; };
+    var defs = '<defs>' +
+      '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d98a"/><stop offset=".45" stop-color="#c99a3a"/><stop offset="1" stop-color="#8a6420"/></linearGradient>' +
+      '<radialGradient id="' + id + 'v" cx="' + cx + '" cy="' + cy + '" r="' + ro + '" gradientUnits="userSpaceOnUse"><stop offset=".62" stop-color="#1d5e36"/><stop offset="1" stop-color="#3fa463"/></radialGradient>' +
+      '<radialGradient id="' + id + 'r" cx="' + cx + '" cy="' + cy + '" r="' + ro + '" gradientUnits="userSpaceOnUse"><stop offset=".62" stop-color="#9e2422"/><stop offset="1" stop-color="#d9463b"/></radialGradient>' +
+      '<radialGradient id="' + id + 'y" cx="' + cx + '" cy="' + cy + '" r="' + ro + '" gradientUnits="userSpaceOnUse"><stop offset=".62" stop-color="#b9bdc1"/><stop offset="1" stop-color="#e9ebed"/></radialGradient>' +
+      '<radialGradient id="' + id + 'c" cx="' + cx + '" cy="' + cy + '" r="' + ri + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffdf6"/><stop offset=".85" stop-color="#fbf3df"/><stop offset="1" stop-color="#efe0b8"/></radialGradient>' +
+      '</defs>';
+    var h = defs +
+      band(0, 1, ri - 1, 0, 'url(#' + id + 'c)') +                                                   // the soft middle
+      band(0, 1, ro, ri, 'url(#' + id + 'y)') + band(0, d, ro, ri, 'url(#' + id + 'v)') + band(d, w, ro, ri, 'url(#' + id + 'r)') +
+      (d > 0.003 && d < 0.997 ? line(d) : '') + (w > d + 0.003 && w < 0.997 ? line(w) : '') +
+      band(0, 1, ro + 6, ro, 'url(#' + id + 'g)') + band(0, 1, ri, ri - 5, 'url(#' + id + 'g)') +       // the two raised rims
+      band(0, 1, ro + 6, ro + 5, '#fff3c8') + band(0, 1, ri - 4.2, ri - 5, '#fff3c8') +
+      '<path d="M' + P(0, ro + 6) + ' L' + P(0, ri - 5) + ' M' + P(1, ri - 5) + ' L' + P(1, ro + 6) + '" stroke="url(#' + id + 'g)" stroke-width="3" stroke-linecap="round"/>' +   // the ends shut
+      '<rect x="' + (cx - ro - 7) + '" y="' + (cy - 0.5) + '" width="' + (ro - ri + 13) + '" height="5" rx="2" fill="url(#' + id + 'g)"/>' +
+      '<rect x="' + (cx + ri - 6) + '" y="' + (cy - 0.5) + '" width="' + (ro - ri + 13) + '" height="5" rx="2" fill="url(#' + id + 'g)"/>';
+    // the needle: gold, from the middle to the inner rim, with a small diamond at its head
+    var aa = Math.PI * Math.min(1, Math.max(0, d)), ux = -Math.cos(aa), uy = -Math.sin(aa), px = -uy, py = ux;
+    var at = function (r, k) { return (cx + ux * r + px * k).toFixed(2) + ',' + (cy + uy * r + py * k).toFixed(2); };
+    h += '<polygon points="' + at(ri - 3, 0) + ' ' + at(ri - 9, 2.6) + ' ' + at(ri - 15, 0) + ' ' + at(ri - 9, -2.6) + '" fill="url(#' + id + 'g)" stroke="#7a5a1a" stroke-width=".5"/>' +
+      '<polygon points="' + at(ri - 14, 1.1) + ' ' + at(27, 1.6) + ' ' + at(27, -1.6) + ' ' + at(ri - 14, -1.1) + '" fill="url(#' + id + 'g)"/>';
+    h += tx(80, cy - 16, pc(s.pct), '#a87a24', big ? 15 : 17) + tx(80, cy - 5, 'نسبة الإنجاز', '#7a5a1a', big ? 6.5 : 8);
+    if (big) h += tx(cx - ro + 12, cy + 12, pc(0), '#6b6250', 6.5) + tx(cx + ro - 12, cy + 12, pc(100), '#6b6250', 6.5);
+    var svg = '<svg class="kh-gsvg' + (big ? ' big' : '') + '" viewBox="' + (big ? '0 4 160 94' : '0 4 160 84') + '" aria-hidden="true">' + h + '</svg>';
     if (!big) return svg;
     var k = function (c, t) { return '<span><i style="background:' + c + '"></i>' + esc(t) + '</span>'; };
     return svg + '<p class="kh-gkey">' + k('#2f7d4c', 'المنجز') + k('#c0392b', 'التأخر') + k('#d3d6d8', 'المتبقي') + '</p>';
@@ -356,7 +374,6 @@
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
         (s.fin ? '' : todayRow(k, s, true) + muLine(k, true)) +
         (bh ? '<p class="kh-rurge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</p>' : '') +
-        '<div class="kh-rkey"><h4 class="kh-l">مفتاح المؤشر</h4><ul>' + key('#2f7d4c', 'المنجز (أخضر)', 'تمت قراءته في الوقت.') + key('#c0392b', 'التأخر (أحمر)', 'صفحات متأخرة عن الجدول.') + key('#cfd2d4', 'المتبقي (رمادي)', 'لم يُنجز بعد.') + '</ul></div>' +
         '<div class="kh-rboxes">' + box('الهدف الكلي', T, '#1b2a3a') + box('المنجز', s.done, '#2f7d4c') + box('التأخر', bh, '#c0392b') + box('المتبقي', rest, '#6f7377') + '</div>' +
         '<div class="kh-rbtns"><button type="button" class="kh-rback">‹ ' + esc(l.title) + '</button><button type="button" class="kh-rback" data-e="' + esc(k.id) + '">' + esc(l.edit) + '</button></div></div>';
       el.querySelector('.kh-rback').onclick = draw; bind();
