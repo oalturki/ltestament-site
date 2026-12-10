@@ -160,11 +160,15 @@ enum PWCalc {
         let friday = Calendar.current.component(.weekday, from: d) == 6
         // the minute of caution with Umm al-Qura (as «مؤذني»): the sunrise a minute earlier, Asr, Maghrib, Isha a minute later
         let ih = m == .ummalqura
-        func r(_ x: Date, _ add: Double) -> Date { Date(timeIntervalSince1970: ((x.timeIntervalSince1970 + add * 60) / 60).rounded() * 60) }
+        // as the tables of the times have it (the owner, Dec 10 2026): a prayer up to the next whole minute, the sunrise down
+        func r(_ x: Date, _ add: Double) -> Date {
+            let m = (x.timeIntervalSince1970 + add * 60) / 60
+            return Date(timeIntervalSince1970: (add < 0 ? m.rounded(.down) : m.rounded(.up)) * 60)
+        }
         let k = "\(dc.year!)-\(dc.month!)-\(dc.day!)"
-        let c: Double = ih ? 1 : 0
+        let c: Double = 0; _ = ih   // the minute of caution is the app's choice alone now (off unless asked)
         return [PWTime(id: k + "f", name: "الفجر", at: r(t.fajr, 0), isSunrise: false),
-                PWTime(id: k + "s", name: "الشروق", at: r(t.sunrise, -c), isSunrise: true),
+                PWTime(id: k + "s", name: "الشروق", at: Date(timeIntervalSince1970: (t.sunrise.timeIntervalSince1970 / 60).rounded(.down) * 60), isSunrise: true),
                 PWTime(id: k + "d", name: friday ? "الجمعة" : "الظهر", at: r(t.dhuhr, 0), isSunrise: false),
                 PWTime(id: k + "a", name: "العصر", at: r(t.asr, c), isSunrise: false),
                 PWTime(id: k + "m", name: "المغرب", at: r(t.maghrib, c), isSunrise: false),

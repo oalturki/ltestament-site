@@ -2286,7 +2286,7 @@
             '<li>اختر الحجم الذي تريده، ثم اضغط «إضافة أداة».</li></ol>' +
             '<p>ولشاشة القفل: اضغط مطوّلًا على شاشة القفل، ثم «تخصيص»، ثم اضغط مكان الأدوات تحت الساعة، واختر «مصحف العهد».</p></div>';
           var xrSec = section('xrem', 'التذكيرات', 'xrem');
-          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=51';
+          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=52';
           paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
           document.head.appendChild(paJs);
         }

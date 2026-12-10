@@ -133,7 +133,9 @@
   }
   // the minute of caution (as «مؤذني», which the mosques of the Kingdom follow): the sunrise a minute earlier, Asr,
   // Maghrib and Isha a minute later; on by itself with Umm al-Qura
-  var ihtiyat = function (c) { var v = c.calc && c.calc.ihtiyat; return v == null ? methodOf(c) === 'ummalqura' : !!v; };
+  // the minute of caution: now only for those who ask it (the owner, Dec 10 2026) — the rounding below already keeps
+  // every prayer from being called before its time
+  var ihtiyat = function (c) { var v = c.calc && c.calc.ihtiyat; return !!v; };
   var PK = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
   // the day's times, each a Date on the whole minute: the method, the Asr's school, Ramadan's Isha in Umm al-Qura,
   // the caution and the reader's own minutes
@@ -145,7 +147,10 @@
     var t = new A.PrayerTimes(new A.Coordinates(c.lat, c.lng), day, p), ih = ihtiyat(c), adj = (c.calc && c.calc.adj) || {}, out = {};
     PK.forEach(function (k) {
       var m = (+adj[k] || 0) + (+((c.calc && c.calc.hrs) || 0)) * 60 + (ih ? (k === 'sunrise' ? -1 : (k === 'asr' || k === 'maghrib' || k === 'isha') ? 1 : 0) : 0);
-      out[k] = new Date(Math.round((t[k].getTime() + m * 60000) / 60000) * 60000);
+      // as the tables of the times have it (the owner, Dec 10 2026): a prayer up to the next whole minute, the sunrise
+      // down to the one before — none called before its time, the sunrise never late
+      var ms = t[k].getTime() + m * 60000;
+      out[k] = new Date((k === 'sunrise' ? Math.floor(ms / 60000) : Math.ceil(ms / 60000)) * 60000);
     });
     return out;
   }
