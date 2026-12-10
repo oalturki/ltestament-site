@@ -190,17 +190,19 @@
     var arc = function (t0, t1, c, sw) { if (t1 - t0 < 0.002) return ''; var a = pt(t0), b = pt(t1);
       return '<path d="M' + a[0] + ' ' + a[1] + ' A' + r + ' ' + r + ' 0 0 1 ' + b[0] + ' ' + b[1] + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>'; };
     var pc = function (n) { return num(n, lang) + (lang === 'ar' ? '٪' : '%'); };
-    var n1 = pt(d, 34), n2 = pt(d, 60), tx = function (x, y, t, c, fs, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" font-size="' + fs + '" font-weight="800" fill="' + c + '">' + esc(t) + '</text>'; };
+    var aa = Math.PI * Math.min(1, Math.max(0, d)), side = function (rr, da) { return [(cx - rr * Math.cos(aa + da)).toFixed(1), (cy - rr * Math.sin(aa + da)).toFixed(1)]; },
+      n1 = side(r + 10, 0), n2 = side(r + 27, 0.1), n3 = side(r + 27, -0.1), tx = function (x, y, t, c, fs, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" font-size="' + fs + '" font-weight="800" fill="' + c + '">' + esc(t) + '</text>'; };
     var h = arc(0, 1, '#c9a24a', 22) + arc(0, 1, '#fbf6ea', 17) + arc(0, 1, '#cfd2d4', 14) + arc(0, d, '#2f7d4c', 14) + arc(d, w, '#c0392b', 14) +
-      '<line x1="' + n1[0] + '" y1="' + n1[1] + '" x2="' + n2[0] + '" y2="' + n2[1] + '" stroke="#b8892e" stroke-width="3.5" stroke-linecap="round"/><circle cx="' + n2[0] + '" cy="' + n2[1] + '" r="3.5" fill="#b8892e"/>' +
+      // the pointer: an arrowhead on the gold rim, pointing in at what is read, not over the colours (the owner, Dec 10 2026)
+      '<path d="M' + n1[0] + ' ' + n1[1] + ' L' + n2[0] + ' ' + n2[1] + ' L' + n3[0] + ' ' + n3[1] + ' Z" fill="#8a6a1e" stroke="#fbf6ea" stroke-width="1"/>' +
       tx(80, big ? 66 : 70, pc(s.pct), '#b8892e', big ? 19 : 22) + tx(80, big ? 79 : 86, 'نسبة الإنجاز', '#8a6a1e', big ? 8 : 10);
     if (big) {
       var lb = function (t, rr, txt, c, fs) { var p = pt(t, rr); return tx(p[0], p[1], txt, c, fs); };
-      h += tx(12, 96, pc(0), '#6b6250', 7) + tx(148, 96, pc(100), '#6b6250', 7) + lb(0.22, 80, 'المنجز', '#2f7d4c', 8);
-      if (w > d + 0.002) h += lb((d + w) / 2, 80, 'التأخر', '#c0392b', 8);
-      if (w < 0.98) h += lb((w + 1) / 2, 82, 'المتبقي', '#7b7f83', 8);
+      h += tx(12, 96, pc(0), '#6b6250', 7) + tx(148, 96, pc(100), '#6b6250', 7) + lb(d > 0.3 ? d / 2 : Math.max(0.04, d - 0.12), 94, 'المنجز', '#2f7d4c', 8);
+      if (w > d + 0.002) h += lb(Math.max((d + w) / 2, d + 0.13), 94, 'التأخر', '#c0392b', 8);
+      if (w < 0.98) h += lb(Math.max((w + 1) / 2, w + 0.13), 94, 'المتبقي', '#7b7f83', 8);
     }
-    return '<svg class="kh-gsvg' + (big ? ' big' : '') + '" viewBox="' + (big ? '-14 -14 188 114' : '0 4 160 92') + '" aria-hidden="true">' + h + '</svg>';
+    return '<svg class="kh-gsvg' + (big ? ' big' : '') + '" viewBox="' + (big ? '-22 -26 204 126' : '0 4 160 92') + '" aria-hidden="true">' + h + '</svg>';
   }
   // where a khatma stands today
   function stat(k) {
@@ -349,8 +351,9 @@
         '<p class="kh-rplan kh-rdates"><span><b>البداية:</b> ' + esc(hy(k.start)) + '</span><span><b>النهاية:</b> ' + esc(hy(s.end)) + '</span></p>' +
         gauge(s, lang, true) +
         '<p class="kh-rcnt">' + n(s.done) + ' / ' + n(T) + ' صفحة</p>' +
+        (s.fin ? '' : '<button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">أكمل الورد</button>') +
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
-        (s.fin ? '' : todayRow(k, s) + muLine(k, true)) +
+        (s.fin ? '' : todayRow(k, s, true) + muLine(k, true)) +
         (bh ? '<p class="kh-rurge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</p>' : '') +
         '<div class="kh-rkey"><h4 class="kh-l">مفتاح المؤشر</h4><ul>' + key('#2f7d4c', 'المنجز (أخضر)', 'تمت قراءته في الوقت.') + key('#c0392b', 'التأخر (أحمر)', 'صفحات متأخرة عن الجدول.') + key('#cfd2d4', 'المتبقي (رمادي)', 'لم يُنجز بعد.') + '</ul></div>' +
         '<div class="kh-rboxes">' + box('الهدف الكلي', T, '#1b2a3a') + box('المنجز', s.done, '#2f7d4c') + box('التأخر', bh, '#c0392b') + box('المتبقي', rest, '#6f7377') + '</div>' +
@@ -394,8 +397,9 @@
       bind();
     };
     // the wird row: what to read now (or next), with «اقرأ»; nothing when there is none
-    var todayRow = function (k, s) {
+    var todayRow = function (k, s, noBtn) {
       if (s.fin || !s.to) return '';
+      if (noBtn) return '<div class="kh-today"><span><b>' + esc(k.pray && s.prName ? 'ورد ' + s.prName : l.today) + ':</b> ' + (unitName(s, lang) ? esc(unitName(s, lang)) + ' · ' : '') + esc(l.p1) + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') + '</span></div>';
       return '<div class="kh-today"><span><b>' + esc(k.pray && s.prName ? 'ورد ' + s.prName : l.today) + ':</b> ' + (unitName(s, lang) ? esc(unitName(s, lang)) + ' · ' : '') + esc(l.p1) + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') + '</span>' +
         '<button type="button" class="kh-read" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">' + esc(s.done ? l.cont : l.read) + '</button></div>';
     };
