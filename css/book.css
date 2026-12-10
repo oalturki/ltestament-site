@@ -3344,3 +3344,6 @@ html body.bk-mob .bk-pcard .bk-two.bk-two.bk-two b, html body.bk-mob .bk-mnav .b
 .kh-form .kh-gd{ margin-top:-4px; }
 .kh-form .kh-hj{ flex-wrap:nowrap; }
 .kh-form .kh-hj select{ width:auto !important; min-width:0 !important; flex:0 0 auto; padding:0 4px; }
+/* the owner (Dec 10 2026): the khatma's name is the page's main title, larger than the band titles; band titles end with a colon */
+.kh-form .kh-name{ font-size:1.3rem !important; font-weight:800 !important; min-height:54px; }
+.kh-form .kh-l::after{ content:':'; }
