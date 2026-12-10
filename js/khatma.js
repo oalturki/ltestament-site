@@ -150,6 +150,9 @@
     }
     return out;
   }
+  // the days of a prayers' khatma (the owner, Dec 10 2026): rounded, not up — the first pages are short (al-Fatiha,
+  // the start of al-Baqara), so 4 pages with each of five prayers is 30 days, not 31; the last wird takes what is over
+  function pdays(total, perDay) { return Math.max(1, Math.round(total / Math.max(1, perDay))); }
   // the wird of the prayer that came last before «at» (now, or a time ahead: then as if every wird before it was read)
   function pwird(k, at) {
     var P = k.pray, n = Math.max(1, +P.n || 4), total = k.to - k.from + 1, now = Date.now();
@@ -158,6 +161,7 @@
     var sl = pslots(k, at || now), cnt = sl.length, last = sl[cnt - 1];
     if (!cnt || !first) return { cnt: cnt, pr: last && last.pr, from: 0, to: 0, left: 0, behind: 0, dn: dn, first: first };
     var ahead = at && at > now ? cnt - pslots(k, now).length : 0, from, to;
+    var np = (P.pr || PRK).length, S = pdays(total, n * np) * np, extra = Math.max(0, total - S * n);
     if (P.miss === 'shift') {
       // carried on: each prayer asks the next n pages, however many were missed (the khatma ends later)
       var dt = k.dt || {}, nowSl = ahead ? pslots(k, now) : null, cur = ahead ? nowSl[nowSl.length - 1] : last;
@@ -167,10 +171,11 @@
         var restNow = cur ? Math.max(0, n - readIn) : 0;
         from = first + restNow + (ahead - 1) * n; to = Math.min(k.to, from + n - 1);
       } else { from = first; to = Math.min(k.to, from + n - readIn - 1); }
+      if (extra && to >= from && k.to - to <= extra) to = k.to;          // the little left over goes with the last wird
       return { cnt: cnt, pr: last.pr, from: to >= from ? from : 0, to: to >= from ? to : 0, left: Math.max(0, to - from + 1), behind: 0, dn: dn, first: first };
     }
     // added to the next: what should be read by this prayer, less what is read
-    var want = Math.min(total, cnt * n), had = ahead ? Math.max(dn, Math.min(total, (cnt - 1) * n)) : dn;
+    var want = cnt >= S ? total : Math.min(total, cnt * n), had = ahead ? Math.max(dn, Math.min(total, (cnt - 1) * n)) : dn;
     from = k.from + had; to = k.from + want - 1;
     if (!ahead) { from = first; to = Math.min(k.to, first + Math.max(0, want - dn) - 1); }
     return { cnt: cnt, pr: last.pr, from: to >= from ? from : 0, to: to >= from ? to : 0, left: Math.max(0, to - from + 1),
@@ -202,7 +207,7 @@
     if (k.pray) {
       var w = pwird(k), total0 = k.to - k.from + 1, per0 = (+k.pray.n || 4) * (k.pray.pr || PRK).length;
       var endD = new Date(k.pray.miss === 'shift' ? Date.now() : (k.t0 || parse(k.start).getTime()));
-      endD.setDate(endD.getDate() + Math.ceil((k.pray.miss === 'shift' ? total0 - w.dn : total0) / per0));
+      endD.setDate(endD.getDate() + (k.pray.miss === 'shift' ? Math.max(1, Math.ceil(Math.max(0, total0 - w.dn - Math.max(0, total0 - pdays(total0, per0) * per0)) / per0)) - 1 : pdays(total0, per0) - 1));   // its last day
       // nothing to read now (before the first prayer, or this one's read): the next prayer's wird, ahead
       if (!w.left && w.dn < total0) {
         var T = ptimes(), nx = 0, pr = k.pray.pr || PRK;
@@ -214,7 +219,7 @@
         if (nx) { var w2 = pwird(k, nx + 1000); if (w2.to) { w2.dn = w.dn; w2.first = w.first; w2.behind = 0; w = w2; } }
       }
       return { notYet: (k.t0 || 0) > Date.now(), total: total0, done: w.dn, per: +k.pray.n || 4, want: 0, behind: w.behind, left: w.left, from: w.from, to: w.to, end: ymd(endD),
-        fin: w.dn >= total0, isDay: true, dayN: Math.max(1, Math.floor((Date.now() - (k.t0 || parse(k.start).getTime())) / 864e5) + 1), dayT: Math.ceil(total0 / per0), perDay: per0, pct: Math.round(w.dn * 100 / total0), first: w.first, unit: 'page', pr: w.pr, prName: w.pr ? PRN[w.pr] : '' };
+        fin: w.dn >= total0, isDay: true, dayN: Math.max(1, Math.floor((Date.now() - (k.t0 || parse(k.start).getTime())) / 864e5) + 1), dayT: pdays(total0, per0), perDay: per0, pct: Math.round(w.dn * 100 / total0), first: w.first, unit: 'page', pr: w.pr, prName: w.pr ? PRN[w.pr] : '' };
     }
     var total = k.to - k.from + 1, sl = slots(k), t = ymd(new Date());
     var U = units(k), per = U ? Math.max(1, k.n || Math.ceil(U.length / sl.length)) : Math.ceil(total / sl.length);
@@ -436,7 +441,7 @@
         pray: { n: 4, pr: PRK.slice(), miss: 'add', rem: 'note', again: 5, after: 5 } };
       var P = k.pray;
       var est = function () {
-        var d = Math.ceil((k.to - k.from + 1) / Math.max(1, P.n * P.pr.length));
+        var d = pdays(k.to - k.from + 1, P.n * P.pr.length);
         return '(تختم في نحو ' + (d >= 28 && d <= 32 ? 'شهر' : arCount(d, 'يوم واحد', 'يومين', 'أيام', 'يومًا')) + '.)';
       };
       var radio = function (nm, v, cur, t) { return '<label class="kh-mo"><input type="radio" name="' + nm + '" value="' + v + '"' + (v === cur ? ' checked' : '') + '><span><b>' + esc(t) + '</b></span></label>'; };
