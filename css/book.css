@@ -2706,29 +2706,29 @@ html body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd.bk-mspd{ height:22px !imp
 
 /* ==== phones, Arabic: the bottom bar holds the choices made while reading (the owner, Dec 7 2026) ====
    right: the Mushaf shown; left: the mode («المزيد» above the modes); the top only the way about the Mushaf */
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-mmode, html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-bar .bk-viewbtn{ display:none !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mmode, html.bk-uni body.bk-mob:not(.bk-wide) .bk-bar .bk-viewbtn{ display:none !important; }
 .bk-mkind{ display:none; }
-body.bk-mob .pc-stat, body.bk-mob .bk-mstat, body.bk-mob .bk-mkind, html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more{
+body.bk-mob .pc-stat, body.bk-mob .bk-mstat, body.bk-mob .bk-mkind, html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more{
   flex-direction:column !important; align-items:center; justify-content:center; gap:1px; padding:2px 2px !important; border:0 !important;
   border-radius:11px !important; background:#efe6cc !important; color:#6d5216 !important; cursor:pointer; font:inherit; }
-body.bk-mob .pc-stat small, body.bk-mob .bk-mstat small, body.bk-mob .bk-mkind small, html[lang="ar"] body.bk-mob .bk-pcard .pc-more small{
+body.bk-mob .pc-stat small, body.bk-mob .bk-mstat small, body.bk-mob .bk-mkind small, html.bk-uni body.bk-mob .bk-pcard .pc-more small{
   font-size:.6rem !important; line-height:1; color:#8a6a1e !important; max-width:56px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat, html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more{ width:58px !important; height:44px !important; }
-html[lang="ar"] body.bk-mob.bk-dock.bk-pcon:not(.bk-wide) .bk-pcard{ grid-template-columns:62px minmax(0,1fr) 62px !important; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat, html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more{ width:58px !important; height:44px !important; }
+html.bk-uni body.bk-mob.bk-dock.bk-pcon:not(.bk-wide) .bk-pcard{ grid-template-columns:62px minmax(0,1fr) 62px !important; }
 /* the controls drawn together in the middle */
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ justify-content:center !important; gap:4px !important; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > *{ margin:0 !important; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ justify-content:center !important; gap:4px !important; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > *{ margin:0 !important; }
 /* the speed over the play button, a little smaller */
 html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw .pc-spd{ height:17px !important; min-width:30px !important; padding:0 5px !important; font-size:.64rem !important; top:-18px !important; }
 html body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd.bk-mspd{ height:17px !important; top:-16px !important; padding:0 7px !important; }
 html body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd b, html body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd small{ font-size:.62rem !important; }
 /* the reciting bar: Mushaf, time, the microphone in the middle, show/hide, the mode */
-html[lang="ar"] body.bk-mob.bk-memo.bk-mt .bk-mnav .bk-mstat, html[lang="ar"] body.bk-mob.bk-memo.bk-mt .bk-mnav .bk-mkind{ display:flex !important; width:58px; height:44px; }
-html[lang="ar"] body.bk-mob.bk-memo.bk-mt .bk-mnav .bk-mkind{ grid-column:5; }
+html.bk-uni body.bk-mob.bk-memo.bk-mt .bk-mnav .bk-mstat, html.bk-uni body.bk-mob.bk-memo.bk-mt .bk-mnav .bk-mkind{ display:flex !important; width:58px; height:44px; }
+html.bk-uni body.bk-mob.bk-memo.bk-mt .bk-mnav .bk-mkind{ grid-column:5; }
 /* silent reciting: Mushaf, the steps and play, the mode (the sound is chosen from the mode's list) */
-html[lang="ar"] body.bk-mob.bk-ms .bk-mnav .bk-mstat, html[lang="ar"] body.bk-mob.bk-ms .bk-mnav .bk-mkind{ display:flex !important; width:52px; height:44px; flex:0 0 52px; }
-html[lang="ar"] body.bk-mob.bk-ms .bk-mnav .bk-mkind{ order:8 !important; }
-html[lang="ar"] body.bk-mob.bk-ms .bk-mnav .bk-msnd{ display:none !important; }
+html.bk-uni body.bk-mob.bk-ms .bk-mnav .bk-mstat, html.bk-uni body.bk-mob.bk-ms .bk-mnav .bk-mkind{ display:flex !important; width:52px; height:44px; flex:0 0 52px; }
+html.bk-uni body.bk-mob.bk-ms .bk-mnav .bk-mkind{ order:8 !important; }
+html.bk-uni body.bk-mob.bk-ms .bk-mnav .bk-msnd{ display:none !important; }
 body.bk-mob.bk-living .bk-mlive .bk-mstat{ display:none !important; }
 /* the modes' list */
 .bk-kpop{ position:fixed; z-index:9500; left:10px; width:min(250px, calc(100vw - 20px)); max-height:70vh; overflow:auto;
@@ -2738,25 +2738,25 @@ body.bk-mob.bk-living .bk-mlive .bk-mstat{ display:none !important; }
 .bk-kmi .bk-mic{ color:#8a6a1e; flex:0 0 auto; } .bk-kmi span{ flex:1 1 auto; font-size:1rem; font-weight:800; }
 .bk-kmi i{ font-style:normal; color:#6d5216; font-weight:800; } .bk-kmi.on{ background:#f3ead0; }
 .bk-ksep{ height:6px; background:rgba(140,110,40,.08); margin:2px 0; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-menu:not([hidden]){ max-height:72vh; overflow:auto; }
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-h2sv, html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-h2sm{ display:none !important; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msnd.bk-msnd.bk-msnd{ display:none !important; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-menu:not([hidden]){ max-height:72vh; overflow:auto; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-h2sv, html.bk-uni body.bk-mob:not(.bk-wide) .bk-h2sm{ display:none !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msnd.bk-msnd.bk-msnd{ display:none !important; }
 
 /* phones, Arabic: the head only finds one's way — search and settings at its ends, larger; the surah in the middle,
    larger; «الجزء» and «الصفحة» written out at its sides, the same on both (the owner, Dec 7 2026) */
-html[lang="ar"] body.bk-mob.bk-hdr:not(.bk-wide) .bk-hdr2{ display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr); padding-inline:56px !important; align-items:center; justify-items:center; gap:2px; }
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2b{ width:42px !important; height:42px !important; border-radius:12px; display:flex; align-items:center; justify-content:center; }
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2b svg{ width:24px !important; height:24px !important; }
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2u .bk-h2k{ font-size:34px !important; }
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk{ display:flex !important; flex-direction:row !important; align-items:baseline; gap:5px; white-space:nowrap; }
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk em{ display:none !important; }
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk::before{ font-size:.82rem; font-weight:700; color:#8a6a1e; font-style:normal; margin-inline-end:4px; }
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2jn::before{ content:'الجزء'; }
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2pm::before{ content:'الصفحة'; }
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk span{ font-size:1.15rem !important; font-weight:800; line-height:1; }
+html.bk-uni body.bk-mob.bk-hdr:not(.bk-wide) .bk-hdr2{ display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr); padding-inline:56px !important; align-items:center; justify-items:center; gap:2px; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2b{ width:42px !important; height:42px !important; border-radius:12px; display:flex; align-items:center; justify-content:center; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2b svg{ width:24px !important; height:24px !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2u .bk-h2k{ font-size:34px !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk{ display:flex !important; flex-direction:row !important; align-items:baseline; gap:5px; white-space:nowrap; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk em{ display:none !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk::before{ font-size:.82rem; font-weight:700; color:#8a6a1e; font-style:normal; margin-inline-end:4px; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2jn::before{ content:attr(data-l); }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2pm::before{ content:attr(data-l); }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk span{ font-size:1.15rem !important; font-weight:800; line-height:1; }
 summary .bk-vnote{ display:inline; margin:0 4px 0 0; font-size:.72rem; font-weight:600; color:#8a7a55; }
 /* the icons larger, their tiles as they were — inside the head's frame (the owner, Dec 7 2026) */
-html[lang="ar"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2b{ width:36px !important; height:36px !important; border-radius:10px; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2b{ width:36px !important; height:36px !important; border-radius:10px; }
 /* the modes' list: «الأوضاع» at its head, each mode's settings beneath it (⚙) */
 .bk-khd{ padding:8px 14px 4px; font-size:.8rem; font-weight:800; color:#8a6a1e; }
 .bk-krow{ display:flex; align-items:center; border-top:1px solid rgba(140,110,40,.12); }
@@ -2888,47 +2888,47 @@ html body .bk-kcas .bk-kcol > .bk-khd{ margin-left:-5px; margin-right:-5px; font
 html body.bk-night .bk-ksub{ background:#3a3020; color:#e6d6a8; }
 /* silent reciting's bar (the owner, Dec 7 2026): the steps closer to play; the speed at the right beside the
    Mushafs, the sound at the left beside the modes */
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav{ justify-content:space-between !important; gap:0 !important; padding-inline:6px !important; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat{ order:1 !important; flex:0 0 48px !important; width:48px !important; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd.bk-mspd.bk-mspd{ order:2 !important; position:static !important; transform:none !important; top:auto !important; left:auto !important;
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav{ justify-content:space-between !important; gap:0 !important; padding-inline:6px !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat{ order:1 !important; flex:0 0 48px !important; width:48px !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd.bk-mspd.bk-mspd{ order:2 !important; position:static !important; transform:none !important; top:auto !important; left:auto !important;
   flex:0 0 46px !important; width:46px !important; height:44px !important; display:flex !important; flex-direction:column; align-items:center; justify-content:center; padding:0 !important;
   border-radius:12px !important; font-size:.62rem !important; line-height:1.15 !important; white-space:normal !important; text-align:center; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-ab{ order:3 !important; } html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wb{ order:4 !important; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msil{ order:5 !important; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wf{ order:6 !important; } html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-af{ order:7 !important; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-ab, html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wb,
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wf, html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-af{ flex:0 0 34px !important; width:34px !important; min-width:0 !important; padding:0 !important; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msnd.bk-msnd.bk-msnd.bk-msnd{ display:flex !important; order:8 !important; flex:0 0 42px !important; width:42px !important; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind{ order:9 !important; flex:0 0 48px !important; width:48px !important; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-ab, html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-wb,
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-wf, html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-af{ flex:0 0 33px !important; width:33px !important; max-width:33px !important; min-width:0 !important; margin:0 !important; padding:0 !important; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msnd.bk-msnd.bk-msnd.bk-msnd.bk-msnd{ flex:0 0 42px !important; width:42px !important; max-width:42px !important; margin:0 !important; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav > *{ margin-inline:0 !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-ab{ order:3 !important; } html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wb{ order:4 !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msil{ order:5 !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wf{ order:6 !important; } html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-af{ order:7 !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-ab, html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wb,
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-wf, html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk-af{ flex:0 0 34px !important; width:34px !important; min-width:0 !important; padding:0 !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msnd.bk-msnd.bk-msnd.bk-msnd{ display:flex !important; order:8 !important; flex:0 0 42px !important; width:42px !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind{ order:9 !important; flex:0 0 48px !important; width:48px !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-ab, html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-wb,
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-wf, html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msk.bk-msk.bk-msk-af{ flex:0 0 33px !important; width:33px !important; max-width:33px !important; min-width:0 !important; margin:0 !important; padding:0 !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-msnd.bk-msnd.bk-msnd.bk-msnd.bk-msnd{ flex:0 0 42px !important; width:42px !important; max-width:42px !important; margin:0 !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav > *{ margin-inline:0 !important; }
 .bk-silpop .sp-list{ display:flex; flex-direction:column; gap:2px; min-width:110px; }
 .bk-silpop .sp-list button{ border:0; border-radius:9px; padding:9px 12px; background:none; color:#3d2f0c; font:inherit; font-weight:700; text-align:center; cursor:pointer; }
 .bk-silpop .sp-list button.on{ background:#8a6a1e; color:#fff; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd.bk-mspd.bk-mspd.bk-mspd{ flex-direction:column !important; gap:1px; }
-html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd b{ font-size:.8rem; color:#3d2f0c; } html[lang="ar"] body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd small{ font-size:.6rem; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd.bk-mspd.bk-mspd.bk-mspd{ flex-direction:column !important; gap:1px; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd b{ font-size:.8rem; color:#3d2f0c; } html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mspd small{ font-size:.6rem; }
 /* the reciters' column: names whole, a little smaller (the owner, Dec 7 2026) */
 .bk-kcas .bk-kc3 .bk-kci{ padding:8px 8px; }
 .bk-kcas .bk-kc3 .bk-kci span{ font-size:.8rem !important; font-weight:700; line-height:1.35; white-space:normal; }
 .bk-kcas:not(.bk-vcas) .bk-kc2{ flex:0 0 92px; }
 html body .bk-kcol .pc-mi b{ white-space:normal; line-height:1.3; }
 /* the reading bar on phones: speed at the right end of the controls, the time read at the left (the owner, Dec 7 2026) */
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ justify-content:space-between !important; gap:0 !important; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button{ min-width:0 !important; flex:0 0 33px !important; width:33px; padding:0 !important; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 36px !important; width:36px; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > .pc-ppw{ flex:0 0 auto; position:relative; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ justify-content:space-between !important; gap:0 !important; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button{ min-width:0 !important; flex:0 0 33px !important; width:33px; padding:0 !important; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 36px !important; width:36px; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > .pc-ppw{ flex:0 0 auto; position:relative; }
 html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end{ position:static !important; transform:none !important; flex:0 0 38px !important; width:38px !important; height:30px !important; top:auto !important; left:auto !important;
   border-radius:10px !important; background:rgba(176,138,42,.14) !important; color:#6d5216 !important; font-size:.78rem !important; font-weight:800; border:1px solid rgba(176,138,42,.35) !important; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm{ flex:0 0 40px !important; width:40px; height:40px; flex-direction:column; gap:1px; color:#6d5216; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm{ flex:0 0 40px !important; width:40px; height:40px; flex-direction:column; gap:1px; color:#6d5216; }
 .pc-tm small{ font-size:.66rem; font-weight:800; direction:ltr; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button{ flex:0 0 28px !important; width:28px; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 31px !important; width:31px; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm{ flex:0 0 34px !important; width:34px; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button{ flex:0 0 28px !important; width:28px; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 31px !important; width:31px; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm{ flex:0 0 34px !important; width:34px; }
 html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end{ flex:0 0 31px !important; width:31px !important; font-size:.72rem !important; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat, html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more{ width:50px !important; min-width:0 !important; }
-html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ padding:0 !important; overflow:hidden; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat, html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more{ width:50px !important; min-width:0 !important; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ padding:0 !important; overflow:hidden; }
 /* the speed buttons left the play button: their enlarged touch area (a ::before) must stay their own size, not cover
    the whole bar (it took the play button's taps, Dec 7 2026) */
 html body .bk-mnav .bk-mspd.bk-mspd.bk-mspd.bk-mspd.bk-mspd, html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end.pc-end{ position:relative !important; }
@@ -3023,12 +3023,12 @@ html body .bk-hdr2 .bk-h2k{ font-weight:400 !important; font-synthesis:none; }
 /* narrow phones (≤380px, e.g. a realme in Chrome at 360px): the play row was 219px in a 200px cell, so the speed «1×»
    slid under «المصاحف». Tighter buttons there; the play circle keeps its size */
 @media (max-width:380px){
-  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button{ flex:0 0 22px !important; width:22px !important; }
-  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 31px !important; width:31px !important; overflow:hidden; }
-  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs small{ font-size:9.5px !important; letter-spacing:-.2px; white-space:nowrap; }
-  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm{ flex:0 0 26px !important; width:26px !important; }
+  html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button{ flex:0 0 22px !important; width:22px !important; }
+  html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 31px !important; width:31px !important; overflow:hidden; }
+  html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs small{ font-size:9.5px !important; letter-spacing:-.2px; white-space:nowrap; }
+  html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm{ flex:0 0 26px !important; width:26px !important; }
   html body.bk-mob.bk-dock .bk-pcard .pc-ctl > button.pc-spd.pc-end{ flex:0 0 32px !important; width:32px !important; font-size:10px !important; letter-spacing:-.3px; padding:0 !important; overflow:hidden; white-space:nowrap; }
-  html[lang="ar"] body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl svg{ max-width:20px; max-height:20px; }
+  html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl svg{ max-width:20px; max-height:20px; }
 }
 /* the recitation options in their light column: the ayah previews and the notes were in the dark sheet's pale colours,
    almost invisible on the cream (the owner on Android, Dec 8 2026) */
@@ -3290,3 +3290,9 @@ div.pa-qt > p{ margin:0; }
 /* «العربي/المعنى»: the one not chosen as plain and clear as the other buttons, the chosen one gold (the owner, Dec 10 2026:
    the light letters on the light bar looked switched off) */
 body:not(.bk-night) .bk-bar .bk-tab:not(.on), body:not(.bk-night) .bk-tabs .bk-tab:not(.on){ color:#5c4614 !important; background:#f3ead2 !important; border-color:rgba(184,137,46,.45) !important; opacity:1 !important; }
+
+/* the head in the left-to-right languages: «Page 1», «Juz 1» (the label before the number, in their order) */
+html.bk-uni[dir="ltr"] body.bk-mob:not(.bk-wide) .bk-hdr2 .bk-h2stk{ direction:ltr; }
+/* the modes' and Mushafs' tiles in the longer languages: the names whole */
+html.bk-uni:not([lang="ar"]) .bk-kcas:not(.bk-vcas) .bk-kc1{ flex:0 0 96px; }
+html.bk-uni:not([lang="ar"]) .bk-kcas .bk-ktile span{ font-size:.72rem; line-height:1.1; white-space:normal; overflow-wrap:anywhere; hyphens:auto; }

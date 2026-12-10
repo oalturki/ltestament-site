@@ -357,6 +357,57 @@
     var U = C.ui, embed = !!C.embed, mushaf = C.mode === 'mushaf';
     // The Arabic book opens as the Mushaf; a translation can be added from the list (C.translationOptional).
     var optTr = !!C.translationOptional;
+    // one structure for the six languages (the owner, Dec 10 2026): the Arabic Mushaf's bars — the head with the page,
+    // the surah and the juz; at the bottom «المصاحف» and «الأوضاع» — in every language. Tried first behind ?ui=new
+    // (kept on the device; ?ui=old takes it away) before it is everyone's
+    var UNI = C.lang === 'ar' || (function () {
+      try {
+        if (/[?&]ui=new\b/.test(location.search)) localStorage.setItem('lt_ui_new', '1');
+        if (/[?&]ui=old\b/.test(location.search)) localStorage.removeItem('lt_ui_new');
+        return localStorage.getItem('lt_ui_new') === '1';
+      } catch (e) { return false; }
+    })();
+    if (UNI) document.documentElement.classList.add('bk-uni');
+    // the other languages: the Mushaf among what may be shown, as in Arabic (they open on their meaning as before)
+    if (UNI && !optTr && !embed) optTr = true;
+    // the Arabic words of those bars in the other languages: [en, fr, es, ru, ur]
+    var TT = {
+      'متابعة': ['Follow-along', 'Suivi', 'Seguimiento', 'Сопровождение', 'ساتھ ساتھ'],
+      'بالمتابعة': ['Follow-along', 'Avec suivi', 'Con seguimiento', 'С сопровождением', 'ساتھ ساتھ'],
+      'بالإملاء': ['Dictation', 'Dictée', 'Dictado', 'Диктовка', 'املا'],
+      'صامت': ['Silent', 'Silencieux', 'En silencio', 'Про себя', 'خاموش'],
+      'إظهار النص': ['Show the text', 'Afficher le texte', 'Mostrar el texto', 'Показать текст', 'متن دکھائیں'],
+      'إخفاء النص': ['Hide the text', 'Masquer le texte', 'Ocultar el texto', 'Скрыть текст', 'متن چھپائیں'],
+      'المصحف': ['The Mushaf', 'Le Mushaf', 'El Mushaf', 'Мусхаф', 'مصحف'],
+      'التجويد': ['Tajweed', 'Tajwid', 'Tajwid', 'Таджвид', 'تجوید'],
+      'المصاحف': ['Mushafs', 'Mushafs', 'Mushafs', 'Мусхафы', 'مصاحف'],
+      'المصاحف الأساسية': ['Main Mushafs', 'Mushafs principaux', 'Mushafs principales', 'Основные мусхафы', 'بنیادی مصاحف'],
+      'الأساسية': ['Main', 'Principaux', 'Principales', 'Основные', 'بنیادی'],
+      'المصحف العام': ['General Mushaf', 'Mushaf général', 'Mushaf general', 'Общий мусхаф', 'عام مصحف'],
+      'العام': ['General', 'Général', 'General', 'Общий', 'عام'],
+      'إدارة مصاحفي': ['Manage my Mushafs', 'Gérer mes Mushafs', 'Gestionar mis Mushafs', 'Управлять моими мусхафами', 'اپنے مصاحف کا انتظام'],
+      'اختيار المصحف أو التفسير أو الترجمة': ['Choose the Mushaf or a translation', 'Choisir le Mushaf ou une traduction', 'Elegir el Mushaf o una traducción', 'Выбор мусхафа или перевода', 'مصحف یا ترجمہ منتخب کریں'],
+      'الأوضاع': ['Modes', 'Modes', 'Modos', 'Режимы', 'طریقے'],
+      'المصاحف — المختار: ': ['Mushafs — chosen: ', 'Mushafs — choisi : ', 'Mushafs — elegido: ', 'Мусхафы — выбран: ', 'مصاحف — منتخب: '],
+      'الأوضاع — المختار: ': ['Modes — chosen: ', 'Modes — choisi : ', 'Modos — elegido: ', 'Режимы — выбран: ', 'طریقے — منتخب: '],
+      'تستمع للقارئ وتتابع الآيات.': ['You listen to the reciter and follow the verses.', 'Vous écoutez le récitant et suivez les versets.', 'Escuchas al recitador y sigues las aleyas.', 'Вы слушаете чтеца и следите за аятами.', 'آپ قاری کو سنتے ہیں اور آیات کے ساتھ چلتے ہیں۔'],
+      'تكرّر الآيات وتخفي النص لتحفظ.': ['You repeat the verses and hide the text to memorize.', 'Vous répétez les versets et masquez le texte pour mémoriser.', 'Repites las aleyas y ocultas el texto para memorizar.', 'Вы повторяете аяты и скрываете текст, чтобы заучить.', 'آیات دہراتے ہیں اور حفظ کے لیے متن چھپاتے ہیں۔'],
+      'النص ظاهر، والمؤشر يتبع قراءتك على الصفحة.': ['The text is shown, and the marker follows your reading on the page.', 'Le texte est affiché, et le repère suit votre lecture sur la page.', 'El texto se muestra y el marcador sigue tu lectura en la página.', 'Текст виден, и указатель следует за вашим чтением на странице.', 'متن ظاہر ہے، اور نشان صفحے پر آپ کی قراءت کے ساتھ چلتا ہے۔'],
+      'تقرأ من حفظك، والتطبيق يكتب ما يسمعه منك.': ['You recite from memory, and the app writes what it hears.', 'Vous récitez de mémoire, et l’application écrit ce qu’elle entend.', 'Recitas de memoria y la aplicación escribe lo que oye.', 'Вы читаете наизусть, а приложение записывает услышанное.', 'آپ حفظ سے پڑھتے ہیں، اور ایپ جو سنتی ہے لکھتی ہے۔'],
+      'تقرأ في نفسك، والكلمات تظهر بوتيرة القارئ.': ['You recite inwardly, and the words appear at the reciter’s pace.', 'Vous récitez intérieurement, et les mots apparaissent au rythme du récitant.', 'Recitas en tu interior y las palabras aparecen al ritmo del recitador.', 'Вы читаете про себя, а слова появляются в темпе чтеца.', 'آپ دل میں پڑھتے ہیں، اور الفاظ قاری کی رفتار سے ظاہر ہوتے ہیں۔'],
+      'القارئ': ['Reciter', 'Récitant', 'Recitador', 'Чтец', 'قاری'],
+      'مدة القراءة': ['Reading time', 'Temps de lecture', 'Tiempo de lectura', 'Время чтения', 'پڑھنے کا وقت'],
+      'مدة قراءتك في هذه الجلسة': ['Your reading time in this session', 'Votre temps de lecture dans cette séance', 'Tu tiempo de lectura en esta sesión', 'Время чтения в этой сессии', 'اس نشست میں آپ کے پڑھنے کا وقت'],
+      'العرض': ['View', 'Affichage', 'Vista', 'Вид', 'منظر'],
+      'التفاسير': ['Tafsirs', 'Tafsirs', 'Tafsires', 'Тафсиры', 'تفاسیر'],
+      'الترجمات': ['Translations', 'Traductions', 'Traducciones', 'Переводы', 'تراجم'],
+      'مصحف التجويد (ملوّن)': ['Tajweed Mushaf (coloured)', 'Mushaf du tajwid (en couleurs)', 'Mushaf de tajwid (en colores)', 'Мусхаф с таджвидом (цветной)', 'تجوید مصحف (رنگین)'],
+      'التفسير': ['Tafsir', 'Tafsir', 'Tafsir', 'Тафсир', 'تفسیر'],
+      'الترجمة': ['Translation', 'Traduction', 'Traducción', 'Перевод', 'ترجمہ'],
+      'الصفحة': ['Page', 'Page', 'Página', 'Стр.', 'صفحہ'],
+      'الجزء': ['Juz', 'Juz', 'Juz', 'Джуз', 'پارہ']
+    };
+    var tt = function (w) { if (C.lang === 'ar') return w; var x = TT[w]; return x ? x[['en', 'fr', 'es', 'ru', 'ur'].indexOf(C.lang)] || x[0] : w; };
     // One list for what is shown (Arabic book): the Mushaf, the tajweed Mushaf, the Arabic tafsirs, the translations
     var TAFS = [
       { key: 'arabic_moyassar', label: 'التفسير الميسر', tafsir: true, lang: 'ar', dir: 'rtl', font: "'Amiri',serif", names: 'ar', juz: 'الجزء',
@@ -1161,7 +1212,7 @@
       // «المتابعة» (the owner, Dec 7 2026): the first step of reciting — the text shown as it is, and a mark under the
       // word he reads moving with his voice, so a glance finds his place; nothing judged, nothing counted. For one who
       // reads by heart but keeps the page before him, and for a child who reads with a finger on the line
-      var TSK = { follow: 'بالمتابعة', hadr: 'بالإملاء', silent: 'صامت' };   // read after «تسميع»: تسميع بالمتابعة، تسميع بالإملاء (the owner, Dec 7 2026)   // «الإملاء»: he reads, the app writes what it hears (the owner, Dec 7 2026)
+      var TSK = { follow: tt('بالمتابعة'), hadr: tt('بالإملاء'), silent: tt('صامت') };   // read after «تسميع»: تسميع بالمتابعة، تسميع بالإملاء (the owner, Dec 7 2026)   // «الإملاء»: he reads, the app writes what it hears (the owner, Dec 7 2026)
       // the icons of the modes and of what is shown (the owner, Dec 7 2026, from the drawings he chose): the Mushaf
       // on its stand with the voice in it (reading), a head holding a star and a book (memorizing), a microphone with
       // its sound (reciting); a finger on the line (following); the
@@ -1187,7 +1238,7 @@
       var hadrCan = function () { return !!(root.__hadrOK && root.__hadrOK()) && !document.body.classList.contains('bk-tajweed'); };
       var hadrOn = function () { try { return hadrCan() && localStorage.getItem('lt_live_old') !== '1'; } catch (e) { return hadrCan(); } };
       root.__hadrOn = hadrOn;
-      var modeName = function (m, short) { return m === 'silent' ? SL[short ? 1 : 0] : m === 'tasmee' && short && root.classList.contains('bk-follow') && C.lang === 'ar' ? 'متابعة' : MD[MODES.indexOf(m)]; };
+      var modeName = function (m, short) { return m === 'silent' ? SL[short ? 1 : 0] : m === 'tasmee' && short && root.classList.contains('bk-follow') && UNI ? tt('متابعة') : MD[MODES.indexOf(m)]; };
       var modeSel = document.createElement('select'); modeSel.className = 'bk-mover'; modeSel.setAttribute('aria-label', MD[3]);
       modeSel.innerHTML = MODES.map(function (m) { return '<option value="' + m + '">' + esc(modeName(m)) + '</option>'; }).join('') +
         (C.lang === 'ar' ? '<option value="exam">الاختبارات</option>' : '');
@@ -1231,7 +1282,7 @@
       };
       var modeSync = function () {
         var m = curMode(), i = MODES.indexOf(m);
-        modeSel.value = m; modeBtn.querySelector('span').textContent = C.lang === 'ar' && document.body.classList.contains('bk-mob') ? MD[3] : modeName(m, true);
+        modeSel.value = m; modeBtn.querySelector('span').textContent = UNI && document.body.classList.contains('bk-mob') ? MD[3] : modeName(m, true);
         document.body.classList.toggle('bk-follow-on', root.classList.contains('bk-follow'));
         if (root.__statSync) root.__statSync();
         if (root.__strip) root.__strip();
@@ -1241,7 +1292,7 @@
       modeSel.addEventListener('click', function (e) { e.stopPropagation(); });
       // in Arabic the mode list is the page's own, in the Mushaf's script (KFGQPC Hafs) — the phone's list cannot take
       // a font (the owner, Nov 2026: «لو يكون خط القائمة مثل المصاحف»)
-      if (C.lang === 'ar' || C.lang === 'ur') {
+      if (UNI || C.lang === 'ur') {
         var mPick = document.createElement('button'); mPick.type = 'button'; mPick.className = 'bk-gpick bk-mpick'; mPick.setAttribute('aria-label', MD[3]);
         mPick.onclick = function (e) {
           e.stopPropagation(); e.preventDefault();
@@ -1249,7 +1300,7 @@
           var ov = document.createElement('div'); ov.className = 'bk-gpov';
           var box = document.createElement('div'); box.className = 'bk-gpbox md';
           var an = mAnchor; mAnchor = null;              // opened from the mark of the mode at the bottom: it comes up from it
-          var r = (an || modeBtn).getBoundingClientRect(), w = Math.min(window.innerWidth - 20, C.lang === 'ar' ? 176 : 260);
+          var r = (an || modeBtn).getBoundingClientRect(), w = Math.min(window.innerWidth - 20, UNI ? 176 : 260);
           if (an) box.style.bottom = Math.round(window.innerHeight - r.top + 8) + 'px'; else box.style.top = Math.round(r.bottom + 6) + 'px';
           box.style.width = w + 'px';
           box.style.left = Math.round(Math.max(10, Math.min(window.innerWidth - w - 10, an ? r.right - w : r.left + r.width / 2 - w / 2))) + 'px';
@@ -1295,8 +1346,8 @@
             if (b2r.bottom > window.innerHeight - 8) box2.style.top = Math.max(8, Math.round(window.innerHeight - 8 - b2r.height)) + 'px';
           };
           MODES.forEach(function (m) {
-            if (C.lang === 'ar' && m === 'silent') return;   // under «تسميع»
-            var grp = C.lang === 'ar' && m === 'tasmee', on = m === curMode() || (grp && curMode() === 'silent');
+            if (UNI && m === 'silent') return;   // under «تسميع»
+            var grp = UNI && m === 'tasmee', on = m === curMode() || (grp && curMode() === 'silent');
             var it = document.createElement('button'); it.type = 'button'; it.className = 'bk-gpit' + (on ? ' on' : '');
             it.innerHTML = '<i>' + (on ? '✓' : '') + '</i>' + micon(m === 'tasmee' ? 'tasmee' : m, 24) + '<b class="g ht">' + esc(modeName(m)) + (grp ? ' ‹' : '') + '</b>';
             it.onclick = function (ev) { ev.stopPropagation(); if (grp) return kinds(it); ov.remove(); setMode(m); };
@@ -1695,7 +1746,7 @@
       mmic.onclick = function (e) { e.stopPropagation(); if (root.__liveToggle) root.__liveToggle(); setTimeout(syncEye, 50); };
       nav.appendChild(mmic);
       // the mark of the mode, here too (the owner, Dec 7 2026): in every mode it stands at the right of the bar
-      if (C.lang === 'ar') {
+      if (UNI) {
         var mst = document.createElement('button'); mst.type = 'button'; mst.className = 'bk-mstat';
         mst.onclick = function (e) { e.stopPropagation(); if (root.__openViews) root.__openViews(mst); };
         nav.appendChild(mst);
@@ -1705,13 +1756,13 @@
           e.stopPropagation(); if (!root.__kindPop) return;
           root.__kindPop(mkd, function (k) {
             if (k === 'silent') return silRows;
-            if (k === 'hadr') return [{ label: hideNow() ? 'إظهار النص' : 'إخفاء النص', val: '', act: function () { var hb2 = hideBtn(); if (hb2) hb2.click(); syncEye(); } }];
+            if (k === 'hadr') return [{ label: hideNow() ? tt('إظهار النص') : tt('إخفاء النص'), val: '', act: function () { var hb2 = hideBtn(); if (hb2) hb2.click(); syncEye(); } }];
             return null;
           });
         };
         nav.appendChild(mkd);
       }
-      var arView = C.lang === 'ar' && optTr;
+      var arView = UNI && optTr;
       if (q('trSel') && !arView) item(I.tr, L.tr, q('trSel')).classList.add('bk-mview');
       if (arView) {
         // Arabic: what is shown (Mushaf, tajweed, a tafsir, a translation) is chosen from a button at the top;
@@ -1730,16 +1781,16 @@
         };
         var vName = function () {
           if (muName()) return muName();
-          var ts = q('trSel'); if (!ts) return 'المصحف';
+          var ts = q('trSel'); if (!ts) return tt('المصحف');
           var o = ts.options[ts.selectedIndex];
-          return o ? o.text.replace(/\s*\(.*\)$/, '') : 'المصحف';
+          return o ? o.text.replace(/\s*\(.*\)$/, '') : tt('المصحف');
         };
         // a short name for the narrow head bar: التجويد، الميسر، المختصر، English…
         var vShort = function () {
           if (muName(true)) return muName(true);
           var ts = q('trSel'), o = ts && ts.options[ts.selectedIndex], v = o ? o.value : '';
-          if (!o || !v) return 'المصحف';
-          if (v === '__taj') return 'التجويد';
+          if (!o || !v) return tt('المصحف');
+          if (v === '__taj') return tt('التجويد');
           // a translation: its language, not its book's name (الإسبانية، not «Noor International»)
           var tr0 = C.translations.filter(function (x) { return x.key === v; })[0];
           if (tr0 && !tr0.tafsir && tr0.lang) {
@@ -1758,7 +1809,7 @@
         var vAnchor = null;
         root.__openViews = function (an) { vAnchor = an || null; vb.click(); };
         var mobL = function () { return document.body.classList.contains('bk-mob'); };   // (a computer's head has room for the names)
-        var vSync = function () { if (root.__strip) setTimeout(root.__strip, 0); if (root.__statSync) setTimeout(root.__statSync, 0); vb.innerHTML = '<span class="bk-vfull">' + esc(mobL() ? 'المصاحف' : vName()) + '</span><span class="bk-vshort">' + esc(mobL() ? 'المصاحف' : vShort()) + '</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'; };
+        var vSync = function () { if (root.__strip) setTimeout(root.__strip, 0); if (root.__statSync) setTimeout(root.__statSync, 0); vb.innerHTML = '<span class="bk-vfull">' + esc(mobL() ? tt('المصاحف') : vName()) + '</span><span class="bk-vshort">' + esc(mobL() ? tt('المصاحف') : vShort()) + '</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'; };
         setTimeout(vSync, 0); root.__vSync = vSync;
         if (q('trSel')) q('trSel').addEventListener('change', function () { setTimeout(vSync, 0); });
         vb.onclick = function (e) {
@@ -1774,11 +1825,11 @@
           var grpHtml = function (g, first) {
             var has = Array.prototype.some.call(g.children, function (o) { return o.value === ts.value; }) && !(first && mine);
             var vic = function (v) { return root.__micon ? root.__micon(v === '__taj' ? 'tajweed' : !v ? 'mushaf' : /^arabic_/.test(v) ? 'tafsir' : 'trans', 22) : ''; };
-            return '<details class="bk-vgrp"' + (has ? ' open' : '') + '><summary>' + esc(first && C.lang === 'ar' ? 'المصاحف الأساسية' : g.label) + (first ? ' <small class="bk-vnote">(' + esc(({ ar: 'المصاحف الأساسية في التطبيق', ur: 'ایپ کے بنیادی مصاحف', en: 'the app’s main Mushafs', fr: 'les Mushafs principaux de l’application', es: 'los Mushafs principales de la aplicación', ru: 'основные мусхафы приложения' })[C.lang] || 'the app’s main Mushafs') + ')</small>' : '') + '</summary><div class="bk-vlist">' + Array.prototype.map.call(g.children, function (o) {
+            return '<details class="bk-vgrp"' + (has ? ' open' : '') + '><summary>' + esc(first && UNI ? tt('المصاحف الأساسية') : g.label) + (first ? ' <small class="bk-vnote">(' + esc(({ ar: 'المصاحف الأساسية في التطبيق', ur: 'ایپ کے بنیادی مصاحف', en: 'the app’s main Mushafs', fr: 'les Mushafs principaux de l’application', es: 'los Mushafs principales de la aplicación', ru: 'основные мусхафы приложения' })[C.lang] || 'the app’s main Mushafs') + ')</small>' : '') + '</summary><div class="bk-vlist">' + Array.prototype.map.call(g.children, function (o) {
               var t = C.translations.filter(function (x) { return x.key === o.value; })[0];
               var sub = VSUB[o.value] != null ? VSUB[o.value] : (t ? String(t.credit || '').replace(/<[^>]+>/g, '').split('·')[0].trim() : '');
               void sub;                                       // names only: who made each one is said inside it, not in the list
-              return '<button type="button" data-v="' + esc(o.value) + '"' + (first ? ' data-base="1"' : '') + (o.value === ts.value && !(first && mine) ? ' class="on"' : '') + '><span>' + vic(o.value) + '<b>' + esc(first && !o.value && C.lang === 'ar' ? 'المصحف العام' : o.text) + '</b>' +
+              return '<button type="button" data-v="' + esc(o.value) + '"' + (first ? ' data-base="1"' : '') + (o.value === ts.value && !(first && mine) ? ' class="on"' : '') + '><span>' + vic(o.value) + '<b>' + esc(first && !o.value && UNI ? tt('المصحف العام') : o.text) + '</b>' +
                 '</span><i>✓</i></button>';
             }).join('') + '</div></details>';
           };
@@ -1792,10 +1843,10 @@
               var MUD = { ar: 'هنا مصاحفك الخاصة وإعداداتها', ur: 'یہاں آپ کے اپنے مصاحف اور ان کی ترتیبات', en: 'your own Mushafs and their settings', fr: 'vos propres Mushafs et leurs réglages', es: 'sus propios Mushafs y sus ajustes', ru: 'ваши собственные мусхафы и их настройки' };
               sec += '<details class="bk-vgrp"' + (mine ? ' open' : '') + '><summary>' + esc(MUL[C.lang] || MUL.en) + ' <small class="bk-vnote">(' + esc(MUD[C.lang] || MUD.en) + ')</small></summary><div class="bk-vlist">' + MU0.list().filter(function (m) { return m.id !== 'g'; }).map(function (m) {
                 return '<button type="button" data-mu="' + esc(m.id) + '"' + (m.id === mua.id ? ' class="on"' : '') + '><span>' + (root.__micon ? root.__micon('mine', 22) : '') + '<b>' + esc(MU0.name(m, C.lang)) + '</b></span><i>✓</i></button>';
-              }).join('') + '<button type="button" data-mu="__manage"><span><b>' + esc(C.lang === 'ar' ? 'إدارة مصاحفي' : (MUL[C.lang] || MUL.en) + ' ⚙') + '</b></span><i></i></button></div></details>';
+              }).join('') + '<button type="button" data-mu="__manage"><span><b>' + esc(UNI ? tt('إدارة مصاحفي') : (MUL[C.lang] || MUL.en) + ' ⚙') + '</b></span><i></i></button></div></details>';
             }
           });
-          ov4.innerHTML = '<section class="bk-msheet" role="dialog" aria-modal="true"><div class="bk-msgrip"></div><div class="bk-mshead"><h2>اختيار المصحف أو التفسير أو الترجمة</h2>' +
+          ov4.innerHTML = '<section class="bk-msheet" role="dialog" aria-modal="true"><div class="bk-msgrip"></div><div class="bk-mshead"><h2>' + esc(tt('اختيار المصحف أو التفسير أو الترجمة')) + '</h2>' +
             '<button type="button" class="bk-msx" aria-label="' + esc(L.close) + '">' + svg(I.x) + '</button></div><div class="bk-msbody">' + sec + '</div></section>';
           document.body.appendChild(ov4);
           // with the head as the bar: a small list dropping from the button, not a sheet across the screen
@@ -1810,14 +1861,14 @@
           }
           // phones, Arabic, from the bar's Mushaf button: the groups as tiles stacked at the right, the chosen group's
           // Mushafs in a column coming out of it to the left — as the modes (the owner, Dec 7 2026)
-          if (van && vr && C.lang === 'ar' && mobL() && root.__micon) {
+          if (van && vr && UNI && mobL() && root.__micon) {
             ov4.classList.add('bk-vcasov');
             var cas = document.createElement('div'); cas.className = 'bk-kcas bk-vcas';
             cas.style.setProperty('bottom', Math.round(window.innerHeight - vr.top + 8) + 'px', 'important');
             var vc1 = document.createElement('div'); vc1.className = 'bk-kcol bk-kc1'; cas.appendChild(vc1);
-            var hd1 = document.createElement('div'); hd1.className = 'bk-khd'; hd1.textContent = 'المصاحف'; vc1.appendChild(hd1);
+            var hd1 = document.createElement('div'); hd1.className = 'bk-khd'; hd1.textContent = tt('المصاحف'); vc1.appendChild(hd1);
             var vc2 = null, vn = null;
-            var GIC = ['mushaf', 'mine', 'tafsir', 'trans'];
+            var GIC = C.translations.some(function (x) { return x.tafsir; }) ? ['mushaf', 'mine', 'tafsir', 'trans'] : ['mushaf', 'mine', 'trans'];
             var CHL = '<i class="bk-kch"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></i>';
             var openG = function (d, t) {
               if (vc2) { vc2.remove(); vc2 = null; } if (vn) { vn.remove(); vn = null; }
@@ -1845,7 +1896,7 @@
               var on = !!d.querySelector('.bk-vlist > button.on');
               t.className = 'bk-kci bk-ktile' + (on ? ' on' : '');
               var nm = d.querySelector('summary').firstChild.textContent.trim();
-              t.innerHTML = root.__micon(GIC[gi] || 'mushaf', 24) + '<span>' + esc(nm.replace('المصاحف الأساسية', 'الأساسية')) + '</span>' + CHL;
+              t.innerHTML = root.__micon(GIC[gi] || 'mushaf', 24) + '<span>' + esc(nm === tt('المصاحف الأساسية') ? tt('الأساسية') : nm) + '</span>' + CHL;
               t.onclick = function (ev) { ev.stopPropagation(); openG(d, t); };
               vc1.appendChild(t);
               if (on) setTimeout(function () { openG(d, t); }, 0);
@@ -1983,23 +2034,29 @@
               hdr.style.left = '6px'; hdr.style.right = '6px';
               hdr.classList.remove('bk-h2top');
             }
+          } else {
+            // a page of meaning (no Mushaf head to rest on): at the top of the screen, as over the Mushaf's first lines
+            // (it sat half above the screen — the audit, Dec 10 2026)
+            hdr.style.top = 'calc(env(safe-area-inset-top) + 31px)'; hdr.style.left = '6px'; hdr.style.right = '6px';
+            hdr.classList.remove('bk-h2top');
           }
           // the surah the reader chose (from the index or the surah list), not the page's first one: the page may open
           // on the end of the surah before, and the head would tell him he is there (the owner, Dec 1 2026)
           var first = startAt && visible().indexOf(pageOf(startAt.s, startAt.a)) >= 0 ? startAt.s : goSurah && visible().indexOf(surahStart[goSurah - 1]) >= 0 ? goSurah : MAP.pages[cur - 1][0], jz0 = MAP.juz[cur - 1];
           cPg.firstChild.textContent = uiNum(cur);
           // the page number in a plain gold oval of two lines (not the ayah-end medallion: it must not read as an ayah's number)
-          if (C.lang === 'ar' || C.lang === 'ur') { cPg.firstChild.className = 'bk-h2pm bk-h2stk'; cPg.firstChild.innerHTML = '<span>' + arNum(cur) + '</span><em aria-hidden="true">ص</em>'; }   // the page's number over a drawn-out «ص» (as in books)
+          if (C.lang === 'ar' || C.lang === 'ur') { cPg.firstChild.className = 'bk-h2pm bk-h2stk'; cPg.firstChild.setAttribute('data-l', tt('الصفحة')); cPg.firstChild.innerHTML = '<span>' + arNum(cur) + '</span><em aria-hidden="true">ص</em>'; }   // the page's number over a drawn-out «ص» (as in books)
           if (C.lang === 'ar' || C.lang === 'ur') {
             // in Arabic: the juz and the surah in the Mushaf's own calligraphy (the QPC head fonts, as the printed head)
             // «الجزء» in the Mushaf's calligraphy (the word taken from the juz head font) and the juz's number
-            cJz.firstChild.className = 'bk-h2jn bk-h2stk'; cJz.firstChild.innerHTML = '<span>' + arNum(jz0) + '</span><em aria-hidden="true">جـــ</em>';   // the juz's number over a drawn-out «ج», no word «الجزء»: room in the row (the owner, Nov 28)
+            cJz.firstChild.className = 'bk-h2jn bk-h2stk'; cJz.firstChild.setAttribute('data-l', tt('الجزء')); cJz.firstChild.innerHTML = '<span>' + arNum(jz0) + '</span><em aria-hidden="true">جـــ</em>';   // the juz's number over a drawn-out «ج», no word «الجزء»: room in the row (the owner, Nov 28)
             cJz.setAttribute('aria-label', 'الجزء ' + arNum(jz0));
             if (first > 1) { cSu.firstChild.className = 'bk-h2k hs'; cSu.firstChild.textContent = String.fromCharCode(0xE000 + first); }
             else { cSu.firstChild.className = ''; cSu.firstChild.textContent = 'سورة ' + (C.arabicNames[0] || ''); }
             cSu.setAttribute('aria-label', 'سورة ' + (C.arabicNames[first - 1] || ''));
           } else {
-            cJz.firstChild.className = ''; cJz.firstChild.textContent = 'Juz ' + uiNum(jz0);
+            if (UNI) { cPg.firstChild.className = 'bk-h2pm bk-h2stk'; cPg.firstChild.setAttribute('data-l', tt('الصفحة')); cPg.firstChild.innerHTML = '<span>' + uiNum(cur) + '</span>'; }
+            if (UNI) { cJz.firstChild.className = 'bk-h2jn bk-h2stk'; cJz.firstChild.setAttribute('data-l', tt('الجزء')); cJz.firstChild.innerHTML = '<span>' + uiNum(jz0) + '</span>'; } else { cJz.firstChild.className = ''; cJz.firstChild.textContent = 'Juz ' + uiNum(jz0); }
             cSu.firstChild.className = ''; cSu.firstChild.textContent = SNM[first - 1] || '';
           }
         };
@@ -2895,7 +2952,7 @@
         '<div class="pc-t"><button type="button" class="pc-r"></button><small class="pc-w"></small></div><button type="button" class="pc-set" aria-label="' + esc(PL[3]) + '">' + ic('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>') +
           '<small class="pc-setl">' + esc(({ ar: 'خيارات التلاوة', ur: 'تلاوت کے اختیارات', en: 'Recitation options', fr: 'Options de récitation', es: 'Opciones de recitación', ru: 'Настройки чтения' })[C.lang] || 'Audio options') + '</small></button></div>' +
         '<div class="pc-bar"><span class="pc-b">-0:00</span><i><b></b></i><button type="button" class="pc-spd" aria-label="' + esc(PL[4]) + '">1×</button>' +
-        (C.lang === 'ar' ? '<button type="button" class="pc-stat"></button>' : '') + '</div>' +   // time left (left), the speed (right), at hand
+        (UNI ? '<button type="button" class="pc-stat"></button>' : '') + '</div>' +   // time left (left), the speed (right), at hand
         '<div class="pc-ctl">' +   // (the speed: in the settings)
         '<button type="button" class="pc-rs pc-ra" aria-label="' + esc(PL[8]) + '">' + ic('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>') + '<small>' + esc(PL[6]) + '</small></button>' +
         '<button type="button" class="pc-prev" aria-label="' + esc(PL[1]) + '">' + ic('<path d="M11 19l-9-7 9-7zM22 19l-9-7 9-7z"/>', true) + '</button>' +
@@ -2974,15 +3031,15 @@
         var r = rec(), clk = timeEl.querySelector('b');
         // at its top, the Mushaf shown (the owner, Dec 7 2026): what is under it — the reciter and the rest — goes with it
         var vRow = '';
-        if (C.lang === 'ar' && root.__vName && root.__micon) {
+        if (UNI && root.__vName && root.__micon) {
           var ts0 = document.querySelector('[data-bk="trSel"]'), v0 = ts0 ? ts0.value : '', mu0 = window.LtMushafs && window.LtMushafs.active();
           var vk0 = v0 === '__taj' ? 'tajweed' : !v0 ? 'mushaf' : /^arabic_/.test(v0) ? 'tafsir' : 'trans';
           if (mu0 && mu0.id !== 'g' && (!v0 || v0 === '__taj')) vk0 = 'mine';
           vRow = '<button type="button" class="pc-mi pc-mv" data-k="v"><span>المصحف المختار</span><b>' + root.__micon(vk0, 20) + esc(vk0 === 'mushaf' ? 'المصحف العام' : root.__vName()) + '</b></button>';
         }
-        if (C.lang === 'ar') vRow = '';                // the Mushaf has its own button at the right now
-        var setRows = rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) + (clk && C.lang !== 'ar' ? rw('t', MO[3], esc(clk.textContent), false) : '');
-        if (C.lang === 'ar' && root.__kindRows) {
+        if (UNI) vRow = '';                // the Mushaf has its own button at the right now
+        var setRows = rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) + (clk && !UNI ? rw('t', MO[3], esc(clk.textContent), false) : '');
+        if (UNI && root.__kindRows) {
           if (pcMenu.parentNode !== document.body) document.body.appendChild(pcMenu);
           pcMenu.classList.add('bk-kcas'); pcMenu.__wire = null;
           root.__kindRows(pcMenu, menuShut, function (k) {
@@ -3119,7 +3176,7 @@
         var ts0 = document.querySelector('[data-bk="trSel"]'), v0 = ts0 ? ts0.value : '', mu0 = window.LtMushafs && window.LtMushafs.active();
         var vk0 = v0 === '__taj' ? 'tajweed' : !v0 ? 'mushaf' : /^arabic_/.test(v0) ? 'tafsir' : 'trans';
         if (mu0 && mu0.id !== 'g' && (!v0 || v0 === '__taj')) vk0 = 'mine';
-        var nm0 = vk0 === 'mushaf' ? 'العام' : vk0 === 'tajweed' ? 'التجويد' : vk0 === 'mine' && window.LtMushafs ? (mu0.name || window.LtMushafs.name(mu0, 'ar')).replace(/^مصحف\s+/, '') : (root.__vName ? root.__vName() : '');
+        var nm0 = vk0 === 'mushaf' ? tt('العام') : vk0 === 'tajweed' ? tt('التجويد') : vk0 === 'mine' && window.LtMushafs ? (mu0.name || window.LtMushafs.name(mu0, C.lang)).replace(/^مصحف\s+/, '') : (root.__vName ? root.__vName() : '');
         return { k: vk0, n: nm0 };
       };
       root.__statSync = function () {
@@ -3128,10 +3185,10 @@
         var kn = (root.__kindNames || {})[kd] || '';
         var vs = vShort();
         [].slice.call(document.querySelectorAll('.pc-stat, .bk-mstat')).forEach(function (el) {
-          el.innerHTML = root.__micon(vs.k, 24) + '<small>المصاحف</small>'; el.setAttribute('aria-label', 'المصاحف — المختار: ' + vs.n);
+          el.innerHTML = root.__micon(vs.k, 24) + '<small>' + esc(tt('المصاحف')) + '</small>'; el.setAttribute('aria-label', tt('المصاحف — المختار: ') + vs.n);
         });
-        [].slice.call(document.querySelectorAll('.bk-mkind')).concat(C.lang === 'ar' ? [pcMore] : []).forEach(function (el) {
-          el.innerHTML = root.__micon(mk, 24) + '<small>الأوضاع</small>'; el.setAttribute('aria-label', 'الأوضاع — المختار: ' + kn);
+        [].slice.call(document.querySelectorAll('.bk-mkind')).concat(UNI ? [pcMore] : []).forEach(function (el) {
+          el.innerHTML = root.__micon(mk, 24) + '<small>' + esc(tt('الأوضاع')) + '</small>'; el.setAttribute('aria-label', tt('الأوضاع — المختار: ') + kn);
         });
       };
       // the modes, one list: a row each, its icon and name, the one in use ticked
@@ -3140,8 +3197,8 @@
       // the modes as tabs (the owner, Dec 7 2026): تلاوة، تحفيظ، تسميع، اختبارات in one row; «تسميع» opens its kinds
       // (المتابعة، الإملاء، الصامت) in a second row; under them, a line on what the chosen one does, then its settings.
       // A tap on a tab or a kind switches to it at once, and the sheet opens again from the new bar with its settings.
-      var KDESC = { read: 'تستمع للقارئ وتتابع الآيات.', hifz: 'تكرّر الآيات وتخفي النص لتحفظ.', follow: 'النص ظاهر، والمؤشر يتبع قراءتك على الصفحة.',
-                    hadr: 'تقرأ من حفظك، والتطبيق يكتب ما يسمعه منك.', silent: 'تقرأ في نفسك، والكلمات تظهر بوتيرة القارئ.', exam: 'اختبر حفظك في سورة أو جزء أو صفحات تختارها.' };
+      var KDESC = { read: tt('تستمع للقارئ وتتابع الآيات.'), hifz: tt('تكرّر الآيات وتخفي النص لتحفظ.'), follow: tt('النص ظاهر، والمؤشر يتبع قراءتك على الصفحة.'),
+                    hadr: tt('تقرأ من حفظك، والتطبيق يكتب ما يسمعه منك.'), silent: tt('تقرأ في نفسك، والكلمات تظهر بوتيرة القارئ.'), exam: 'اختبر حفظك في سورة أو جزء أو صفحات تختارها.' };
       var KGRP = function (k) { return k === 'follow' || k === 'hadr' || k === 'silent' ? 'tasmee' : k; };
       var reopenModes = function () {
         setTimeout(function () {
@@ -3155,7 +3212,7 @@
       root.__kindRows = function (box, done, setFor, anchor) {
         var cur = root.__curKind ? root.__curKind() : 'read';
         setTimeout(function () { root.__kindOpenOn = null; }, 0);
-        var TABN = { read: 'تلاوة', hifz: 'تحفيظ', tasmee: 'تسميع', exam: 'اختبارات' };
+        var TABN = { read: MD[0], hifz: MD[1], tasmee: MD[2], exam: 'اختبارات' };
         if (box.__unmount) { box.__unmount(); box.__unmount = null; }
         box.innerHTML = ''; box.classList.add('bk-kcas'); box.__col3 = null;
         if (anchor) {
@@ -3183,13 +3240,13 @@
         };
         var unatt = function (c) { if (c && c.__notch) c.__notch.remove(); };
         var head = function (c, t) { var h = document.createElement('div'); h.className = 'bk-khd'; h.textContent = t; c.appendChild(h); };
-        head(c1, 'الأوضاع');
+        head(c1, tt('الأوضاع'));
         var shut3 = function () { if (box.__unmount) { box.__unmount(); box.__unmount = null; } if (c2 && c2.style.display === 'none') { c2.style.display = ''; } if (c3) { unatt(c3); c3.remove(); c3 = null; } box.querySelectorAll('.bk-kc2 .open').forEach(function (x) { x.classList.remove('open'); }); };
         var open3 = function (row, title, fill) {
           var was = row.classList.contains('open'); shut3(); if (was) return;
           row.classList.add('open'); c3 = col('bk-kc3'); head(c3, title); fill(c3); attach(c3, row);
         };
-        box.__col3 = function (row, fill) { open3(row, 'القارئ', fill); };
+        box.__col3 = function (row, fill) { open3(row, tt('القارئ'), fill); };
         // a long set of choices (the listening options): a wide column in place of the second, out of the mode's tile
         box.__colWide = function (title, mount, unmount) {
           var tile = c1.querySelector('.bk-ktile.open') || c1.querySelector('.bk-ktile.on');
@@ -3240,7 +3297,7 @@
           }
           setRows(c2, g);
         };
-        ['read', 'hifz', 'tasmee', 'exam'].forEach(function (g) {
+        (C.lang === 'ar' ? ['read', 'hifz', 'tasmee', 'exam'] : ['read', 'hifz', 'tasmee']).forEach(function (g) {   // the tests are Arabic only
           var on = (cur === 'follow' || cur === 'hadr' || cur === 'silent' ? 'tasmee' : cur) === g;
           var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-kci bk-ktile bk-kmode' + (on ? ' on' : '');
           b.innerHTML = root.__micon(g, 24) + '<span>' + TABN[g] + '</span>' + '<i class="bk-kch"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i>';
@@ -3274,7 +3331,7 @@
         // and off the play button, where «وقت القراءة» said little
         var ctlB = $p('.pc-ctl'), spdB = $p('.pc-spd');
         ctlB.appendChild(spdB); spdB.classList.add('pc-end');
-        var tmB = document.createElement('button'); tmB.type = 'button'; tmB.className = 'pc-tm pc-end'; tmB.setAttribute('aria-label', 'مدة القراءة');
+        var tmB = document.createElement('button'); tmB.type = 'button'; tmB.className = 'pc-tm pc-end'; tmB.setAttribute('aria-label', tt('مدة القراءة'));
         ctlB.insertBefore(tmB, ctlB.firstChild);
         var tmFill = function () {
           var cb = timeEl.querySelector('b'), t = cb ? cb.textContent : '';
@@ -3283,7 +3340,7 @@
         tmFill(); setInterval(tmFill, 1000);
         tmB.onclick = function (e) {
           e.stopPropagation();
-          var d = document.createElement('div'); d.className = 'bk-toast'; d.textContent = 'مدة قراءتك في هذه الجلسة'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2500);
+          var d = document.createElement('div'); d.className = 'bk-toast'; d.textContent = tt('مدة قراءتك في هذه الجلسة'); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2500);
         };
       }
       $p('.pc-spd').onclick = function (e) {
@@ -3583,12 +3640,13 @@
       var ts = q('trSel');
       if (ts) {
         var opt = function (t) { return '<option value="' + t.key + '">' + esc(t.label) + '</option>'; };
-        if (optTr && C.lang === 'ar') {
+        if (optTr && UNI) {
           root.classList.add('bk-viewsel');
-          ts.innerHTML = '<optgroup label="المصاحف"><option value="">المصحف</option><option value="__taj">مصحف التجويد (ملوّن)</option></optgroup>' +
-            '<optgroup label="التفاسير">' + C.translations.filter(function (t) { return t.tafsir; }).map(opt).join('') + '</optgroup>' +
-            '<optgroup label="الترجمات">' + C.translations.filter(function (t) { return !t.tafsir; }).map(opt).join('') + '</optgroup>';
-          ts.setAttribute('aria-label', 'العرض'); ts.title = 'العرض';
+          var tfs = C.translations.filter(function (t) { return t.tafsir; });
+          ts.innerHTML = '<optgroup label="' + esc(tt('المصاحف')) + '"><option value="">' + esc(tt('المصحف')) + '</option><option value="__taj">' + esc(tt('مصحف التجويد (ملوّن)')) + '</option></optgroup>' +
+            (tfs.length ? '<optgroup label="' + esc(tt('التفاسير')) + '">' + tfs.map(opt).join('') + '</optgroup>' : '') +
+            '<optgroup label="' + esc(tt('الترجمات')) + '">' + C.translations.filter(function (t) { return !t.tafsir; }).map(opt).join('') + '</optgroup>';
+          ts.setAttribute('aria-label', tt('العرض')); ts.title = tt('العرض');
         } else {
           ts.innerHTML = (optTr ? '<option value="">' + esc(U.noTr) + '</option>' : '') + C.translations.map(opt).join('');
         }
@@ -3639,7 +3697,7 @@
         // the second tab names what it shows: the tafsir or the translation
         var tabLabel = function () {
           var b = root.querySelector('.bk-tab[data-show="tr"]');
-          if (b && C.lang === 'ar') b.textContent = tr().tafsir ? 'التفسير' : 'الترجمة';
+          if (b && UNI) b.textContent = tr().tafsir ? tt('التفسير') : tt('الترجمة');
         };
         tabLabel();
       }
@@ -3724,7 +3782,7 @@
       }
       tabs.forEach(function (b) { b.onclick = function () { setShow(b.dataset.show); }; });
       // Arabic on phones: no text/translation tabs — a tafsir or translation chosen is what the page shows
-      setShow(mushaf ? 'ar' : (optTr && C.lang === 'ar' && window.matchMedia('(max-width:600px)').matches) ? 'tr' : ((!embed && load('lt_book_show')) || C.defaultShow));
+      setShow(mushaf ? 'ar' : (optTr && UNI && window.matchMedia('(max-width:600px)').matches) ? 'tr' : ((!embed && load('lt_book_show')) || C.defaultShow));
 
       var wasStep = step(), rt;
       // one page or two changed (a phone turned): draw the pages again; while a page is still being drawn (e.g. the
@@ -5641,7 +5699,7 @@
         var REDO = C.lang === 'ar' || C.lang === 'ur' ? 'إعادة الآية' : 'Verse again';
         var lbar = document.createElement('div'); lbar.className = 'bk-mlive';
         var eyeSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-        lbar.innerHTML = '<div class="lv-side">' + (C.lang === 'ar' ? '<button type="button" class="bk-mstat"></button>' : '') + '<span class="lv-time">٠٠:٠٠</span>' +
+        lbar.innerHTML = '<div class="lv-side">' + (UNI ? '<button type="button" class="bk-mstat"></button>' : '') + '<span class="lv-time">٠٠:٠٠</span>' +
           '<button type="button" class="lv-eye" aria-label="' + esc(LB[0]) + '" title="' + esc(LB[0]) + '">' + eyeSvg + '</button></div>' +
           '<button type="button" class="lv-stop" aria-label="' + esc(LB[2]) + '" title="' + esc(LB[2]) + '"><i></i></button>' +
           '<div class="lv-side"><button type="button" class="lv-redo" aria-label="' + esc(REDO) + '" title="' + esc(REDO) + '">' +
