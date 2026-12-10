@@ -306,10 +306,10 @@
   function ui(el, o) {
     var lang = o.lang, l = L(lang), MU = function () { return window.LtMushafs; };
     // the Mushaf the khatma is read in: its name, or a button to tie it to one
-    var muLine = function (k) {
+    var muLine = function (k, short) {
       if (!MU()) return '';
       var m = MU().khMu(k.id);
-      return m ? '<div class="kh-mu"><span>' + esc(l.muIn) + ': <b>' + esc(MU().name(m, lang)) + '</b></span><button type="button" class="kh-mul kh-mul2" data-mu="' + esc(k.id) + '">' + esc(l.muChg || l.edit) + '</button></div>'
+      return m ? '<div class="kh-mu"><span>' + esc(short ? 'المصحف' : l.muIn) + ': <b>' + esc(short ? String(MU().name(m, lang)).split(' · ')[0] : MU().name(m, lang)) + '</b></span><button type="button" class="kh-mul kh-mul2" data-mu="' + esc(k.id) + '">' + esc(l.muChg || l.edit) + '</button></div>'
         : '<div class="kh-mu kh-mu0"><span>' + esc(l.muNone) + '</span><button type="button" class="kh-mul" data-mu="' + esc(k.id) + '">' + esc(l.muLink) + '</button></div>';
     };
     // which Mushaf it is read in: one of his (not tied to another khatma), or a new one of its own
@@ -345,11 +345,12 @@
         gauge(s, lang, true) +
         '<p class="kh-rcnt">' + n(s.done) + ' / ' + n(T) + ' صفحة</p>' +
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
+        (s.fin ? '' : todayRow(k, s) + muLine(k, true)) +
         (bh ? '<p class="kh-rurge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</p>' : '') +
         '<div class="kh-rkey"><h4>مفتاح المؤشر</h4><ul>' + key('#2f7d4c', 'المنجز (أخضر)', 'تمت قراءته في الوقت.') + key('#c0392b', 'التأخر (أحمر)', 'صفحات متأخرة عن الجدول.') + key('#cfd2d4', 'المتبقي (رمادي)', 'لم يُنجز بعد.') + '</ul></div>' +
         '<div class="kh-rboxes">' + box('الهدف الكلي', T, '#1b2a3a') + box('المنجز', s.done, '#2f7d4c') + box('التأخر', bh, '#c0392b') + box('المتبقي', rest, '#6f7377') + '</div>' +
-        '<button type="button" class="kh-rback">‹ ' + esc(l.title) + '</button></div>';
-      el.querySelector('.kh-rback').onclick = draw;
+        '<div class="kh-rbtns"><button type="button" class="kh-rback">‹ ' + esc(l.title) + '</button><button type="button" class="kh-rback" data-e="' + esc(k.id) + '">' + esc(l.edit) + '</button></div></div>';
+      el.querySelector('.kh-rback').onclick = draw; bind();
       el.scrollTop = 0; if (el.parentNode) el.parentNode.scrollTop = 0;
     };
     var draw = function () {
@@ -358,13 +359,22 @@
       var mx = ls.reduce(function (m, x) { return Math.max(m, x.no || 0); }, 0);
       ls.forEach(function (k) { if (!k.no) { k.no = ++mx; save(k); } });
       var fins = ls.filter(function (k) { return stat(k).fin; }).length;
-      var h = ls.length ? '<div class="kh-sum"><b>' + num(fins, lang) + '</b><span>' + esc(l.finished) + '</span><b>' + num(ls.length, lang) + '</b><span>' + esc(l.started) + '</span></div>' : '<p class="kh-none">' + esc(l.none) + '</p>';
+      var h = ls.length && lang === 'ar' ? '<p class="kh-sum2"><span><b>' + esc(l.finished) + ':</b> ' + num(fins, lang) + '</span><span><b>كل ختماتي:</b> ' + num(ls.length, lang) + '</span></p>'
+        : ls.length ? '<div class="kh-sum"><b>' + num(fins, lang) + '</b><span>' + esc(l.finished) + '</span><b>' + num(ls.length, lang) + '</b><span>' + esc(l.started) + '</span></div>' : '<p class="kh-none">' + esc(l.none) + '</p>';
       ls.forEach(function (k) {
         var s = stat(k);
         var state = s.notYet ? '<span>' + esc(l.start) + ' ' + esc(hijri(k.start, lang)) + '</span>' : s.fin ? '<span class="kh-ok">' + esc(lang === 'ar' ? 'تمّت ' + nth(k.no || 1, lang) + '، تقبّل الله.' : l.done) + '</span>'
           : s.behind > 0 ? '<span class="kh-late">' + esc(l.behind) + ' ' + esc(pagesText(s.behind, lang)) + (lang === 'ar' ? '.' : '') + '</span>' + (lang === 'ar' ? '<span class="kh-urge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</span>' : '')
           : !s.isDay ? '<span>' + esc(l.rest) + '</span>'
           : s.left === 0 ? '<span class="kh-ok">' + esc(l.ahead) + '</span>' : '<span>' + esc(l.onTime) + '</span>';
+        // in Arabic (the owner, Dec 10 2026): a title band and the essentials; a tap anywhere opens the full report
+        if (lang === 'ar') {
+          h += '<div class="kh-card kh-c2' + (s.fin ? ' fin' : '') + '" data-rp="' + esc(k.id) + '" role="button" style="--kc:' + esc(k.color || COLORS[0]) + '">' +
+            '<div class="kh-ctop"><i>' + num(k.no || 1, lang) + '</i><b>' + esc(k.name) + '</b><span class="kh-cgo">التقرير ‹</span></div><div class="kh-cbody">' +
+            '<p><b>نسبة الإنجاز:</b> ' + num(s.pct, lang) + '٪ <small>(' + num(s.done, lang) + ' من ' + num(s.total, lang) + ' صفحة.)</small></p>' +
+            '<p class="kh-cst">' + state + '</p>' + todayRow(k, s) + '</div></div>';
+          return;
+        }
         h += '<div class="kh-card' + (s.fin ? ' fin' : '') + '" style="--kc:' + esc(k.color || COLORS[0]) + '"><div class="kh-top"><i class="kh-no">' + num(k.no || 1, lang) + '</i><b>' + esc(k.name) + '</b>' +
           '<button type="button" class="kh-edit" data-e="' + k.id + '">' + esc(l.edit) + '</button></div>' +
           '<div class="kh-gauge"' + (lang === 'ar' ? ' data-rp="' + esc(k.id) + '" role="button"' : '') + '>' + gauge(s, lang) + '<div class="kh-meta"><span>' + num(s.done, lang) + ' / ' + num(s.total, lang) + '</span>' + state + '</div></div>' +
@@ -376,10 +386,19 @@
       h += '<button type="button" class="kh-add">+ ' + esc(l.add) + '</button><p class="kh-note">' + esc(l.note) + '</p>';
       el.innerHTML = h;
       el.querySelector('.kh-add').onclick = pick;
+      bind();
+    };
+    // the wird row: what to read now (or next), with «اقرأ»; nothing when there is none
+    var todayRow = function (k, s) {
+      if (s.fin || !s.to) return '';
+      return '<div class="kh-today"><span><b>' + esc(k.pray && s.prName ? 'ورد ' + s.prName : l.today) + ':</b> ' + (unitName(s, lang) ? esc(unitName(s, lang)) + ' · ' : '') + esc(l.p1) + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') + '</span>' +
+        '<button type="button" class="kh-read" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">' + esc(s.done ? l.cont : l.read) + '</button></div>';
+    };
+    var bind = function () {
       el.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { var k1 = list().filter(function (x) { return x.id === b.dataset.e; })[0]; (k1 && k1.pray ? formP : form)(k1); }; });
       el.querySelectorAll('[data-mu]').forEach(function (b) { b.onclick = function () { choose(list().filter(function (x) { return x.id === b.dataset.mu; })[0]); }; });
       el.querySelectorAll('[data-rp]').forEach(function (g) { g.onclick = function () { report(list().filter(function (x) { return x.id === g.dataset.rp; })[0]); }; });
-      el.querySelectorAll('.kh-read').forEach(function (b) { b.onclick = function () { o.close(); if (window.LtMushafs && window.LtMushafs.openKh) window.LtMushafs.openKh(b.dataset.k, +b.dataset.p); else o.show(+b.dataset.p); }; });
+      el.querySelectorAll('.kh-read').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); o.close(); if (window.LtMushafs && window.LtMushafs.openKh) window.LtMushafs.openKh(b.dataset.k, +b.dataset.p); else o.show(+b.dataset.p); }; });
     };
     // a new khatma: the usual ones by duration (the wird in quarters, hizbs or juz), or one of his own
     var PRE = [240, 120, 80, 60, 40, 30, 20, 15, 10, 7, 3];
