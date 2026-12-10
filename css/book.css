@@ -3413,3 +3413,7 @@ body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength]
 .kh-cst .kh-late{ color:#c0392b; font-weight:700; } .kh-cst .kh-ok{ color:#2f6b45; font-weight:700; } .kh-cst .kh-urge{ font-size:.85rem; color:#6b4a1a; }
 .kh-rep .kh-today, .kh-rep .kh-mu{ text-align:right; margin:8px 0; }
 .kh-rbtns{ display:flex; justify-content:center; gap:10px; }
+
+.kh-rep .kh-rdates{ display:flex; justify-content:center; flex-wrap:wrap; gap:4px 18px; margin:4px 0 6px; padding:8px 14px; border-radius:14px; }
+.kh-rkey h4.kh-l{ display:block; margin:12px 0 8px; padding:7px 12px; border-radius:10px; background:#7c7a34; color:#fff; font-weight:800; font-size:1rem; text-align:center; }
+.kh-rep h3{ margin-bottom:12px !important; }

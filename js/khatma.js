@@ -309,7 +309,7 @@
     var muLine = function (k, short) {
       if (!MU()) return '';
       var m = MU().khMu(k.id);
-      return m ? '<div class="kh-mu"><span>' + esc(short ? 'المصحف' : l.muIn) + ': <b>' + esc(short ? String(MU().name(m, lang)).split(' · ')[0] : MU().name(m, lang)) + '</b></span><button type="button" class="kh-mul kh-mul2" data-mu="' + esc(k.id) + '">' + esc(l.muChg || l.edit) + '</button></div>'
+      return m ? '<div class="kh-mu"><span>' + esc(short ? 'المصحف' : l.muIn) + ': <b>' + esc(short ? (m.kind === 'khatma' && m.s && 'lt_book_tajweed' in m.s ? (m.s.lt_book_tajweed === '1' ? 'مصحف التجويد (ملوّن)' : 'المصحف العام') : String(MU().name(m, lang)).split(' · ')[0]) : MU().name(m, lang)) + '</b></span><button type="button" class="kh-mul kh-mul2" data-mu="' + esc(k.id) + '">' + esc(l.muChg || l.edit) + '</button></div>'
         : '<div class="kh-mu kh-mu0"><span>' + esc(l.muNone) + '</span><button type="button" class="kh-mul" data-mu="' + esc(k.id) + '">' + esc(l.muLink) + '</button></div>';
     };
     // which Mushaf it is read in: one of his (not tied to another khatma), or a new one of its own
@@ -339,15 +339,15 @@
       var box = function (t, v, c) { return '<div class="kh-rbox"><span style="background:' + c + '">' + esc(t) + '</span><b style="color:' + c + '">' + n(v) + ' <small>صفحة</small></b></div>'; };
       var key = function (c, t, d) { return '<li><i style="background:' + c + '"></i><b>' + esc(t) + ':</b> ' + esc(d) + '</li>'; };
       el.innerHTML = '<div class="kh-rep">' +
-        '<h3>مؤشر إتمام ختمة القرآن الكريم</h3><p class="kh-rname">' + esc(k.name) + '</p>' +
+        '<h3>تقرير ' + esc(k.name) + '</h3>' +
         '<p class="kh-rplan"><b>الخطة:</b> ' + esc(plan) + (k.pray ? '<br>' + esc(pagesText(s.perDay, lang)) + ' يوميًا' : '') + '</p>' +
-        '<p class="kh-rdates"><span><b>البداية:</b> ' + esc(hy(k.start)) + '</span><span><b>النهاية:</b> ' + esc(hy(s.end)) + '</span></p>' +
+        '<p class="kh-rplan kh-rdates"><span><b>البداية:</b> ' + esc(hy(k.start)) + '</span><span><b>النهاية:</b> ' + esc(hy(s.end)) + '</span></p>' +
         gauge(s, lang, true) +
         '<p class="kh-rcnt">' + n(s.done) + ' / ' + n(T) + ' صفحة</p>' +
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
         (s.fin ? '' : todayRow(k, s) + muLine(k, true)) +
         (bh ? '<p class="kh-rurge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</p>' : '') +
-        '<div class="kh-rkey"><h4>مفتاح المؤشر</h4><ul>' + key('#2f7d4c', 'المنجز (أخضر)', 'تمت قراءته في الوقت.') + key('#c0392b', 'التأخر (أحمر)', 'صفحات متأخرة عن الجدول.') + key('#cfd2d4', 'المتبقي (رمادي)', 'لم يُنجز بعد.') + '</ul></div>' +
+        '<div class="kh-rkey"><h4 class="kh-l">مفتاح المؤشر</h4><ul>' + key('#2f7d4c', 'المنجز (أخضر)', 'تمت قراءته في الوقت.') + key('#c0392b', 'التأخر (أحمر)', 'صفحات متأخرة عن الجدول.') + key('#cfd2d4', 'المتبقي (رمادي)', 'لم يُنجز بعد.') + '</ul></div>' +
         '<div class="kh-rboxes">' + box('الهدف الكلي', T, '#1b2a3a') + box('المنجز', s.done, '#2f7d4c') + box('التأخر', bh, '#c0392b') + box('المتبقي', rest, '#6f7377') + '</div>' +
         '<div class="kh-rbtns"><button type="button" class="kh-rback">‹ ' + esc(l.title) + '</button><button type="button" class="kh-rback" data-e="' + esc(k.id) + '">' + esc(l.edit) + '</button></div></div>';
       el.querySelector('.kh-rback').onclick = draw; bind();
