@@ -3392,3 +3392,4 @@ body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength]
 .kh-rbox b{ font-size:1.35rem; font-weight:800; }
 .kh-rbox small{ font-size:.75rem; font-weight:700; }
 .kh-rback{ margin-top:14px; min-height:44px; padding:0 18px; border-radius:12px; border:1px solid #d9c88f; background:#fff; font:inherit; font-weight:700; color:#1b2a3a; cursor:pointer; }
+.kh-rep .kh-rdates{ display:flex; justify-content:center; flex-wrap:wrap; gap:6px 16px; margin:2px 0 4px; font-size:.9rem; }
