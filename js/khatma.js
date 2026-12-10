@@ -214,7 +214,7 @@
   function active() { return list().filter(function (k) { return !k.ended && stat(k).done < stat(k).total; }); }
 
   var T = {
-    ar: { afterPr: 'بعد كل صلاة', title: 'ختماتي', add: 'ختمة جديدة', none: 'لا ختمات بعد. أنشئ ختمة للقرآن كاملًا مقسَّمًا على أيام بالأجزاء أو الأحزاب أو الصفحات، ويُتابَع تقدمك فيها تلقائيًا من قراءتك.',
+    ar: { afterPr: 'مع كل صلاة', title: 'ختماتي', add: 'ختمة جديدة', none: 'لا ختمات بعد. أنشئ ختمة للقرآن كاملًا مقسَّمًا على أيام بالأجزاء أو الأحزاب أو الصفحات، ويُتابَع تقدمك فيها تلقائيًا من قراءتك.',
       name: 'الاسم', mine: 'ختمتي', range: 'تقسيم الختمة', by: ['بالأجزاء', 'بالأحزاب', 'بالأرباع', 'بالصفحات'], hz: 'الحزب',
       newK: 'ختمة جديدة', sugg: 'مقترحة', all: 'الكل', custom: 'ختمة مخصّصة', customS: 'تختار مدتها وأيام قراءتها وتقسيم وردها', kDays: 'ختمة', daily: 'الورد اليومي', approx: 'تقريبًا', from: 'من', to: 'إلى', juz: 'الجزء', page: 'صفحة', surah: 'سورة',
       days: 'المدة (الأيام)', rdays: 'أيام القراءة', every: 'كل يوم', wird: 'الورد', perDay: 'في كل يوم قراءة', start: 'تبدأ', remind: 'وقت التذكير',
@@ -223,7 +223,7 @@
       wd: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], cont: 'أكمل', of: 'من', jz: 'جزء', note: 'يُحتسب التقدم من الصفحات التي تقرؤها في مصحف الختمة.', finished: 'المكتملة', started: 'كل ختماتي',
       muT: 'مصحف الختمة', muQ: 'في أيّ مصحف تقرأ هذه الختمة؟ تُحسب فيها الصفحات التي تقرؤها في ذلك المصحف وحده.', muNew: 'مصحف خاص بهذه الختمة',
       muNewS: 'يُنشأ مصحف باسمها، له موضعه وإعداداته.', muBusy: 'مرتبط بختمة أخرى', muIn: 'تُقرأ في', muLink: 'اربطها بمصحف', muNone: 'لم تُربط بمصحف بعد، فلا يُحسب فيها شيء.' },
-    en: { afterPr: 'after each prayer', title: 'My khatmas', add: 'New khatma', none: 'No khatmas yet. Create one to read the whole Quran over a set number of days, divided by juz, hizb or pages; your progress is followed from your reading.',
+    en: { afterPr: 'with each prayer', title: 'My khatmas', add: 'New khatma', none: 'No khatmas yet. Create one to read the whole Quran over a set number of days, divided by juz, hizb or pages; your progress is followed from your reading.',
       name: 'Name', mine: 'My khatma', range: 'Divide by', by: ['Juz', 'Hizb', 'Quarters', 'Pages'], hz: 'Hizb',
       newK: 'New khatma', sugg: 'Suggested', all: 'All', custom: 'Custom khatma', customS: 'Choose its duration, reading days and how the wird is divided', kDays: 'Khatma in', daily: 'Daily wird', approx: 'about', from: 'From', to: 'To', juz: 'Juz', page: 'Page', surah: 'Surah',
       days: 'Duration (days)', rdays: 'Reading days', every: 'Every day', wird: 'Daily portion', perDay: 'each reading day', start: 'Starts', remind: 'Reminder time',
@@ -357,7 +357,7 @@
           '<small>' + esc(l.daily) + ': ' + esc(unitText(p.n, p.unit, lang)) + (p.exact ? '' : ' ' + esc(l.approx)) + '</small></span><i>‹</i></button>';
       };
       el.innerHTML = '<div class="kh-pick"><div class="kh-pt">' + esc(l.sugg) + '</div><div class="kh-pcard">' + [30, 60].map(rowH).join('') +
-        (lang === 'ar' ? '<button type="button" class="kh-pre kh-pray"><span><b>ختمة الصلوات</b><small>ورد بعد كل صلاة</small></span><i>‹</i></button>' : '') + '</div>' +
+        (lang === 'ar' ? '<button type="button" class="kh-pre kh-pray"><span><b>ختمة الصلوات</b><small>ورد مع كل صلاة</small></span><i>‹</i></button>' : '') + '</div>' +
         '<div class="kh-pt">' + esc(l.all) + '</div><div class="kh-pcard">' + PRE.map(rowH).join('') +
         '<button type="button" class="kh-pre kh-own"><span><b>' + esc(l.custom) + '</b><small>' + esc(l.customS) + '</small></span><i>‹</i></button></div>' +
         '<button type="button" class="kh-cancel">' + esc(l.cancel) + '</button></div>';
@@ -385,7 +385,7 @@
       el.innerHTML = '<div class="kh-form kh-prf">' +
         '<div class="kh-colors">' + COLORS.map(function (c) { return '<button type="button" data-c="' + c + '" style="--kc:' + c + '"' + (c === k.color ? ' class="on"' : '') + '></button>'; }).join('') + '</div>' +
         '<input class="kh-name" maxlength="40" value="' + esc(k.name) + '" aria-label="' + esc(l.name) + '">' +
-        '<div class="kh-row"><span>الصفحات بعد كل صلاة</span><span class="kh-step"><button type="button" data-n="1">+</button><b class="kh-pn"></b><button type="button" data-n="-1">−</button></span></div>' +
+        '<div class="kh-row"><span>الصفحات مع كل صلاة</span><span class="kh-step"><button type="button" data-n="1">+</button><b class="kh-pn"></b><button type="button" data-n="-1">−</button></span></div>' +
         '<p class="kh-pest"></p>' +
         '<div class="kh-l">الصلوات</div><div class="kh-wd kh-prs">' + PRK.map(function (x) { return '<button type="button" data-pr="' + x + '"' + (P.pr.indexOf(x) >= 0 ? ' class="on"' : '') + '>' + esc(PRN[x]) + '</button>'; }).join('') + '</div>' +
         '<div class="kh-l">إذا فاتك ورد صلاة</div>' + radio('khmiss', 'add', P.miss, 'أضِفه إلى ورد الصلاة التالية') + radio('khmiss', 'shift', P.miss, 'رحّله إلى الصلاة التالية (تتأخر الختمة)') +
