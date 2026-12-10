@@ -385,7 +385,10 @@
         '<div class="kh-row"><span>الصفحات مع كل صلاة: <button type="button" class="kh-q" aria-label="?">?</button></span><select class="kh-pn">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map(function (m) { return '<option value="' + m + '"' + (m === (+P.n || 4) ? ' selected' : '') + '>' + esc(pagesText(m, lang)) + '</option>'; }).join('') + '</select></div>' +
         '<p class="kh-qt" hidden>قراءة الصفحة لا تستغرق في الغالب أكثر من دقيقة أو دقيقتين، فأربع صفحات مع كل صلاة — نحو خمس دقائق — تختم بها القرآن في شهر.</p>' +
         '<p class="kh-pest"></p>' +
-        '<div class="kh-row"><span>' + esc(l.start) + ':</span><input class="kh-start" type="date"></div>' +
+        // the start in the Hijri calendar (the owner, Dec 10 2026: khatmas often go with Ramadan and the seasons)
+        '<div class="kh-l">حدد بداية الختمة</div>' +
+        '<div class="kh-row kh-hj"><span>' + esc(l.start) + ':</span><select class="kh-hd"></select><select class="kh-hm"></select><select class="kh-hy"></select><input class="kh-start" type="hidden"></div>' +
+        '<p class="kh-pest kh-gd"></p>' +
         '<div class="kh-l">اختر الصلوات التي يشملها الورد</div><div class="kh-wd kh-prs">' + PRK.map(function (x) { return '<button type="button" data-pr="' + x + '"' + (P.pr.indexOf(x) >= 0 ? ' class="on"' : '') + '>' + esc(PRN[x]) + '</button>'; }).join('') + '</div>' +
         '<div class="kh-l">إذا فات الورد</div>' + radio('khmiss', 'add', P.miss, 'يُضاف إلى ورد الصلاة التالية') + radio('khmiss', 'shift', P.miss, 'يُرحَّل إلى الصلاة التالية (تتأخر الختمة)') +
         '<div class="kh-l">ضبط التذكيرات</div>' + radio('khrem', 'note', P.rem, 'إشعار (مرة واحدة)') + radio('khrem', 'bellq', P.rem, 'منبّه صامت') + radio('khrem', 'bellt', P.rem, 'منبّه بنغمة قصيرة') +
@@ -417,6 +420,41 @@
       // started today — from the next prayer
       var tmw = new Date(); tmw.setDate(tmw.getDate() + 1);
       $('.kh-start').value = k0 ? k.start : ymd(tmw);
+      // Umm al-Qura days, from a month before (or the khatma's own start) to a year and more ahead
+      var HJ = (function () {
+        var f = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' });
+        var a = new Date(); a.setHours(12, 0, 0, 0); a.setDate(a.getDate() - 30);
+        var s0 = parse($('.kh-start').value); if (s0 && s0 < a) { a = new Date(s0); a.setHours(12, 0, 0, 0); }
+        var out = [];
+        for (var i = 0; i < 800; i++) {
+          var d = new Date(a); d.setDate(a.getDate() + i);
+          var o = {}; f.formatToParts(d).forEach(function (x) { if (x.type !== 'literal') o[x.type] = parseInt(x.value, 10); });
+          out.push({ g: ymd(d), d: o.day, m: o.month, y: o.year });
+        }
+        return out;
+      })();
+      var arN = function (n) { return String(n).replace(/[0-9]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'[c]; }); };
+      var HM = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+      var opts = function (sel, list, cur) { sel.innerHTML = list.map(function (v) { return '<option value="' + v[0] + '"' + (v[0] === cur ? ' selected' : '') + '>' + esc(v[1]) + '</option>'; }).join(''); };
+      var hjSet = function (g) {
+        var c = HJ.filter(function (x) { return x.g === g; })[0] || HJ[30];
+        $('.kh-start').value = c.g;
+        var ys = []; HJ.forEach(function (x) { if (ys.indexOf(x.y) < 0) ys.push(x.y); });
+        opts($('.kh-hy'), ys.map(function (y) { return [y, arN(y) + 'هـ']; }), c.y);
+        var ms = []; HJ.forEach(function (x) { if (x.y === c.y && ms.indexOf(x.m) < 0) ms.push(x.m); });
+        opts($('.kh-hm'), ms.map(function (m) { return [m, HM[m - 1]]; }), c.m);
+        opts($('.kh-hd'), HJ.filter(function (x) { return x.y === c.y && x.m === c.m; }).map(function (x) { return [x.d, arN(x.d)]; }), c.d);
+        try { $('.kh-gd').textContent = '(' + parse(c.g).toLocaleDateString('ar-SA-u-ca-gregory-nu-arab', { day: 'numeric', month: 'long', year: 'numeric' }) + '.)'; } catch (e) { $('.kh-gd').textContent = ''; }
+      };
+      var hjPick = function () {
+        var y = +$('.kh-hy').value, m = +$('.kh-hm').value, d = +$('.kh-hd').value;
+        var inM = HJ.filter(function (x) { return x.y === y && x.m === m; });
+        if (!inM.length) inM = HJ.filter(function (x) { return x.y === y; });
+        var c = inM.filter(function (x) { return x.d === d; })[0] || inM[inM.length - 1];
+        hjSet(c.g);
+      };
+      ['.kh-hd', '.kh-hm', '.kh-hy'].forEach(function (q) { $(q).onchange = hjPick; });
+      hjSet($('.kh-start').value);
       $('.kh-save').onclick = function () {
         var st = $('.kh-start').value || ymd(new Date());
         if (!k0 || st !== k0.start) { k.start = st; k.t0 = st === ymd(new Date()) ? Date.now() : parse(st).getTime(); }
