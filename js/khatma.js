@@ -350,7 +350,7 @@
         '<p class="kh-rplan"><b>الخطة:</b> ' + esc(plan) + (k.pray ? '<br>' + esc(pagesText(s.perDay, lang)) + ' يوميًا' : '') + '</p>' +
         '<p class="kh-rplan kh-rdates"><span><b>البداية:</b> ' + esc(hy(k.start)) + '</span><span><b>النهاية:</b> ' + esc(hy(s.end)) + '</span></p>' +
         gauge(s, lang, true) +
-        '<p class="kh-rcnt">' + n(s.done) + ' / ' + n(T) + ' صفحة</p>' +
+        '<p class="kh-rcnt">' + n(s.done) + ' صفحة من ' + n(T) + '</p>' +
         (s.fin ? '' : '<button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">أكمل الورد</button>') +
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
         (s.fin ? '' : todayRow(k, s, true) + muLine(k, true)) +
@@ -379,7 +379,7 @@
         if (lang === 'ar') {
           h += '<div class="kh-card kh-c2' + (s.fin ? ' fin' : '') + '" data-rp="' + esc(k.id) + '" role="button" style="--kc:' + esc(k.color || COLORS[0]) + '">' +
             '<div class="kh-ctop"><i>' + num(k.no || 1, lang) + '</i><b>' + esc(k.name) + '</b><span class="kh-cgo">التقرير ‹</span></div><div class="kh-cbody">' +
-            '<p><b>نسبة الإنجاز:</b> ' + num(s.pct, lang) + '٪ <small>(' + num(s.done, lang) + ' من ' + num(s.total, lang) + ' صفحة.)</small></p>' +
+            '<p><b>نسبة الإنجاز:</b> ' + num(s.pct, lang) + '٪ <small>(' + num(s.done, lang) + ' صفحة من ' + num(s.total, lang) + '.)</small></p>' +
             '<p class="kh-cst">' + state + '</p>' + todayRow(k, s) + '</div></div>';
           return;
         }
