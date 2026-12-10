@@ -3334,3 +3334,7 @@ html body.bk-mob .bk-pcard .bk-two.bk-two.bk-two b, html body.bk-mob .bk-mnav .b
 .kh-form .kh-row{ justify-content:flex-start !important; gap:12px; flex-wrap:wrap; }
 .kh-form .kh-row > span:first-child{ font-weight:700; color:#3d2f0c; }
 .kh-prf .kh-pest{ margin:6px 0 4px; }
+
+/* the owner's standing rules (Dec 10 2026): an explaining sentence sits centred in brackets; the name reads clearly */
+.kh-form .kh-pest{ text-align:center; }
+.kh-form .kh-name{ font-weight:700 !important; color:#1b2a3a !important; -webkit-text-fill-color:#1b2a3a; }
