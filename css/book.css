@@ -3310,3 +3310,5 @@ body.bk-night .bk-lgrow button{ background:#2a251c; color:#e0c27a; } body.bk-nig
 .kh-prf .kh-pest{ margin:2px 0 10px; color:#8a6a1e; font-weight:700; font-size:.92rem; }
 .kh-prf .kh-mo{ margin-bottom:6px; }
 .kh-prf select{ font:inherit; padding:6px 8px; border-radius:8px; border:1px solid rgba(184,137,46,.45); background:#fffdf7; }
+.kh-prf .kh-q{ width:22px; height:22px; border-radius:50%; border:1px solid #b8892e; background:none; color:#8a6a1e; font:inherit; font-size:.8rem; font-weight:800; line-height:1; cursor:pointer; vertical-align:middle; margin-inline-start:4px; padding:0; }
+.kh-prf .kh-qt{ margin:0 0 8px; padding:8px 10px; border-radius:10px; background:#f6efdc; color:#5c4614; font-size:.9rem; line-height:1.7; }
