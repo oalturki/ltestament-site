@@ -191,16 +191,16 @@
       return '<path d="M' + a[0] + ' ' + a[1] + ' A' + r + ' ' + r + ' 0 0 1 ' + b[0] + ' ' + b[1] + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>'; };
     var pc = function (n) { return num(n, lang) + (lang === 'ar' ? '٪' : '%'); };
     var aa = Math.PI * Math.min(1, Math.max(0, d)), side = function (rr, da) { return [(cx - rr * Math.cos(aa + da)).toFixed(1), (cy - rr * Math.sin(aa + da)).toFixed(1)]; },
-      n1 = side(r + 10, 0), n2 = side(r + 27, 0.1), n3 = side(r + 27, -0.1), tx = function (x, y, t, c, fs, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" font-size="' + fs + '" font-weight="800" fill="' + c + '">' + esc(t) + '</text>'; };
+      n1 = side(r - 10, 0), n2 = side(r - 26, 0.13), n3 = side(r - 26, -0.13), tx = function (x, y, t, c, fs, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" font-size="' + fs + '" font-weight="800" fill="' + c + '">' + esc(t) + '</text>'; };
     var h = arc(0, 1, '#c9a24a', 22) + arc(0, 1, '#fbf6ea', 17) + arc(0, 1, '#cfd2d4', 14) + arc(0, d, '#2f7d4c', 14) + arc(d, w, '#c0392b', 14) +
-      // the pointer: an arrowhead on the gold rim, pointing in at what is read, not over the colours (the owner, Dec 10 2026)
+      // the pointer: an arrowhead inside, on the inner gold rim, pointing out at what is read — clear of the words around (the owner, Dec 10 2026)
       '<path d="M' + n1[0] + ' ' + n1[1] + ' L' + n2[0] + ' ' + n2[1] + ' L' + n3[0] + ' ' + n3[1] + ' Z" fill="#8a6a1e" stroke="#fbf6ea" stroke-width="1"/>' +
       tx(80, big ? 66 : 70, pc(s.pct), '#b8892e', big ? 19 : 22) + tx(80, big ? 79 : 86, 'نسبة الإنجاز', '#8a6a1e', big ? 8 : 10);
     if (big) {
       var lb = function (t, rr, txt, c, fs) { var p = pt(t, rr); return tx(p[0], p[1], txt, c, fs); };
-      h += tx(12, 96, pc(0), '#6b6250', 7) + tx(148, 96, pc(100), '#6b6250', 7) + lb(d > 0.3 ? d / 2 : Math.max(0.04, d - 0.12), 94, 'المنجز', '#2f7d4c', 8);
-      if (w > d + 0.002) h += lb(Math.max((d + w) / 2, d + 0.13), 94, 'التأخر', '#c0392b', 8);
-      if (w < 0.98) h += lb(Math.max((w + 1) / 2, w + 0.13), 94, 'المتبقي', '#7b7f83', 8);
+      h += tx(12, 96, pc(0), '#6b6250', 7) + tx(148, 96, pc(100), '#6b6250', 7) + lb(d > 0.3 ? d / 2 : 0.1, 86, 'المنجز', '#2f7d4c', 8);
+      if (w > d + 0.002) h += lb(Math.max((d + w) / 2, 0.24), 86, 'التأخر', '#c0392b', 8);
+      if (w < 0.98) h += lb(Math.max((w + 1) / 2, 0.4), 86, 'المتبقي', '#7b7f83', 8);
     }
     return '<svg class="kh-gsvg' + (big ? ' big' : '') + '" viewBox="' + (big ? '-22 -26 204 126' : '0 4 160 92') + '" aria-hidden="true">' + h + '</svg>';
   }
