@@ -21,7 +21,11 @@
             ['masa', 'أذكار المساء', [['asr', 'بعد العصر', 1], ['maghrib', 'قبل المغرب', -1]], 30]];
   var MAXX = 300;
   var NOTE_CAP = 60;        // the phone keeps 64 notifications scheduled at most
-  var KINDS = [['bell', 'منبّه'], ['sound', 'إشعار بصوت'], ['note', 'إشعار صامت']];
+  // the bells (the owner, Dec 10 2026): the phone's sound, none (its buttons without a sound, for the mosque), or a
+  // short soft tone
+  var isBell = function (k) { return k === 'bell' || k === 'bellq' || k === 'bellt'; };
+  var bellSnd = function (k) { return k === 'bellq' ? 'silent' : k === 'bellt' ? 'tone' : ''; };
+  var KINDS = [['bell', 'منبّه'], ['bellq', 'منبّه صامت'], ['bellt', 'منبّه بنغمة قصيرة'], ['sound', 'إشعار بصوت'], ['note', 'إشعار صامت']];
   var CITIES = [['مكة المكرمة', 21.4225, 39.8262], ['المدينة المنورة', 24.4672, 39.6111], ['الرياض', 24.7136, 46.6753], ['جدة', 21.4858, 39.1925],
     ['الدمام', 26.4207, 50.0888], ['الخبر', 26.2172, 50.1971], ['الطائف', 21.2703, 40.4158], ['بريدة', 26.3592, 43.9818], ['حائل', 27.5114, 41.7208],
     ['تبوك', 28.3838, 36.5550], ['أبها', 18.2164, 42.5053], ['جازان', 16.8892, 42.5511], ['نجران', 17.5656, 44.2289], ['الأحساء', 25.3833, 49.5860]];
@@ -165,8 +169,13 @@
     return w === 'pre' ? nm + ' بعد ' + d : w === 'adh' ? 'أذان ' + nm : 'مضى على ' + nm + ' ' + d;
   };
   // every reminder of the days ahead: bells (alarms) and notifications, each in its own list
+  // the prayers' khatmas under way (js/khatma.js, when loaded)
+  function prayKh() {
+    if (!window.Khatma || !window.Khatma.pwird) return [];
+    return window.Khatma.list().filter(function (k) { return k.pray && !k.ended && !window.Khatma.stat(k).fin; });
+  }
   function plan(A, c, days) {
-    var bells = [], notes = [], sil = [], iv = [], now = Date.now(), d0 = new Date(); d0.setHours(12, 0, 0, 0);
+    var bells = [], notes = [], sil = [], iv = [], now = Date.now(), d0 = new Date(), KH = prayKh(); d0.setHours(12, 0, 0, 0);
     for (var i = 0; i < days; i++) {
       var day = new Date(d0.getTime() + i * 864e5), t = times(A, c, day), fri = day.getDay() === 5;
       if (c.on) RR.forEach(function (x) {
@@ -179,7 +188,7 @@
           var m = w === 'adh' ? 0 : mins(w, r.min), at = adh + (w === 'pre' ? -m : m) * 60000;
           if (at <= now + 30000) return;
           var title = words(w, k, x[1], m);
-          if (r.kind === 'bell') bells.push({ at: at, title: title, group: g0 + '-' + w, prayer: x[1], stop: 'إيقاف', again: r.again || c.again || 5, second: 'again', until: adh });
+          if (isBell(r.kind)) bells.push({ at: at, title: title, group: g0 + '-' + w, prayer: x[1], stop: 'إيقاف', again: r.again || c.again || 5, second: 'again', until: adh, sound: bellSnd(r.kind) });
           else notes.push({ at: at, title: title, body: '', sound: r.kind === 'sound' });
         });
         // silencing by itself: at the time chosen around the adhan, for the minutes chosen — gathered, then sent below
@@ -196,13 +205,33 @@
         d1.setHours(+a[0], +a[1], 0, 0); d2.setHours(+b[0], +b[1], 0, 0); if (d2 <= d1) d2 = new Date(d2.getTime() + 864e5);
         iv.push({ st: d1.getTime(), en: d2.getTime(), kind: o.kind || 'dnd' });
       });
+      // the day's prayer times, for «ختمة الصلوات» (js/khatma.js counts its prayers by them)
+      if (i === 0) try { var hh = function (d) { return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+        localStorage.setItem('lt_pa_tt', JSON.stringify({ fajr: hh(t.fajr), dhuhr: hh(t.dhuhr), asr: hh(t.asr), maghrib: hh(t.maghrib), isha: hh(t.isha) })); } catch (e) {}
+      // ختمة الصلوات (the owner, Dec 10 2026): the wird after each prayer chosen — a notification (and, unread, another
+      // when the prayer is over), or a bell, silent or with a short tone, with its «stop» and «again»
+      KH.forEach(function (k) {
+        var P = k.pray;
+        (P.pr || []).forEach(function (x) {
+          if (!t[x]) return;
+          var adh = t[x].getTime(), at = adh + (+P.after || 0) * 60000, nm = (PR.filter(function (y) { return y[0] === x; })[0] || [0, ''])[1];
+          var w = window.Khatma.pwird(k, at + 1000); if (!w.to || w.pr !== x) return;
+          var rng = 'ص ' + arN(w.from) + (w.to > w.from ? '–' + arN(w.to) : '');
+          if (isBell(P.rem)) { if (at > now + 30000) bells.push({ at: at, title: 'ورد ' + nm + ': ' + rng, group: day.toISOString().slice(0, 10) + '-wd-' + k.id + '-' + x, prayer: 'ورد ' + nm, stop: 'إيقاف', again: +P.again || 5, second: 'again', until: at, sound: bellSnd(P.rem) }); return; }
+          if (at > now + 30000) notes.push({ at: at, title: 'ورد ' + nm + ': ' + rng, body: '', sound: false });
+          // the prayer over (its silencing ended, or half an hour after the adhan): the wird not read yet
+          var sp = c.sil && c.sil.on && c.sil.p && c.sil.p[x], fin = sp && sp.on && sp.dur > 0 ? adh + (sp.side || 0) * Math.max(0, +sp.min || 0) * 60000 + sp.dur * 60000 + 60000 : adh + 30 * 60000;
+          var w2 = window.Khatma.pwird(k, fin + 1000);
+          if (fin > now + 30000 && fin > at && w2.to && w2.pr === x) notes.push({ at: fin, title: 'لم تقرأ ورد ' + nm + ' بعد: ص ' + arN(w2.from) + (w2.to > w2.from ? '–' + arN(w2.to) : ''), body: '', sound: false });
+        });
+      });
       // the other reminders: minutes after one time, or before another
       XR.forEach(function (x) {
         var r = c.x && c.x[x[0]]; if (!r || !r.on) return;
         var f = x[2].filter(function (y) { return y[0] === r.from; })[0] || x[2][0];
         var at = t[f[0]].getTime() + f[2] * Math.max(1, Math.min(MAXX, +r.min || x[3])) * 60000;
         if (at <= now + 30000) return;
-        if (r.kind === 'bell') bells.push({ at: at, title: x[1], group: day.toISOString().slice(0, 10) + '-x-' + x[0], prayer: x[1], stop: 'إيقاف', again: r.again || c.again || 5, second: 'again', until: at });
+        if (isBell(r.kind)) bells.push({ at: at, title: x[1], group: day.toISOString().slice(0, 10) + '-x-' + x[0], prayer: x[1], stop: 'إيقاف', again: r.again || c.again || 5, second: 'again', until: at, sound: bellSnd(r.kind) });
         else notes.push({ at: at, title: x[1], body: '', sound: r.kind === 'sound' });
       });
     }
@@ -229,18 +258,26 @@
     var perDay = 0;
     RR.forEach(function (x) {
       var s = c.p[x[0]]; if (!s || !s.on || x[0] === 'jumua') return;
-      ['pre', 'adh', 'post'].forEach(function (w) { if (s[w] && s[w].on && s[w].kind !== 'bell') perDay++; });
+      ['pre', 'adh', 'post'].forEach(function (w) { if (s[w] && s[w].on && !isBell(s[w].kind)) perDay++; });
     });
-    XR.forEach(function (x) { var r = c.x && c.x[x[0]]; if (r && r.on && r.kind !== 'bell') perDay++; });
+    XR.forEach(function (x) { var r = c.x && c.x[x[0]]; if (r && r.on && !isBell(r.kind)) perDay++; });
+    prayKh().forEach(function (k) { if (!isBell(k.pray.rem)) perDay += 2 * (k.pray.pr || []).length; });
     if (c.sil && c.sil.on) (c.sil.cx || []).forEach(function (o) { perDay += (o.kind === 'dnd' ? 1 : 3) * Math.min(1, (o.days || []).length); });
     if (c.sil && c.sil.on && c.sil.p) PR.forEach(function (x) { var sp = c.sil.p[x[0]]; if (x[0] !== 'jumua' && sp && sp.on) perDay += (sp.kind || c.sil.kind) === 'dnd' ? 1 : 3; });
     return perDay ? Math.max(1, Math.min(DAYS, Math.floor(NOTE_CAP / perDay))) : DAYS;
   }
 
   var applying = null;
+  function khLoad() {
+    if (window.Khatma && window.Khatma.pwird) return Promise.resolve();
+    return new Promise(function (ok) { var s = document.createElement('script'); s.src = '/js/khatma.js?v=6'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+  }
+  var khTried = false;
   function apply() {
+    // the prayers' khatmas: js/khatma.js first (once), then on as before
+    if (!(window.Khatma && window.Khatma.pwird) && !khTried) { khTried = true; return khLoad().then(apply); }
     var c = cfg();
-    var anyX = XR.some(function (x) { return c.x && c.x[x[0]] && c.x[x[0]].on; });
+    var anyX = XR.some(function (x) { return c.x && c.x[x[0]] && c.x[x[0]].on; }) || prayKh().length > 0;
     if ((!c.on && !anyX) || c.lat == null) return Promise.all([nat('cancelAll').catch(function () {}), nat('scheduleNotes', { notes: [] }).catch(function () {}), nat('setSilence', { events: [] }).catch(function () {})]);
     if (applying) return applying;
     applying = adhan().then(function (A) {
@@ -272,7 +309,7 @@
       b.onclick = function () {
         var key = b.getAttribute('data-x'), x = XR.filter(function (y) { return y[0] === key; })[0], r0 = cfg().x[key];
         var kind = r0.on ? r0.kind : 'off', from = r0.from, m = +r0.min || x[3], own = false, ag = +r0.again || cfg().again || 5;
-        var KD = [['off', 'لا تذكير'], ['note', 'إشعار صامت'], ['sound', 'إشعار بصوت'], ['bell', 'منبّه']];
+        var KD = [['off', 'لا تذكير'], ['note', 'إشعار صامت'], ['sound', 'إشعار بصوت'], ['bell', 'منبّه'], ['bellq', 'منبّه صامت'], ['bellt', 'منبّه بنغمة قصيرة']];
         var MS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 150, 180, 240];
         var ov = document.createElement('div'); ov.className = 'pa-ov';
         var draw3 = function () {
@@ -287,7 +324,7 @@
                 '<option value="own"' + (own ? ' selected' : '') + '>رقم آخر…</option></select></label>' +
               (own ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-own type="number" inputmode="numeric" min="1" max="' + MAXX + '" value="' + m + '"></label>' +
                 '<p class="pa-edh">من ١ إلى ' + arN(MAXX) + ' دقيقة.</p>' : '')) +
-            (kind === 'bell' ? agHtml(ag) : '') + '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
+            (isBell(kind) ? agHtml(ag) : '') + '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
           ov.querySelector('[data-kind]').onchange = function () { kind = this.value; draw3(); };
           var ag3 = ov.querySelector('[data-again]'); if (ag3) ag3.onchange = function () { ag = +this.value; };
           ov.querySelectorAll('[data-from] button').forEach(function (bt) { bt.onclick = function () { from = bt.getAttribute('data-v'); draw3(); }; });
@@ -298,7 +335,7 @@
           ov.querySelector('[data-x]').onclick = function () { ov.remove(); };
           ov.querySelector('[data-ok]').onclick = function () {
             ov.remove();
-            var c3 = cfg(), r = c3.x[key]; r.on = kind === 'off' ? 0 : 1; if (kind !== 'off') r.kind = kind; r.from = from; r.min = m; if (kind === 'bell') r.again = ag;
+            var c3 = cfg(), r = c3.x[key]; r.on = kind === 'off' ? 0 : 1; if (kind !== 'off') r.kind = kind; r.from = from; r.min = m; if (isBell(kind)) r.again = ag;
             save(c3);
             (kind === 'off' ? Promise.resolve() : authAll()).then(function () { return apply(); }).catch(function () {});
             var g = root.querySelector('.pa-xg'), n = document.createElement('div'); n.innerHTML = xHtml(cfg()); g.replaceWith(n.firstChild); xWireIn(root);
@@ -438,10 +475,10 @@
       return '<option value="' + v + '"' + (v === ag ? ' selected' : '') + '>' + arMin(v) + '</option>'; }).join('') + '</select></label>';
   };
   var hasBell = function (c) {
-    return RR.some(function (x) { var s = c.p[x[0]]; return s && ['pre', 'adh', 'post'].some(function (w) { return s[w] && s[w].on && s[w].kind === 'bell'; }); }) ||
-      XR.some(function (x) { var r = c.x && c.x[x[0]]; return r && r.on && r.kind === 'bell'; });
+    return RR.some(function (x) { var s = c.p[x[0]]; return s && ['pre', 'adh', 'post'].some(function (w) { return s[w] && s[w].on && isBell(s[w].kind); }); }) ||
+      XR.some(function (x) { var r = c.x && c.x[x[0]]; return r && r.on && isBell(r.kind); });
   };
-  var XK = { note: 'إشعار صامت', sound: 'إشعار بصوت', bell: 'منبّه' };
+  var XK = { note: 'إشعار صامت', sound: 'إشعار بصوت', bell: 'منبّه', bellq: 'منبّه صامت', bellt: 'منبّه بنغمة قصيرة' };
   var xSum = function (x, r) {
     if (!r.on) return 'لا تذكير';
     var f = x[2].filter(function (y) { return y[0] === r.from; })[0] || x[2][0];
@@ -490,7 +527,7 @@
     var WL = { pre: 'قبل الأذان', adh: 'عند الأذان', post: 'بعد الأذان' };
     // the table (the owner, Dec 8 2026): a row for each prayer (its adhan under its name), a column for each
     // reminder — before, with, after — and a first row «الكل» that sets a column for every prayer at once
-    var KS = { bell: 'منبّه', sound: 'صوت', note: 'صامت' };
+    var KS = { bell: 'منبّه', bellq: 'منبّه صامت', bellt: 'منبّه بنغمة', sound: 'صوت', note: 'صامت' };
     var cell = function (k, w) {
       return '<button type="button" class="pa-c" data-k="' + k + '" data-w="' + w + '"></button>';
     };
@@ -674,7 +711,8 @@
         // the editor, as the owner arranged it (Dec 9 2026): a title that says what is set, then two lists — the kind and
         // the minutes — and a line saying what the kind does
         var KD = [['off', 'لا تذكير', 'لا شيء في هذا الوقت.'], ['note', 'إشعار صامت', 'يظهر على الشاشة بلا صوت.'],
-          ['sound', 'إشعار بصوت', 'بصوت الإشعارات المعتاد.'], ['bell', 'منبّه', 'يرنّ حتى توقفه، ولو كان الجوال على الصامت.']];
+          ['sound', 'إشعار بصوت', 'بصوت الإشعارات المعتاد.'], ['bell', 'منبّه', 'يرنّ حتى توقفه، ولو كان الجوال على الصامت.'],
+          ['bellq', 'منبّه صامت', ''], ['bellt', 'منبّه بنغمة قصيرة', '']];
         var MS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 45, 60, 75, 90, 120];
         var who = k === 'all' ? 'كل الصلوات' : nm;
         var sr = k === 'sunrise', ev = sr ? 'الشروق' : 'الأذان';
@@ -692,7 +730,7 @@
               '<option value="own"' + (own ? ' selected' : '') + '>رقم آخر…</option></select></label>' +
               (own ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-own type="number" inputmode="numeric" min="1" max="' + (w === 'pre' ? MAXB : MAXA) + '" value="' + m + '"></label>' +
                 '<p class="pa-edh">من ١ إلى ' + arN(w === 'pre' ? MAXB : MAXA) + ' دقيقة.</p>' : '')) +
-            (kind === 'bell' ? agHtml(ag) : '') + '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
+            (isBell(kind) ? agHtml(ag) : '') + '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
           ov.querySelector('[data-kind]').onchange = function () { kind = this.value; draw2(); };
           var ag2 = ov.querySelector('[data-again]'); if (ag2) ag2.onchange = function () { ag = +this.value; };
           var sm2 = ov.querySelector('[data-min]');
@@ -704,7 +742,7 @@
             ov.remove();
             setC(function (c3) {
               (k === 'all' ? PR.map(function (x) { return x[0]; }) : [k]).forEach(function (kk) {
-                var r = c3.p[kk][w]; r.on = kind === 'off' ? 0 : 1; if (kind !== 'off') r.kind = kind; if (w !== 'adh') r.min = m; if (kind === 'bell') r.again = ag;
+                var r = c3.p[kk][w]; r.on = kind === 'off' ? 0 : 1; if (kind !== 'off') r.kind = kind; if (w !== 'adh') r.min = m; if (isBell(kind)) r.again = ag;
                 c3.p[kk].on = 1;
               });
             });
@@ -890,5 +928,7 @@
       }).join('') : '<div class="pa-li">لا شيء بعد. يُسجَّل هنا كل ضغط على أزرار المنبّه مع موعده.</div>';
     });
   }
+  var khT = null;
+  window.addEventListener('lt-khatma', function () { if (!window.Capacitor) return; clearTimeout(khT); khT = setTimeout(function () { apply(); }, 4000); });
   window.LtPrayerAlarm = { mount: mount, mountX: mountX, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
 })();

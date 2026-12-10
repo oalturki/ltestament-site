@@ -156,7 +156,7 @@ struct PAMeta: AlarmMetadata {
 @available(iOS 26.0, *)
 enum PABell {
     static func schedule(at: Double, title: String, group: String, prayer: String, stop: String, again: Double,
-                         second: String = "again", until: Double = 0) async throws -> String {
+                         second: String = "again", until: Double = 0, sound: String = "") async throws -> String {
         let u = UUID()
         let back = stop != "إيقاف" && stop != "صمّتُّه"
         let stopB = AlarmButton(text: LocalizedStringResource(String.LocalizationValue(stop)), textColor: .white,
@@ -171,11 +171,14 @@ enum PABell {
         let conf = AlarmManager.AlarmConfiguration<PAMeta>(
             schedule: .fixed(Date(timeIntervalSince1970: at / 1000)), attributes: attrs,
             stopIntent: PAStopIntent(alarmID: u.uuidString),
-            secondaryIntent: second == "again" ? PALaterIntent(alarmID: u.uuidString) as any LiveActivityIntent : PASilenceButtonIntent(alarmID: u.uuidString))
+            secondaryIntent: second == "again" ? PALaterIntent(alarmID: u.uuidString) as any LiveActivityIntent : PASilenceButtonIntent(alarmID: u.uuidString),
+            // the bell's sound (the owner, Dec 10 2026): the phone's, or none (a silent bell — its buttons without a sound,
+            // for the mosque), or a short soft tone; both are files in the app (app/native/sounds)
+            sound: sound.isEmpty ? .default : .named(sound))
         _ = try await AlarmManager.shared.schedule(id: u, configuration: conf)
         var map = PAStore.map()
         map[u.uuidString] = ["at": at, "group": group, "prayer": prayer, "title": title, "stop": stop, "again": again,
-                             "second": second, "until": until]
+                             "second": second, "until": until, "sound": sound]
         PAStore.setMap(map)
         return u.uuidString
     }
@@ -226,7 +229,8 @@ struct PALaterIntent: LiveActivityIntent {
         let mins = (v["again"] as? Double) ?? 5
         _ = try? await PABell.schedule(at: (Date().timeIntervalSince1970 + mins * 60) * 1000,
                                        title: (v["title"] as? String) ?? "حان وقت الصلاة", group: (v["group"] as? String) ?? "",
-                                       prayer: (v["prayer"] as? String) ?? "", stop: (v["stop"] as? String) ?? "إيقاف", again: mins)
+                                       prayer: (v["prayer"] as? String) ?? "", stop: (v["stop"] as? String) ?? "إيقاف", again: mins,
+                                       sound: (v["sound"] as? String) ?? "")
         return .result()
     }
 }
@@ -488,10 +492,13 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         if #available(iOS 26.0, *) {
             let append = call.getBool("append") ?? false
             var items: [(Double, String, String, String, String, Double, String, Double)] = []
+            var sounds: [String] = []
             for v in call.getArray("alarms") ?? [] {
                 guard let o = v as? JSObject else { continue }
                 let at = (o["at"] as? NSNumber)?.doubleValue ?? (o["at"] as? Double) ?? 0
                 if at <= 0 { continue }
+                let sd = (o["sound"] as? String) ?? ""
+                sounds.append(sd == "silent" ? "lt-silent.wav" : sd == "tone" ? "lt-tone.wav" : "")
                 items.append((at, (o["title"] as? String) ?? "حان وقت الصلاة", (o["group"] as? String) ?? "",
                               (o["prayer"] as? String) ?? "", (o["stop"] as? String) ?? "إيقاف",
                               (o["again"] as? NSNumber)?.doubleValue ?? (o["again"] as? Double) ?? 5,
@@ -507,10 +514,10 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
                 var n = 0, errs = 0
                 var first = ""
-                for it in items {
+                for (ix, it) in items.enumerated() {
                     do {
                         _ = try await PABell.schedule(at: it.0, title: it.1, group: it.2, prayer: it.3, stop: it.4, again: it.5,
-                                                      second: it.6, until: it.7)
+                                                      second: it.6, until: it.7, sound: ix < sounds.count ? sounds[ix] : "")
                         n += 1
                     } catch {
                         errs += 1

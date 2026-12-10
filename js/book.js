@@ -2167,7 +2167,7 @@
         ov.classList.toggle('bk-msview', k === 'view');
         menu.hidden = !!k; quick.hidden = !!k; backB.hidden = !k;
         // the tour and the font's credit: at the end of the settings list only, not under each page
-        sbody.querySelectorAll('.bk-mstour, .bk-msfoot').forEach(function (e) { e.hidden = !!k; });
+        sbody.querySelectorAll('.bk-mstour, .bk-msfoot, .bk-lgrow').forEach(function (e) { e.hidden = !!k; });
         headT.textContent = k ? secs[k].dataset.title : L.settings;
         if (k === 'stats') rsFill();
         if (k === 'subs') ltLoad(['/js/sync.js', '/js/myaccount.js?v=2'], function () { window.LtAcc.subs(subSec, { lang: C.lang, done: function () { fillMenu(); } }); });
@@ -2179,9 +2179,9 @@
           window.LtPlans.ui(plSec, { lang: C.lang, open: function (pg, mode) { shut(); show(pg, 0); if (curMode() !== mode) setMode(mode); } });
         });
         if (k === 'halaqa') ltLoad(['/js/halaqa.js?v=31'], function () { window.LtHalaqa.ui(hqSec, { close: shut }); });
-        if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=5', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
-        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=5', '/js/mushafs.js?v=5'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
-        if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=5'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
+        if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=6', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
+        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=6', '/js/mushafs.js?v=5'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
+        if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=6'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
         sbody.scrollTop = 0;
       };
       backB.onclick = function () { goSec(null); fillMenu(); };
@@ -2357,7 +2357,7 @@
             '<li>اختر الحجم الذي تريده، ثم اضغط «إضافة أداة».</li></ol>' +
             '<p>ولشاشة القفل: اضغط مطوّلًا على شاشة القفل، ثم «تخصيص»، ثم اضغط مكان الأدوات تحت الساعة، واختر «مصحف العهد».</p></div>';
           var xrSec = section('xrem', 'التذكيرات', 'xrem');
-          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=52';
+          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=53';
           paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
           document.head.appendChild(paJs);
         }
@@ -2537,7 +2537,7 @@
         setTimeout(function () { location.reload(); }, 150);
       });
       window.addEventListener('lt-profile', function () { if (window.Khatma) window.Khatma.pull().then(function () { root.__strip(); }); fillMenu(); });
-      ltLoad(['/js/push.js', '/js/khatma.js?v=5', '/js/reminders.js', '/js/mushafs.js?v=5'], function () {
+      ltLoad(['/js/push.js', '/js/khatma.js?v=6', '/js/reminders.js', '/js/mushafs.js?v=5'], function () {
         if (window.LtMushafs) try { window.LtMushafs.boot(); } catch (e) {}
         if (root.__vSync) root.__vSync();
         root.__strip();

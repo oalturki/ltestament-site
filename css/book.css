@@ -3303,3 +3303,10 @@ html.bk-uni:not([lang="ar"]) .bk-kcas .bk-ktile span{ font-size:.72rem; line-hei
 .bk-lgrow button.on{ background:#b8892e; border-color:#b8892e; color:#fff; }
 body.bk-night .bk-lgrow button{ background:#2a251c; color:#e0c27a; } body.bk-night .bk-lgrow button.on{ background:#b8892e; color:#1b1709; }
 .bk-msitem[data-s="lang"]{ display:none !important; }
+
+/* ختمة الصلوات: its form */
+.kh-prf .kh-prs{ display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 10px; }
+.kh-prf .kh-prs button{ flex:1 1 0; min-width:56px; }
+.kh-prf .kh-pest{ margin:2px 0 10px; color:#8a6a1e; font-weight:700; font-size:.92rem; }
+.kh-prf .kh-mo{ margin-bottom:6px; }
+.kh-prf select{ font:inherit; padding:6px 8px; border-radius:8px; border:1px solid rgba(184,137,46,.45); background:#fffdf7; }

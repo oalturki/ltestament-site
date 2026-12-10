@@ -113,7 +113,7 @@
     ls.forEach(function (k) {
       if (k.id !== kid || k.ended || page < k.from || page > k.to) return;
       k.done = k.done || [];
-      if (k.done.indexOf(page) < 0) { k.done.push(page); k.t = Date.now(); ch.push(k.id); if (k.done.length >= k.to - k.from + 1) k.fin = ymd(new Date()); }
+      if (k.done.indexOf(page) < 0) { k.done.push(page); if (k.pray) { k.dt = k.dt || {}; k.dt[page] = Date.now(); } k.t = Date.now(); ch.push(k.id); if (k.done.length >= k.to - k.from + 1) k.fin = ymd(new Date()); }
     });
     if (ch.length) { keep(ls); ch.forEach(changed); }
   }
@@ -133,8 +133,68 @@
     }
     return out.length ? out : [k.start];
   }
+  // ختمة الصلوات (the owner, Dec 10 2026): a wird after each prayer chosen, of k.pray.n pages. The prayer times: the
+  // day's, as «مواقيت الصلاة» last worked them out (js/prayer-alarm.js keeps them in lt_pa_tt), else usual ones
+  var PRN = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' }, PRK = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  function ptimes() {
+    var t = null; try { t = JSON.parse(load('lt_pa_tt') || 'null'); } catch (e) {}
+    return t && t.fajr ? t : { fajr: '05:00', dhuhr: '11:50', asr: '15:00', maghrib: '17:15', isha: '18:45' };
+  }
+  // the prayers of the khatma from its making up to the moment given: [{ pr, at }], oldest first
+  function pslots(k, upto) {
+    var T = ptimes(), out = [], t0 = k.t0 || parse(k.start).getTime(), d = new Date(t0); d.setHours(0, 0, 0, 0);
+    var pr = (k.pray.pr || PRK).slice().sort(function (a, b) { return PRK.indexOf(a) - PRK.indexOf(b); });
+    for (var g = 0; d.getTime() <= upto && g < 4000; g++) {
+      pr.forEach(function (x) { var h = String(T[x] || '12:00').split(':'), a = new Date(d); a.setHours(+h[0], +h[1], 0, 0); if (a.getTime() > t0 && a.getTime() <= upto) out.push({ pr: x, at: a.getTime() }); });
+      d.setDate(d.getDate() + 1);
+    }
+    return out;
+  }
+  // the wird of the prayer that came last before «at» (now, or a time ahead: then as if every wird before it was read)
+  function pwird(k, at) {
+    var P = k.pray, n = Math.max(1, +P.n || 4), total = k.to - k.from + 1, now = Date.now();
+    var dn = (k.done || []).filter(function (p) { return p >= k.from && p <= k.to; }).length;
+    var first = 0; for (var p = k.from; p <= k.to; p++) if ((k.done || []).indexOf(p) < 0) { first = p; break; }
+    var sl = pslots(k, at || now), cnt = sl.length, last = sl[cnt - 1];
+    if (!cnt || !first) return { cnt: cnt, pr: last && last.pr, from: 0, to: 0, left: 0, behind: 0, dn: dn, first: first };
+    var ahead = at && at > now ? cnt - pslots(k, now).length : 0, from, to;
+    if (P.miss === 'shift') {
+      // carried on: each prayer asks the next n pages, however many were missed (the khatma ends later)
+      var dt = k.dt || {}, nowSl = ahead ? pslots(k, now) : null, cur = ahead ? nowSl[nowSl.length - 1] : last;
+      var readIn = cur ? Object.keys(dt).filter(function (pg) { return dt[pg] >= cur.at; }).length : 0;
+      if (ahead) {
+        // ahead: the wird under way (what is left of it) and the ones between, read before it
+        var restNow = cur ? Math.max(0, n - readIn) : 0;
+        from = first + restNow + (ahead - 1) * n; to = Math.min(k.to, from + n - 1);
+      } else { from = first; to = Math.min(k.to, from + n - readIn - 1); }
+      return { cnt: cnt, pr: last.pr, from: to >= from ? from : 0, to: to >= from ? to : 0, left: Math.max(0, to - from + 1), behind: 0, dn: dn, first: first };
+    }
+    // added to the next: what should be read by this prayer, less what is read
+    var want = Math.min(total, cnt * n), had = ahead ? Math.max(dn, Math.min(total, (cnt - 1) * n)) : dn;
+    from = k.from + had; to = k.from + want - 1;
+    if (!ahead) { from = first; to = Math.min(k.to, first + Math.max(0, want - dn) - 1); }
+    return { cnt: cnt, pr: last.pr, from: to >= from ? from : 0, to: to >= from ? to : 0, left: Math.max(0, to - from + 1),
+      behind: ahead ? 0 : Math.max(0, Math.min(total, (cnt - 1) * n) - dn), dn: dn, first: first };
+  }
   // where a khatma stands today
   function stat(k) {
+    if (k.pray) {
+      var w = pwird(k), total0 = k.to - k.from + 1, per0 = (+k.pray.n || 4) * (k.pray.pr || PRK).length;
+      var endD = new Date(k.pray.miss === 'shift' ? Date.now() : (k.t0 || parse(k.start).getTime()));
+      endD.setDate(endD.getDate() + Math.ceil((k.pray.miss === 'shift' ? total0 - w.dn : total0) / per0));
+      // nothing to read now (before the first prayer, or this one's read): the next prayer's wird, ahead
+      if (!w.left && w.dn < total0) {
+        var T = ptimes(), nx = 0, pr = k.pray.pr || PRK;
+        for (var dd = 0; dd < 3 && !nx; dd++) PRK.forEach(function (x) {
+          if (nx || pr.indexOf(x) < 0) return;
+          var h = String(T[x]).split(':'), a = new Date(); a.setDate(a.getDate() + dd); a.setHours(+h[0], +h[1], 0, 0);
+          if (a.getTime() > Date.now()) nx = a.getTime();
+        });
+        if (nx) { var w2 = pwird(k, nx + 1000); if (w2.to) { w2.dn = w.dn; w2.first = w.first; w2.behind = 0; w = w2; } }
+      }
+      return { total: total0, done: w.dn, per: +k.pray.n || 4, want: 0, behind: w.behind, left: w.left, from: w.from, to: w.to, end: ymd(endD),
+        fin: w.dn >= total0, isDay: true, pct: Math.round(w.dn * 100 / total0), first: w.first, unit: 'page', pr: w.pr, prName: w.pr ? PRN[w.pr] : '' };
+    }
     var total = k.to - k.from + 1, sl = slots(k), t = ymd(new Date());
     var U = units(k), per = U ? Math.max(1, k.n || Math.ceil(U.length / sl.length)) : Math.ceil(total / sl.length);
     var past = sl.filter(function (d) { return d <= t; }).length;       // reading days up to today
@@ -154,7 +214,7 @@
   function active() { return list().filter(function (k) { return !k.ended && stat(k).done < stat(k).total; }); }
 
   var T = {
-    ar: { title: 'ختماتي', add: 'ختمة جديدة', none: 'لا ختمات بعد. أنشئ ختمة للقرآن كاملًا مقسَّمًا على أيام بالأجزاء أو الأحزاب أو الصفحات، ويُتابَع تقدمك فيها تلقائيًا من قراءتك.',
+    ar: { afterPr: 'بعد كل صلاة', title: 'ختماتي', add: 'ختمة جديدة', none: 'لا ختمات بعد. أنشئ ختمة للقرآن كاملًا مقسَّمًا على أيام بالأجزاء أو الأحزاب أو الصفحات، ويُتابَع تقدمك فيها تلقائيًا من قراءتك.',
       name: 'الاسم', mine: 'ختمتي', range: 'تقسيم الختمة', by: ['بالأجزاء', 'بالأحزاب', 'بالأرباع', 'بالصفحات'], hz: 'الحزب',
       newK: 'ختمة جديدة', sugg: 'مقترحة', all: 'الكل', custom: 'ختمة مخصّصة', customS: 'تختار مدتها وأيام قراءتها وتقسيم وردها', kDays: 'ختمة', daily: 'الورد اليومي', approx: 'تقريبًا', from: 'من', to: 'إلى', juz: 'الجزء', page: 'صفحة', surah: 'سورة',
       days: 'المدة (الأيام)', rdays: 'أيام القراءة', every: 'كل يوم', wird: 'الورد', perDay: 'في كل يوم قراءة', start: 'تبدأ', remind: 'وقت التذكير',
@@ -163,7 +223,7 @@
       wd: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], cont: 'أكمل', of: 'من', jz: 'جزء', note: 'يُحتسب التقدم من الصفحات التي تقرؤها في مصحف الختمة.', finished: 'المكتملة', started: 'كل ختماتي',
       muT: 'مصحف الختمة', muQ: 'في أيّ مصحف تقرأ هذه الختمة؟ تُحسب فيها الصفحات التي تقرؤها في ذلك المصحف وحده.', muNew: 'مصحف خاص بهذه الختمة',
       muNewS: 'يُنشأ مصحف باسمها، له موضعه وإعداداته.', muBusy: 'مرتبط بختمة أخرى', muIn: 'تُقرأ في', muLink: 'اربطها بمصحف', muNone: 'لم تُربط بمصحف بعد، فلا يُحسب فيها شيء.' },
-    en: { title: 'My khatmas', add: 'New khatma', none: 'No khatmas yet. Create one to read the whole Quran over a set number of days, divided by juz, hizb or pages; your progress is followed from your reading.',
+    en: { afterPr: 'after each prayer', title: 'My khatmas', add: 'New khatma', none: 'No khatmas yet. Create one to read the whole Quran over a set number of days, divided by juz, hizb or pages; your progress is followed from your reading.',
       name: 'Name', mine: 'My khatma', range: 'Divide by', by: ['Juz', 'Hizb', 'Quarters', 'Pages'], hz: 'Hizb',
       newK: 'New khatma', sugg: 'Suggested', all: 'All', custom: 'Custom khatma', customS: 'Choose its duration, reading days and how the wird is divided', kDays: 'Khatma in', daily: 'Daily wird', approx: 'about', from: 'From', to: 'To', juz: 'Juz', page: 'Page', surah: 'Surah',
       days: 'Duration (days)', rdays: 'Reading days', every: 'Every day', wird: 'Daily portion', perDay: 'each reading day', start: 'Starts', remind: 'Reminder time',
@@ -216,7 +276,7 @@
     if (kid) a = a.filter(function (k) { return k.id === kid; });
     for (var i = 0; i < a.length; i++) {
       var s = stat(a[i]);
-      if (s.to) return { k: a[i], h: l.today, v: l.p1 + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') + ' · ' + esc(a[i].name), page: s.from };
+      if (s.to) return { k: a[i], h: a[i].pray && s.prName ? 'ورد ' + s.prName : l.today, v: l.p1 + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') + ' · ' + esc(a[i].name), page: s.from };
     }
     return null;
   }
@@ -272,15 +332,15 @@
           '<button type="button" class="kh-edit" data-e="' + k.id + '">' + esc(l.edit) + '</button></div>' +
           '<div class="kh-bar"><i style="width:' + s.pct + '%"></i></div>' +
           '<div class="kh-meta"><span>' + num(s.done, lang) + ' / ' + num(s.total, lang) + ' · ' + num(s.pct, lang) + '٪</span>' + state + '</div>' +
-          (s.fin ? '' : '<div class="kh-today"><span><b>' + esc(l.today) + ':</b> ' + (s.to ? (unitName(s, lang) ? esc(unitName(s, lang)) + ' · ' : '') + esc(l.p1) + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') : '—') + '</span>' +
+          (s.fin ? '' : '<div class="kh-today"><span><b>' + esc(k.pray && s.prName ? 'ورد ' + s.prName : l.today) + ':</b> ' + (s.to ? (unitName(s, lang) ? esc(unitName(s, lang)) + ' · ' : '') + esc(l.p1) + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') : '—') + '</span>' +
             '<button type="button" class="kh-read" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">' + esc(s.done ? l.cont : l.read) + '</button></div>') +
           (s.fin ? '' : muLine(k)) +
-          '<div class="kh-end">' + esc(l.wird) + ': ' + esc(s.unit === 'page' ? amountText(s.per, lang) : unitText(s.per, s.unit, lang)) + ' · ' + esc(l.ends) + ' ' + esc(hijri(s.end, lang)) + '</div></div>';
+          '<div class="kh-end">' + esc(l.wird) + ': ' + esc(s.unit === 'page' ? amountText(s.per, lang) : unitText(s.per, s.unit, lang)) + (k.pray ? ' ' + esc(l.afterPr) : '') + ' · ' + esc(l.ends) + ' ' + esc(hijri(s.end, lang)) + '</div></div>';
       });
       h += '<button type="button" class="kh-add">+ ' + esc(l.add) + '</button><p class="kh-note">' + esc(l.note) + '</p>';
       el.innerHTML = h;
       el.querySelector('.kh-add').onclick = pick;
-      el.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { form(list().filter(function (x) { return x.id === b.dataset.e; })[0]); }; });
+      el.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { var k1 = list().filter(function (x) { return x.id === b.dataset.e; })[0]; (k1 && k1.pray ? formP : form)(k1); }; });
       el.querySelectorAll('[data-mu]').forEach(function (b) { b.onclick = function () { choose(list().filter(function (x) { return x.id === b.dataset.mu; })[0]); }; });
       el.querySelectorAll('.kh-read').forEach(function (b) { b.onclick = function () { o.close(); if (window.LtMushafs && window.LtMushafs.openKh) window.LtMushafs.openKh(b.dataset.k, +b.dataset.p); else o.show(+b.dataset.p); }; });
     };
@@ -296,7 +356,8 @@
         return '<button type="button" class="kh-pre" data-pd="' + d + '"><span><b>' + esc(l.kDays) + ' ' + (lang === 'ar' ? arCount(d, 'يوم واحد', 'يومين', 'أيام', 'يومًا') : num(d, lang) + ' days') + '</b>' +
           '<small>' + esc(l.daily) + ': ' + esc(unitText(p.n, p.unit, lang)) + (p.exact ? '' : ' ' + esc(l.approx)) + '</small></span><i>‹</i></button>';
       };
-      el.innerHTML = '<div class="kh-pick"><div class="kh-pt">' + esc(l.sugg) + '</div><div class="kh-pcard">' + [30, 60].map(rowH).join('') + '</div>' +
+      el.innerHTML = '<div class="kh-pick"><div class="kh-pt">' + esc(l.sugg) + '</div><div class="kh-pcard">' + [30, 60].map(rowH).join('') +
+        (lang === 'ar' ? '<button type="button" class="kh-pre kh-pray"><span><b>ختمة الصلوات</b><small>ورد بعد كل صلاة</small></span><i>‹</i></button>' : '') + '</div>' +
         '<div class="kh-pt">' + esc(l.all) + '</div><div class="kh-pcard">' + PRE.map(rowH).join('') +
         '<button type="button" class="kh-pre kh-own"><span><b>' + esc(l.custom) + '</b><small>' + esc(l.customS) + '</small></span><i>‹</i></button></div>' +
         '<button type="button" class="kh-cancel">' + esc(l.cancel) + '</button></div>';
@@ -304,9 +365,65 @@
         b.onclick = function () { var p = preset(+b.dataset.pd); form(null, { unit: p.unit, n: p.n, days: p.days }); };
       });
       el.querySelector('.kh-own').onclick = function () { form(null); };
+      if (el.querySelector('.kh-pray')) el.querySelector('.kh-pray').onclick = function () { formP(null); };
       el.querySelector('.kh-cancel').onclick = draw;
       el.scrollTop = 0; if (el.parentNode) el.parentNode.scrollTop = 0;
     };
+    // ختمة الصلوات (the owner, Dec 10 2026): the pages after each prayer, the prayers, what a missed wird does, and
+    // the reminder — a notification, or a bell (silent, or a short tone) with its «stop» and «again»
+    var formP = function (k0) {
+      var no0 = k0 && k0.no || nextNo();
+      var k = k0 ? JSON.parse(JSON.stringify(k0)) : { id: uid(), no: no0, name: 'ختمة الصلوات', color: COLORS[(no0 - 1) % COLORS.length], unit: 'page', n: 1, from: 1, to: 604,
+        days: 30, rdays: 127, start: ymd(new Date()), t0: Date.now(), remind: { on: false, time: '20:00' }, done: [],
+        pray: { n: 4, pr: PRK.slice(), miss: 'add', rem: 'note', again: 5, after: 5 } };
+      var P = k.pray;
+      var est = function () {
+        var d = Math.ceil((k.to - k.from + 1) / Math.max(1, P.n * P.pr.length));
+        return 'تختم في نحو ' + (d >= 28 && d <= 32 ? 'شهر' : arCount(d, 'يوم واحد', 'يومين', 'أيام', 'يومًا'));
+      };
+      var radio = function (nm, v, cur, t) { return '<label class="kh-mo"><input type="radio" name="' + nm + '" value="' + v + '"' + (v === cur ? ' checked' : '') + '><span><b>' + esc(t) + '</b></span></label>'; };
+      el.innerHTML = '<div class="kh-form kh-prf">' +
+        '<div class="kh-colors">' + COLORS.map(function (c) { return '<button type="button" data-c="' + c + '" style="--kc:' + c + '"' + (c === k.color ? ' class="on"' : '') + '></button>'; }).join('') + '</div>' +
+        '<input class="kh-name" maxlength="40" value="' + esc(k.name) + '" aria-label="' + esc(l.name) + '">' +
+        '<div class="kh-row"><span>الصفحات بعد كل صلاة</span><span class="kh-step"><button type="button" data-n="1">+</button><b class="kh-pn"></b><button type="button" data-n="-1">−</button></span></div>' +
+        '<p class="kh-pest"></p>' +
+        '<div class="kh-l">الصلوات</div><div class="kh-wd kh-prs">' + PRK.map(function (x) { return '<button type="button" data-pr="' + x + '"' + (P.pr.indexOf(x) >= 0 ? ' class="on"' : '') + '>' + esc(PRN[x]) + '</button>'; }).join('') + '</div>' +
+        '<div class="kh-l">إذا فاتك ورد صلاة</div>' + radio('khmiss', 'add', P.miss, 'أضِفه إلى ورد الصلاة التالية') + radio('khmiss', 'shift', P.miss, 'رحّله إلى الصلاة التالية (تتأخر الختمة)') +
+        '<div class="kh-l">التذكير</div>' + radio('khrem', 'note', P.rem, 'إشعار (مرة واحدة)') + radio('khrem', 'bellq', P.rem, 'منبّه صامت') + radio('khrem', 'bellt', P.rem, 'منبّه بنغمة قصيرة') +
+        '<div class="kh-row kh-agr"><span>تكرار التنبيه بعد</span><select class="kh-again">' + [1, 2, 3, 5, 10, 15, 20, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.again || 5) ? ' selected' : '') + '>' + esc(arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="kh-row"><span>بعد الأذان بـ</span><select class="kh-after">' + [0, 2, 5, 10, 15, 20, 25, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.after || 0) ? ' selected' : '') + '>' + esc(m ? arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : 'عند الأذان') + '</option>'; }).join('') + '</select></div>' +
+        '<div class="kh-btns"><button type="button" class="kh-save">' + esc(k0 ? l.saveB : l.create) + '</button><button type="button" class="kh-cancel">' + esc(l.cancel) + '</button>' +
+        (k0 ? '<button type="button" class="kh-del">' + esc(l.del) + '</button>' : '') + '</div></div>';
+      var $ = function (q) { return el.querySelector(q); };
+      var show = function () {
+        $('.kh-pn').textContent = pagesText(P.n, lang); $('.kh-pest').textContent = P.pr.length ? est() : '';
+        $('.kh-agr').hidden = P.rem === 'note';
+      };
+      el.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { P.n = Math.max(1, Math.min(20, P.n + +b.dataset.n)); show(); }; });
+      el.querySelectorAll('[data-pr]').forEach(function (b) { b.onclick = function () {
+        var i = P.pr.indexOf(b.dataset.pr); if (i >= 0 && P.pr.length > 1) P.pr.splice(i, 1); else if (i < 0) P.pr.push(b.dataset.pr);
+        b.classList.toggle('on', P.pr.indexOf(b.dataset.pr) >= 0); show(); }; });
+      el.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { k.color = b.dataset.c; el.querySelectorAll('[data-c]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+      el.querySelectorAll('input[name=khrem]').forEach(function (x) { x.onchange = function () { P.rem = x.value; show(); }; });
+      el.querySelectorAll('input[name=khmiss]').forEach(function (x) { x.onchange = function () { P.miss = x.value; }; });
+      $('.kh-cancel').onclick = draw;
+      if ($('.kh-del')) $('.kh-del').onclick = function () {
+        var bx = $('.kh-btns');
+        bx.outerHTML = '<div class="kh-delq"><p>' + esc(l.delAsk) + '</p><div class="kh-btns"><button type="button" class="kh-delok">' + esc(l.yesDel) + '</button><button type="button" class="kh-delno">' + esc(l.cancel) + '</button></div></div>';
+        $('.kh-delok').onclick = function () { remove(k.id); prayAlarm(); draw(); };
+        $('.kh-delno').onclick = function () { formP(k0); };
+      };
+      $('.kh-save').onclick = function () {
+        k.name = $('.kh-name').value.trim() || 'ختمة الصلوات';
+        P.again = +$('.kh-again').value || 5; P.after = +$('.kh-after').value || 0;
+        save(k); prayAlarm();
+        if (!k0 && MU()) choose(k); else draw();
+      };
+      show();
+      el.scrollTop = 0; if (el.parentNode) el.parentNode.scrollTop = 0;
+    };
+    // the reminders of the prayers' khatmas live with the prayer times' (js/prayer-alarm.js), in the app
+    var prayAlarm = function () { if (window.LtPrayerAlarm && window.LtPrayerAlarm.apply) window.LtPrayerAlarm.apply(); else try { window.dispatchEvent(new CustomEvent('lt-khatma')); } catch (e) {} };
     var form = function (k0, pre) {
       map().then(function (mm) {
         var no0 = k0 && k0.no || nextNo();
@@ -406,6 +523,6 @@
     pull().then(draw);
   }
 
-  window.Khatma = { list: list, save: save, remove: remove, done: done, stat: stat, active: active, ui: ui, stripText: stripText, pull: pull, slots: slots };
+  window.Khatma = { list: list, save: save, remove: remove, done: done, stat: stat, active: active, ui: ui, stripText: stripText, pull: pull, slots: slots, pwird: pwird, PRN: PRN };
   window.addEventListener('lt-page', function (e) { if (e.detail && e.detail.page) done(+e.detail.page); });
 })();

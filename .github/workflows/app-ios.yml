@@ -36,7 +36,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'مصحف العهد'" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'مصحف العهد'" $P
           npx cap sync ios
           # the prayer-times widget: its own target, added to the generated project
-          cd ios/App && (gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document) && ruby ../../native/add_widget.rb && ruby ../../native/add_l10n.rb && cd ../..
+          cd ios/App && (gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj --no-document) && ruby ../../native/add_widget.rb && ruby ../../native/add_l10n.rb && ruby ../../native/add_sounds.rb && cd ../..
       - working-directory: app/ios/App
         run: |
           xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug \
