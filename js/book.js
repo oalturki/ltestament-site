@@ -759,6 +759,21 @@
         ltLoaded[u].then(done);
       });
     }
+    // a wird's reminder opened (ختمة الصلوات, the owner Dec 10 2026): the khatma's own Mushaf, at the wird's first page —
+    // read there, it counts in the khatma
+    var takeOpen = function () {
+      var Cp = window.Capacitor; if (!Cp || embed) return;
+      var call = Cp.Plugins && Cp.Plugins.PrayerAlarm && Cp.Plugins.PrayerAlarm.takeOpen ? Cp.Plugins.PrayerAlarm.takeOpen({}) : Cp.nativePromise ? Cp.nativePromise('PrayerAlarm', 'takeOpen', {}) : null;
+      if (!call) return;
+      call.then(function (r) {
+        if (!r || !(r.page > 0)) return;
+        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=7', '/js/mushafs.js?v=5'], function () {
+          if (window.LtMushafs && window.LtMushafs.openKh && r.kh) window.LtMushafs.openKh(r.kh, r.page); else show(r.page, 0);
+        });
+      }).catch(function () {});
+    };
+    setTimeout(takeOpen, 1200);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(takeOpen, 400); });
     function rsLoad(fn) {
       if (window.ReadStats) return fn();
       if (!rsLoad.ld) {
@@ -2357,7 +2372,7 @@
             '<li>اختر الحجم الذي تريده، ثم اضغط «إضافة أداة».</li></ol>' +
             '<p>ولشاشة القفل: اضغط مطوّلًا على شاشة القفل، ثم «تخصيص»، ثم اضغط مكان الأدوات تحت الساعة، واختر «مصحف العهد».</p></div>';
           var xrSec = section('xrem', 'التذكيرات', 'xrem');
-          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=54';
+          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=55';
           paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
           document.head.appendChild(paJs);
         }

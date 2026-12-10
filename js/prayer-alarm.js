@@ -218,11 +218,11 @@
           var w = window.Khatma.pwird(k, at + 1000); if (!w.to || w.pr !== x) return;
           var rng = 'ص ' + arN(w.from) + (w.to > w.from ? '–' + arN(w.to) : '');
           if (isBell(P.rem)) { if (at > now + 30000) bells.push({ at: at, title: 'ورد ' + nm + ': ' + rng, group: day.toISOString().slice(0, 10) + '-wd-' + k.id + '-' + x, prayer: 'ورد ' + nm, stop: 'إيقاف', again: +P.again || 5, second: 'again', until: at, sound: bellSnd(P.rem) }); return; }
-          if (at > now + 30000) notes.push({ at: at, title: 'ورد ' + nm + ': ' + rng, body: '', sound: false });
+          if (at > now + 30000) notes.push({ at: at, title: 'ورد ' + nm + ': ' + rng, body: '', sound: false, page: w.from, kh: k.id });
           // the prayer over (its silencing ended, or half an hour after the adhan): the wird not read yet
           var sp = c.sil && c.sil.on && c.sil.p && c.sil.p[x], fin = sp && sp.on && sp.dur > 0 ? adh + (sp.side || 0) * Math.max(0, +sp.min || 0) * 60000 + sp.dur * 60000 + 60000 : adh + 30 * 60000;
           var w2 = window.Khatma.pwird(k, fin + 1000);
-          if (fin > now + 30000 && fin > at && w2.to && w2.pr === x) notes.push({ at: fin, title: 'لم تقرأ ورد ' + nm + ' بعد: ص ' + arN(w2.from) + (w2.to > w2.from ? '–' + arN(w2.to) : ''), body: '', sound: false });
+          if (fin > now + 30000 && fin > at && w2.to && w2.pr === x) notes.push({ at: fin, title: 'لم تقرأ ورد ' + nm + ' بعد: ص ' + arN(w2.from) + (w2.to > w2.from ? '–' + arN(w2.to) : ''), body: '', sound: false, page: w2.from, kh: k.id });
         });
       });
       // the other reminders: minutes after one time, or before another
@@ -712,7 +712,7 @@
         // the minutes — and a line saying what the kind does
         var KD = [['off', 'لا تذكير', 'لا شيء في هذا الوقت.'], ['note', 'إشعار صامت', 'يظهر على الشاشة بلا صوت.'],
           ['sound', 'إشعار بصوت', 'بصوت الإشعارات المعتاد.'], ['bell', 'منبّه', 'يرنّ حتى توقفه، ولو كان الجوال على الصامت.'],
-          ['bellq', 'منبّه صامت', ''], ['bellt', 'منبّه بنغمة قصيرة', '']];
+          ['bellq', 'منبّه صامت', 'يظهر بزرّي الإيقاف والتكرار، بلا صوت.'], ['bellt', 'منبّه بنغمة قصيرة', 'يظهر بزرّي الإيقاف والتكرار، بنغمة خفيفة قصيرة.']];
         var MS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 45, 60, 75, 90, 120];
         var who = k === 'all' ? 'كل الصلوات' : nm;
         var sr = k === 'sunrise', ev = sr ? 'الشروق' : 'الأذان';

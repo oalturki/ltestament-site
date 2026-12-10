@@ -47,6 +47,14 @@ final class PANoteActions: NSObject, UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
                                 withCompletionHandler done: @escaping () -> Void) {
         defer { done() }
+        // a wird's reminder opened (ختمة الصلوات): the Mushaf goes to its first page when the app comes up — the page is
+        // kept, and the page takes it (takeOpen) (the owner, Dec 10 2026)
+        if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+           let pg = response.notification.request.content.userInfo["page"] as? Int, pg > 0 {
+            UserDefaults.standard.set(pg, forKey: "lt_open_page")
+            UserDefaults.standard.set((response.notification.request.content.userInfo["kh"] as? String) ?? "", forKey: "lt_open_kh")
+            return
+        }
         guard response.actionIdentifier == Self.again else { return }
         let old = response.notification.request.content
         let mins = max(1, (old.userInfo["again"] as? Int) ?? 5)
@@ -382,6 +390,7 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "pendingOpen", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "shortcutStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "takeOpen", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "brightness", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "locate", returnType: CAPPluginReturnPromise)
     ]
@@ -397,6 +406,12 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     }
     @objc func headingStop(_ call: CAPPluginCall) { DispatchQueue.main.async { PAHeading.shared.stop(); call.resolve() } }
     @objc func locate(_ call: CAPPluginCall) { DispatchQueue.main.async { PALocate.shared.ask(call) } }
+    // the page a wird's reminder asked for (opened from it), once
+    @objc func takeOpen(_ call: CAPPluginCall) {
+        let d = UserDefaults.standard, pg = d.integer(forKey: "lt_open_page"), kh = d.string(forKey: "lt_open_kh") ?? ""
+        d.removeObject(forKey: "lt_open_page"); d.removeObject(forKey: "lt_open_kh")
+        call.resolve(["page": pg, "kh": kh])
+    }
     // the screen kept on while the Mushaf is open (the web's wake lock does not hold inside the app's view)
     @objc func keepAwake(_ call: CAPPluginCall) {
         let on = call.getBool("on") ?? true
@@ -576,12 +591,14 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func scheduleNotes(_ call: CAPPluginCall) {
         let c = UNUserNotificationCenter.current()
         var items: [(Double, String, String, Bool)] = []
+        var opens: [(Int, String)] = []
         let againMin = call.getInt("again") ?? 5
         for v in call.getArray("notes") ?? [] {
             guard let o = v as? JSObject else { continue }
             let at = (o["at"] as? NSNumber)?.doubleValue ?? (o["at"] as? Double) ?? 0
             if at <= 0 { continue }
             items.append((at, (o["title"] as? String) ?? "", (o["body"] as? String) ?? "", (o["sound"] as? Bool) ?? false))
+            opens.append(((o["page"] as? NSNumber)?.intValue ?? 0, (o["kh"] as? String) ?? ""))
         }
         c.getPendingNotificationRequests { reqs in
             c.removePendingNotificationRequests(withIdentifiers: reqs.map { $0.identifier }.filter { $0.hasPrefix("lt-pa-") })
@@ -595,7 +612,9 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
                 if it.3 { ct.sound = .default }
                 // plain notifications (the owner, Dec 9 2026): the iPhone shows a notification's buttons only on a long press,
                 // so «أعِد التذكير» stays with the bell alone
-                ct.userInfo = ["again": againMin]
+                var ui: [String: Any] = ["again": againMin]
+                if i < opens.count && opens[i].0 > 0 { ui["page"] = opens[i].0; ui["kh"] = opens[i].1 }
+                ct.userInfo = ui
                 let d = Date(timeIntervalSince1970: it.0 / 1000)
                 let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: d)
                 let req = UNNotificationRequest(identifier: "lt-pa-\(Int(it.0))-\(i)", content: ct,
