@@ -116,19 +116,20 @@ enum PAStore {
         }
         let req = UNNotificationRequest(identifier: (manual ? "lt-pm-" : "lt-ps-") + "\(action)-\(Int(at ?? Date().timeIntervalSince1970 * 1000))", content: ct, trigger: trig)
         UNUserNotificationCenter.current().add(req) { _ in }
-        // the end's backup (the owner, Dec 9 2026): two minutes after, shown only if the shortcut did not answer —
-        // the shortcut asks «إجراء التصميت الآن» first, and that cancels it
-        if action == "airOff" || action == "silOff" {
-            let bt = UNMutableNotificationContent()
-            if action == "airOff" { bt.title = "لم يُطفأ وضع الطيران تلقائيًا"; bt.body = "أطفئه من مركز التحكم." }
-            else { bt.title = "لم يُطفأ الصامت تلقائيًا"; bt.body = "أطفئه من زر الجوال أو مركز التحكم." }
-            bt.sound = .default
-            let bAt = Date(timeIntervalSince1970: (at ?? Date().timeIntervalSince1970 * 1000) / 1000 + 120)
-            let bc = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: bAt)
-            let br = UNNotificationRequest(identifier: (manual ? "lt-pq-" : "lt-pb-") + "\(action)-\(Int(at ?? Date().timeIntervalSince1970 * 1000))", content: bt,
-                                           trigger: UNCalendarNotificationTrigger(dateMatching: bc, repeats: false))
-            UNUserNotificationCenter.current().add(br) { _ in }
-        }
+    }
+    // the end's backup (the owner, Dec 9 2026): two minutes after the end, shown only if the shortcut did not answer it —
+    // the shortcut asks «إجراء التصميت الآن» at the end, and that cancels it. It is set only when the shortcut answered the
+    // start (Dec 10 2026: a tester without the shortcut got «لم يُطفأ وضع الطيران» at each prayer, though nothing was turned on)
+    static func backup(_ action: String, at: Double, manual: Bool) {
+        let bt = UNMutableNotificationContent()
+        if action == "airOff" { bt.title = "لم يُطفأ وضع الطيران تلقائيًا"; bt.body = "أطفئه من مركز التحكم." }
+        else { bt.title = "لم يُطفأ الصامت تلقائيًا"; bt.body = "أطفئه من زر الجوال أو مركز التحكم." }
+        bt.sound = .default
+        let bAt = Date(timeIntervalSince1970: at / 1000 + 120)
+        let bc = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: bAt)
+        let br = UNNotificationRequest(identifier: (manual ? "lt-pq-" : "lt-pb-") + "\(action)-\(Int(at))", content: bt,
+                                       trigger: UNCalendarNotificationTrigger(dateMatching: bc, repeats: false))
+        UNUserNotificationCenter.current().add(br) { _ in }
     }
     // the shortcut answered an end: no backup, and the end's signal leaves the list
     static func endAnswered() {
@@ -293,6 +294,10 @@ struct PASilenceActionIntent: AppIntent {
         // the shortcut is there and runs: the app stops asking for it (the owner, Dec 9 2026)
         UserDefaults.standard.set(Date().timeIntervalSince1970 * 1000, forKey: "lt_sc_seen")
         if a == "airOff" || a == "silOff" { PAStore.endAnswered() }
+        // it turned the airplane mode or the silent mode on: now, and only now, the end has a backup
+        if a == "airOn" || a == "silOn", let e = PAStore.silNow(), let u = e["until"] as? Double, u > Date().timeIntervalSince1970 * 1000 {
+            PAStore.backup(a == "airOn" ? "airOff" : "silOff", at: u, manual: (e["manual"] as? Bool) ?? false)
+        }
         let r = a == "dnd" ? "تصميت" : a == "airOn" ? "تشغيل وضع الطيران" : a == "airOff" ? "إطفاء وضع الطيران" : a == "silOn" ? "تشغيل الصامت" : a == "silOff" ? "إطفاء الصامت" : "لا شيء"
         return .result(value: r)
     }
