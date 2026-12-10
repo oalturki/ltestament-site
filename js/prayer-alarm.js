@@ -270,7 +270,7 @@
   var applying = null;
   function khLoad() {
     if (window.Khatma && window.Khatma.pwird) return Promise.resolve();
-    return new Promise(function (ok) { var s = document.createElement('script'); s.src = '/js/khatma.js?v=12'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+    return new Promise(function (ok) { var s = document.createElement('script'); s.src = '/js/khatma.js?v=14'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
   }
   var khTried = false;
   function apply() {

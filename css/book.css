@@ -3327,3 +3327,10 @@ html body.bk-mob .bk-pcard .bk-two.bk-two.bk-two b, html body.bk-mob .bk-mnav .b
 .kh-pick .kh-pray1 b{ font-size:1.08rem; color:#1f6b3d; } .kh-pick .kh-pray1 small{ color:#2d6a45; }
 /* the Mushaf's button on a khatma's card: a plain link, not a second «edit» */
 .kh-card .kh-mul2{ border:0 !important; background:none !important; color:#1f6b3d !important; text-decoration:underline; padding:2px 4px !important; font-weight:700; }
+
+/* the khatma's forms, by the owner's standing rules (Dec 10 2026): the section titles in a band, no smaller than what is
+   under them; a label and its field side by side, close together */
+.kh-form .kh-l{ display:block; margin:16px 0 8px; padding:7px 12px; border-radius:10px; background:#7c7a34; color:#fff; font-weight:800; font-size:1rem; }
+.kh-form .kh-row{ justify-content:flex-start !important; gap:12px; flex-wrap:wrap; }
+.kh-form .kh-row > span:first-child{ font-weight:700; color:#3d2f0c; }
+.kh-prf .kh-pest{ margin:6px 0 4px; }

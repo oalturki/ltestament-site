@@ -381,15 +381,16 @@
         '<div class="kh-colors">' + COLORS.map(function (c) { return '<button type="button" data-c="' + c + '" style="--kc:' + c + '"' + (c === k.color ? ' class="on"' : '') + '></button>'; }).join('') + '</div>' +
         '<input class="kh-name" maxlength="40" value="' + esc(k.name) + '" aria-label="' + esc(l.name) + '">' +
         // a list to choose from, a page at least (the owner, Dec 10 2026: a page takes a minute or two)
-        '<div class="kh-row"><span>الصفحات مع كل صلاة <button type="button" class="kh-q" aria-label="?">?</button></span><select class="kh-pn">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map(function (m) { return '<option value="' + m + '"' + (m === (+P.n || 4) ? ' selected' : '') + '>' + esc(pagesText(m, lang)) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="kh-l">' + esc(l.wird) + '</div>' +
+        '<div class="kh-row"><span>الصفحات مع كل صلاة: <button type="button" class="kh-q" aria-label="?">?</button></span><select class="kh-pn">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map(function (m) { return '<option value="' + m + '"' + (m === (+P.n || 4) ? ' selected' : '') + '>' + esc(pagesText(m, lang)) + '</option>'; }).join('') + '</select></div>' +
         '<p class="kh-qt" hidden>قراءة الصفحة لا تستغرق في الغالب أكثر من دقيقة أو دقيقتين، فأربع صفحات مع كل صلاة — نحو خمس دقائق — تختم بها القرآن في شهر.</p>' +
         '<p class="kh-pest"></p>' +
-        '<div class="kh-row"><span>' + esc(l.start) + '</span><input class="kh-start" type="date"></div>' +
+        '<div class="kh-row"><span>' + esc(l.start) + ':</span><input class="kh-start" type="date"></div>' +
         '<div class="kh-l">الصلوات</div><div class="kh-wd kh-prs">' + PRK.map(function (x) { return '<button type="button" data-pr="' + x + '"' + (P.pr.indexOf(x) >= 0 ? ' class="on"' : '') + '>' + esc(PRN[x]) + '</button>'; }).join('') + '</div>' +
         '<div class="kh-l">إذا فاتك ورد صلاة</div>' + radio('khmiss', 'add', P.miss, 'أضِفه إلى ورد الصلاة التالية') + radio('khmiss', 'shift', P.miss, 'رحّله إلى الصلاة التالية (تتأخر الختمة)') +
         '<div class="kh-l">التذكير</div>' + radio('khrem', 'note', P.rem, 'إشعار (مرة واحدة)') + radio('khrem', 'bellq', P.rem, 'منبّه صامت') + radio('khrem', 'bellt', P.rem, 'منبّه بنغمة قصيرة') +
-        '<div class="kh-row kh-agr"><span>تكرار التنبيه بعد</span><select class="kh-again">' + [1, 2, 3, 5, 10, 15, 20, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.again || 5) ? ' selected' : '') + '>' + esc(arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="kh-row"><span>بعد الأذان بـ</span><select class="kh-after">' + [0, 2, 5, 10, 15, 20, 25, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.after || 0) ? ' selected' : '') + '>' + esc(m ? arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : 'عند الأذان') + '</option>'; }).join('') + '</select></div>' +
+        '<div class="kh-row kh-agr"><span>تكرار التنبيه بعد:</span><select class="kh-again">' + [1, 2, 3, 5, 10, 15, 20, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.again || 5) ? ' selected' : '') + '>' + esc(arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="kh-row"><span>بعد الأذان بـ:</span><select class="kh-after">' + [0, 2, 5, 10, 15, 20, 25, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.after || 0) ? ' selected' : '') + '>' + esc(m ? arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : 'عند الأذان') + '</option>'; }).join('') + '</select></div>' +
         '<div class="kh-btns"><button type="button" class="kh-save">' + esc(k0 ? l.saveB : l.create) + '</button><button type="button" class="kh-cancel">' + esc(l.cancel) + '</button>' +
         (k0 ? '<button type="button" class="kh-del">' + esc(l.del) + '</button>' : '') + '</div></div>';
       var $ = function (q) { return el.querySelector(q); };
