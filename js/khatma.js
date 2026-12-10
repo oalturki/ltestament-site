@@ -389,7 +389,9 @@
         '<div class="kh-l">حدد بداية الختمة</div>' +
         '<div class="kh-row kh-hj"><span>' + esc(l.start) + ':</span><select class="kh-hd"></select><select class="kh-hm"></select><select class="kh-hy"></select><input class="kh-start" type="hidden"></div>' +
         '<p class="kh-pest kh-gd"></p>' +
-        '<div class="kh-l">اختر الصلوات التي يشملها الورد</div><div class="kh-wd kh-prs">' + PRK.map(function (x) { return '<button type="button" data-pr="' + x + '"' + (P.pr.indexOf(x) >= 0 ? ' class="on"' : '') + '>' + esc(PRN[x]) + '</button>'; }).join('') + '</div>' +
+        // all prayers by default, nothing to do; chosen ones only when he asks (the owner, Dec 10 2026)
+        '<div class="kh-l">الصلوات التي يشملها الورد</div>' + radio('khprs', 'all', P.pr.length === PRK.length ? 'all' : 'some', 'كل الصلوات') + radio('khprs', 'some', P.pr.length === PRK.length ? 'all' : 'some', 'صلوات مختارة') +
+        '<div class="kh-wd kh-prs"' + (P.pr.length === PRK.length ? ' hidden' : '') + '>' + PRK.map(function (x) { return '<button type="button" data-pr="' + x + '"' + (P.pr.indexOf(x) >= 0 ? ' class="on"' : '') + '>' + esc(PRN[x]) + '</button>'; }).join('') + '</div>' +
         '<div class="kh-l">إذا فات الورد</div>' + radio('khmiss', 'add', P.miss, 'يُضاف إلى ورد الصلاة التالية') + radio('khmiss', 'shift', P.miss, 'يُرحَّل إلى الصلاة التالية (تتأخر الختمة)') +
         '<div class="kh-l">ضبط التذكيرات</div>' + radio('khrem', 'note', P.rem, 'إشعار (مرة واحدة)') + radio('khrem', 'bellq', P.rem, 'منبّه صامت') + radio('khrem', 'bellt', P.rem, 'منبّه بنغمة قصيرة') +
         '<div class="kh-row kh-agr"><span>تكرار التنبيه بعد:</span><select class="kh-again">' + [1, 2, 3, 5, 10, 15, 20, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.again || 5) ? ' selected' : '') + '>' + esc(arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')) + '</option>'; }).join('') + '</select></div>' +
@@ -408,6 +410,10 @@
         b.classList.toggle('on', P.pr.indexOf(b.dataset.pr) >= 0); show(); }; });
       el.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { k.color = b.dataset.c; el.querySelectorAll('[data-c]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
       el.querySelectorAll('input[name=khrem]').forEach(function (x) { x.onchange = function () { P.rem = x.value; show(); }; });
+      el.querySelectorAll('input[name=khprs]').forEach(function (x) { x.onchange = function () {
+        var some = x.value === 'some'; $('.kh-prs').hidden = !some;
+        if (!some) P.pr = PRK.slice();
+        el.querySelectorAll('[data-pr]').forEach(function (b) { b.classList.toggle('on', P.pr.indexOf(b.dataset.pr) >= 0); }); show(); }; });
       el.querySelectorAll('input[name=khmiss]').forEach(function (x) { x.onchange = function () { P.miss = x.value; }; });
       $('.kh-cancel').onclick = draw;
       if ($('.kh-del')) $('.kh-del').onclick = function () {
