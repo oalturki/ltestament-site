@@ -3286,3 +3286,7 @@ div.pa-qt > p{ margin:0; }
   body.bk-wide:not(.bk-mob) .bk-bar, body.bk-wide .bk-bar{ gap:4px !important; }
   body.bk-wide .bk-bar .bk-tbtn, body.bk-wide .bk-bar .bk-hamb{ padding-left:9px !important; padding-right:9px !important; }
 }
+
+/* «العربي/المعنى»: the one not chosen as plain and clear as the other buttons, the chosen one gold (the owner, Dec 10 2026:
+   the light letters on the light bar looked switched off) */
+body:not(.bk-night) .bk-bar .bk-tab:not(.on), body:not(.bk-night) .bk-tabs .bk-tab:not(.on){ color:#5c4614 !important; background:#f3ead2 !important; border-color:rgba(184,137,46,.45) !important; opacity:1 !important; }
