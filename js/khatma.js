@@ -113,7 +113,7 @@
     ls.forEach(function (k) {
       if (k.id !== kid || k.ended || page < k.from || page > k.to) return;
       k.done = k.done || [];
-      if (k.done.indexOf(page) < 0) { k.done.push(page); if (k.pray) { k.dt = k.dt || {}; k.dt[page] = Date.now(); } k.t = Date.now(); ch.push(k.id); if (k.done.length >= k.to - k.from + 1) k.fin = ymd(new Date()); }
+      if (k.done.indexOf(page) < 0) { k.done.push(page); k.dt = k.dt || {}; k.dt[page] = Date.now(); k.t = Date.now(); ch.push(k.id); if (k.done.length >= k.to - k.from + 1) k.fin = ymd(new Date()); }
     });
     if (ch.length) { keep(ls); ch.forEach(changed); }
   }
@@ -359,13 +359,14 @@
         '<p class="kh-rplan kh-rdates"><span><b>البداية:</b> ' + esc(hy(k.start)) + '</span><span><b>النهاية:</b> ' + esc(hy(s.end)) + '</span></p>' +
         gauge(s, lang, true) +
         '<p class="kh-rcnt">' + n(s.done) + ' صفحة من ' + n(T) + '</p>' +
+        '<div class="kh-odo" data-odo="' + esc(k.id) + '"></div>' +
         (s.fin ? '' : '<button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">أكمل الورد</button>') +
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
         (s.fin ? '' : todayRow(k, s, true) + muLine(k, true)) +
         (bh ? '<p class="kh-rurge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</p>' : '') +
         '<div class="kh-rboxes">' + box('الهدف الكلي', T, '#1b2a3a') + box('المنجز', s.done, '#2f7d4c') + box('التأخر', bh, '#c0392b') + box('المتبقي', rest, '#6f7377') + '</div>' +
         '<div class="kh-rbtns"><button type="button" class="kh-rback">‹ ' + esc(l.title) + '</button><button type="button" class="kh-rback" data-e="' + esc(k.id) + '">' + esc(l.edit) + '</button></div></div>';
-      el.querySelector('.kh-rback').onclick = draw; bind();
+      el.querySelector('.kh-rback').onclick = draw; bind(); lettersFill();
       el.scrollTop = 0; if (el.parentNode) el.parentNode.scrollTop = 0;
     };
     var draw = function () {
@@ -387,6 +388,7 @@
           h += '<div class="kh-card kh-c2' + (s.fin ? ' fin' : '') + '" data-rp="' + esc(k.id) + '" role="button" style="--kc:' + esc(k.color || COLORS[0]) + '">' +
             '<div class="kh-ctop"><i>' + num(k.no || 1, lang) + '</i><b>' + esc(k.name) + '</b><span class="kh-cgo">التقرير ‹</span></div><div class="kh-cbody">' +
             '<p><b>نسبة الإنجاز:</b> ' + num(s.pct, lang) + '٪ <small>(' + num(s.done, lang) + ' صفحة من ' + num(s.total, lang) + '.)</small></p>' +
+            '<p class="kh-cl" data-odo="' + esc(k.id) + '"></p>' +
             '<p class="kh-cst">' + state + '</p>' + todayRow(k, s) + '</div></div>';
           return;
         }
@@ -401,9 +403,28 @@
       h += '<button type="button" class="kh-add">+ ' + esc(l.add) + '</button><p class="kh-note">' + esc(l.note) + '</p>';
       el.innerHTML = h;
       el.querySelector('.kh-add').onclick = pick;
-      bind();
+      bind(); lettersFill();
     };
     // the wird row: what to read now (or next), with «اقرأ»; nothing when there is none
+    // the letters read (the owner, Dec 10 2026): like a car's odometer in the report, a short line on the card
+    var lettersFill = function () {
+      if (!el.querySelector('[data-odo]')) return;
+      var RS = window.ReadStats;
+      if (!RS || !RS.pageStats) { if (!lettersFill.ld) { lettersFill.ld = 1; var sc = document.createElement('script'); sc.src = '/js/readstats.js'; sc.onload = lettersFill; document.head.appendChild(sc); } return; }
+      RS.pageStats().then(function (ps) {
+        var t0 = new Date(); t0.setHours(0, 0, 0, 0);
+        var grp = function (x) { return num(x, lang).replace(/\B(?=([0-9٠-٩]{3})+(?![0-9٠-٩]))/g, lang === 'ar' ? '٬' : ','); };
+        el.querySelectorAll('[data-odo]').forEach(function (o) {
+          var k = list().filter(function (x) { return x.id === o.dataset.odo; })[0]; if (!k) return;
+          var all = 0, day = 0;
+          (k.done || []).forEach(function (p) { if (p < k.from || p > k.to) return; var c = (ps[p - 1] || [0, 0])[1] || 0; all += c; if (k.dt && k.dt[p] >= t0.getTime()) day += c; });
+          if (o.tagName === 'P') { o.innerHTML = '<b>الحروف المقروءة:</b> ' + grp(all); return; }
+          var ds = String(all); while (ds.length < 6) ds = '0' + ds;
+          o.innerHTML = '<p class="kh-odol">الحروف المقروءة في الختمة:</p><div class="kh-odod" dir="ltr">' + ds.split('').map(function (c) { return '<i>' + num(+c, lang) + '</i>'; }).join('') + '</div>' +
+            (day ? '<p class="kh-odot">وفي ورد اليوم: ' + grp(day) + ' ' + (lang === 'ar' ? (day === 1 ? 'حرف' : day === 2 ? 'حرفان' : day % 100 >= 3 && day % 100 <= 10 ? 'أحرف' : 'حرفًا') : '') + '.</p>' : '');
+        });
+      });
+    };
     var todayRow = function (k, s, noBtn) {
       if (s.fin || !s.to) return '';
       if (noBtn) return '<div class="kh-today"><span><b>' + esc(k.pray && s.prName ? 'ورد ' + s.prName : l.today) + ':</b> ' + (unitName(s, lang) ? esc(unitName(s, lang)) + ' · ' : '') + esc(l.p1) + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') + '</span></div>';
