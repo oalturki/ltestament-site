@@ -186,39 +186,28 @@
   // what is read, the share read in its middle; big: the labels around it too
   var GID = 0;
   function gauge(s, lang, big) {
-    // after the owner's design: a ring between two raised gold rims, shut at both ends, the colours shaded,
-    // gold lines between them, a gold needle from the middle to what is read (Dec 10 2026)
-    var id = 'kg' + (++GID), ro = 70, ri = 46, cx = 80, cy = 84, T = s.total || 1, d = s.done / T, w = s.fin ? d : Math.max(d, Math.min(1, (s.done + (s.behind || 0)) / T));
-    var P = function (t, rr) { var a = Math.PI * Math.min(1, Math.max(0, t)); return (cx - rr * Math.cos(a)).toFixed(2) + ' ' + (cy - rr * Math.sin(a)).toFixed(2); };
-    var band = function (t0, t1, a, b, fill) { if (t1 - t0 < 0.002) return '';
-      return '<path d="M' + P(t0, a) + ' A' + a + ' ' + a + ' 0 0 1 ' + P(t1, a) + ' L' + P(t1, b) + ' A' + b + ' ' + b + ' 0 0 0 ' + P(t0, b) + ' Z" fill="' + fill + '"/>'; };
-    var line = function (t) { return '<path d="M' + P(t, ri) + ' L' + P(t, ro) + '" stroke="url(#' + id + 'g)" stroke-width="2.2"/>'; };
+    // the owner's own gauge (Dec 10 2026): his gold frame and needle as pictures (img/gauge/), the colours drawn under
+    // the frame — green what is read, red what is behind, grey what is left — and the needle turned to what is read
+    var id = 'kg' + (++GID), cx = 399.4, cy = 400.6, ro = 376, ri = 250, bot = 413, T = s.total || 1;
+    var d = s.done / T, w = s.fin ? d : Math.max(d, Math.min(1, (s.done + (s.behind || 0)) / T));
+    var P = function (t, rr) { var a = Math.PI * Math.min(1, Math.max(0, t)); return (cx - rr * Math.cos(a)).toFixed(1) + ' ' + (cy - rr * Math.sin(a)).toFixed(1); };
+    var band = function (t0, t1, fill) { if (t1 - t0 < 0.001) return '';
+      return '<path d="M' + P(t0, ro) + ' A' + ro + ' ' + ro + ' 0 0 1 ' + P(t1, ro) + ' L' + P(t1, ri) + ' A' + ri + ' ' + ri + ' 0 0 0 ' + P(t0, ri) + ' Z" fill="' + fill + '"/>'; };
+    var G = function (k) { return 'url(#' + id + k + ')'; };
+    var rg = function (k, a, b) { return '<radialGradient id="' + id + k + '" cx="' + cx + '" cy="' + cy + '" r="' + ro + '" gradientUnits="userSpaceOnUse"><stop offset=".66" stop-color="' + a + '"/><stop offset="1" stop-color="' + b + '"/></radialGradient>'; };
+    var col = function (t) { return t < d ? G('v') : t < w ? G('r') : G('y'); };
     var pc = function (n) { return num(n, lang) + (lang === 'ar' ? '٪' : '%'); };
-    var tx = function (x, y, t, c, fs, extra) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + c + '"' + (extra || '') + '>' + esc(t) + '</text>'; };
-    var defs = '<defs>' +
-      '<linearGradient id="' + id + 'g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d98a"/><stop offset=".45" stop-color="#c99a3a"/><stop offset="1" stop-color="#8a6420"/></linearGradient>' +
-      '<radialGradient id="' + id + 'v" cx="' + cx + '" cy="' + cy + '" r="' + ro + '" gradientUnits="userSpaceOnUse"><stop offset=".62" stop-color="#1d5e36"/><stop offset="1" stop-color="#3fa463"/></radialGradient>' +
-      '<radialGradient id="' + id + 'r" cx="' + cx + '" cy="' + cy + '" r="' + ro + '" gradientUnits="userSpaceOnUse"><stop offset=".62" stop-color="#9e2422"/><stop offset="1" stop-color="#d9463b"/></radialGradient>' +
-      '<radialGradient id="' + id + 'y" cx="' + cx + '" cy="' + cy + '" r="' + ro + '" gradientUnits="userSpaceOnUse"><stop offset=".62" stop-color="#b9bdc1"/><stop offset="1" stop-color="#e9ebed"/></radialGradient>' +
-      '<radialGradient id="' + id + 'c" cx="' + cx + '" cy="' + cy + '" r="' + ri + '" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fffdf6"/><stop offset=".85" stop-color="#fbf3df"/><stop offset="1" stop-color="#efe0b8"/></radialGradient>' +
-      '</defs>';
-    var h = defs +
-      band(0, 1, ri - 1, 0, 'url(#' + id + 'c)') +                                                   // the soft middle
-      band(0, 1, ro, ri, 'url(#' + id + 'y)') + band(0, d, ro, ri, 'url(#' + id + 'v)') + band(d, w, ro, ri, 'url(#' + id + 'r)') +
-      (d > 0.003 && d < 0.997 ? line(d) : '') + (w > d + 0.003 && w < 0.997 ? line(w) : '') +
-      band(0, 1, ro + 6, ro, 'url(#' + id + 'g)') + band(0, 1, ri, ri - 5, 'url(#' + id + 'g)') +       // the two raised rims
-      band(0, 1, ro + 6, ro + 5, '#fff3c8') + band(0, 1, ri - 4.2, ri - 5, '#fff3c8') +
-      '<path d="M' + P(0, ro + 6) + ' L' + P(0, ri - 5) + ' M' + P(1, ri - 5) + ' L' + P(1, ro + 6) + '" stroke="url(#' + id + 'g)" stroke-width="3" stroke-linecap="round"/>' +   // the ends shut
-      '<rect x="' + (cx - ro - 7) + '" y="' + (cy - 0.5) + '" width="' + (ro - ri + 13) + '" height="5" rx="2" fill="url(#' + id + 'g)"/>' +
-      '<rect x="' + (cx + ri - 6) + '" y="' + (cy - 0.5) + '" width="' + (ro - ri + 13) + '" height="5" rx="2" fill="url(#' + id + 'g)"/>';
-    // the needle: gold, from the middle to the inner rim, with a small diamond at its head
-    var aa = Math.PI * Math.min(1, Math.max(0, d)), ux = -Math.cos(aa), uy = -Math.sin(aa), px = -uy, py = ux;
-    var at = function (r, k) { return (cx + ux * r + px * k).toFixed(2) + ',' + (cy + uy * r + py * k).toFixed(2); };
-    h += '<polygon points="' + at(ri - 3, 0) + ' ' + at(ri - 9, 2.6) + ' ' + at(ri - 15, 0) + ' ' + at(ri - 9, -2.6) + '" fill="url(#' + id + 'g)" stroke="#7a5a1a" stroke-width=".5"/>' +
-      '<polygon points="' + at(ri - 14, 1.1) + ' ' + at(27, 1.6) + ' ' + at(27, -1.6) + ' ' + at(ri - 14, -1.1) + '" fill="url(#' + id + 'g)"/>';
-    h += tx(80, cy - 16, pc(s.pct), '#a87a24', big ? 15 : 17) + tx(80, cy - 5, 'نسبة الإنجاز', '#7a5a1a', big ? 6.5 : 8);
-    if (big) h += tx(cx - ro + 12, cy + 12, pc(0), '#6b6250', 6.5) + tx(cx + ro - 12, cy + 12, pc(100), '#6b6250', 6.5);
-    var svg = '<svg class="kh-gsvg' + (big ? ' big' : '') + '" viewBox="' + (big ? '0 4 160 94' : '0 4 160 84') + '" aria-hidden="true">' + h + '</svg>';
+    var tx = function (y, t, c, fs) { return '<text x="' + cx + '" y="' + y + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + c + '" stroke="#fbf5e6" stroke-width="' + (fs / 6).toFixed(1) + '" paint-order="stroke">' + esc(t) + '</text>'; };
+    var base = '/';
+    var h = '<defs>' + rg('v', '#16542f', '#46b06c') + rg('r', '#8f1f1d', '#dc4a3e') + rg('y', '#a9aeb3', '#eceef0') + '</defs>' +
+      band(0, 1, G('y')) + band(0, d, G('v')) + band(d, w, G('r')) +
+      '<rect x="' + (cx - ro - 2) + '" y="' + (cy - 1) + '" width="' + (ro - ri + 4) + '" height="' + (bot - cy + 1) + '" fill="' + col(0.0001) + '"/>' +
+      '<rect x="' + (cx + ri - 2) + '" y="' + (cy - 1) + '" width="' + (ro - ri + 4) + '" height="' + (bot - cy + 1) + '" fill="' + col(0.9999) + '"/>' +
+      '<image href="' + base + 'img/gauge/frame.png" x="0" y="0" width="800" height="427"/>' +
+      '<g transform="translate(' + cx + ' ' + cy + ') rotate(' + (-90 + 180 * Math.min(1, Math.max(0, d))).toFixed(2) + ') scale(.49) translate(-67.35 -503.2)"><image href="' + base + 'img/gauge/needle.png" width="135" height="600"/></g>' +
+      tx(cy - 118, pc(s.pct), '#a87a24', big ? 84 : 96) + tx(cy - 52, 'نسبة الإنجاز', '#7a5a1a', big ? 34 : 40);
+    if (big) h += '<text x="' + (cx - ro + 60) + '" y="465" text-anchor="middle" font-size="30" font-weight="700" fill="#6b6250">' + pc(0) + '</text><text x="' + (cx + ro - 60) + '" y="465" text-anchor="middle" font-size="30" font-weight="700" fill="#6b6250">' + pc(100) + '</text>';
+    var svg = '<svg class="kh-gsvg' + (big ? ' big' : '') + '" viewBox="0 0 800 ' + (big ? 480 : 450) + '" aria-hidden="true">' + h + '</svg>';
     if (!big) return svg;
     var k = function (c, t) { return '<span><i style="background:' + c + '"></i>' + esc(t) + '</span>'; };
     return svg + '<p class="kh-gkey">' + k('#2f7d4c', 'المنجز') + k('#c0392b', 'التأخر') + k('#d3d6d8', 'المتبقي') + '</p>';
