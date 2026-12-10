@@ -3280,3 +3280,9 @@ div.pa-qt > p{ margin:0; }
   html body.bk-mob:not(.bk-wide) .bk-bar > button, html body.bk-mob:not(.bk-wide) .bk-bar > button *{ text-overflow:clip !important; }
   html body.bk-mob:not(.bk-wide) .bk-bar > button span:not(.ic){ font-size:.52rem !important; white-space:normal !important; overflow:visible !important; line-height:1.05; overflow-wrap:normal; word-break:keep-all; text-align:center; letter-spacing:-.01em; }
 }
+
+/* the top bar on a small iPad held upright, in the longer languages (Russian): a little tighter, so it fits (the audit, Dec 10 2026) */
+@media (max-width:860px){
+  body.bk-wide:not(.bk-mob) .bk-bar, body.bk-wide .bk-bar{ gap:4px !important; }
+  body.bk-wide .bk-bar .bk-tbtn, body.bk-wide .bk-bar .bk-hamb{ padding-left:9px !important; padding-right:9px !important; }
+}
