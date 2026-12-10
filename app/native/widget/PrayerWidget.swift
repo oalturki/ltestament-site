@@ -313,9 +313,10 @@ struct PWSmall: View {
 struct PWMedium: View {
     let e: PWEntry
     var body: some View {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(PWCalc.hijri(e.date, e.locale) + " · " + PWCalc.greg(e.date, e.locale)).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 5) {
-                Text(PWCalc.hijri(e.date, e.locale) + " · " + PWCalc.greg(e.date, e.locale)).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
                 if let t = e.top { PWRow(e: e, t: t, past: e.topPast, big: true) }
                 if let o = e.other { PWRow(e: e, t: o, past: e.otherPast, big: false) }
                 Spacer(minLength: 0)
@@ -336,11 +337,12 @@ struct PWMedium: View {
                         Text(PWCalc.clock(t.at, e.locale)).font(.footnote.monospacedDigit().weight(on ? .bold : .regular))
                     }
                     .foregroundStyle(on ? pwInk : (t.isSunrise ? Color.secondary : pwInk.opacity(0.85)))
-                    .padding(.horizontal, 7).padding(.vertical, 1.5)
+                    .padding(.horizontal, 7).padding(.vertical, 1)
                     .background(RoundedRectangle(cornerRadius: 6).fill(on ? pwGold.opacity(0.28) : Color.clear))
                 }
             }
         }
+      }
     }
 }
 
