@@ -332,7 +332,7 @@
       ls.forEach(function (k) {
         var s = stat(k);
         var state = s.notYet ? '<span>' + esc(l.start) + ' ' + esc(hijri(k.start, lang)) + '</span>' : s.fin ? '<span class="kh-ok">' + esc(lang === 'ar' ? 'تمّت ' + nth(k.no || 1, lang) + '، تقبّل الله.' : l.done) + '</span>'
-          : s.behind > 0 ? '<span class="kh-late">' + esc(l.behind) + ' ' + esc(pagesText(s.behind, lang)) + (lang === 'ar' ? '.' : '') + '</span>'
+          : s.behind > 0 ? '<span class="kh-late">' + esc(l.behind) + ' ' + esc(pagesText(s.behind, lang)) + (lang === 'ar' ? '.' : '') + '</span>' + (lang === 'ar' ? '<span class="kh-urge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</span>' : '')
           : !s.isDay ? '<span>' + esc(l.rest) + '</span>'
           : s.left === 0 ? '<span class="kh-ok">' + esc(l.ahead) + '</span>' : '<span>' + esc(l.onTime) + '</span>';
         h += '<div class="kh-card' + (s.fin ? ' fin' : '') + '" style="--kc:' + esc(k.color || COLORS[0]) + '"><div class="kh-top"><i class="kh-no">' + num(k.no || 1, lang) + '</i><b>' + esc(k.name) + '</b>' +
@@ -405,7 +405,7 @@
         // all prayers by default, nothing to do; chosen ones only when he asks (the owner, Dec 10 2026)
         '<div class="kh-l">الصلوات التي يشملها الورد</div>' + radio('khprs', 'all', P.pr.length === PRK.length ? 'all' : 'some', 'كل الصلوات') + radio('khprs', 'some', P.pr.length === PRK.length ? 'all' : 'some', 'صلوات مختارة') +
         '<div class="kh-wd kh-prs"' + (P.pr.length === PRK.length ? ' hidden' : '') + '>' + PRK.map(function (x) { return '<button type="button" data-pr="' + x + '"' + (P.pr.indexOf(x) >= 0 ? ' class="on"' : '') + '>' + esc(PRN[x]) + '</button>'; }).join('') + '</div>' +
-        '<div class="kh-l">إذا فات الورد</div>' + radio('khmiss', 'add', P.miss, 'يُضاف إلى ورد الصلاة التالية') + radio('khmiss', 'shift', P.miss, 'يُرحَّل إلى الصلاة التالية (تتأخر الختمة)') +
+        '<div class="kh-l">إذا فات الورد</div>' + radio('khmiss', 'add', P.miss, 'يُضاف إلى ورد الصلاة التالية') + radio('khmiss', 'shift', P.miss, 'يُرحَّل إلى الصلاة التالية (تتأخر الختمة.)') +
         '<div class="kh-l">ضبط التذكيرات</div>' + radio('khrem', 'note', P.rem, 'إشعار (مرة واحدة)') + radio('khrem', 'bellq', P.rem, 'منبّه صامت') + radio('khrem', 'bellt', P.rem, 'منبّه بنغمة قصيرة') +
         '<div class="kh-row kh-agr"><span>تكرار التنبيه بعد:</span><select class="kh-again">' + [1, 2, 3, 5, 10, 15, 20, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.again || 5) ? ' selected' : '') + '>' + esc(arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')) + '</option>'; }).join('') + '</select></div>' +
         '<div class="kh-row"><span>بعد الأذان بـ:</span><select class="kh-after">' + [0, 2, 5, 10, 15, 20, 25, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.after || 0) ? ' selected' : '') + '>' + esc(m ? arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : 'عند الأذان') + '</option>'; }).join('') + '</select></div>' +

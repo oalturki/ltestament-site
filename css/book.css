@@ -3365,3 +3365,8 @@ html body.bk-mob .bk-pcard .bk-two.bk-two.bk-two b, html body.bk-mob .bk-mnav .b
 .kh-gsvg{ width:118px; flex:0 0 118px; height:auto; }
 .kh-gauge .kh-meta{ flex-direction:column; justify-content:center; align-items:flex-start; gap:4px; font-size:.9rem; }
 .kh-gauge .kh-meta .kh-late{ color:#c0392b; font-weight:700; }
+
+/* the khatma's name: the form's main title, a band of its own under the colours (the owner, Dec 10 2026) */
+.kh-form .kh-name{ background:#2f6b45 !important; color:#fff !important; -webkit-text-fill-color:#fff; border:0 !important; border-radius:14px; text-align:center; font-size:1.45rem !important; min-height:60px; }
+.kh-gauge .kh-meta .kh-urge{ font-size:.82rem; color:#6b4a1a; line-height:1.5; }
+body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength], .bk-msov .bk-msheet .kh-form input.kh-name[class][maxlength]{ background:#2f6b45 !important; color:#fff !important; -webkit-text-fill-color:#fff; border:0 !important; }
