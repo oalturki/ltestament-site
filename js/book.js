@@ -2573,7 +2573,9 @@
       setTimeout(function () { var rs = repSel(); if (rs && rs.value === 'hifz') { rs.value = 'cont'; rs.dispatchEvent(new Event('change', { bubbles: true })); } modeSync(); }, 0);
       document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('.bk-rset, .bk-msrow')) setTimeout(root.__strip, 0); }, true);
       window.addEventListener('resize', function () { setTimeout(root.__strip, 300); });
-      ov.addEventListener('click', function (e) { if (e.target === ov) shut(); });
+      // a form being filled in (a new khatma…) is not lost to a stray tap outside (the owner, Dec 10 2026)
+      var filling = function () { var f = ov.querySelector('.kh-form'); return !!(f && f.offsetParent); };
+      ov.addEventListener('click', function (e) { if (e.target === ov && !filling()) shut(); });
       ov.querySelector('.bk-msx').onclick = shut;
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape') shut(); });
       function row(label, el) {
