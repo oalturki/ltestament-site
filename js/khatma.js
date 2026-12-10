@@ -385,7 +385,8 @@
       el.innerHTML = '<div class="kh-form kh-prf">' +
         '<div class="kh-colors">' + COLORS.map(function (c) { return '<button type="button" data-c="' + c + '" style="--kc:' + c + '"' + (c === k.color ? ' class="on"' : '') + '></button>'; }).join('') + '</div>' +
         '<input class="kh-name" maxlength="40" value="' + esc(k.name) + '" aria-label="' + esc(l.name) + '">' +
-        '<div class="kh-row"><span>الصفحات مع كل صلاة</span><span class="kh-step"><button type="button" data-n="1">+</button><b class="kh-pn"></b><button type="button" data-n="-1">−</button></span></div>' +
+        // a list to choose from, a page at least (the owner, Dec 10 2026: a page takes a minute or two)
+        '<div class="kh-row"><span>الصفحات مع كل صلاة</span><select class="kh-pn">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map(function (m) { return '<option value="' + m + '"' + (m === (+P.n || 4) ? ' selected' : '') + '>' + esc(pagesText(m, lang)) + '</option>'; }).join('') + '</select></div>' +
         '<p class="kh-pest"></p>' +
         '<div class="kh-l">الصلوات</div><div class="kh-wd kh-prs">' + PRK.map(function (x) { return '<button type="button" data-pr="' + x + '"' + (P.pr.indexOf(x) >= 0 ? ' class="on"' : '') + '>' + esc(PRN[x]) + '</button>'; }).join('') + '</div>' +
         '<div class="kh-l">إذا فاتك ورد صلاة</div>' + radio('khmiss', 'add', P.miss, 'أضِفه إلى ورد الصلاة التالية') + radio('khmiss', 'shift', P.miss, 'رحّله إلى الصلاة التالية (تتأخر الختمة)') +
@@ -396,10 +397,10 @@
         (k0 ? '<button type="button" class="kh-del">' + esc(l.del) + '</button>' : '') + '</div></div>';
       var $ = function (q) { return el.querySelector(q); };
       var show = function () {
-        $('.kh-pn').textContent = pagesText(P.n, lang); $('.kh-pest').textContent = P.pr.length ? est() : '';
+        $('.kh-pest').textContent = P.pr.length ? est() : '';
         $('.kh-agr').hidden = P.rem === 'note';
       };
-      el.querySelectorAll('[data-n]').forEach(function (b) { b.onclick = function () { P.n = Math.max(1, Math.min(20, P.n + +b.dataset.n)); show(); }; });
+      $('.kh-pn').onchange = function () { P.n = Math.max(1, +this.value || 4); show(); };
       el.querySelectorAll('[data-pr]').forEach(function (b) { b.onclick = function () {
         var i = P.pr.indexOf(b.dataset.pr); if (i >= 0 && P.pr.length > 1) P.pr.splice(i, 1); else if (i < 0) P.pr.push(b.dataset.pr);
         b.classList.toggle('on', P.pr.indexOf(b.dataset.pr) >= 0); show(); }; });

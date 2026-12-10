@@ -767,7 +767,7 @@
       if (!call) return;
       call.then(function (r) {
         if (!r || !(r.page > 0)) return;
-        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=7', '/js/mushafs.js?v=5'], function () {
+        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=8', '/js/mushafs.js?v=5'], function () {
           if (window.LtMushafs && window.LtMushafs.openKh && r.kh) window.LtMushafs.openKh(r.kh, r.page); else show(r.page, 0);
         });
       }).catch(function () {});
@@ -2194,9 +2194,9 @@
           window.LtPlans.ui(plSec, { lang: C.lang, open: function (pg, mode) { shut(); show(pg, 0); if (curMode() !== mode) setMode(mode); } });
         });
         if (k === 'halaqa') ltLoad(['/js/halaqa.js?v=31'], function () { window.LtHalaqa.ui(hqSec, { close: shut }); });
-        if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=7', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
-        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=7', '/js/mushafs.js?v=5'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
-        if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=7'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
+        if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=8', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
+        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=8', '/js/mushafs.js?v=5'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
+        if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=8'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
         sbody.scrollTop = 0;
       };
       backB.onclick = function () { goSec(null); fillMenu(); };
@@ -2372,7 +2372,7 @@
             '<li>اختر الحجم الذي تريده، ثم اضغط «إضافة أداة».</li></ol>' +
             '<p>ولشاشة القفل: اضغط مطوّلًا على شاشة القفل، ثم «تخصيص»، ثم اضغط مكان الأدوات تحت الساعة، واختر «مصحف العهد».</p></div>';
           var xrSec = section('xrem', 'التذكيرات', 'xrem');
-          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=55';
+          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=56';
           paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
           document.head.appendChild(paJs);
         }
@@ -2552,7 +2552,7 @@
         setTimeout(function () { location.reload(); }, 150);
       });
       window.addEventListener('lt-profile', function () { if (window.Khatma) window.Khatma.pull().then(function () { root.__strip(); }); fillMenu(); });
-      ltLoad(['/js/push.js', '/js/khatma.js?v=7', '/js/reminders.js', '/js/mushafs.js?v=5'], function () {
+      ltLoad(['/js/push.js', '/js/khatma.js?v=8', '/js/reminders.js', '/js/mushafs.js?v=5'], function () {
         if (window.LtMushafs) try { window.LtMushafs.boot(); } catch (e) {}
         if (root.__vSync) root.__vSync();
         root.__strip();
