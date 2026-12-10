@@ -1182,8 +1182,8 @@ body.bk-wide.bk-pcon .bk-pcard{ display:flex !important; align-items:center; gap
    Memorizing adds the hide box beside the options, and an empty cell opposite keeps the middle in place. */
 .pc-setl{ display:none; }
 body.bk-wide.bk-pcon .bk-pcard{ display:grid !important; direction:rtl; align-items:center; justify-content:center; align-content:center; column-gap:14px; row-gap:0;
-  grid-template-columns:64px 180px 330px 180px 64px; grid-template-areas:"clk w top r set" "clk w ctl r set"; }
-body.bk-wide.bk-pcon.bk-memo:not(.bk-mt):not(.bk-ms) .bk-pcard{ grid-template-columns:64px 64px 180px 330px 180px 64px 64px;
+  grid-template-columns:64px minmax(0,180px) minmax(220px,330px) minmax(0,180px) 64px; grid-template-areas:"clk w top r set" "clk w ctl r set"; }
+body.bk-wide.bk-pcon.bk-memo:not(.bk-mt):not(.bk-ms) .bk-pcard{ grid-template-columns:minmax(0,64px) 64px minmax(0,180px) minmax(220px,330px) minmax(0,180px) 64px 64px;
   grid-template-areas:". clk w top r eye set" ". clk w ctl r eye set"; }
 body.bk-wide.bk-pcon .bk-pcard .pc-top, body.bk-wide.bk-pcon .bk-pcard .pc-bar, body.bk-wide.bk-pcon .bk-pcard .pc-t{ display:contents; }
 body.bk-wide.bk-pcon .bk-pcard .pc-clk{ grid-area:clk; }
@@ -3268,3 +3268,15 @@ div.pa-qt > p{ margin:0; }
 .bk-wdg{ line-height:1.9; font-size:.98rem; }
 .bk-wdg ol{ margin:6px 0 12px; padding-inline-start:22px; }
 .bk-wdg li{ margin-bottom:6px; }
+
+/* the reading card on an iPad held upright: the columns give way rather than run off the screen (the audit, Dec 10 2026) */
+@media (max-width:1100px){ body.bk-wide.bk-pcon .bk-pcard{ column-gap:10px; } }
+
+/* the right column of a phone on its side, in the other languages (the audit, Dec 10 2026): the Arabic/meaning pair one
+   above the other, and the words on its buttons small and whole rather than cut */
+@media (orientation:landscape) and (max-height:500px){
+  html body.bk-mob:not(.bk-wide) .bk-bar .bk-tabs{ flex-direction:column !important; gap:2px !important; width:46px !important; }
+  html body.bk-mob:not(.bk-wide) .bk-bar .bk-tabs .bk-tab{ width:46px !important; min-width:0 !important; padding:3px 1px !important; font-size:.58rem !important; line-height:1.1; white-space:normal; overflow-wrap:anywhere; }
+  html body.bk-mob:not(.bk-wide) .bk-bar > button, html body.bk-mob:not(.bk-wide) .bk-bar > button *{ text-overflow:clip !important; }
+  html body.bk-mob:not(.bk-wide) .bk-bar > button span:not(.ic){ font-size:.52rem !important; white-space:normal !important; overflow:visible !important; line-height:1.05; overflow-wrap:normal; word-break:keep-all; text-align:center; letter-spacing:-.01em; }
+}

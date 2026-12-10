@@ -650,7 +650,10 @@
       // (the two heads are set in different fonts, so their heights are matched here, not guessed)
       if (wideNow()) {
         var mf = book.querySelector('.bk-mpage .bk-mframe'), tf = book.querySelector('.bk-trpage .bk-trframe'), th = tf && tf.parentNode.querySelector('.bk-head');
-        if (mf && tf && th) {
+        // only when the Mushaf page faces it: on an iPad held upright the meaning is shown alone, the Mushaf page
+        // unseen (its width 0), and the meaning's frame was made as narrow as that
+        if (tf && !(mf && mf.getBoundingClientRect().width > 50)) { tf.style.width = ''; if (th) { th.style.height = ''; } }
+        else if (mf && tf && th) {
           th.style.height = ''; th.style.marginBottom = '';
           var d = mf.getBoundingClientRect().top - tf.getBoundingClientRect().top;
           if (Math.abs(d) > 0.5) th.style.height = Math.max(0, th.getBoundingClientRect().height + d) + 'px';
