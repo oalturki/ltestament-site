@@ -119,6 +119,20 @@
     if (ch) keep(ls);
   }
   // tie a khatma to a Mushaf of his (mid), or to a new one of its own (mid empty): the Mushaf it is read in
+  // a khatma's own Mushaf (the owner, Dec 10 2026: a khatma is read in a Mushaf of its own, a copy of the general
+  // Mushaf or of the tajweed one — not in the memorizing or review Mushafs): taj '1' the tajweed one, '0' the plain one
+  function khOwn(kid, taj) {
+    var cur = khMu(kid);
+    if (!cur || cur.kind !== 'khatma') cur = linkKh(kid, '');
+    var ls = all(), m = ls.filter(function (x) { return x.id === cur.id; })[0];
+    m.s = m.s || {}; KEYS.forEach(function (k) { if (!(k in m.s)) m.s[k] = load(k); });
+    m.s.lt_book_tajweed = taj ? '1' : '0'; m.t = Date.now();
+    keep(ls);
+    // it is the one open: the change seen at once
+    if (m.id === activeId()) { store('lt_book_tajweed', m.s.lt_book_tajweed); var tj = document.querySelector('[data-bk="tajSel"]'); if (tj && tj.value !== m.s.lt_book_tajweed) { tj.value = m.s.lt_book_tajweed; tj.dispatchEvent(new Event('change')); } }
+    try { window.dispatchEvent(new CustomEvent('lt-mushaf')); } catch (e) {}
+    return m;
+  }
   function linkKh(kid, mid) {
     var ls = all().map(function (m) {
       if (m.kh !== kid || m.id === mid) return m;
@@ -344,5 +358,5 @@
     window.addEventListener('lt-sync', function () { if (el.isConnected && !el.hidden && !edit && !ask) draw(); });
   }
 
-  window.LtMushafs = { boot: boot, ui: ui, list: list, active: active, name: name, switchTo: switchTo, openKh: openKh, linkKh: linkKh, khMu: khMu, strip: strip, save: saveActive, L: L };
+  window.LtMushafs = { boot: boot, ui: ui, list: list, active: active, name: name, switchTo: switchTo, openKh: openKh, linkKh: linkKh, khOwn: khOwn, khMu: khMu, strip: strip, save: saveActive, L: L };
 })();

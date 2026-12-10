@@ -185,14 +185,14 @@
       // nothing to read now (before the first prayer, or this one's read): the next prayer's wird, ahead
       if (!w.left && w.dn < total0) {
         var T = ptimes(), nx = 0, pr = k.pray.pr || PRK;
-        for (var dd = 0; dd < 3 && !nx; dd++) PRK.forEach(function (x) {
+        for (var dd = 0; dd < 60 && !nx; dd++) PRK.forEach(function (x) {
           if (nx || pr.indexOf(x) < 0) return;
           var h = String(T[x]).split(':'), a = new Date(); a.setDate(a.getDate() + dd); a.setHours(+h[0], +h[1], 0, 0);
-          if (a.getTime() > Date.now()) nx = a.getTime();
+          if (a.getTime() > Math.max(Date.now(), k.t0 || 0)) nx = a.getTime();
         });
         if (nx) { var w2 = pwird(k, nx + 1000); if (w2.to) { w2.dn = w.dn; w2.first = w.first; w2.behind = 0; w = w2; } }
       }
-      return { total: total0, done: w.dn, per: +k.pray.n || 4, want: 0, behind: w.behind, left: w.left, from: w.from, to: w.to, end: ymd(endD),
+      return { notYet: (k.t0 || 0) > Date.now(), total: total0, done: w.dn, per: +k.pray.n || 4, want: 0, behind: w.behind, left: w.left, from: w.from, to: w.to, end: ymd(endD),
         fin: w.dn >= total0, isDay: true, pct: Math.round(w.dn * 100 / total0), first: w.first, unit: 'page', pr: w.pr, prName: w.pr ? PRN[w.pr] : '' };
     }
     var total = k.to - k.from + 1, sl = slots(k), t = ymd(new Date());
@@ -294,24 +294,17 @@
     // which Mushaf it is read in: one of his (not tied to another khatma), or a new one of its own
     var choose = function (k) {
       if (!MU()) return draw();
-      var cur = MU().khMu(k.id), ids = list().map(function (x) { return x.id; });
-      // a khatma Mushaf not tied to any khatma yet: it becomes this one's own (no second one is made)
-      var free = MU().list().filter(function (m) { return m.kind === 'khatma' && !m.kh; })[0];
-      var h = '<div class="kh-form kh-muf"><h3>' + esc(l.muT) + ' · ' + esc(k.name) + '</h3><p class="kh-muq">' + esc(l.muQ) + '</p>' +
-        '<label class="kh-mo"><input type="radio" name="khmu" value=""' + (cur && cur.kind === 'khatma' || !cur ? ' checked' : '') + '><span><b>' + esc(l.muNew) + '</b><small>' + esc(l.muNewS) + '</small></span></label>';
-      MU().list().forEach(function (m) {
-        if (m.kind === 'khatma' && m.kh && m.kh !== k.id) return;          // another khatma's own
-        if (free && m.id === free.id) return;                               // offered as its own
-        var busy = m.kh && m.kh !== k.id && ids.indexOf(m.kh) >= 0;
-        if (cur && cur.id === m.id && m.kind === 'khatma') return;           // its own: the first choice
-        h += '<label class="kh-mo' + (busy ? ' off' : '') + '"><input type="radio" name="khmu" value="' + esc(m.id) + '"' + (busy ? ' disabled' : '') + (cur && cur.id === m.id ? ' checked' : '') + '><span><b>' + esc(MU().name(m, lang)) + '</b>' + (busy ? '<small>' + esc(l.muBusy) + '</small>' : '') + '</span></label>';
-      });
-      h += '<div class="kh-btns"><button type="button" class="kh-save">' + esc(l.saveB) + '</button><button type="button" class="kh-cancel">' + esc(l.cancel) + '</button></div></div>';
-      el.innerHTML = h;
+      // a Mushaf of its own (the owner, Dec 10 2026): a copy of the general Mushaf, or of the tajweed one
+      var cur = MU().khMu(k.id), taj = !!(cur && cur.kind === 'khatma' && cur.s && cur.s.lt_book_tajweed === '1');
+      var opt = function (v, t, on) { return '<label class="kh-mo"><input type="radio" name="khmu" value="' + v + '"' + (on ? ' checked' : '') + '><span><b>' + esc(t) + '</b></span></label>'; };
+      el.innerHTML = '<div class="kh-form kh-muf"><h3>' + esc(l.muT) + ' · ' + esc(k.name) + '</h3><p class="kh-muq">' + esc(l.muQ) + '</p>' +
+        opt('0', lang === 'ar' ? 'المصحف العام' : 'General Mushaf', !taj) + opt('1', lang === 'ar' ? 'مصحف التجويد (ملوّن)' : 'Tajweed Mushaf (coloured)', taj) +
+        '<p class="kh-muq">' + esc(l.muNewS) + '</p>' +
+        '<div class="kh-btns"><button type="button" class="kh-save">' + esc(l.saveB) + '</button><button type="button" class="kh-cancel">' + esc(l.cancel) + '</button></div></div>';
       el.querySelector('.kh-cancel').onclick = draw;
       el.querySelector('.kh-save').onclick = function () {
-        var r = el.querySelector('input[name=khmu]:checked'), mid = r ? r.value : '';
-        if (!(mid === '' && cur && cur.kind === 'khatma')) MU().linkKh(k.id, mid || (free ? free.id : ''));
+        var r = el.querySelector('input[name=khmu]:checked');
+        MU().khOwn(k.id, r && r.value === '1');
         draw();
       };
     };
@@ -324,7 +317,7 @@
       var h = ls.length ? '<div class="kh-sum"><b>' + num(fins, lang) + '</b><span>' + esc(l.finished) + '</span><b>' + num(ls.length, lang) + '</b><span>' + esc(l.started) + '</span></div>' : '<p class="kh-none">' + esc(l.none) + '</p>';
       ls.forEach(function (k) {
         var s = stat(k);
-        var state = s.fin ? '<span class="kh-ok">' + esc(lang === 'ar' ? 'تمّت ' + nth(k.no || 1, lang) + '، تقبّل الله.' : l.done) + '</span>'
+        var state = s.notYet ? '<span>' + esc(l.start) + ' ' + esc(hijri(k.start, lang)) + '</span>' : s.fin ? '<span class="kh-ok">' + esc(lang === 'ar' ? 'تمّت ' + nth(k.no || 1, lang) + '، تقبّل الله.' : l.done) + '</span>'
           : s.behind > 0 ? '<span class="kh-late">' + esc(l.behind) + ' ' + esc(pagesText(s.behind, lang)) + '</span>'
           : !s.isDay ? '<span>' + esc(l.rest) + '</span>'
           : s.left === 0 ? '<span class="kh-ok">' + esc(l.ahead) + '</span>' : '<span>' + esc(l.onTime) + '</span>';
@@ -391,6 +384,7 @@
         '<div class="kh-row"><span>الصفحات مع كل صلاة <button type="button" class="kh-q" aria-label="?">?</button></span><select class="kh-pn">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20].map(function (m) { return '<option value="' + m + '"' + (m === (+P.n || 4) ? ' selected' : '') + '>' + esc(pagesText(m, lang)) + '</option>'; }).join('') + '</select></div>' +
         '<p class="kh-qt" hidden>قراءة الصفحة لا تستغرق في الغالب أكثر من دقيقة أو دقيقتين، فأربع صفحات مع كل صلاة — نحو خمس دقائق — تختم بها القرآن في شهر.</p>' +
         '<p class="kh-pest"></p>' +
+        '<div class="kh-row"><span>' + esc(l.start) + '</span><input class="kh-start" type="date"></div>' +
         '<div class="kh-l">الصلوات</div><div class="kh-wd kh-prs">' + PRK.map(function (x) { return '<button type="button" data-pr="' + x + '"' + (P.pr.indexOf(x) >= 0 ? ' class="on"' : '') + '>' + esc(PRN[x]) + '</button>'; }).join('') + '</div>' +
         '<div class="kh-l">إذا فاتك ورد صلاة</div>' + radio('khmiss', 'add', P.miss, 'أضِفه إلى ورد الصلاة التالية') + radio('khmiss', 'shift', P.miss, 'رحّله إلى الصلاة التالية (تتأخر الختمة)') +
         '<div class="kh-l">التذكير</div>' + radio('khrem', 'note', P.rem, 'إشعار (مرة واحدة)') + radio('khrem', 'bellq', P.rem, 'منبّه صامت') + radio('khrem', 'bellt', P.rem, 'منبّه بنغمة قصيرة') +
@@ -418,7 +412,13 @@
         $('.kh-delok').onclick = function () { remove(k.id); prayAlarm(); draw(); };
         $('.kh-delno').onclick = function () { formP(k0); };
       };
+      // the start (the owner, Dec 10 2026): he knows when he began; a khatma made now begins from tomorrow's dawn, or —
+      // started today — from the next prayer
+      var tmw = new Date(); tmw.setDate(tmw.getDate() + 1);
+      $('.kh-start').value = k0 ? k.start : ymd(tmw);
       $('.kh-save').onclick = function () {
+        var st = $('.kh-start').value || ymd(new Date());
+        if (!k0 || st !== k0.start) { k.start = st; k.t0 = st === ymd(new Date()) ? Date.now() : parse(st).getTime(); }
         k.name = $('.kh-name').value.trim() || 'ختمة الصلوات';
         P.again = +$('.kh-again').value || 5; P.after = +$('.kh-after').value || 0;
         save(k); prayAlarm();
