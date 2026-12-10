@@ -222,7 +222,7 @@
       onTime: 'على الموعد', behind: 'متأخر', ahead: 'أتممت ورد اليوم', ends: 'تنتهي', done: 'تمّت الختمة، تقبّل الله.', rest: 'لا ورد اليوم',
       wd: ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'], cont: 'أكمل', of: 'من', jz: 'جزء', note: 'يُحتسب التقدم من الصفحات التي تقرؤها في مصحف الختمة.', finished: 'المكتملة', started: 'كل ختماتي',
       muT: 'مصحف الختمة', muQ: 'في أيّ مصحف تقرأ هذه الختمة؟ تُحسب فيها الصفحات التي تقرؤها في ذلك المصحف وحده.', muNew: 'مصحف خاص بهذه الختمة',
-      muNewS: 'يُنشأ مصحف باسمها، له موضعه وإعداداته.', muBusy: 'مرتبط بختمة أخرى', muIn: 'تُقرأ في', muLink: 'اربطها بمصحف', muNone: 'لم تُربط بمصحف بعد، فلا يُحسب فيها شيء.' },
+      muNewS: 'يُنشأ مصحف باسمها، له موضعه وإعداداته.', muBusy: 'مرتبط بختمة أخرى', muIn: 'تُقرأ في', muChg: 'تغيير المصحف', muLink: 'اربطها بمصحف', muNone: 'لم تُربط بمصحف بعد، فلا يُحسب فيها شيء.' },
     en: { afterPr: 'with each prayer', title: 'My khatmas', add: 'New khatma', none: 'No khatmas yet. Create one to read the whole Quran over a set number of days, divided by juz, hizb or pages; your progress is followed from your reading.',
       name: 'Name', mine: 'My khatma', range: 'Divide by', by: ['Juz', 'Hizb', 'Quarters', 'Pages'], hz: 'Hizb',
       newK: 'New khatma', sugg: 'Suggested', all: 'All', custom: 'Custom khatma', customS: 'Choose its duration, reading days and how the wird is divided', kDays: 'Khatma in', daily: 'Daily wird', approx: 'about', from: 'From', to: 'To', juz: 'Juz', page: 'Page', surah: 'Surah',
@@ -231,7 +231,7 @@
       onTime: 'On time', behind: 'Behind', ahead: 'Today’s portion done', ends: 'Ends', done: 'Khatma completed.', rest: 'No reading today',
       wd: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], cont: 'Continue', of: 'of', jz: 'juz', note: 'Progress comes from the pages you read in the khatma’s Mushaf.', finished: 'completed', started: 'started',
       muT: 'The khatma’s Mushaf', muQ: 'Which Mushaf will you read this khatma in? Only the pages you read in it count.', muNew: 'A Mushaf of its own',
-      muNewS: 'A Mushaf named after it, with its own place and settings.', muBusy: 'Tied to another khatma', muIn: 'Read in', muLink: 'Tie it to a Mushaf', muNone: 'Not tied to a Mushaf yet, so nothing counts in it.' }
+      muNewS: 'A Mushaf named after it, with its own place and settings.', muBusy: 'Tied to another khatma', muIn: 'Read in', muChg: 'Change the Mushaf', muLink: 'Tie it to a Mushaf', muNone: 'Not tied to a Mushaf yet, so nothing counts in it.' }
   };
   function L(lang) { return T[lang] || T.en; }
   function num(n, lang) { var s = String(n); return lang === 'ar' ? s.replace(/[0-9]/g, function (d) { return AR[d]; }) : s; }
@@ -288,7 +288,7 @@
     var muLine = function (k) {
       if (!MU()) return '';
       var m = MU().khMu(k.id);
-      return m ? '<div class="kh-mu"><span>' + esc(l.muIn) + ': <b>' + esc(MU().name(m, lang)) + '</b></span><button type="button" class="kh-mul" data-mu="' + esc(k.id) + '">' + esc(l.edit) + '</button></div>'
+      return m ? '<div class="kh-mu"><span>' + esc(l.muIn) + ': <b>' + esc(MU().name(m, lang)) + '</b></span><button type="button" class="kh-mul kh-mul2" data-mu="' + esc(k.id) + '">' + esc(l.muChg || l.edit) + '</button></div>'
         : '<div class="kh-mu kh-mu0"><span>' + esc(l.muNone) + '</span><button type="button" class="kh-mul" data-mu="' + esc(k.id) + '">' + esc(l.muLink) + '</button></div>';
     };
     // which Mushaf it is read in: one of his (not tied to another khatma), or a new one of its own
@@ -356,8 +356,10 @@
         return '<button type="button" class="kh-pre" data-pd="' + d + '"><span><b>' + esc(l.kDays) + ' ' + (lang === 'ar' ? arCount(d, 'يوم واحد', 'يومين', 'أيام', 'يومًا') : num(d, lang) + ' days') + '</b>' +
           '<small>' + esc(l.daily) + ': ' + esc(unitText(p.n, p.unit, lang)) + (p.exact ? '' : ' ' + esc(l.approx)) + '</small></span><i>‹</i></button>';
       };
-      el.innerHTML = '<div class="kh-pick"><div class="kh-pt">' + esc(l.sugg) + '</div><div class="kh-pcard">' + [30, 60].map(rowH).join('') +
-        (lang === 'ar' ? '<button type="button" class="kh-pre kh-pray"><span><b>ختمة الصلوات</b><small>ورد مع كل صلاة</small></span><i>‹</i></button>' : '') + '</div>' +
+      el.innerHTML = '<div class="kh-pick">' +
+        // ختمة الصلوات first, marked (the owner, Dec 10 2026: it must be seen — the one he would have each reader start with)
+        (lang === 'ar' ? '<button type="button" class="kh-pre kh-pray kh-pray1"><span><b>ختمة الصلوات</b><small>ورد مع كل صلاة</small></span><i>‹</i></button>' : '') +
+        '<div class="kh-pt">' + esc(l.sugg) + '</div><div class="kh-pcard">' + [30, 60].map(rowH).join('') + '</div>' +
         '<div class="kh-pt">' + esc(l.all) + '</div><div class="kh-pcard">' + PRE.map(rowH).join('') +
         '<button type="button" class="kh-pre kh-own"><span><b>' + esc(l.custom) + '</b><small>' + esc(l.customS) + '</small></span><i>‹</i></button></div>' +
         '<button type="button" class="kh-cancel">' + esc(l.cancel) + '</button></div>';

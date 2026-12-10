@@ -677,7 +677,7 @@
       var pa = function (f) {
         return new Promise(function (ok) {
           if (window.LtPrayerAlarm) return ok(window.LtPrayerAlarm);
-          var sc = document.createElement('script'); sc.src = '/js/prayer-alarm.js?v=57'; sc.onload = function () { ok(window.LtPrayerAlarm); }; document.head.appendChild(sc);
+          var sc = document.createElement('script'); sc.src = '/js/prayer-alarm.js?v=58'; sc.onload = function () { ok(window.LtPrayerAlarm); }; document.head.appendChild(sc);
         }).then(f);
       };
       var say = function (m) { $('tMsg').textContent = m || ''; };

@@ -3321,3 +3321,9 @@ html.bk-uni:not([lang="ar"]):not([lang="ur"]) body.bk-mob .bk-two.bk-two b{ font
 html body.bk-night.bk-mob .bk-two.bk-two b{ color:#e8d3a0; }
 html body.bk-mob .bk-pcard .bk-two.bk-two.bk-two small, html body.bk-mob .bk-mnav .bk-two.bk-two.bk-two small{ font-size:.6rem !important; font-weight:600 !important; color:#8a6a1e !important; }
 html body.bk-mob .bk-pcard .bk-two.bk-two.bk-two b, html body.bk-mob .bk-mnav .bk-two.bk-two.bk-two b{ color:#3d2f0c; }
+
+/* «ختمة الصلوات» at the top of a new khatma's choices, marked */
+.kh-pick .kh-pray1{ display:flex; width:100%; margin:4px 0 14px; padding:14px 16px; border:2px solid #1f8a4c; border-radius:14px; background:linear-gradient(180deg,#eaf6ee,#ffffff); }
+.kh-pick .kh-pray1 b{ font-size:1.08rem; color:#1f6b3d; } .kh-pick .kh-pray1 small{ color:#2d6a45; }
+/* the Mushaf's button on a khatma's card: a plain link, not a second «edit» */
+.kh-card .kh-mul2{ border:0 !important; background:none !important; color:#1f6b3d !important; text-decoration:underline; padding:2px 4px !important; font-weight:700; }
