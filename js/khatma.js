@@ -185,24 +185,25 @@
   // dial — green what is read, red what is behind (it goes once he catches up), grey what is left — a gold needle on
   // what is read, the share read in its middle; big: the labels around it too
   function gauge(s, lang, big) {
-    var r = 60, cx = 80, cy = 80, T = s.total || 1, d = s.done / T, w = s.fin ? d : Math.max(d, Math.min(1, (s.done + (s.behind || 0)) / T));
-    var pt = function (t, rr) { var a = Math.PI * Math.min(1, Math.max(0, t)); return [(cx - (rr || r) * Math.cos(a)).toFixed(1), (cy - (rr || r) * Math.sin(a)).toFixed(1)]; };
-    var arc = function (t0, t1, c, sw) { if (t1 - t0 < 0.002) return ''; var a = pt(t0), b = pt(t1);
-      return '<path d="M' + a[0] + ' ' + a[1] + ' A' + r + ' ' + r + ' 0 0 1 ' + b[0] + ' ' + b[1] + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>'; };
+    // a closed half ring in a raised gold frame, shut at the bottom by a thick gold base; no words around it —
+    // the key of three colours goes under it (the owner, Dec 10 2026)
+    var ro = 70, ri = 48, cx = 80, cy = 82, T = s.total || 1, d = s.done / T, w = s.fin ? d : Math.max(d, Math.min(1, (s.done + (s.behind || 0)) / T));
+    var P = function (t, rr) { var a = Math.PI * Math.min(1, Math.max(0, t)); return (cx - rr * Math.cos(a)).toFixed(1) + ' ' + (cy - rr * Math.sin(a)).toFixed(1); };
+    var seg = function (t0, t1, fill, stroke, sw) { if (t1 - t0 < 0.002) return '';
+      return '<path d="M' + P(t0, ro) + ' A' + ro + ' ' + ro + ' 0 0 1 ' + P(t1, ro) + ' L' + P(t1, ri) + ' A' + ri + ' ' + ri + ' 0 0 0 ' + P(t0, ri) + ' Z" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width="' + sw + '" stroke-linejoin="round"' : '') + '/>'; };
     var pc = function (n) { return num(n, lang) + (lang === 'ar' ? '٪' : '%'); };
-    var aa = Math.PI * Math.min(1, Math.max(0, d)), side = function (rr, da) { return [(cx - rr * Math.cos(aa + da)).toFixed(1), (cy - rr * Math.sin(aa + da)).toFixed(1)]; },
-      n1 = side(r - 10, 0), n2 = side(r - 26, 0.13), n3 = side(r - 26, -0.13), tx = function (x, y, t, c, fs, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" font-size="' + fs + '" font-weight="800" fill="' + c + '">' + esc(t) + '</text>'; };
-    var h = arc(0, 1, '#c9a24a', 22) + arc(0, 1, '#fbf6ea', 17) + arc(0, 1, '#cfd2d4', 14) + arc(0, d, '#2f7d4c', 14) + arc(d, w, '#c0392b', 14) +
-      // the pointer: an arrowhead inside, on the inner gold rim, pointing out at what is read — clear of the words around (the owner, Dec 10 2026)
-      '<path d="M' + n1[0] + ' ' + n1[1] + ' L' + n2[0] + ' ' + n2[1] + ' L' + n3[0] + ' ' + n3[1] + ' Z" fill="#8a6a1e" stroke="#fbf6ea" stroke-width="1"/>' +
-      tx(80, big ? 66 : 70, pc(s.pct), '#b8892e', big ? 19 : 22) + tx(80, big ? 79 : 86, 'نسبة الإنجاز', '#8a6a1e', big ? 8 : 10);
-    if (big) {
-      var lb = function (t, rr, txt, c, fs) { var p = pt(t, rr); return tx(p[0], p[1], txt, c, fs); };
-      h += tx(12, 96, pc(0), '#6b6250', 7) + tx(148, 96, pc(100), '#6b6250', 7) + lb(d > 0.3 ? d / 2 : 0.1, 86, 'المنجز', '#2f7d4c', 8);
-      if (w > d + 0.002) h += lb(Math.max((d + w) / 2, 0.24), 86, 'التأخر', '#c0392b', 8);
-      if (w < 0.98) h += lb(Math.max((w + 1) / 2, 0.4), 86, 'المتبقي', '#7b7f83', 8);
-    }
-    return '<svg class="kh-gsvg' + (big ? ' big' : '') + '" viewBox="' + (big ? '-22 -26 204 126' : '0 4 160 92') + '" aria-hidden="true">' + h + '</svg>';
+    var tx = function (x, y, t, c, fs) { return '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + c + '">' + esc(t) + '</text>'; };
+    var aa = Math.PI * Math.min(1, Math.max(0, d)), sd = function (rr, da) { return (cx - rr * Math.cos(aa + da)).toFixed(1) + ',' + (cy - rr * Math.sin(aa + da)).toFixed(1); };
+    var h = seg(0, 1, '#d3d6d8') + seg(0, d, '#2f7d4c') + seg(d, w, '#c0392b') +
+      seg(0, 1, 'none', '#b8892e', 5) + seg(0, 1, 'none', '#f6e7b8', 1.2) +                       // the raised frame: gold, with a light edge
+      '<rect x="' + (cx - ro - 5) + '" y="' + (cy - 1) + '" width="' + (2 * ro + 10) + '" height="6" rx="2" fill="#b8892e"/>' +
+      '<polygon points="' + sd(ri - 2, 0) + ' ' + sd(ri - 12, 0.15) + ' ' + sd(ri - 12, -0.15) + '" fill="#8a6a1e"/>' +
+      tx(80, cy - 15, pc(s.pct), '#b8892e', big ? 16 : 18) + tx(80, cy - 5, 'نسبة الإنجاز', '#8a6a1e', big ? 7 : 8.5);
+    if (big) h += tx(cx - ro + 8, cy + 16, pc(0), '#6b6250', 7) + tx(cx + ro - 8, cy + 16, pc(100), '#6b6250', 7);
+    var svg = '<svg class="kh-gsvg' + (big ? ' big' : '') + '" viewBox="' + (big ? '2 6 156 96' : '2 6 156 84') + '" aria-hidden="true">' + h + '</svg>';
+    if (!big) return svg;
+    var k = function (c, t) { return '<span><i style="background:' + c + '"></i>' + esc(t) + '</span>'; };
+    return svg + '<p class="kh-gkey">' + k('#2f7d4c', 'المنجز') + k('#c0392b', 'التأخر') + k('#d3d6d8', 'المتبقي') + '</p>';
   }
   // where a khatma stands today
   function stat(k) {
