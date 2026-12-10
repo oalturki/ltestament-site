@@ -176,19 +176,26 @@
     return { cnt: cnt, pr: last.pr, from: to >= from ? from : 0, to: to >= from ? to : 0, left: Math.max(0, to - from + 1),
       behind: ahead ? 0 : Math.max(0, Math.min(total, (cnt - 1) * n) - dn), dn: dn, first: first };
   }
-  // the gauge (the owner, Dec 10 2026): a half circle from the right — green what is read, red what is behind
-  // (it goes once he catches up), the rest pale, a mark where he should be now, and the share read in its middle
-  function gauge(s, lang) {
-    var r = 60, cx = 80, cy = 78, rtl = lang === 'ar' || lang === 'ur';
-    var pt = function (t) { var a = Math.PI * Math.min(1, Math.max(0, t)); return [(cx + (rtl ? 1 : -1) * r * Math.cos(a)).toFixed(1), (cy - r * Math.sin(a)).toFixed(1)]; };
-    var arc = function (t0, t1, c) { if (t1 - t0 < 0.002) return ''; var a = pt(t0), b = pt(t1);
-      return '<path d="M' + a[0] + ' ' + a[1] + ' A' + r + ' ' + r + ' 0 0 ' + (rtl ? 0 : 1) + ' ' + b[0] + ' ' + b[1] + '" fill="none" stroke="' + c + '" stroke-width="14"/>'; };
-    var T = s.total || 1, d = s.done / T, w = s.fin ? d : Math.min(1, (s.done + (s.behind || 0)) / T);
-    var mk = '';
-    if (!s.fin && !s.notYet && s.behind > 0) { var aa = Math.PI * w, dx = (rtl ? 1 : -1) * Math.cos(aa), dy = Math.sin(aa);
-      mk = '<line x1="' + (cx + 48 * dx).toFixed(1) + '" y1="' + (cy - 48 * dy).toFixed(1) + '" x2="' + (cx + 72 * dx).toFixed(1) + '" y2="' + (cy - 72 * dy).toFixed(1) + '" stroke="#1b2a3a" stroke-width="2.5"/>'; }
-    return '<svg class="kh-gsvg" viewBox="0 0 160 92" aria-hidden="true">' + arc(0, 1, '#e8dfc9') + arc(0, d, '#2f6b45') + arc(d, w, '#c0392b') + mk +
-      '<text x="80" y="76" text-anchor="middle" font-size="22" font-weight="800" fill="#2f6b45">' + num(s.pct, lang) + (lang === 'ar' ? '٪' : '%') + '</text></svg>';
+  // the gauge (the owner, Dec 10 2026, after his design): a half circle in a gold rim, from the left like a car's
+  // dial — green what is read, red what is behind (it goes once he catches up), grey what is left — a gold needle on
+  // what is read, the share read in its middle; big: the labels around it too
+  function gauge(s, lang, big) {
+    var r = 60, cx = 80, cy = 80, T = s.total || 1, d = s.done / T, w = s.fin ? d : Math.max(d, Math.min(1, (s.done + (s.behind || 0)) / T));
+    var pt = function (t, rr) { var a = Math.PI * Math.min(1, Math.max(0, t)); return [(cx - (rr || r) * Math.cos(a)).toFixed(1), (cy - (rr || r) * Math.sin(a)).toFixed(1)]; };
+    var arc = function (t0, t1, c, sw) { if (t1 - t0 < 0.002) return ''; var a = pt(t0), b = pt(t1);
+      return '<path d="M' + a[0] + ' ' + a[1] + ' A' + r + ' ' + r + ' 0 0 1 ' + b[0] + ' ' + b[1] + '" fill="none" stroke="' + c + '" stroke-width="' + sw + '"/>'; };
+    var pc = function (n) { return num(n, lang) + (lang === 'ar' ? '٪' : '%'); };
+    var n1 = pt(d, 34), n2 = pt(d, 60), tx = function (x, y, t, c, fs, a) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (a || 'middle') + '" font-size="' + fs + '" font-weight="800" fill="' + c + '">' + esc(t) + '</text>'; };
+    var h = arc(0, 1, '#c9a24a', 22) + arc(0, 1, '#fbf6ea', 17) + arc(0, 1, '#cfd2d4', 14) + arc(0, d, '#2f7d4c', 14) + arc(d, w, '#c0392b', 14) +
+      '<line x1="' + n1[0] + '" y1="' + n1[1] + '" x2="' + n2[0] + '" y2="' + n2[1] + '" stroke="#b8892e" stroke-width="3.5" stroke-linecap="round"/><circle cx="' + n2[0] + '" cy="' + n2[1] + '" r="3.5" fill="#b8892e"/>' +
+      tx(80, big ? 66 : 70, pc(s.pct), '#b8892e', big ? 19 : 22) + tx(80, big ? 79 : 86, 'نسبة الإنجاز', '#8a6a1e', big ? 8 : 10);
+    if (big) {
+      var lb = function (t, rr, txt, c, fs) { var p = pt(t, rr); return tx(p[0], p[1], txt, c, fs); };
+      h += tx(12, 96, pc(0), '#6b6250', 7) + tx(148, 96, pc(100), '#6b6250', 7) + lb(0.22, 80, 'المنجز', '#2f7d4c', 8);
+      if (w > d + 0.002) h += lb((d + w) / 2, 80, 'التأخر', '#c0392b', 8);
+      if (w < 0.98) h += lb((w + 1) / 2, 82, 'المتبقي', '#7b7f83', 8);
+    }
+    return '<svg class="kh-gsvg' + (big ? ' big' : '') + '" viewBox="' + (big ? '-14 -14 188 114' : '0 4 160 92') + '" aria-hidden="true">' + h + '</svg>';
   }
   // where a khatma stands today
   function stat(k) {
@@ -207,7 +214,7 @@
         if (nx) { var w2 = pwird(k, nx + 1000); if (w2.to) { w2.dn = w.dn; w2.first = w.first; w2.behind = 0; w = w2; } }
       }
       return { notYet: (k.t0 || 0) > Date.now(), total: total0, done: w.dn, per: +k.pray.n || 4, want: 0, behind: w.behind, left: w.left, from: w.from, to: w.to, end: ymd(endD),
-        fin: w.dn >= total0, isDay: true, pct: Math.round(w.dn * 100 / total0), first: w.first, unit: 'page', pr: w.pr, prName: w.pr ? PRN[w.pr] : '' };
+        fin: w.dn >= total0, isDay: true, dayN: Math.max(1, Math.floor((Date.now() - (k.t0 || parse(k.start).getTime())) / 864e5) + 1), dayT: Math.ceil(total0 / per0), perDay: per0, pct: Math.round(w.dn * 100 / total0), first: w.first, unit: 'page', pr: w.pr, prName: w.pr ? PRN[w.pr] : '' };
     }
     var total = k.to - k.from + 1, sl = slots(k), t = ymd(new Date());
     var U = units(k), per = U ? Math.max(1, k.n || Math.ceil(U.length / sl.length)) : Math.ceil(total / sl.length);
@@ -221,7 +228,7 @@
     for (var p = k.from; p <= k.to; p++) if ((k.done || []).indexOf(p) < 0) { first = p; break; }
     var todayLeft = Math.max(0, want - dn);                             // today's share, with any days missed before it
     var before = upto(past - (isDay ? 1 : 0));
-    return { total: total, done: dn, per: per, want: want, behind: Math.max(0, before - dn), left: todayLeft,
+    return { dayN: Math.max(1, past), dayT: sl.length, total: total, done: dn, per: per, want: want, behind: Math.max(0, before - dn), left: todayLeft,
       from: todayLeft ? first : 0, to: todayLeft ? Math.min(k.to, first + todayLeft - 1) : 0, end: sl[sl.length - 1], fin: dn >= total,
       isDay: isDay, pct: Math.round(dn * 100 / total), first: first, unit: U ? k.unit : 'page' };
   }
@@ -322,6 +329,27 @@
         draw();
       };
     };
+    // the daily report of a khatma (the owner's design, Dec 10 2026): the plan, the big gauge, the day, the key, the figures
+    var report = function (k) {
+      if (!k) return;
+      var s = stat(k), n = function (x) { return num(x, lang); }, T = s.total, bh = s.fin ? 0 : (s.behind || 0), rest = Math.max(0, T - s.done - bh);
+      var plan = k.pray ? pagesText(s.per, lang) + ' ' + l.afterPr + ' • ' + pagesText(s.perDay, lang) + ' يوميًا'
+        : (s.unit === 'page' ? amountText(s.per, lang) : unitText(s.per, s.unit, lang)) + ' ' + (k.rdays === 127 ? 'يوميًا' : l.perDay);
+      var box = function (t, v, c) { return '<div class="kh-rbox"><span style="color:' + c + '">' + esc(t) + '</span><b style="color:' + c + '">' + n(v) + ' <small>صفحة</small></b></div>'; };
+      var key = function (c, t, d) { return '<li><i style="background:' + c + '"></i><b>' + esc(t) + ':</b> ' + esc(d) + '</li>'; };
+      el.innerHTML = '<div class="kh-rep">' +
+        '<h3>مؤشر إتمام ختمة القرآن الكريم</h3><p class="kh-rname">' + esc(k.name) + '</p>' +
+        '<p class="kh-rplan"><b>الخطة:</b> ' + esc(plan) + '</p>' +
+        gauge(s, lang, true) +
+        '<p class="kh-rcnt">' + n(s.done) + ' / ' + n(T) + ' صفحة</p>' +
+        (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
+        (bh ? '<p class="kh-rurge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</p>' : '') +
+        '<div class="kh-rkey"><h4>مفتاح المؤشر</h4><ul>' + key('#2f7d4c', 'المنجز (أخضر)', 'تمت قراءته في الوقت.') + key('#c0392b', 'التأخر (أحمر)', 'صفحات متأخرة عن الجدول.') + key('#cfd2d4', 'المتبقي (رمادي)', 'لم يُنجز بعد.') + '</ul></div>' +
+        '<div class="kh-rboxes">' + box('الهدف الكلي', T, '#1b2a3a') + box('المنجز', s.done, '#2f7d4c') + box('التأخر', bh, '#c0392b') + box('المتبقي', rest, '#7b7f83') + '</div>' +
+        '<button type="button" class="kh-rback">‹ ' + esc(l.title) + '</button></div>';
+      el.querySelector('.kh-rback').onclick = draw;
+      el.scrollTop = 0; if (el.parentNode) el.parentNode.scrollTop = 0;
+    };
     var draw = function () {
       var ls = list();
       // number the khatmas made before numbering existed
@@ -337,7 +365,7 @@
           : s.left === 0 ? '<span class="kh-ok">' + esc(l.ahead) + '</span>' : '<span>' + esc(l.onTime) + '</span>';
         h += '<div class="kh-card' + (s.fin ? ' fin' : '') + '" style="--kc:' + esc(k.color || COLORS[0]) + '"><div class="kh-top"><i class="kh-no">' + num(k.no || 1, lang) + '</i><b>' + esc(k.name) + '</b>' +
           '<button type="button" class="kh-edit" data-e="' + k.id + '">' + esc(l.edit) + '</button></div>' +
-          '<div class="kh-gauge">' + gauge(s, lang) + '<div class="kh-meta"><span>' + num(s.done, lang) + ' / ' + num(s.total, lang) + '</span>' + state + '</div></div>' +
+          '<div class="kh-gauge"' + (lang === 'ar' ? ' data-rp="' + esc(k.id) + '" role="button"' : '') + '>' + gauge(s, lang) + '<div class="kh-meta"><span>' + num(s.done, lang) + ' / ' + num(s.total, lang) + '</span>' + state + '</div></div>' +
           (s.fin ? '' : '<div class="kh-today"><span><b>' + esc(k.pray && s.prName ? 'ورد ' + s.prName : l.today) + ':</b> ' + (s.to ? (unitName(s, lang) ? esc(unitName(s, lang)) + ' · ' : '') + esc(l.p1) + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') : '—') + '</span>' +
             '<button type="button" class="kh-read" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">' + esc(s.done ? l.cont : l.read) + '</button></div>') +
           (s.fin ? '' : muLine(k)) +
@@ -348,6 +376,7 @@
       el.querySelector('.kh-add').onclick = pick;
       el.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { var k1 = list().filter(function (x) { return x.id === b.dataset.e; })[0]; (k1 && k1.pray ? formP : form)(k1); }; });
       el.querySelectorAll('[data-mu]').forEach(function (b) { b.onclick = function () { choose(list().filter(function (x) { return x.id === b.dataset.mu; })[0]); }; });
+      el.querySelectorAll('[data-rp]').forEach(function (g) { g.onclick = function () { report(list().filter(function (x) { return x.id === g.dataset.rp; })[0]); }; });
       el.querySelectorAll('.kh-read').forEach(function (b) { b.onclick = function () { o.close(); if (window.LtMushafs && window.LtMushafs.openKh) window.LtMushafs.openKh(b.dataset.k, +b.dataset.p); else o.show(+b.dataset.p); }; });
     };
     // a new khatma: the usual ones by duration (the wird in quarters, hizbs or juz), or one of his own
