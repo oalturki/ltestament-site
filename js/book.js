@@ -360,12 +360,13 @@
     // one structure for the six languages (the owner, Dec 10 2026): the Arabic Mushaf's bars — the head with the page,
     // the surah and the juz; at the bottom «المصاحف» and «الأوضاع» — in every language. Tried first behind ?ui=new
     // (kept on the device; ?ui=old takes it away) before it is everyone's
+    // (everyone's since Dec 10 2026; ?ui=old keeps the former bars on a device, ?ui=new gives them back)
     var UNI = C.lang === 'ar' || (function () {
       try {
-        if (/[?&]ui=new\b/.test(location.search)) localStorage.setItem('lt_ui_new', '1');
-        if (/[?&]ui=old\b/.test(location.search)) localStorage.removeItem('lt_ui_new');
-        return localStorage.getItem('lt_ui_new') === '1';
-      } catch (e) { return false; }
+        if (/[?&]ui=old\b/.test(location.search)) localStorage.setItem('lt_ui_old', '1');
+        if (/[?&]ui=new\b/.test(location.search)) localStorage.removeItem('lt_ui_old');
+        return localStorage.getItem('lt_ui_old') !== '1';
+      } catch (e) { return true; }
     })();
     if (UNI) document.documentElement.classList.add('bk-uni');
     // the other languages: the Mushaf among what may be shown, as in Arabic (they open on their meaning as before)
