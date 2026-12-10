@@ -170,6 +170,20 @@ enum PWCalc {
                 PWTime(id: k + "m", name: "المغرب", at: r(t.maghrib, c), isSunrise: false),
                 PWTime(id: k + "i", name: "العشاء", at: r(t.isha, c), isSunrise: false)]
     }
+    // the date (the owner, Dec 10 2026): the day and the Hijri date (Umm al-Qura), changing at midnight; the Gregorian too
+    // where there is room. Arabic names, with the digits chosen for the widget
+    static func ar(_ l: Locale, _ cal: String) -> Locale {
+        let n = l.numberingSystem.identifier == "arab" ? "arab" : "latn"
+        return Locale(identifier: "ar_SA@calendar=\(cal);numbers=\(n)")
+    }
+    static func hijri(_ d: Date, _ l: Locale) -> String {
+        let f = DateFormatter(); f.calendar = Calendar(identifier: .islamicUmmAlQura); f.locale = ar(l, "islamic-umalqura"); f.dateFormat = "EEEE d MMMM"
+        return f.string(from: d)
+    }
+    static func greg(_ d: Date, _ l: Locale) -> String {
+        let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = ar(l, "gregorian"); f.dateFormat = "d MMMM"
+        return f.string(from: d)
+    }
     // the digits as the phone shows them (its language and region settings): 11:45 or ١١:٤٥
     static func clock(_ d: Date, _ l: Locale) -> String { let f = DateFormatter(); f.locale = l; f.dateFormat = "h:mm"; return f.string(from: d) }
 }
@@ -286,6 +300,7 @@ struct PWSmall: View {
     let e: PWEntry
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            Text(PWCalc.hijri(e.date, e.locale)).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
             if let t = e.top { PWRow(e: e, t: t, past: e.topPast, big: true) }
             if let o = e.other { PWRow(e: e, t: o, past: e.otherPast, big: false) }
             Spacer(minLength: 0)
@@ -300,6 +315,7 @@ struct PWMedium: View {
     var body: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 5) {
+                Text(PWCalc.hijri(e.date, e.locale) + " · " + PWCalc.greg(e.date, e.locale)).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
                 if let t = e.top { PWRow(e: e, t: t, past: e.topPast, big: true) }
                 if let o = e.other { PWRow(e: e, t: o, past: e.otherPast, big: false) }
                 Spacer(minLength: 0)
