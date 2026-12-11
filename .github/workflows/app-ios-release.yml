@@ -25,6 +25,7 @@ jobs:
           npx cap add ios --packagemanager SPM
           # the app's own native code: its view registers the PrayerAlarm plugin (تنبيه الصلاة, AlarmKit)
           cp native/CapacitorView.swift ios/App/App/CapacitorView.swift
+          cp native/AppDelegate.swift ios/App/App/AppDelegate.swift   # its scenes: the car's gets the car's delegate (CarPlay)
           P=ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSAlarmKitUsageDescription string 'ليذكّرك التطبيق بجرس عند الأذان بتصميت جوالك، في الصلوات التي تختارها.'" $P
           # the app speaks the Mushaf's six languages: the system's own words (its prompts) come in the phone's language
