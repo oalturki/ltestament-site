@@ -3567,3 +3567,10 @@ html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > b, ht
 html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > b{
   font-size:.8rem !important; font-weight:800 !important; color:#3d2f10 !important; line-height:1.2 !important; max-height:2.4em !important; margin:0 !important; }
 html body.bk-night.bk-mob .bk-pcard .pc-stat > b, html body.bk-night.bk-mob .bk-pcard .pc-more > b, html body.bk-night.bk-mob .bk-mnav .bk-mstat > b, html body.bk-night.bk-mob .bk-mnav .bk-mkind > b{ color:#e8e0cc !important; }
+/* silent recitation: the sound in the box over the play button, the bar balanced about it (Dec 11 2026) */
+html body.bk-mob:not(.bk-wide) nav.bk-mnav > .bk-msnd.bk-msnd.bk-msnd.bk-msnd.bk-msnd.bk-msnd{ display:none !important; }
+.pc-qp .q-snd[hidden]{ display:none !important; }
+.pc-qp .q-snd i{ display:flex; color:#3d2f10; } .pc-qp .q-snd i svg{ width:22px; height:22px; }
+.pc-qp .q-snd.son i{ color:#8a6a1e; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat, html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind{ width:80px !important; max-width:80px !important; flex:0 0 80px !important; }
+html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) nav.bk-mnav{ justify-content:space-between !important; }

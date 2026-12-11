@@ -3526,11 +3526,23 @@
           // what each mode has: reading and memorizing all three; silent recitation its pace and reciter; reciting the time alone
           var mt = document.body.classList.contains('bk-mt') && !qSil();
           qp.querySelector('.q-rc').hidden = mt; qp.querySelector('.q-sp').hidden = mt;
+          var sb = document.querySelector('.bk-mnav .bk-msnd'), qs = qp.querySelector('.q-snd');
+          qs.hidden = !(qSil() && sb);
+          if (!qs.hidden) {
+            qs.querySelector('small').textContent = (sb.querySelector('small') || {}).textContent || '';
+            var sv = sb.querySelector('svg'); qs.querySelector('i').innerHTML = sv ? sv.outerHTML : '';
+            qs.classList.toggle('son', sb.classList.contains('on'));
+          }
         };
         qp.innerHTML = '<div class="q-tm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><b></b><small>' + esc(({ ar: 'الوقت', ur: 'وقت', en: 'Time', fr: 'Temps', es: 'Tiempo', ru: 'Время' })[C.lang] || 'Time') + '</small></div>' +
           '<button type="button" class="q-rc"><small>' + esc(MO[1]) + '</small><b></b></button>' +
-          '<button type="button" class="q-sp"><small>' + esc(PL[4]) + '</small><b></b></button>';
+          '<button type="button" class="q-sp"><small>' + esc(PL[4]) + '</small><b></b></button>' +
+          // silent recitation: the reciter's sound, on or off (the owner, Dec 11 2026: out of the bar, into the box)
+          '<button type="button" class="q-snd" hidden><small></small><i></i></button>';
         setInterval(qpFill, 1000);
+        qp.querySelector('.q-snd').onclick = function (e) {
+          e.stopPropagation(); var sb = document.querySelector('.bk-mnav .bk-msnd'); if (sb) sb.click(); setTimeout(qpFill, 60);
+        };
         var qList = function (btn, items, pick) {
           var old = document.querySelector('.pc-qlist'); if (old) { var same = old.__for === btn; old.remove(); btn.classList.remove('on'); if (same) return; }
           qp.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); btn.classList.add('on');
