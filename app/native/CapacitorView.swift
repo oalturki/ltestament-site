@@ -8,6 +8,8 @@ import Capacitor
 import UserNotifications
 import CoreLocation
 import AppIntents
+import Speech
+import AVFoundation
 #if canImport(AlarmKit)
 import AlarmKit
 #endif
@@ -397,8 +399,72 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "keepAwake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "takeOpen", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "brightness", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "locate", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "locate", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "dhikrStart", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "dhikrStop", returnType: CAPPluginReturnPromise)
     ]
+
+    // عدّاد الأذكار (the owner, Dec 11 2026): the phone's own speech recognition (Apple, Arabic, on the phone when it can),
+    // heard without end — each stretch is sent to the page as text («dhikr» events), which counts the phrases in it.
+    // A recognition runs a minute at most, so it is begun again every 50 seconds (and after any end), the microphone kept.
+    var dzRec: SFSpeechRecognizer? = nil, dzEng: AVAudioEngine? = nil, dzReq: SFSpeechAudioBufferRecognitionRequest? = nil
+    var dzTask: SFSpeechRecognitionTask? = nil, dzOn = false, dzGen = 0, dzTimer: Timer? = nil
+    @objc func dhikrStart(_ call: CAPPluginCall) {
+        SFSpeechRecognizer.requestAuthorization { st in
+            DispatchQueue.main.async {
+                guard st == .authorized else { call.resolve(["ok": false, "why": "speech"]); return }
+                AVAudioSession.sharedInstance().requestRecordPermission { ok in
+                    DispatchQueue.main.async {
+                        guard ok else { call.resolve(["ok": false, "why": "mic"]); return }
+                        do {
+                            try self.dzAudio(); self.dzOn = true; try self.dzBegin()
+                            UIApplication.shared.isIdleTimerDisabled = true
+                            call.resolve(["ok": true, "device": self.dzRec?.supportsOnDeviceRecognition ?? false])
+                        } catch { self.dzEnd(); call.resolve(["ok": false, "why": "start"]) }
+                    }
+                }
+            }
+        }
+    }
+    @objc func dhikrStop(_ call: CAPPluginCall) { DispatchQueue.main.async { self.dzEnd(); call.resolve() } }
+    func dzAudio() throws {
+        let s = AVAudioSession.sharedInstance()
+        try s.setCategory(.playAndRecord, mode: .measurement, options: [.mixWithOthers, .defaultToSpeaker])
+        try s.setActive(true, options: .notifyOthersOnDeactivation)
+        let eng = dzEng ?? AVAudioEngine(); dzEng = eng
+        let inp = eng.inputNode; inp.removeTap(onBus: 0)
+        inp.installTap(onBus: 0, bufferSize: 1024, format: inp.outputFormat(forBus: 0)) { [weak self] b, _ in self?.dzReq?.append(b) }
+        if !eng.isRunning { eng.prepare(); try eng.start() }
+    }
+    func dzBegin() throws {
+        if dzRec == nil { dzRec = SFSpeechRecognizer(locale: Locale(identifier: "ar-SA")) }
+        guard let rec = dzRec, rec.isAvailable else { throw NSError(domain: "dz", code: 1) }
+        dzReq?.endAudio(); dzTask?.cancel()
+        let req = SFSpeechAudioBufferRecognitionRequest(); req.shouldReportPartialResults = true
+        if rec.supportsOnDeviceRecognition { req.requiresOnDeviceRecognition = true }
+        if #available(iOS 16.0, *) { req.addsPunctuation = false }
+        dzReq = req; dzGen += 1
+        let gen = dzGen
+        dzTask = rec.recognitionTask(with: req) { [weak self] res, err in
+            guard let self = self else { return }
+            if let r = res { self.notifyListeners("dhikr", data: ["text": r.bestTranscription.formattedString, "final": r.isFinal, "gen": gen]) }
+            if err != nil || (res?.isFinal ?? false) {
+                DispatchQueue.main.async { if self.dzOn && self.dzGen == gen { try? self.dzBegin() } }
+            }
+        }
+        dzTimer?.invalidate()
+        dzTimer = Timer.scheduledTimer(withTimeInterval: 50, repeats: false) { [weak self] _ in
+            guard let self = self, self.dzOn, self.dzGen == gen else { return }
+            try? self.dzBegin()
+        }
+    }
+    func dzEnd() {
+        dzOn = false; dzTimer?.invalidate(); dzTimer = nil
+        dzReq?.endAudio(); dzTask?.cancel(); dzReq = nil; dzTask = nil
+        if let e = dzEng { e.inputNode.removeTap(onBus: 0); if e.isRunning { e.stop() } }
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
 
     @objc func headingStart(_ call: CAPPluginCall) {
         DispatchQueue.main.async { PAHeading.shared.start(); call.resolve(["available": CLLocationManager.headingAvailable()]) }

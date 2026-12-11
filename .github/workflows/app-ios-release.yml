@@ -34,6 +34,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.ltestament.app" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string ltestament" $P
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'لحساب مواقيت الصلاة في مكانك، لتنبيه الصلاة. لا يُرسل موقعك إلى أي جهة.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'يستمع التطبيق إلى تلاوتك أثناء التسميع فقط، ليقارنها بنص المصحف. Used only during recitation checking.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string 'يتعرّف الجوال على الأذكار التي تقولها ليعدّها لك، ولا يُحفظ الصوت. Recognises the adhkar you say to count them; nothing is kept.'" $P
           /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" -c "Add :UIBackgroundModes:0 string audio" $P
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'مصحف العهد'" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'مصحف العهد'" $P
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P

@@ -3446,3 +3446,26 @@ body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength]
 .kh-rover{ margin:4px 0 8px; font-size:1rem; }
 .kh-gkey{ gap:12px; flex-wrap:wrap; }
 .kh-rep .kh-rnext{ background:#2f6fc4; }
+/* عدّاد الأذكار */
+.dz{ padding:4px 0 10px; }
+.dz-go{ display:block; width:100%; min-height:50px; border:0; border-radius:14px; background:#2f6b45; color:#fff; font:inherit; font-weight:800; font-size:1.1rem; cursor:pointer; }
+.dz-go.on{ background:#c0392b; }
+.dz-hint{ text-align:center; color:#6b4a1a; font-size:.9rem; margin:8px 0 12px; }
+.dz-list{ display:flex; flex-direction:column; gap:8px; }
+.dz-row{ display:flex; gap:6px; }
+.dz-tap{ flex:1; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:54px; padding:8px 14px; border-radius:14px; border:1.5px solid #e2d3a4; background:#fffdf7; font:inherit; color:#1b2a3a; text-align:right; cursor:pointer; }
+.dz-t{ font-weight:700; font-size:1.05rem; line-height:1.5; }
+.dz-n{ font-weight:800; font-size:1.15rem; color:#a87a24; white-space:nowrap; }
+.dz-row.full .dz-tap{ border-color:#2f6b45; background:#e9f4ec; }
+.dz-row.full .dz-n{ color:#2f6b45; }
+.dz-tap.dz-hit{ animation:dzHit .35s ease; }
+@keyframes dzHit{ 0%{ transform:scale(1); } 40%{ transform:scale(1.03); } 100%{ transform:scale(1); } }
+.dz-del{ width:44px; border-radius:12px; border:1px solid #e3a59d; background:#fdeeec; color:#a3221c; font-size:1.3rem; cursor:pointer; }
+.dz-add{ display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:12px; padding:10px; border-radius:12px; background:#f6efdc; }
+.dz-add label{ display:flex; align-items:center; gap:6px; }
+.dz-add span{ font-weight:700; }
+.dz-add input{ min-height:40px; border-radius:10px; border:1px solid #d9c88f; padding:0 10px; font:inherit; width:180px; }
+.dz-add select{ min-height:40px; border-radius:10px; border:1px solid #d9c88f; font:inherit; }
+.dz-ab{ min-height:40px; padding:0 16px; border-radius:10px; border:0; background:#2f6b45; color:#fff; font:inherit; font-weight:800; }
+.dz-foot{ display:flex; justify-content:space-between; margin-top:14px; }
+.dz-foot button{ border:0; background:none; color:#2f6b45; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }

@@ -2,3 +2,4 @@
 "NSMicrophoneUsageDescription" = "The app listens to your recitation only while checking it, to compare it with the Mushaf.";
 "NSAlarmKitUsageDescription" = "So the app can wake you with an alarm at the prayer times you choose.";
 "CFBundleDisplayName" = "مصحف العهد";
+"NSSpeechRecognitionUsageDescription" = "Recognises the adhkar you say to count them; nothing is kept.";

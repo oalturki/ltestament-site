@@ -2398,6 +2398,14 @@
             '<li>اختر الحجم الذي تريده، ثم اضغط «إضافة أداة».</li></ol>' +
             '<p>ولشاشة القفل: اضغط مطوّلًا على شاشة القفل، ثم «تخصيص»، ثم اضغط مكان الأدوات تحت الساعة، واختر «مصحف العهد».</p></div>';
           var xrSec = section('xrem', 'التذكيرات', 'xrem');
+          // عدّاد الأذكار (the owner, Dec 11 2026): counted as they are said (the phone listening), or by a tap
+          IC.dhikr = '<circle cx="12" cy="5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><circle cx="18" cy="15" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="6" cy="15" r="2"/><circle cx="6.5" cy="8.5" r="2"/>';
+          // shown from the app that can listen (build 35 on), or on ?dz=1 to try it
+          var dzOk = /[?&]dz=1/.test(location.search) || ((window.Capacitor && window.Capacitor.PluginHeaders) || []).some(function (x) { return x.name === 'PrayerAlarm' && (x.methods || []).some(function (m) { return m.name === 'dhikrStart'; }); });
+          if (dzOk) {
+            var dzSec = section('dhikr', 'عدّاد الأذكار', 'dhikr');
+            ltLoad(['/js/dhikr.js?v=1'], function () { if (window.LtDhikr) window.LtDhikr.mount(dzSec); });
+          }
           var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=63';
           paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
           document.head.appendChild(paJs);
