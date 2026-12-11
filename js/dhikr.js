@@ -52,7 +52,7 @@
     var hear = canHear();
     var draw = function () {
       sec.innerHTML = '<div class="dz">' +
-        (hear ? '<button type="button" class="dz-go' + (on ? ' on' : '') + '">' + (on ? 'إيقاف الاستماع' : 'ابدأ الاستماع') + '</button>' +
+        (hear ? '<button type="button" class="dz-go' + (on ? ' on' : '') + '">' + (on ? 'إيقاف' : 'ابدأ الذكر') + '</button>' +
           '<p class="dz-hint">' + (on ? 'يستمع… قل الذكر، يُعدّ وحده.' : '(ضع الجوال بقربك وقل الذكر، فيُعدّ وحده. ويمكنك الضغط على الذكر لعدّه.)') + '</p>'
           : '<p class="dz-hint">(اضغط على الذكر لعدّه.)</p>') +
         '<div class="dz-list">' + o.l.map(function (d) {

@@ -2404,7 +2404,7 @@
           var dzOk = /[?&]dz=1/.test(location.search) || ((window.Capacitor && window.Capacitor.PluginHeaders) || []).some(function (x) { return x.name === 'PrayerAlarm' && (x.methods || []).some(function (m) { return m.name === 'dhikrStart'; }); });
           if (dzOk) {
             var dzSec = section('dhikr', 'عدّاد الأذكار', 'dhikr');
-            ltLoad(['/js/dhikr.js?v=1'], function () { if (window.LtDhikr) window.LtDhikr.mount(dzSec); });
+            ltLoad(['/js/dhikr.js?v=2'], function () { if (window.LtDhikr) window.LtDhikr.mount(dzSec); });
           }
           var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=63';
           paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
