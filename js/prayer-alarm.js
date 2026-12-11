@@ -214,8 +214,9 @@
         var P = k.pray;
         (P.pr || []).forEach(function (x) {
           if (!t[x]) return;
-          var adh = t[x].getTime(), at = adh + (+P.after || 0) * 60000, nm = (PR.filter(function (y) { return y[0] === x; })[0] || [0, ''])[1];
-          var w = window.Khatma.pwird(k, at + 1000); if (!w.to || w.pr !== x) return;
+          // the reminder before the adhan, at it, or after it (P.side, the owner Dec 11 2026); the wird is that prayer's
+          var adh = t[x].getTime(), at = adh + (P.side < 0 ? -1 : 1) * (+P.after || 0) * 60000, nm = (PR.filter(function (y) { return y[0] === x; })[0] || [0, ''])[1];
+          var w = window.Khatma.pwird(k, Math.max(at, adh) + 1000); if (!w.to || w.pr !== x) return;
           var rng = 'ص ' + arN(w.from) + (w.to > w.from ? '–' + arN(w.to) : '');
           if (isBell(P.rem)) { if (at > now + 30000) bells.push({ at: at, title: 'ورد ' + nm + ': ' + rng, group: day.toISOString().slice(0, 10) + '-wd-' + k.id + '-' + x, prayer: 'ورد ' + nm, stop: 'إيقاف', again: +P.again || 5, second: 'again', until: at, sound: bellSnd(P.rem) }); return; }
           if (at > now + 30000) notes.push({ at: at, title: 'ورد ' + nm + ': ' + rng, body: '', sound: false, page: w.from, kh: k.id });
@@ -270,7 +271,7 @@
   var applying = null;
   function khLoad() {
     if (window.Khatma && window.Khatma.pwird) return Promise.resolve();
-    return new Promise(function (ok) { var s = document.createElement('script'); s.src = '/js/khatma.js?v=42'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+    return new Promise(function (ok) { var s = document.createElement('script'); s.src = '/js/khatma.js?v=43'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
   }
   var khTried = false;
   function apply() {

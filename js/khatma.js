@@ -542,8 +542,10 @@
         '<div class="kh-wd kh-prs"' + (P.pr.length === PRK.length ? ' hidden' : '') + '>' + PRK.map(function (x) { return '<button type="button" data-pr="' + x + '"' + (P.pr.indexOf(x) >= 0 ? ' class="on"' : '') + '>' + esc(PRN[x]) + '</button>'; }).join('') + '</div>' +
         '<div class="kh-l">إذا فات الورد</div>' + radio('khmiss', 'add', P.miss, 'يُضاف إلى ورد الصلاة التالية') + radio('khmiss', 'shift', P.miss, 'يُرحَّل إلى الصلاة التالية (تتأخر الختمة.)') +
         '<div class="kh-l">ضبط التذكيرات</div>' + radio('khrem', 'note', P.rem, 'إشعار (مرة واحدة)') + radio('khrem', 'bellq', P.rem, 'منبّه صامت') + radio('khrem', 'bellt', P.rem, 'منبّه بنغمة قصيرة') +
-        '<div class="kh-row kh-agr"><span>تكرار التنبيه بعد:</span><select class="kh-again">' + [1, 2, 3, 5, 10, 15, 20, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.again || 5) ? ' selected' : '') + '>' + esc(arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')) + '</option>'; }).join('') + '</select></div>' +
-        '<div class="kh-row"><span>بعد الأذان بـ:</span><select class="kh-after">' + [0, 2, 5, 10, 15, 20, 25, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.after || 0) ? ' selected' : '') + '>' + esc(m ? arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة') : 'عند الأذان') + '</option>'; }).join('') + '</select></div>' +
+        // when, then the repeat (the owner, Dec 11 2026): before the adhan, at it, or after it
+        '<div class="kh-row kh-atr"><span>التنبيه لقراءة الورد:</span><select class="kh-side">' + [['1', 'بعد الأذان'], ['-1', 'قبل الأذان'], ['0', 'عند الأذان']].map(function (o) { var sd = +P.after ? String(P.side || 1) : '0'; return '<option value="' + o[0] + '"' + (o[0] === sd ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+          '<select class="kh-after"' + (+P.after ? '' : ' hidden') + '>' + [2, 5, 10, 15, 20, 25, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.after || 5) ? ' selected' : '') + '>' + esc('بـ' + arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')) + '</option>'; }).join('') + '</select></div>' +
+        '<div class="kh-row kh-agr"><span>تكرار التنبيه بالورد بعد التنبيه الأول:</span><select class="kh-again">' + [1, 2, 3, 5, 10, 15, 20, 30].map(function (m) { return '<option value="' + m + '"' + (m === (+P.again || 5) ? ' selected' : '') + '>' + esc(arCount(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')) + '</option>'; }).join('') + '</select></div>' +
         '<div class="kh-btns"><button type="button" class="kh-save">' + esc(k0 ? l.saveB : l.create) + '</button><button type="button" class="kh-cancel">' + esc(l.cancel) + '</button>' +
         (k0 ? '<button type="button" class="kh-del">' + esc(l.del) + '</button>' : '') + '</div></div>';
       var $ = function (q) { return el.querySelector(q); };
@@ -558,6 +560,7 @@
         b.classList.toggle('on', P.pr.indexOf(b.dataset.pr) >= 0); show(); }; });
       el.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { k.color = b.dataset.c; el.querySelectorAll('[data-c]').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
       el.querySelectorAll('input[name=khrem]').forEach(function (x) { x.onchange = function () { P.rem = x.value; show(); }; });
+      if ($('.kh-side')) $('.kh-side').onchange = function () { $('.kh-after').hidden = this.value === '0'; };
       el.querySelectorAll('input[name=khprs]').forEach(function (x) { x.onchange = function () {
         var some = x.value === 'some'; $('.kh-prs').hidden = !some;
         if (!some) P.pr = PRK.slice();
@@ -613,7 +616,8 @@
         var st = $('.kh-start').value || ymd(new Date());
         if (!k0 || st !== k0.start) { k.start = st; k.t0 = st === ymd(new Date()) ? Date.now() : parse(st).getTime(); }
         k.name = $('.kh-name').value.trim() || 'ختمة الصلوات';
-        P.again = +$('.kh-again').value || 5; P.after = +$('.kh-after').value || 0;
+        P.again = +$('.kh-again').value || 5;
+        var sd = +$('.kh-side').value; P.side = sd < 0 ? -1 : 1; P.after = sd ? (+$('.kh-after').value || 5) : 0;
         save(k); prayAlarm();
         if (!k0 && MU()) choose(k); else draw();
       };

@@ -3437,3 +3437,5 @@ body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength]
 .kh-rep .kh-rsrc{ margin:-4px 0 8px; font-size:.92rem; color:#6b4a1a; font-weight:600; }
 .kh-gap[hidden]{ display:none; }
 .kh-gapm{ margin:0 3px; padding:2px 10px; border-radius:8px; border:0; background:none; color:#2f6b45; font:inherit; font-weight:800; text-decoration:underline; cursor:pointer; }
+.kh-form .kh-atr select[hidden]{ display:none; }
+.kh-form .kh-atr, .kh-form .kh-agr{ row-gap:8px; }
