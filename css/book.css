@@ -3557,3 +3557,13 @@ html.bk-uni body.bk-mob.bk-dock.bk-pcon:not(.bk-wide) .bk-pcard .pc-stat, html.b
 html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ justify-content:space-evenly !important; }
 html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 34px !important; width:34px !important; overflow:visible; }
 html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs small{ white-space:nowrap; font-size:.6rem !important; }
+/* «المصاحف» and «الأوضاع» alike (the owner, Dec 11 2026): the same label, the same name, a little air between the lines */
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind{ gap:4px !important; flex-direction:column !important; justify-content:center !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > small,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > small{
+  font-size:.62rem !important; font-weight:700 !important; color:#8a6a1e !important; line-height:1 !important; margin:0 !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > b,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > b{
+  font-size:.8rem !important; font-weight:800 !important; color:#3d2f10 !important; line-height:1.2 !important; max-height:2.4em !important; margin:0 !important; }
+html body.bk-night.bk-mob .bk-pcard .pc-stat > b, html body.bk-night.bk-mob .bk-pcard .pc-more > b, html body.bk-night.bk-mob .bk-mnav .bk-mstat > b, html body.bk-night.bk-mob .bk-mnav .bk-mkind > b{ color:#e8e0cc !important; }

@@ -631,6 +631,19 @@
         n.style.left = Math.max(1, Math.min(el.clientWidth - w - 1, x)) + 'px';
         mmIn(n);
       });
+      // two notes on one line (a hizb quarter and a sajda): one above the other, touching, both within the page
+      var mms = [].slice.call(el.querySelectorAll('.mm')).filter(function (n) { return n.offsetHeight; })
+        .sort(function (x, y) { return parseFloat(x.style.top) - parseFloat(y.style.top); });
+      for (var mi = 1; mi < mms.length; mi++) {
+        var pa = mms[mi - 1], cu = mms[mi], need = (pa.offsetHeight + cu.offsetHeight) / 2 + 3;
+        if (parseFloat(cu.style.top) - parseFloat(pa.style.top) < need) {
+          var mid = (parseFloat(cu.style.top) + parseFloat(pa.style.top)) / 2;
+          pa.style.top = (mid - need / 2) + 'px'; cu.style.top = (mid + need / 2) + 'px';
+          var lo = fr.offsetTop + fr.offsetHeight - cu.offsetHeight / 2, hi = fr.offsetTop + pa.offsetHeight / 2;
+          var sh = Math.min(0, lo - parseFloat(cu.style.top)) || Math.max(0, hi - parseFloat(pa.style.top));
+          if (sh) { pa.style.top = (parseFloat(pa.style.top) + sh) + 'px'; cu.style.top = (parseFloat(cu.style.top) + sh) + 'px'; }
+        }
+      }
       box.classList.add('ready');
     }
     function wideNow() { return document.body.classList.contains('bk-wide'); }
