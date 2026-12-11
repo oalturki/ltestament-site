@@ -3498,3 +3498,5 @@ body.bk-mob.bk-barsauto.bk-chrome-off:not(.bk-wide):not(.bk-touring) .bk-mnav,
 body.bk-mob.bk-barsauto.bk-chrome-off:not(.bk-wide):not(.bk-touring) .bk-mstrip{ opacity:0 !important; pointer-events:none !important; }
 /* the owner, Dec 11 2026: the bottom bar never covers the text — with «تظهر عند اللمس» too, the page keeps clear of it */
 body.bk-mob.bk-barsauto:not(.bk-wide) .bk-stage{ padding-bottom:calc(50px + env(safe-area-inset-bottom)) !important; }
+/* the owner, Dec 11 2026: no «ورد اليوم» line over the page (the wird is in the khatma list and its report) */
+html body.bk-mob .bk-mstrip[data-k]:not([data-k=""]){ display:none !important; }
