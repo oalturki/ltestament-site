@@ -3583,3 +3583,16 @@ html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat > small::after, html.bk
   content:""; position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:22px; height:1.5px; border-radius:1px; background:#c9a23a; }
 html body.bk-mob .bk-pcard .pc-stat > small, html body.bk-mob .bk-pcard .pc-more > small, html body.bk-mob .bk-mnav .bk-mstat > small, html body.bk-mob .bk-mnav .bk-mkind > small{ direction:rtl; unicode-bidi:isolate; }
 html.bk-uni body.bk-mob .bk-pcard .pc-stat > small, html.bk-uni body.bk-mob .bk-pcard .pc-more > small, html.bk-uni body.bk-mob .bk-mnav .bk-mstat > small, html.bk-uni body.bk-mob .bk-mnav .bk-mkind > small{ direction:rtl !important; }
+/* the line under «المصحف:» / «الوضع:» as wide as the word (the owner, Dec 11 2026); a long name keeps the title in view */
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat > small::after, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more > small::after,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat > small::after, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind > small::after{ left:0 !important; right:0 !important; width:auto !important; transform:none !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind{ height:54px !important; gap:3px !important; padding-top:2px !important; padding-bottom:2px !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > b,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > b{ font-size:.76rem !important; line-height:1.15 !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind{ height:52px !important; gap:2px !important; padding-top:1px !important; padding-bottom:1px !important; align-self:center !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > small,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > small{ font-size:.68rem !important; padding-bottom:2px !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > b,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > b{ font-size:.72rem !important; line-height:1.12 !important; max-height:2.3em !important; }
