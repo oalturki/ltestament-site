@@ -1933,10 +1933,18 @@
           }
           // phones, Arabic, from the bar's Mushaf button: the groups as tiles stacked at the right, the chosen group's
           // Mushafs in a column coming out of it to the left — as the modes (the owner, Dec 7 2026)
+          // a phone on its side has no head bar: the column's «المصحف:» button opens the same tiles (Dec 11 2026)
+          if (!van && vAnchor && window.innerWidth > window.innerHeight && window.innerHeight < 520) { van = vAnchor; vAnchor = null; vr = van.getBoundingClientRect(); }
           if (van && vr && UNI && mobL() && root.__micon) {
             ov4.classList.add('bk-vcasov');
             var cas = document.createElement('div'); cas.className = 'bk-kcas bk-vcas';
             cas.style.setProperty('bottom', Math.round(window.innerHeight - vr.top + 8) + 'px', 'important');
+            // on its side: beside the column, its top level with the button (at the column's top)
+            if (vr.left < 140 && window.innerWidth > window.innerHeight && window.innerHeight < 520) {
+              cas.classList.add('bk-kside');
+              cas.style.setProperty('bottom', 'auto', 'important'); cas.style.setProperty('top', Math.round(Math.max(6, vr.top)) + 'px', 'important');
+              cas.style.setProperty('left', Math.round(vr.right + 8) + 'px', 'important'); cas.style.setProperty('right', 'auto', 'important');
+            }
             var vc1 = document.createElement('div'); vc1.className = 'bk-kcol bk-kc1'; cas.appendChild(vc1);
             var hd1 = document.createElement('div'); hd1.className = 'bk-khd'; hd1.textContent = tt('المصاحف'); vc1.appendChild(hd1);
             var vc2 = null, vn = null;
@@ -1954,7 +1962,13 @@
               vc2 = document.createElement('div'); vc2.className = 'bk-kcol bk-kc2 bk-katt'; cas.appendChild(vc2);
               var sm = d.querySelector('summary'), nt = sm.querySelector('.bk-vnote');
               var h2 = document.createElement('div'); h2.className = 'bk-khd'; h2.textContent = sm.firstChild.textContent.trim(); vc2.appendChild(h2);
-              if (nt && nt.textContent.indexOf(h2.textContent) < 0) { var p2 = document.createElement('p'); p2.className = 'bk-kdesc'; p2.textContent = nt.textContent.replace(/^\(|\)$/g, ''); vc2.appendChild(p2); }
+              // the group's explanation behind a «?» at its title, not written under it (the owner, Dec 11 2026)
+              if (nt && nt.textContent.indexOf(h2.textContent) < 0) {
+                var p2 = document.createElement('p'); p2.className = 'bk-kdesc'; p2.hidden = true; p2.textContent = nt.textContent.replace(/^\(|\)$/g, '');
+                var q2 = document.createElement('button'); q2.type = 'button'; q2.className = 'bk-kq'; q2.textContent = '?'; q2.setAttribute('aria-label', p2.textContent);
+                q2.onclick = function (e) { e.stopPropagation(); p2.hidden = !p2.hidden; q2.classList.toggle('on', !p2.hidden); };
+                h2.appendChild(q2); vc2.appendChild(p2);
+              }
               d.querySelectorAll('.bk-vlist > button').forEach(function (b) { b.__home = b.parentNode; vc2.appendChild(b); });
               requestAnimationFrame(function () {
                 var B = cas.getBoundingClientRect(), R = t.getBoundingClientRect(), h = vc2.getBoundingClientRect().height;
