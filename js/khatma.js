@@ -356,6 +356,7 @@
     // the daily report of a khatma (the owner's design, Dec 10 2026): the plan, the big gauge, the day, the key, the figures
     var report = function (k) {
       if (!k) return;
+      if (window.__bkReadFlush && window.__bkReadFlush()) { setTimeout(function () { report(list().filter(function (x) { return x.id === k.id; })[0] || k); }, 500); }
       var s = stat(k), n = function (x) { return num(x, lang); }, T = s.total, bh = s.fin ? 0 : (s.behind || 0), rest = Math.max(0, T - s.done - bh);
       var plan = k.pray ? pagesText(s.per, lang) + ' ' + l.afterPr
         : (s.unit === 'page' ? amountText(s.per, lang) : unitText(s.per, s.unit, lang)) + ' ' + (k.rdays === 127 ? 'يوميًا' : l.perDay);
@@ -379,6 +380,7 @@
       el.scrollTop = 0; if (el.parentNode) el.parentNode.scrollTop = 0;
     };
     var draw = function () {
+      if (window.__bkReadFlush && window.__bkReadFlush()) setTimeout(draw, 500);
       var ls = list();
       // number the khatmas made before numbering existed
       var mx = ls.reduce(function (m, x) { return Math.max(m, x.no || 0); }, 0);
