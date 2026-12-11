@@ -377,7 +377,7 @@
         gauge(s, lang, true) +
         '<p class="kh-rcnt">' + n(s.done) + ' صفحة من ' + n(T) + '</p>' +
         (function () { var hd = Object.keys(k.src || {}).filter(function (p) { return (k.done || []).indexOf(+p) >= 0; }).length;
-          return s.done ? '<p class="kh-rsrc">(منها قراءة ' + n(s.done - hd) + '، وسماع ' + n(hd) + '، وبقي ' + n(Math.max(0, T - s.done)) + '.)</p>' : ''; })() +
+          return s.done ? '<p class="kh-rsrc">(منها ' + esc(pagesText(s.done - hd, lang)) + ' قراءة' + (hd ? '، و' + esc(pagesText(hd, lang)) + ' سماع' : '') + '، وبقي ' + esc(pagesText(Math.max(0, T - s.done), lang)) + '.)</p>' : ''; })() +
         '<div class="kh-odo" data-odo="' + esc(k.id) + '"></div>' +
         (s.fin ? '' : '<button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">أكمل الورد</button>') +
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
@@ -453,7 +453,9 @@
       var d = (k.done || []).filter(function (p) { return p >= k.from && p <= k.to; }), hi = d.length ? Math.max.apply(null, d) : 0, g = [];
       for (var p = k.from; p < hi; p++) if (d.indexOf(p) < 0) g.push(p);
       if (!g.length) return '';
-      return '<div class="kh-gaps"><b>صفحات لم تُقرأ:</b> ' + g.slice(0, 40).map(function (p) { return '<button type="button" class="kh-gap" data-gk="' + esc(k.id) + '" data-gp="' + p + '">' + num(p, lang) + '</button>'; }).join('') + (g.length > 40 ? ' …' : '') + '</div>';
+      var bt = function (p, i) { return '<button type="button" class="kh-gap"' + (i >= 5 ? ' hidden' : '') + ' data-gk="' + esc(k.id) + '" data-gp="' + p + '">' + num(p, lang) + '</button>'; };
+      return '<div class="kh-gaps"><b>صفحات لم تُقرأ:</b> ' + g.map(bt).join('') +
+        (g.length > 5 ? '<button type="button" class="kh-gapm" onclick="this.parentNode.querySelectorAll(\'.kh-gap[hidden]\').forEach(function(x){x.hidden=false});this.remove()">المزيد</button>' : '') + '</div>';
     };
     var todayRow = function (k, s, noBtn) {
       if (s.fin || !s.to) return '';
