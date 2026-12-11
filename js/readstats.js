@@ -115,12 +115,16 @@
   }
 
   // a page is done (for khatmas: window event 'lt-page') when read, or when nine tenths of its letters were heard or recited
-  var acc = {};
+  // what was heard of each page is kept on the device (Dec 11 2026), so half a page heard, the app closed, and the
+  // rest heard later still makes the page; a part older than a week is let go
+  var acc = (function () { try { var o = JSON.parse(localStorage.getItem('lt_rs_acc') || '{}') || {}, t = Date.now(); Object.keys(o).forEach(function (k) { if (!o[k] || t - (o[k][1] || 0) > 7 * 864e5) delete o[k]; else o[k] = o[k][0]; }); return o; } catch (e) { return {}; } })();
+  var accSave = function () { try { var o = {}, t = Date.now(); Object.keys(acc).forEach(function (k) { if (acc[k] > 0) o[k] = [acc[k], t]; }); localStorage.setItem('lt_rs_acc', JSON.stringify(o)); } catch (e) {} };
   function pageDone(page) { try { window.dispatchEvent(new CustomEvent('lt-page', { detail: { page: page } })); } catch (e) {} }
   function accrue(page, l, pl) {
     if (!page || acc[page] === -1) return;
     acc[page] = (acc[page] || 0) + l;
-    if (acc[page] >= 0.9 * pl) { acc[page] = -1; pageDone(page); setTimeout(function () { delete acc[page]; }, 60000); }
+    if (acc[page] >= 0.9 * pl) { acc[page] = -1; pageDone(page); setTimeout(function () { delete acc[page]; accSave(); }, 60000); }
+    accSave();
   }
   function mark(page) {
     page = +page; if (!(page >= 1 && page <= 604)) return Promise.resolve(false);
