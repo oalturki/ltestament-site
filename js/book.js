@@ -767,7 +767,7 @@
       if (!call) return;
       call.then(function (r) {
         if (!r || !(r.page > 0)) return;
-        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=35', '/js/mushafs.js?v=6'], function () {
+        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=36', '/js/mushafs.js?v=6'], function () {
           if (window.LtMushafs && window.LtMushafs.openKh && r.kh) window.LtMushafs.openKh(r.kh, r.page); else show(r.page, 0);
         });
       }).catch(function () {});
@@ -784,17 +784,28 @@
     }
     function rsAyah(s, a, k) { rsLoad(function () { window.ReadStats.ayah(s, a, k); }); }
     function rsWord(t, pg) { rsLoad(function () { window.ReadStats.word(t, pg); }); }
+    // a page read quicker than that still counts when the reader turns on to the next page, or leaves the app, after
+    // at least 10 seconds on it (the owner, Dec 11 2026: the last pages of a wird slipped uncounted)
+    var rwNow = null;
+    var rwFlush = function (fwd) {
+      var w = rwNow; if (!w || w.done || w.secs < 10 || !window.ReadStats) return;
+      if (fwd === false) return;
+      w.done = true; w.pgs.forEach(function (p) { window.ReadStats.mark(p); });
+    };
+    document.addEventListener('visibilitychange', function () { if (document.hidden) rwFlush(true); });
     function readWatch() {
       clearInterval(readT); readT = null;
+      if (rwNow) rwFlush(cur > rwNow.at);
+      rwNow = null;
       if (!mushaf) return;
-      var pgs = step() === 2 ? [cur, Math.min(TOTAL, cur + 1)] : [cur], at = cur, secs = 0;
+      var pgs = step() === 2 ? [cur, Math.min(TOTAL, cur + 1)] : [cur], at = cur, secs = 0, w = rwNow = { at: at, pgs: pgs, secs: 0, done: false };
       rsLoad(function () {
         if (at !== cur || readT) return;
         readT = setInterval(function () {
           if (at !== cur || !mushaf) { clearInterval(readT); readT = null; return; }
           var live = window.__bkLive && window.__bkLive.running;
-          if (!document.hidden && !playing && !live) secs++;
-          if (secs >= pgs.reduce(function (t, p) { return t + (p <= 2 ? 8 : READ_SECS); }, 0)) { clearInterval(readT); readT = null; pgs.forEach(function (p) { window.ReadStats.mark(p); }); }
+          if (!document.hidden && !playing && !live) { secs++; w.secs = secs; }
+          if (secs >= pgs.reduce(function (t, p) { return t + (p <= 2 ? 8 : READ_SECS); }, 0)) { clearInterval(readT); readT = null; w.done = true; pgs.forEach(function (p) { window.ReadStats.mark(p); }); }
         }, 1000);
       });
     }
@@ -2194,9 +2205,9 @@
           window.LtPlans.ui(plSec, { lang: C.lang, open: function (pg, mode) { shut(); show(pg, 0); if (curMode() !== mode) setMode(mode); } });
         });
         if (k === 'halaqa') ltLoad(['/js/halaqa.js?v=31'], function () { window.LtHalaqa.ui(hqSec, { close: shut }); });
-        if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=35', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
-        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=35', '/js/mushafs.js?v=6'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
-        if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=35'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
+        if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=36', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
+        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=36', '/js/mushafs.js?v=6'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
+        if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=36'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
         sbody.scrollTop = 0;
       };
       backB.onclick = function () { goSec(null); fillMenu(); };
@@ -2552,7 +2563,7 @@
         setTimeout(function () { location.reload(); }, 150);
       });
       window.addEventListener('lt-profile', function () { if (window.Khatma) window.Khatma.pull().then(function () { root.__strip(); }); fillMenu(); });
-      ltLoad(['/js/push.js', '/js/khatma.js?v=35', '/js/reminders.js', '/js/mushafs.js?v=6'], function () {
+      ltLoad(['/js/push.js', '/js/khatma.js?v=36', '/js/reminders.js', '/js/mushafs.js?v=6'], function () {
         if (window.LtMushafs) try { window.LtMushafs.boot(); } catch (e) {}
         if (root.__vSync) root.__vSync();
         root.__strip();

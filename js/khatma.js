@@ -154,10 +154,19 @@
   // the start of al-Baqara), so 4 pages with each of five prayers is 30 days, not 31; the last wird takes what is over
   function pdays(total, perDay) { return Math.max(1, Math.round(total / Math.max(1, perDay))); }
   // the wird of the prayer that came last before «at» (now, or a time ahead: then as if every wird before it was read)
+  // where the reading goes on (the owner, Dec 11 2026): after the last page read, not back at a page that slipped
+  // uncounted (a short page turned fast, a page heard and not finished) — those stay in the count as not read, and
+  // are read again only when nothing is left after the last page
+  function resume(k) {
+    var d = (k.done || []).filter(function (p) { return p >= k.from && p <= k.to; }), hi = d.length ? Math.max.apply(null, d) : 0;
+    for (var p = Math.max(k.from, hi + 1); p <= k.to; p++) if (d.indexOf(p) < 0) return p;
+    for (p = k.from; p <= k.to; p++) if (d.indexOf(p) < 0) return p;
+    return 0;
+  }
   function pwird(k, at) {
     var P = k.pray, n = Math.max(1, +P.n || 4), total = k.to - k.from + 1, now = Date.now();
     var dn = (k.done || []).filter(function (p) { return p >= k.from && p <= k.to; }).length;
-    var first = 0; for (var p = k.from; p <= k.to; p++) if ((k.done || []).indexOf(p) < 0) { first = p; break; }
+    var first = resume(k);
     var sl = pslots(k, at || now), cnt = sl.length, last = sl[cnt - 1];
     if (!cnt || !first) return { cnt: cnt, pr: last && last.pr, from: 0, to: 0, left: 0, behind: 0, dn: dn, first: first };
     var ahead = at && at > now ? cnt - pslots(k, now).length : 0, from, to;
@@ -240,7 +249,7 @@
     var want = upto(past);
     var dn = (k.done || []).filter(function (p) { return p >= k.from && p <= k.to; }).length;
     var first = 0;
-    for (var p = k.from; p <= k.to; p++) if ((k.done || []).indexOf(p) < 0) { first = p; break; }
+    first = resume(k);
     var todayLeft = Math.max(0, want - dn);                             // today's share, with any days missed before it
     var before = upto(past - (isDay ? 1 : 0));
     return { dayN: Math.max(1, past), dayT: sl.length, total: total, done: dn, per: per, want: want, behind: Math.max(0, before - dn), left: todayLeft,
