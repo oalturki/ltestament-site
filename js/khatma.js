@@ -39,7 +39,9 @@
     try { return JSON.parse(load('lt_profile') || 'null'); } catch (e) { return null; }
   }
   function key() { var p = prof(); return 'lt_kh_' + (p && p.id ? p.id : 'me'); }
-  function list() { try { return JSON.parse(load(key()) || '[]') || []; } catch (e) { return []; } }
+  // a khatma's pages read are numbers, each once (Dec 11 2026: pages kept as text by a merge showed as «لم تُقرأ»)
+  function norm(k) { if (k && k.done) { var o = []; k.done.forEach(function (p) { p = +p; if (p > 0 && o.indexOf(p) < 0) o.push(p); }); k.done = o; } return k; }
+  function list() { try { return (JSON.parse(load(key()) || '[]') || []).map(norm); } catch (e) { return []; } }
   function keep(ls) { store(key(), JSON.stringify(ls)); }
   function uid() { return (crypto.randomUUID ? crypto.randomUUID() : 'k' + Date.now() + Math.random().toString(16).slice(2)); }
 
@@ -85,7 +87,7 @@
       });
     }).catch(function () { return list(); });
   }
-  function union(a, b) { var o = a.slice(); b.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o; }
+  function union(a, b) { var o = a.map(Number); b.forEach(function (x) { x = +x; if (o.indexOf(x) < 0) o.push(x); }); return o; }
 
   function save(k) {
     var ls = list(), i = -1;
@@ -432,7 +434,7 @@
       if (!RS || !RS.pageStats) { if (!lettersFill.ld) { lettersFill.ld = 1; var sc = document.createElement('script'); sc.src = '/js/readstats.js?v=6'; sc.onload = lettersFill; document.head.appendChild(sc); } return; }
       RS.pageStats().then(function (ps) {
         var t0 = new Date(); t0.setHours(0, 0, 0, 0);
-        var grp = function (x) { return num(x, lang).replace(/\B(?=([0-9٠-٩]{3})+(?![0-9٠-٩]))/g, lang === 'ar' ? '٬' : ','); };
+        var grp = function (x) { return '\u2066' + num(x, lang).replace(/\B(?=([0-9٠-٩]{3})+(?![0-9٠-٩]))/g, lang === 'ar' ? '٬' : ',') + '\u2069'; };
         el.querySelectorAll('[data-odo]').forEach(function (o) {
           var k = list().filter(function (x) { return x.id === o.dataset.odo; })[0]; if (!k) return;
           var all = 0, day = 0;
