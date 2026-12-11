@@ -3486,3 +3486,13 @@ body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength]
 .bk-mstabs button svg{ width:22px; height:22px; stroke:#2f6b45; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .bk-mstabs button.on{ background:#b8892e; border-color:#b8892e; color:#fff; }
 .bk-mstabs button.on svg{ stroke:#fff; }
+/* «بلا إطار» (the owner, Dec 11 2026): the page alone, its fifteen lines as printed, filling the screen */
+[data-frame="bare"] .bk-mframe{ border:0 !important; border-image:none !important; background:transparent !important; padding:0 1px !important; }
+[data-frame="bare"] .bk-mframe::before, [data-frame="bare"] .bk-mpage::after{ display:none !important; }
+body.bk-mob [data-frame="bare"] .bk-page.bk-mpage{ padding-left:3px !important; padding-right:3px !important; }
+/* «الأشرطة: تظهر عند اللمس»: the head, the player and the bottom bar leave the page alone until a tap */
+body.bk-mob.bk-barsauto:not(.bk-wide) .bk-hdr2, body.bk-mob.bk-barsauto:not(.bk-wide) .bk-pcard, body.bk-mob.bk-barsauto:not(.bk-wide) .bk-mnav, body.bk-mob.bk-barsauto:not(.bk-wide) .bk-mstrip{ transition:opacity .25s, transform .25s; }
+body.bk-mob.bk-barsauto.bk-chrome-off:not(.bk-wide):not(.bk-touring) .bk-hdr2,
+body.bk-mob.bk-barsauto.bk-chrome-off:not(.bk-wide):not(.bk-touring) .bk-pcard,
+body.bk-mob.bk-barsauto.bk-chrome-off:not(.bk-wide):not(.bk-touring) .bk-mnav,
+body.bk-mob.bk-barsauto.bk-chrome-off:not(.bk-wide):not(.bk-touring) .bk-mstrip{ opacity:0 !important; pointer-events:none !important; }

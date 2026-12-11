@@ -17,7 +17,7 @@
 (function () {
   if (window.LtMushafs) return;
   var LIST = 'lt_mushafs', ACT = 'lt_mus_active';
-  var KEYS = ['lt_book_page', 'lt_book_rec', 'lt_book_tajweed', 'lt_book_tr', 'lt_book_show', 'lt_rec_rep', 'lt_live_err', 'lt_live_level', 'lt_sil_pace', 'lt_sil_speed'];
+  var KEYS = ['lt_book_page', 'lt_book_rec', 'lt_book_tajweed', 'lt_book_tr', 'lt_book_show', 'lt_rec_rep', 'lt_live_err', 'lt_live_level', 'lt_sil_pace', 'lt_sil_speed', 'lt_book_frame', 'lt_book_bars', 'lt_mfw'];   // the frame, the bars and the letters' weight too: each Mushaf its own (the owner, Dec 11 2026)
   var load = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var store = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var sGet = function (k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } };

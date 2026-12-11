@@ -767,7 +767,7 @@
       if (!call) return;
       call.then(function (r) {
         if (!r || !(r.page > 0)) return;
-        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=7'], function () {
+        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=8'], function () {
           if (window.LtMushafs && window.LtMushafs.openKh && r.kh) window.LtMushafs.openKh(r.kh, r.page); else show(r.page, 0);
         });
       }).catch(function () {});
@@ -2221,7 +2221,7 @@
         });
         if (k === 'halaqa') ltLoad(['/js/halaqa.js?v=31'], function () { window.LtHalaqa.ui(hqSec, { close: shut }); });
         if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=46', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
-        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=7'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
+        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=8'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
         if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=46'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
         sbody.scrollTop = 0;
       };
@@ -2590,7 +2590,7 @@
         setTimeout(function () { location.reload(); }, 150);
       });
       window.addEventListener('lt-profile', function () { if (window.Khatma) window.Khatma.pull().then(function () { root.__strip(); }); fillMenu(); });
-      ltLoad(['/js/push.js', '/js/khatma.js?v=46', '/js/reminders.js', '/js/mushafs.js?v=7'], function () {
+      ltLoad(['/js/push.js', '/js/khatma.js?v=46', '/js/reminders.js', '/js/mushafs.js?v=8'], function () {
         if (window.LtMushafs) try { window.LtMushafs.boot(); } catch (e) {}
         if (root.__vSync) root.__vSync();
         root.__strip();
@@ -2648,6 +2648,18 @@
       fw.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); fwSet(+b.dataset.v); } });
       fwSet(['0', '1', '2'].indexOf(load('lt_mfw')) >= 0 ? +load('lt_mfw') : 1);
       var fwRow = row(FWL[0], fw); if (fwRow) fwRow.appendChild(fw);   // (made here, so it lives in the sheet: no home to return to)
+      // the bars (the owner, Dec 11 2026): always there, or hidden until a tap on the page — for those who only read
+      var BRS = { ar: ['الأشرطة', 'ظاهرة دائمًا', 'تظهر عند اللمس'], ur: ['بارز', 'ہمیشہ نظر آئیں', 'چھونے پر'], en: ['Bars', 'Always shown', 'Shown on tap'],
+                  fr: ['Barres', 'Toujours visibles', 'Au toucher'], es: ['Barras', 'Siempre visibles', 'Al tocar'], ru: ['Панели', 'Всегда видны', 'По касанию'] }[C.lang] || ['Bars', 'Always shown', 'Shown on tap'];
+      var bsw = document.createElement('span'); bsw.className = 'bk-fwsel';
+      bsw.innerHTML = '<button type="button" data-v="">' + esc(BRS[1]) + '</button><button type="button" data-v="auto">' + esc(BRS[2]) + '</button>';
+      var bsSet = function (v) {
+        bsw.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
+        store('lt_book_bars', v || ''); if (root.__dock) root.__dock();
+      };
+      bsw.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); bsSet(b.dataset.v); } });
+      bsw.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === (load('lt_book_bars') === 'auto' ? 'auto' : '')); });
+      var bsRow = row(BRS[0], bsw); if (bsRow) bsRow.appendChild(bsw);
       // a phone on its side: two pages facing, or one page in large letters across the width (scrolled down)
       var OPL = { ar: ['عند تدوير الجوال', 'صفحتان', 'صفحة بخط كبير'], ur: ['فون ترچھا کرنے پر', 'دو صفحے', 'ایک صفحہ بڑے خط میں'],
                   en: ['Phone on its side', 'Two pages', 'One page, large'], fr: ['Téléphone à l’horizontale', 'Deux pages', 'Une page, grande'],
@@ -2974,7 +2986,9 @@
         setTimeout(function () { try { window.scrollTo(0, 0); } catch (e) {} void document.body.offsetHeight; window.dispatchEvent(new Event('resize')); }, 60);
       });
       function chrome(show) {
-        clearTimeout(hideT);
+        clearTimeout(hideT); clearTimeout(root.__baT);
+        // bars shown on tap only: they go again after a few seconds
+        if (show && document.body.classList.contains('bk-barsauto')) root.__baT = setTimeout(function () { chrome(false); }, 4000);
         document.body.classList.toggle('bk-chrome-off', !show);
         if (!show) placeShow(); else if (root.__strip) setTimeout(root.__strip, 300);
       }
@@ -2984,6 +2998,7 @@
       shw.innerHTML = '<span></span><span></span><span></span>';
       shw.onclick = function (e) { e.stopPropagation(); chrome(true); };
       document.body.appendChild(shw);
+      root.__chrome = chrome;
       function placeShow() {
         if (root.__placeHdr) root.__placeHdr();
         var fr = null, W = window.innerWidth;
@@ -3234,7 +3249,11 @@
         var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // Android home-screen apps stop above the nav bar and need the room (realme, Dec 8 2026)
         document.body.classList.toggle('bk-short', !!sa && ios && innerWidth < innerHeight && screen.height - innerHeight > 40);
         // phones (one page): the bottom bar's working tools stay put and the page keeps clear of them
-        var fx = mq.matches && !document.body.classList.contains('bk-wide');
+        // … unless the reader keeps them hidden until a tap («الأشرطة: تظهر عند اللمس», the owner, Dec 11 2026)
+        var ba = mq.matches && !document.body.classList.contains('bk-wide') && load('lt_book_bars') === 'auto';
+        document.body.classList.toggle('bk-barsauto', ba);
+        if (ba && !document.body.classList.contains('bk-chrome-off')) { clearTimeout(root.__baT); root.__baT = setTimeout(function () { if (root.__chrome) root.__chrome(false); }, 3500); }
+        var fx = mq.matches && !document.body.classList.contains('bk-wide') && !ba;
         if (document.body.classList.contains('bk-fixbar') !== fx) { document.body.classList.toggle('bk-fixbar', fx); requestAnimationFrame(fitAll); }
         if (docked()) { pOn = true; if (!document.body.classList.contains('bk-pcon')) cardShow(true); else pFill(); }
         else if (pOn) { pOn = false; cardShow(false); }
@@ -4995,7 +5014,7 @@
     function setupFrame() {
       var sel = q('frameSel'), v = load('lt_book_frame');
       // no choice made yet: on phones the ornament on the outer edge (the margin carries the juz/hizb marks), elsewhere both sides
-      if (['sides', 'full', 'edge', 'leaves', 'none'].indexOf(v) < 0) v = !embed && mobTrial() && window.matchMedia('(max-width:600px)').matches ? 'edge' : 'sides';
+      if (['sides', 'full', 'edge', 'leaves', 'none', 'bare'].indexOf(v) < 0) v = !embed && mobTrial() && window.matchMedia('(max-width:600px)').matches ? 'edge' : 'sides';
       frameChoice = v; applyFrame();
       if (!sel) return;
       sel.value = v;
