@@ -3469,3 +3469,13 @@ body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength]
 .dz-ab{ min-height:40px; padding:0 16px; border-radius:10px; border:0; background:#2f6b45; color:#fff; font:inherit; font-weight:800; }
 .dz-foot{ display:flex; justify-content:space-between; margin-top:14px; }
 .dz-foot button{ border:0; background:none; color:#2f6b45; font:inherit; font-weight:700; text-decoration:underline; cursor:pointer; }
+.dz-tx{ display:flex; flex-direction:column; gap:2px; }
+.dz-all{ font-size:.78rem; color:#8a7a5a; font-weight:600; }
+.dz-zero{ width:44px; border-radius:12px; border:1px solid #d9c88f; background:#fbf6ea; color:#6b4a1a; font-size:1.3rem; cursor:pointer; }
+.dz-live{ margin:12px 0; padding:14px 12px; border-radius:16px; background:#2f6b45; color:#fff; text-align:center; }
+.dz-live.dz-hit{ animation:dzHit .35s ease; }
+.dz-lt{ margin:0 0 6px; font-size:.9rem; opacity:.9; }
+.dz-lw{ margin:0; font-size:1.4rem; font-weight:800; min-height:1.6em; line-height:1.5; }
+.dz-ln{ margin:4px 0 0; font-size:2.4rem; font-weight:800; color:#f6e7b8; min-height:1.2em; }
+.dz-al input{ width:200px; }
+.dz-foot{ justify-content:flex-start !important; }

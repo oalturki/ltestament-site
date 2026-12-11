@@ -48,40 +48,64 @@
   function buzz() { try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {} var C = window.Capacitor; if (C && C.Plugins && C.Plugins.Haptics) try { C.Plugins.Haptics.vibrate({ duration: 120 }); } catch (e) {} }
 
   function mount(sec) {
-    var o = load(), on = false, seen = {}, sub = null, edit = false;
+    var o = load(), on = false, seen = {}, sub = null, edit = false, last = null;
     var hear = canHear();
+    // each phrase: its count in this sitting (n, set back to 0 by its own ↺), and all it was ever said (all, kept);
+    // a number to reach or none; counted up, or down from the number to «تمّ» (the owner, Dec 11 2026)
+    o.l.forEach(function (d) { if (d.all == null) d.all = d.n || 0; });
+    var shown = function (d) {
+      if (!d.goal) return arN(d.n);
+      if (d.down) return d.n >= d.goal ? 'تمّ' : arN(d.goal - d.n);
+      return arN(d.n) + ' / ' + arN(d.goal);
+    };
+    var row = function (d) {
+      var full = d.goal && d.n >= d.goal;
+      return '<div class="dz-row' + (full ? ' full' : '') + '"><button type="button" class="dz-tap" data-id="' + esc(d.id) + '"><span class="dz-tx"><span class="dz-t">' + esc(d.t) + '</span>' +
+        '<small class="dz-all">الإجمالي: ' + arN(d.all) + '</small></span><span class="dz-n">' + shown(d) + '</span></button>' +
+        (edit ? '<button type="button" class="dz-del" data-del="' + esc(d.id) + '" aria-label="حذف">×</button>'
+          : '<button type="button" class="dz-zero" data-z="' + esc(d.id) + '" aria-label="تصفير">↺</button>') + '</div>';
+    };
     var draw = function () {
       sec.innerHTML = '<div class="dz">' +
         (hear ? '<button type="button" class="dz-go' + (on ? ' on' : '') + '">' + (on ? 'إيقاف' : 'ابدأ الذكر') + '</button>' +
-          '<p class="dz-hint">' + (on ? 'يستمع… قل الذكر، يُعدّ وحده.' : '(ضع الجوال بقربك وقل الذكر، فيُعدّ وحده. ويمكنك الضغط على الذكر لعدّه.)') + '</p>'
+          (on ? '<div class="dz-live"><p class="dz-lt">الجوال يستمع لذكرك ويعدّه.</p><p class="dz-lw"></p><p class="dz-ln"></p></div>'
+            : '<p class="dz-hint">(ضع الجوال قريبًا ليسمع صوتك، ويمكنك الضغط على الذكر لعدّه. يتم التعرّف آليًا دون تسجيل.)</p>')
           : '<p class="dz-hint">(اضغط على الذكر لعدّه.)</p>') +
-        '<div class="dz-list">' + o.l.map(function (d) {
-          var full = d.n >= d.goal;
-          return '<div class="dz-row' + (full ? ' full' : '') + '"><button type="button" class="dz-tap" data-id="' + esc(d.id) + '"><span class="dz-t">' + esc(d.t) + '</span>' +
-            '<span class="dz-n">' + arN(d.n) + ' / ' + arN(d.goal) + '</span></button>' +
-            (edit ? '<button type="button" class="dz-del" data-del="' + esc(d.id) + '" aria-label="حذف">×</button>' : '') + '</div>';
-        }).join('') + '</div>' +
-        (edit ? '<div class="dz-add"><label><span>نص الذكر:</span><input class="dz-at" type="text" maxlength="120"></label>' +
-          '<label><span>العدد:</span><select class="dz-ag">' + [3, 7, 10, 33, 34, 100, 1000].map(function (n) { return '<option value="' + n + '"' + (n === 33 ? ' selected' : '') + '>' + arN(n) + '</option>'; }).join('') + '</select></label>' +
+        '<div class="dz-list">' + o.l.map(row).join('') + '</div>' +
+        (edit ? '<div class="dz-add"><label class="dz-al"><span>اكتب الذكر:</span><input class="dz-at" type="text" maxlength="120"></label>' +
+          '<label><span>العدد المطلوب:</span><select class="dz-ag"><option value="0">بلا عدد</option>' + [3, 7, 10, 33, 34, 100, 200, 1000].map(function (n) { return '<option value="' + n + '"' + (n === 100 ? ' selected' : '') + '>' + arN(n) + '</option>'; }).join('') + '</select></label>' +
+          '<label><span>العدّ:</span><select class="dz-ad"><option value="up">تصاعدي</option><option value="down">تنازلي</option></select></label>' +
           '<button type="button" class="dz-ab">إضافة</button></div>' : '') +
-        '<div class="dz-foot"><button type="button" class="dz-zero">تصفير العدّادات</button><button type="button" class="dz-ed">' + (edit ? 'تمّ' : 'تعديل القائمة') + '</button></div></div>';
+        '<div class="dz-foot"><button type="button" class="dz-ed">' + (edit ? 'تمّ' : 'تعديل القائمة') + '</button></div></div>';
       var $ = function (q) { return sec.querySelector(q); };
       sec.querySelectorAll('.dz-tap').forEach(function (b) { b.onclick = function () { add(b.dataset.id, 1); }; });
       sec.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { o.l = o.l.filter(function (d) { return d.id !== b.dataset.del; }); keep(o); draw(); }; });
-      $('.dz-zero').onclick = function () { o.l.forEach(function (d) { d.n = 0; }); keep(o); draw(); };
+      sec.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function () { var d = o.l.filter(function (x) { return x.id === b.dataset.z; })[0]; if (d) { d.n = 0; keep(o); draw(); } }; });
       $('.dz-ed').onclick = function () { edit = !edit; draw(); };
       if ($('.dz-ab')) $('.dz-ab').onclick = function () {
         var t = $('.dz-at').value.trim(); if (!t) return;
-        o.l.push({ id: 'u' + Date.now(), t: t, goal: +$('.dz-ag').value || 33, n: 0 }); keep(o); draw();
+        o.l.push({ id: 'u' + Date.now(), t: t, goal: +$('.dz-ag').value || 0, down: $('.dz-ad').value === 'down', n: 0, all: 0 }); keep(o); draw();
       };
       if ($('.dz-go')) $('.dz-go').onclick = function () { on ? stop() : start(); };
+      if (last) live(last);
+    };
+    // the screen follows what is said: the phrase just heard, large, with its count
+    var live = function (d) {
+      var w = sec.querySelector('.dz-lw'), n = sec.querySelector('.dz-ln'); if (!w || !d) return;
+      w.textContent = d.t; n.textContent = shown(d);
+      var b = sec.querySelector('.dz-live'); b.classList.remove('dz-hit'); void b.offsetWidth; b.classList.add('dz-hit');
     };
     var add = function (id, k) {
       var d = o.l.filter(function (x) { return x.id === id; })[0]; if (!d || k <= 0) return;
-      var was = d.n < d.goal; d.n += k; keep(o);
-      if (was && d.n >= d.goal) buzz();
-      var row = sec.querySelector('[data-id="' + id + '"]');
-      if (row) { row.querySelector('.dz-n').textContent = arN(d.n) + ' / ' + arN(d.goal); row.parentNode.classList.toggle('full', d.n >= d.goal); row.classList.remove('dz-hit'); void row.offsetWidth; row.classList.add('dz-hit'); }
+      var was = !d.goal || d.n < d.goal; d.n += k; d.all = (d.all || 0) + k; keep(o);
+      if (d.goal && was && d.n >= d.goal) buzz();
+      last = d;
+      var el = sec.querySelector('[data-id="' + id + '"]');
+      if (el) {
+        el.querySelector('.dz-n').textContent = shown(d); el.querySelector('.dz-all').textContent = 'الإجمالي: ' + arN(d.all);
+        el.parentNode.classList.toggle('full', !!(d.goal && d.n >= d.goal)); el.classList.remove('dz-hit'); void el.offsetWidth; el.classList.add('dz-hit');
+      }
+      live(d);
     };
     // a stretch heard: what it holds now, less what was counted of it before
     var heard = function (e) {
@@ -92,11 +116,11 @@
     };
     var start = function () {
       var P = plugin(); if (!P) return;
-      seen = {};
+      seen = {}; last = null;
       if (!sub && P.addListener) { var r = P.addListener('dhikr', heard); if (r && r.then) r.then(function (h) { sub = h; }); else sub = r; }
       P.dhikrStart({}).then(function (r) {
         if (r && r.ok) { on = true; draw(); }
-        else { draw(); var h = sec.querySelector('.dz-hint'); if (h) h.textContent = 'اسمح للتطبيق بالميكروفون والتعرّف على الكلام من إعدادات الجوال.'; }
+        else { draw(); var h = sec.querySelector('.dz-hint'); if (h) h.textContent = 'اسمح للتطبيق باستخدام الميكروفون والتعرّف على الكلام من إعدادات الجوال.'; }
       }).catch(function () {});
     };
     var stop = function () { var P = plugin(); on = false; if (P) P.dhikrStop({}).catch(function () {}); draw(); };
