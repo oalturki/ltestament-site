@@ -2990,6 +2990,7 @@
         // bars shown on tap only: they go again after a few seconds
         if (show && document.body.classList.contains('bk-barsauto')) root.__baT = setTimeout(function () { chrome(false); }, 4000);
         document.body.classList.toggle('bk-chrome-off', !show);
+        if (!show && root.__qpClose) root.__qpClose();
         if (!show) placeShow(); else if (root.__strip) setTimeout(root.__strip, 300);
       }
       // while the bars are hidden: a small handle in the middle of the frame's bottom band says they are there
@@ -3476,6 +3477,74 @@
           e.stopPropagation();
           var d = document.createElement('div'); d.className = 'bk-toast'; d.textContent = tt('مدة قراءتك في هذه الجلسة'); document.body.appendChild(d); setTimeout(function () { d.remove(); }, 2500);
         };
+        // phones (the owner, Dec 11 2026): the time and the speed leave the bar — an arrow over the play button opens a
+        // small box, a quarter of the screen wide: the time read at its top, the reciter, then the speed (a tap lists
+        // the speeds beside it). The room they leave goes to «المصاحف» and «الأوضاع», so a khatma's name is read whole
+        var upB = document.createElement('button'); upB.type = 'button'; upB.className = 'pc-up'; upB.setAttribute('aria-label', MO[4]);
+        upB.innerHTML = '<svg viewBox="0 0 22 12" width="16" height="9" aria-hidden="true"><path d="M2 10L11 2L20 10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        ppW.appendChild(upB);
+        var qp = document.createElement('div'); qp.className = 'pc-qp'; qp.hidden = true; document.body.appendChild(qp);
+        var qpClose = function () { qp.hidden = true; upB.classList.remove('on'); var l = document.querySelector('.pc-qlist'); if (l) l.remove(); };
+        var qpFill = function () {
+          if (qp.hidden) return;
+          var cb = timeEl.querySelector('b'), r = rec();
+          qp.querySelector('.q-tm b').textContent = cb ? cb.textContent : '';
+          qp.querySelector('.q-rc b').textContent = r ? recShort(r) : '';
+          qp.querySelector('.q-sp b').textContent = ((rep && rep.speed) || 1) + '×';
+        };
+        qp.innerHTML = '<div class="q-tm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><b></b><small>' + esc(({ ar: 'الوقت', ur: 'وقت', en: 'Time', fr: 'Temps', es: 'Tiempo', ru: 'Время' })[C.lang] || 'Time') + '</small></div>' +
+          '<button type="button" class="q-rc"><small>' + esc(MO[1]) + '</small><b></b></button>' +
+          '<button type="button" class="q-sp"><small>' + esc(PL[4]) + '</small><b></b></button>';
+        setInterval(qpFill, 1000);
+        var qList = function (btn, items, pick) {
+          var old = document.querySelector('.pc-qlist'); if (old) { var same = old.__for === btn; old.remove(); btn.classList.remove('on'); if (same) return; }
+          qp.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); }); btn.classList.add('on');
+          var ul = document.createElement('div'); ul.className = 'pc-qlist'; ul.__for = btn;
+          items.forEach(function (it) {
+            var b2 = document.createElement('button'); b2.type = 'button'; b2.textContent = it[1]; if (it[2]) b2.className = 'on';
+            b2.onclick = function (ev) { ev.stopPropagation(); ul.remove(); btn.classList.remove('on'); pick(it[0]); setTimeout(function () { pFill(); qpFill(); }, 80); };
+            ul.appendChild(b2);
+          });
+          document.body.appendChild(ul);
+          var qr = qp.getBoundingClientRect(), br = btn.getBoundingClientRect(), w = ul.offsetWidth, h = ul.offsetHeight;
+          // beside the box, on the side with room, its foot level with the button chosen; a list too wide for either
+          // side (the reciters' full names) stands above the box
+          var lx = qr.left - w - 6 >= 6 ? qr.left - w - 6 : qr.right + 6 + w <= innerWidth - 6 ? qr.right + 6 : -1;
+          if (lx >= 0) { ul.style.left = Math.round(lx) + 'px'; ul.style.top = Math.round(Math.max(8, Math.min(br.bottom - h, innerHeight - h - 8))) + 'px'; }
+          else { ul.style.left = Math.round(Math.max(6, Math.min(innerWidth - w - 6, qr.left + qr.width / 2 - w / 2))) + 'px'; ul.style.top = Math.round(Math.max(8, qr.top - h - 8)) + 'px'; }
+        };
+        qp.querySelector('.q-sp').onclick = function (e) {
+          e.stopPropagation(); var sp = (rep && rep.speed) || 1;
+          qList(this, [1.5, 1.25, 1, 0.75].map(function (v) { return [v, v + '×', v === sp]; }), function (v) {
+            rep.speed = v; if (!embed) store('lt_rec_rep', JSON.stringify(rep));
+            if (audio) audio.defaultPlaybackRate = audio.playbackRate = rep.speed;
+            if (root.__repFill) root.__repFill();
+          });
+        };
+        qp.querySelector('.q-rc').onclick = function (e) {
+          e.stopPropagation(); var sel = q('reciter'); if (!sel) return;
+          var its = []; [].forEach.call(sel.options, function (o) { if (!o.disabled && !o.hidden) its.push([o.value, o.text, o.value === sel.value]); });
+          qList(this, its, function (v) {
+            if (sel.value === v) return;
+            var was = playing; sel.value = v; sel.dispatchEvent(new Event('change', { bubbles: true }));
+            if (was && !playing) { var pb = q('play'); if (pb) pb.click(); }
+          });
+        };
+        upB.onclick = function (e) {
+          e.stopPropagation();
+          if (!qp.hidden) return qpClose();
+          qp.hidden = false; upB.classList.add('on'); qpFill();
+          var pr = ppW.getBoundingClientRect(), cr = pc.getBoundingClientRect(), w = qp.offsetWidth;
+          qp.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, pr.left + pr.width / 2 - w / 2))) + 'px';
+          qp.style.bottom = Math.round(innerHeight - Math.min(cr.top, upB.getBoundingClientRect().top) + 10) + 'px';
+          qp.style.setProperty('--qx', Math.round(pr.left + pr.width / 2 - parseFloat(qp.style.left)) + 'px');
+        };
+        // a tap anywhere else closes it, and does nothing more
+        document.addEventListener('click', function (e) {
+          if (qp.hidden || qp.contains(e.target) || e.target.closest('.pc-qlist') || upB.contains(e.target)) return;
+          qpClose(); e.stopPropagation(); e.preventDefault();
+        }, true);
+        root.__qpClose = qpClose;
       }
       $p('.pc-spd').onclick = function (e) {
         e.stopPropagation();

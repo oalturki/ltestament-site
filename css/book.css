@@ -3500,3 +3500,32 @@ body.bk-mob.bk-barsauto.bk-chrome-off:not(.bk-wide):not(.bk-touring) .bk-mstrip{
 body.bk-mob.bk-barsauto:not(.bk-wide) .bk-stage{ padding-bottom:calc(50px + env(safe-area-inset-bottom)) !important; }
 /* the owner, Dec 11 2026: no «ورد اليوم» line over the page (the wird is in the khatma list and its report) */
 html body.bk-mob .bk-mstrip[data-k]:not([data-k=""]){ display:none !important; }
+/* phones (the owner, Dec 11 2026): the time and the speed leave the bar for a small box over the play button;
+   «المصاحف» and «الأوضاع» take the room, a khatma's name read whole (two lines if need be) */
+.pc-up, .pc-qp{ display:none; }
+html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-tm, html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-spd{ display:none !important; }
+html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw .pc-up{ display:flex; position:absolute; top:-25px; left:50%; transform:translateX(-50%); width:34px; height:19px; padding:0; z-index:2;
+  align-items:center; justify-content:center; border-radius:10px; background:#fbf6ec; border:1px solid #d9c690; color:#8a6a1e; box-shadow:0 1px 4px rgba(60,45,15,.15); }
+html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw .pc-up::before{ content:""; position:absolute; inset:-10px -12px -4px; }
+html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw .pc-up.on svg{ transform:rotate(180deg); }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat, html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more{ width:86px !important; min-width:0 !important; height:48px !important; padding:0 4px !important; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-stat b, html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-more b{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; max-width:none !important;
+  line-height:1.15; text-align:center; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:.78rem !important; }
+html body.bk-mob .pc-qp:not([hidden]){ display:flex; flex-direction:column; position:fixed; z-index:60; width:max(25vw, 96px); padding:4px 6px; box-sizing:border-box;
+  background:#fbf6ec; border:1px solid #d9c690; border-radius:16px; box-shadow:0 6px 20px rgba(60,45,15,.28); direction:rtl; }
+.pc-qp::after{ content:""; position:absolute; bottom:-9px; left:var(--qx, 50%); margin-left:-9px; border:9px solid transparent; border-bottom:0; border-top-color:#fbf6ec; }
+.pc-qp > *{ display:flex; flex-direction:column; align-items:center; gap:1px; padding:7px 2px; border:0; border-bottom:1px solid #eee3c8; background:none; font:inherit; color:#5a4513; border-radius:9px; }
+.pc-qp > *:last-child{ border-bottom:0; }
+.pc-qp small{ font-size:.68rem; color:#8a6a1e; }
+.pc-qp b{ font-size:.9rem; color:#3d2f10; line-height:1.2; text-align:center; }
+.pc-qp .q-tm b{ direction:ltr; }
+.pc-qp button.on{ background:#f3ecd9; }
+.pc-qlist{ position:fixed; z-index:61; display:flex; flex-direction:column; gap:2px; padding:4px; max-height:60vh; overflow:auto; min-width:76px; max-width:60vw;
+  background:#fbf6ec; border:1px solid #d9c690; border-radius:12px; box-shadow:0 4px 16px rgba(60,45,15,.25); direction:rtl; }
+.pc-qlist button{ border:0; background:none; font:inherit; padding:9px 12px; border-radius:8px; color:#3d2f10; text-align:center; }
+.pc-qlist button.on{ background:#c9a23a; color:#fff; font-weight:700; }
+body.bk-night .pc-qp, body.bk-night .pc-qlist, html body.bk-night.bk-mob.bk-dock .bk-pcard .pc-ppw .pc-up{ background:#1d2638 !important; border-color:#3a4a66 !important; }
+body.bk-night .pc-qp b, body.bk-night .pc-qlist button{ color:#e8e0cc; } body.bk-night .pc-qp small{ color:#cdb67a; } body.bk-night .pc-qp::after{ border-top-color:#1d2638; }
+html.bk-uni body.bk-mob.bk-dock.bk-pcon:not(.bk-wide) .bk-pcard{ grid-template-columns:88px minmax(0,1fr) 88px !important; column-gap:4px !important; }
+html.bk-uni body.bk-mob.bk-dock.bk-pcon:not(.bk-wide) .bk-pcard .pc-stat, html.bk-uni body.bk-mob.bk-dock.bk-pcon:not(.bk-wide) .bk-pcard .pc-more{ width:100% !important; max-width:88px; justify-self:stretch; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ overflow:visible !important; justify-content:space-between !important; }
