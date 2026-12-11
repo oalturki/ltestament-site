@@ -40,6 +40,7 @@
   }
   // only on an app that has the listening (from build 35)
   function canHear() {
+    if (window.LtDhikr && window.LtDhikr.hear) return true;
     var C = window.Capacitor, h = C && C.PluginHeaders;
     if (!h) return false;
     var p = h.filter(function (x) { return x.name === 'PrayerAlarm'; })[0];

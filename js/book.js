@@ -2401,11 +2401,15 @@
           // عدّاد الأذكار (the owner, Dec 11 2026): counted as they are said (the phone listening), or by a tap
           IC.dhikr = '<circle cx="12" cy="5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><circle cx="18" cy="15" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="6" cy="15" r="2"/><circle cx="6.5" cy="8.5" r="2"/>';
           // shown from the app that can listen (build 35 on), or on ?dz=1 to try it
-          var dzOk = /[?&]dz=1/.test(location.search) || ((window.Capacitor && window.Capacitor.PluginHeaders) || []).some(function (x) { return x.name === 'PrayerAlarm' && (x.methods || []).some(function (m) { return m.name === 'dhikrStart'; }); });
-          if (dzOk) {
-            var dzSec = section('dhikr', 'عدّاد الأذكار', 'dhikr');
-            ltLoad(['/js/dhikr.js?v=3'], function () { if (window.LtDhikr) window.LtDhikr.mount(dzSec); });
-          }
+          // the app is asked (a harmless «stop»): an app without it answers «not implemented»
+          var dzSec = section('dhikr', 'عدّاد الأذكار', 'dhikr'), dzIt = subs.dhikr && subs.dhikr.closest('.bk-msitem');
+          if (dzIt) dzIt.hidden = true;
+          var dzMake = function () {
+            if (dzIt) dzIt.hidden = false;
+            ltLoad(['/js/dhikr.js?v=4'], function () { if (window.LtDhikr) { window.LtDhikr.hear = true; window.LtDhikr.mount(dzSec); } });
+          };
+          if (/[?&]dz=1/.test(location.search)) dzMake();
+          else if (window.Capacitor && window.Capacitor.nativePromise) window.Capacitor.nativePromise('PrayerAlarm', 'dhikrStop', {}).then(dzMake, function () {});
           var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=63';
           paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
           document.head.appendChild(paJs);
