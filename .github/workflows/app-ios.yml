@@ -34,6 +34,11 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'يستمع التطبيق إلى تلاوتك أثناء التسميع فقط، ليقارنها بنص المصحف. Used only during recitation checking.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string 'يتعرّف الجوال على الأذكار التي تقولها ليعدّها لك، ولا يُحفظ الصوت. Recognises the adhkar you say to count them; nothing is kept.'" $P
           /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" -c "Add :UIBackgroundModes:0 string audio" $P
+          # CarPlay (Dec 11 2026): the car's scene, beside the phone's window (SwiftUI keeps that one); shown in the car
+          # only once Apple grants the CarPlay audio entitlement
+          /usr/libexec/PlistBuddy -c "Set :UIApplicationSceneManifest:UIApplicationSupportsMultipleScenes true" $P || /usr/libexec/PlistBuddy -c "Add :UIApplicationSceneManifest:UIApplicationSupportsMultipleScenes bool true" $P
+          /usr/libexec/PlistBuddy -c "Add :UIApplicationSceneManifest:UISceneConfigurations dict" $P || true
+          /usr/libexec/PlistBuddy -c "Add :UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication array" -c "Add :UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication:0 dict" -c "Add :UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication:0:UISceneClassName string CPTemplateApplicationScene" -c "Add :UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication:0:UISceneConfigurationName string CarPlay" -c "Add :UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication:0:UISceneDelegateClassName string LTCarPlayDelegate" $P
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'مصحف العهد'" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'مصحف العهد'" $P
           npx cap sync ios
           # the prayer-times widget: its own target, added to the generated project

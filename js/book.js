@@ -796,6 +796,8 @@
       }).catch(function () {});
     };
     setTimeout(takeOpen, 1200);
+    // CarPlay (Dec 11 2026): the app hands the car its lists and takes back the pages heard there
+    if (window.Capacitor && !embed) setTimeout(function () { ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/carplay.js?v=1'], function () {}); }, 2500);
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(takeOpen, 400); });
     function rsLoad(fn) {
       if (window.ReadStats) return fn();
@@ -885,6 +887,7 @@
     // the live circle (js/halaqa.js): what it needs of the book
     window.__ltBook = {
       lang: C.lang, cur: function () { return cur; }, visible: function () { return visible(); },
+      map: function () { return MAP; }, recId: function () { var r = rec(); return r ? r.id : ''; },   // for CarPlay (js/carplay.js)
       show: function (p) { return show(p, 0); }, uiNum: uiNum, arNum: arNum,
       hide: function (on) { if (root.__hideSet) root.__hideSet(!!on); },
       words: function (s, a) { var out = [], pre = s + ':' + a + ':'; for (var w = 1; w < 200; w++) { var t = WTXT[pre + w]; if (t == null) break; out.push(t); } return out; },

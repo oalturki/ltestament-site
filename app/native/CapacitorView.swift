@@ -10,6 +10,8 @@ import CoreLocation
 import AppIntents
 import Speech
 import AVFoundation
+import CarPlay
+import MediaPlayer
 #if canImport(AlarmKit)
 import AlarmKit
 #endif
@@ -401,8 +403,21 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "brightness", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "locate", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "dhikrStart", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "dhikrStop", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "dhikrStop", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "carSync", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "carHeard", returnType: CAPPluginReturnPromise)
     ]
+
+    // CarPlay (Dec 11 2026): the page hands over what the car shows (the khatmas' wird, the surahs, the reciters,
+    // the Mushaf's page map); the car plays by itself, natively, even with the phone locked and the app not opened.
+    // The pages heard in full are kept here until the page takes them (carHeard) and marks them in their khatma.
+    @objc func carSync(_ call: CAPPluginCall) {
+        LTCar.setData(call.options as? [String: Any] ?? [:])
+        call.resolve()
+    }
+    @objc func carHeard(_ call: CAPPluginCall) {
+        call.resolve(["list": LTCar.takeHeard()])
+    }
 
     // عدّاد الأذكار (the owner, Dec 11 2026): the phone's own speech recognition (Apple, Arabic, on the phone when it can),
     // heard without end — each stretch is sent to the page as text («dhikr» events), which counts the phrases in it.
@@ -747,5 +762,195 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func clearLog(_ call: CAPPluginCall) {
         UserDefaults.standard.removeObject(forKey: PAStore.logKey)
         call.resolve()
+    }
+}
+
+
+// MARK: - CarPlay (Dec 11 2026)
+// The car shows standard lists only (Apple's templates, safe while driving): today's wird of each khatma, the 114
+// surahs, the reciters; a choice plays at once and the car shows its Now Playing screen. The recitation is played
+// here, ayah by ayah, from the reciter's files (the same the page plays) — so it works with the phone locked and the
+// app never opened on it. A page heard from its first ayah to its last is kept for the page to mark in its khatma.
+final class LTCar: NSObject {
+    static let shared = LTCar()
+    static let dataKey = "lt_car_data", heardKey = "lt_car_heard", recKey = "lt_car_rec"
+    static var onChange: (() -> Void)?
+    static func data() -> [String: Any] { (UserDefaults.standard.dictionary(forKey: dataKey)) ?? [:] }
+    static func setData(_ d: [String: Any]) {
+        UserDefaults.standard.set(d, forKey: dataKey)
+        DispatchQueue.main.async { onChange?() }
+    }
+    static func takeHeard() -> [[String: Any]] {
+        let a = (UserDefaults.standard.array(forKey: heardKey) as? [[String: Any]]) ?? []
+        UserDefaults.standard.removeObject(forKey: heardKey); return a
+    }
+    static func addHeard(_ e: [String: Any]) {
+        var a = (UserDefaults.standard.array(forKey: heardKey) as? [[String: Any]]) ?? []
+        a.append(e); if a.count > 2000 { a.removeFirst(a.count - 2000) }
+        UserDefaults.standard.set(a, forKey: heardKey)
+    }
+    static func text(_ k: String, _ def: String) -> String { ((data()["labels"] as? [String: Any])?[k] as? String) ?? def }
+    static func recs() -> [[String: Any]] { (data()["recs"] as? [[String: Any]]) ?? [] }
+    static func rec() -> [String: Any]? {
+        let all = recs(), id = UserDefaults.standard.string(forKey: recKey) ?? (data()["rec"] as? String) ?? ""
+        return all.first(where: { ($0["id"] as? String) == id }) ?? all.first
+    }
+    static func verses() -> [Int] { (data()["verses"] as? [Any])?.compactMap { ($0 as? NSNumber)?.intValue } ?? [] }
+    // the Mushaf's pages: [first surah, first ayah, last surah, last ayah]
+    static func pages() -> [[Int]] { (data()["pages"] as? [[Any]])?.map { $0.compactMap { ($0 as? NSNumber)?.intValue } } ?? [] }
+    static func names() -> [String] { (data()["names"] as? [String]) ?? [] }
+
+    // the queue: [surah, ayah] in order, what khatma they count for, and the place reached
+    var seq: [(Int, Int)] = [], kh = "", i = 0, player: AVPlayer? = nil, endObs: Any? = nil
+    var title = "", firstOfPage: [Int: Bool] = [:]
+
+    func url(_ s: Int, _ a: Int) -> URL? {
+        guard let r = LTCar.rec(), let t = r["url"] as? String else { return nil }
+        let f = { (n: Int) in String(format: "%03d", n) }
+        return URL(string: t.replacingOccurrences(of: "{s}", with: f(s)).replacingOccurrences(of: "{a}", with: f(a)))
+    }
+    func pageOf(_ s: Int, _ a: Int) -> Int {
+        let ps = LTCar.pages(), k = s * 1000 + a
+        for (i, p) in ps.enumerated() where p.count == 4 && p[2] * 1000 + p[3] >= k { return i + 1 }
+        return ps.count
+    }
+    func playPages(_ pp: [Int], kh: String, title: String) {
+        let ps = LTCar.pages(), vs = LTCar.verses(); var q: [(Int, Int)] = []
+        for p in pp where p >= 1 && p <= ps.count {
+            let r = ps[p - 1]; guard r.count == 4 else { continue }
+            var s = r[0], a = r[1]
+            while s * 1000 + a <= r[2] * 1000 + r[3] {
+                q.append((s, a))
+                if s - 1 < vs.count, a < vs[s - 1] { a += 1 } else { s += 1; a = 1 }
+                if s > 114 { break }
+            }
+        }
+        start(q, kh: kh, title: title)
+    }
+    func playSurah(_ s: Int) {
+        let vs = LTCar.verses(); guard s >= 1, s <= vs.count else { return }
+        start((1...vs[s - 1]).map { (s, $0) }, kh: "", title: LTCar.names().indices.contains(s - 1) ? LTCar.names()[s - 1] : "")
+    }
+    func start(_ q: [(Int, Int)], kh: String, title: String) {
+        guard !q.isEmpty else { return }
+        seq = q; self.kh = kh; self.title = title; i = 0
+        // a page counts when it was heard from its first ayah: those that begin inside the queue
+        firstOfPage = [:]; let ps = LTCar.pages()
+        for (s, a) in q { let p = pageOf(s, a); if p <= ps.count, ps[p - 1].count == 4, ps[p - 1][0] == s, ps[p - 1][1] == a { firstOfPage[p] = true } }
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        remote(); playAt(0)
+    }
+    func playAt(_ n: Int) {
+        guard n >= 0, n < seq.count, let u = url(seq[n].0, seq[n].1) else { stop(); return }
+        i = n
+        if let o = endObs { NotificationCenter.default.removeObserver(o); endObs = nil }
+        let item = AVPlayerItem(url: u)
+        endObs = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: item, queue: .main) { [weak self] _ in self?.ended() }
+        if player == nil { player = AVPlayer() }
+        player?.replaceCurrentItem(with: item); player?.play()
+        info()
+    }
+    func ended() {
+        let (s, a) = seq[i], ps = LTCar.pages(), p = pageOf(s, a)
+        // the page's last ayah heard, and it was begun at its first: the page is heard
+        if p <= ps.count, ps[p - 1].count == 4, ps[p - 1][2] == s, ps[p - 1][3] == a, firstOfPage[p] == true {
+            LTCar.addHeard(["k": kh, "p": p, "t": Date().timeIntervalSince1970 * 1000])
+        }
+        if i + 1 < seq.count { playAt(i + 1) } else { stop() }
+    }
+    func stop() { player?.pause(); MPNowPlayingInfoCenter.default().playbackState = .stopped }
+    func info() {
+        guard i < seq.count else { return }
+        let (s, a) = seq[i], nm = LTCar.names().indices.contains(s - 1) ? LTCar.names()[s - 1] : String(s)
+        var d: [String: Any] = [MPMediaItemPropertyTitle: nm + " : " + String(a),
+                                MPMediaItemPropertyArtist: (LTCar.rec()?["label"] as? String) ?? "",
+                                MPNowPlayingInfoPropertyPlaybackRate: 1.0]
+        if !title.isEmpty { d[MPMediaItemPropertyAlbumTitle] = title }
+        MPNowPlayingInfoCenter.default().nowPlayingInfo = d
+        MPNowPlayingInfoCenter.default().playbackState = .playing
+    }
+    var remoteOn = false
+    func remote() {
+        guard !remoteOn else { return }; remoteOn = true
+        let c = MPRemoteCommandCenter.shared()
+        c.playCommand.addTarget { [weak self] _ in self?.player?.play(); MPNowPlayingInfoCenter.default().playbackState = .playing; return .success }
+        c.pauseCommand.addTarget { [weak self] _ in self?.player?.pause(); MPNowPlayingInfoCenter.default().playbackState = .paused; return .success }
+        c.togglePlayPauseCommand.addTarget { [weak self] _ in
+            guard let pl = self?.player else { return .commandFailed }
+            if pl.rate > 0 { pl.pause() } else { pl.play() }; return .success }
+        // the skip buttons: the ayah after and before
+        c.nextTrackCommand.addTarget { [weak self] _ in guard let me = self else { return .commandFailed }; me.playAt(me.i + 1); return .success }
+        c.previousTrackCommand.addTarget { [weak self] _ in guard let me = self else { return .commandFailed }; me.playAt(max(0, me.i - 1)); return .success }
+    }
+}
+
+@objc(LTCarPlayDelegate)
+final class LTCarPlayDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
+    var ic: CPInterfaceController?
+    func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
+        ic = interfaceController
+        interfaceController.setRootTemplate(root(), animated: false, completion: nil)
+        LTCar.onChange = { [weak self] in
+            guard let me = self, let ic = me.ic else { return }
+            ic.setRootTemplate(me.root(), animated: false, completion: nil)
+        }
+    }
+    func templateApplicationScene(_ scene: CPTemplateApplicationScene, didDisconnectInterfaceController interfaceController: CPInterfaceController) {
+        ic = nil; LTCar.onChange = nil
+    }
+    func nowPlaying() {
+        guard let ic = ic else { return }
+        if ic.topTemplate !== CPNowPlayingTemplate.shared { ic.pushTemplate(CPNowPlayingTemplate.shared, animated: true, completion: nil) }
+    }
+    func root() -> CPListTemplate {
+        let d = LTCar.data()
+        var sections: [CPListSection] = []
+        // today's wird of each khatma not yet read or heard
+        let wird = (d["wird"] as? [[String: Any]]) ?? []
+        let wItems: [CPListItem] = wird.map { w in
+            let t = (w["title"] as? String) ?? "", sub = w["detail"] as? String
+            let it = CPListItem(text: t, detailText: sub)
+            it.handler = { [weak self] _, done in
+                let pp = (w["pages"] as? [Any])?.compactMap { ($0 as? NSNumber)?.intValue } ?? []
+                LTCar.shared.playPages(pp, kh: (w["id"] as? String) ?? "", title: t)
+                self?.nowPlaying(); done()
+            }
+            return it
+        }
+        if !wItems.isEmpty { sections.append(CPListSection(items: wItems, header: LTCar.text("wird", "ورد اليوم"), sectionIndexTitle: nil)) }
+        let sur = CPListItem(text: LTCar.text("surahs", "السور"), detailText: nil)
+        sur.accessoryType = .disclosureIndicator
+        sur.handler = { [weak self] _, done in self?.surahs(); done() }
+        let rc = CPListItem(text: LTCar.text("reciter", "القارئ"), detailText: (LTCar.rec()?["label"] as? String))
+        rc.accessoryType = .disclosureIndicator
+        rc.handler = { [weak self] _, done in self?.reciters(); done() }
+        sections.append(CPListSection(items: [sur, rc]))
+        let t = CPListTemplate(title: LTCar.text("title", "مصحف العهد"), sections: sections)
+        return t
+    }
+    func surahs() {
+        let nm = LTCar.names()
+        let items: [CPListItem] = nm.enumerated().map { (i, n) in
+            let it = CPListItem(text: String(i + 1) + ". " + n, detailText: nil)
+            it.handler = { [weak self] _, done in LTCar.shared.playSurah(i + 1); self?.nowPlaying(); done() }
+            return it
+        }
+        ic?.pushTemplate(CPListTemplate(title: LTCar.text("surahs", "السور"), sections: [CPListSection(items: items)]), animated: true, completion: nil)
+    }
+    func reciters() {
+        let cur = (LTCar.rec()?["id"] as? String) ?? ""
+        let items: [CPListItem] = LTCar.recs().map { r in
+            let id = (r["id"] as? String) ?? ""
+            let it = CPListItem(text: (r["label"] as? String) ?? id, detailText: nil)
+            it.isPlaying = id == cur
+            it.handler = { [weak self] _, done in
+                UserDefaults.standard.set(id, forKey: LTCar.recKey)
+                if let me = self, let ic = me.ic { ic.popTemplate(animated: true, completion: nil); ic.setRootTemplate(me.root(), animated: false, completion: nil) }
+                done()
+            }
+            return it
+        }
+        ic?.pushTemplate(CPListTemplate(title: LTCar.text("reciter", "القارئ"), sections: [CPListSection(items: items)]), animated: true, completion: nil)
     }
 }
