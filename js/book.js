@@ -3557,8 +3557,9 @@
         upB.onclick = upN.onclick = function (e) {
           e.stopPropagation();
           if (!qp.hidden) return qpClose();
-          upAt = this; qp.hidden = false; this.classList.add('on'); qpFill();
-          var pr = this.getBoundingClientRect(), cr = (this === upB ? pc : nav).getBoundingClientRect(), w = qp.offsetWidth;
+          var me = this.getBoundingClientRect().width ? this : (this === upB ? upN : upB);
+          upAt = me; qp.hidden = false; me.classList.add('on'); qpFill();
+          var pr = me.getBoundingClientRect(), cr = (me === upB ? pc : nav).getBoundingClientRect(), w = qp.offsetWidth;
           qp.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, pr.left + pr.width / 2 - w / 2))) + 'px';
           qp.style.bottom = Math.round(innerHeight - Math.min(cr.top, pr.top) + 10) + 'px';
           qp.style.setProperty('--qx', Math.round(pr.left + pr.width / 2 - parseFloat(qp.style.left)) + 'px');
