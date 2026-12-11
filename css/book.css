@@ -3434,3 +3434,4 @@ body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength]
 .kh-gaps{ text-align:right; margin:8px 0; line-height:2.1; }
 .kh-gaps b{ color:#c0392b; }
 .kh-gap{ margin:0 3px; min-width:34px; padding:2px 8px; border-radius:8px; border:1px solid #e3a59d; background:#fdeeec; color:#a3221c; font:inherit; font-weight:700; cursor:pointer; }
+.kh-rep .kh-rsrc{ margin:-4px 0 8px; font-size:.92rem; color:#6b4a1a; font-weight:600; }

@@ -106,14 +106,19 @@
     return !m ? null : m.kh ? m.kh : m.kind === 'khatma' ? '' : null;
   }
   // a page read in a khatma's Mushaf: done in that khatma
-  function done(page) {
+  // how a page was done (the owner, Dec 11 2026): read or heard — the report tells them apart, so no one takes a
+  // khatma heard for a khatma read; k.src marks the heard pages, a page read later is read
+  function done(page, how) {
     var kid = openKh(); if (kid == null) return;
     if (kid === '') { var a0 = active()[0]; if (!a0) return; kid = a0.id; }
     var ls = list(), ch = [];
     ls.forEach(function (k) {
       if (k.id !== kid || k.ended || page < k.from || page > k.to) return;
       k.done = k.done || [];
-      if (k.done.indexOf(page) < 0) { k.done.push(page); k.dt = k.dt || {}; k.dt[page] = Date.now(); k.t = Date.now(); ch.push(k.id); if (k.done.length >= k.to - k.from + 1) k.fin = ymd(new Date()); }
+      if (k.done.indexOf(page) < 0) {
+        k.done.push(page); k.dt = k.dt || {}; k.dt[page] = Date.now(); k.t = Date.now(); ch.push(k.id); if (k.done.length >= k.to - k.from + 1) k.fin = ymd(new Date());
+        if (how === 'listen') { k.src = k.src || {}; k.src[page] = 'l'; }
+      } else if (how !== 'listen' && k.src && k.src[page]) { delete k.src[page]; k.t = Date.now(); ch.push(k.id); }
     });
     if (ch.length) { keep(ls); ch.forEach(changed); }
   }
@@ -369,6 +374,8 @@
         '<p class="kh-rplan kh-rdates"><span><b>البداية:</b> ' + esc(hy(k.start)) + '</span><span><b>النهاية:</b> ' + esc(hy(s.end)) + '</span></p>' +
         gauge(s, lang, true) +
         '<p class="kh-rcnt">' + n(s.done) + ' صفحة من ' + n(T) + '</p>' +
+        (function () { var hd = Object.keys(k.src || {}).filter(function (p) { return (k.done || []).indexOf(+p) >= 0; }).length;
+          return s.done ? '<p class="kh-rsrc">(منها قراءة ' + n(s.done - hd) + '، وسماع ' + n(hd) + '، وبقي ' + n(Math.max(0, T - s.done)) + '.)</p>' : ''; })() +
         '<div class="kh-odo" data-odo="' + esc(k.id) + '"></div>' +
         (s.fin ? '' : '<button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">أكمل الورد</button>') +
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
@@ -422,7 +429,7 @@
     var lettersFill = function () {
       if (!el.querySelector('[data-odo]')) return;
       var RS = window.ReadStats;
-      if (!RS || !RS.pageStats) { if (!lettersFill.ld) { lettersFill.ld = 1; var sc = document.createElement('script'); sc.src = '/js/readstats.js'; sc.onload = lettersFill; document.head.appendChild(sc); } return; }
+      if (!RS || !RS.pageStats) { if (!lettersFill.ld) { lettersFill.ld = 1; var sc = document.createElement('script'); sc.src = '/js/readstats.js?v=6'; sc.onload = lettersFill; document.head.appendChild(sc); } return; }
       RS.pageStats().then(function (ps) {
         var t0 = new Date(); t0.setHours(0, 0, 0, 0);
         var grp = function (x) { return num(x, lang).replace(/\B(?=([0-9٠-٩]{3})+(?![0-9٠-٩]))/g, lang === 'ar' ? '٬' : ','); };
@@ -702,5 +709,5 @@
     return { hi: d.length ? Math.max.apply(null, d) : 0, go: resume(k) };
   }
   window.Khatma = { front: front, resume: resume, list: list, save: save, remove: remove, done: done, stat: stat, active: active, ui: ui, stripText: stripText, pull: pull, slots: slots, pwird: pwird, PRN: PRN };
-  window.addEventListener('lt-page', function (e) { if (e.detail && e.detail.page) done(+e.detail.page); });
+  window.addEventListener('lt-page', function (e) { if (e.detail && e.detail.page) done(+e.detail.page, e.detail.how); });
 })();
