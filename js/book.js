@@ -1693,6 +1693,7 @@
       silBtn.onclick = function (e) { e.stopPropagation(); if (SIL.on) silStop(); else silStart(); };
       // each button's own choices: a small list opening upward from it, gone once a choice is made
       var silPop = document.createElement('div'); silPop.className = 'bk-silpop'; document.body.appendChild(silPop);
+      root.__silPopShut = function () { silPop.classList.remove('on'); popFor = null; };
       var popFor = null;
       var recName = function () { var e = q('reciter'); return e && e.selectedOptions && e.selectedOptions[0] ? e.selectedOptions[0].text : ''; };
       var silPopFill = function (kind) {
@@ -1767,6 +1768,9 @@
       // a tap turns the sound on or off (the owner, Dec 7 2026: on the bar at the left, beside the steps)
       sndBtn.onclick = function (e) { e.stopPropagation(); silSound(!SIL.sound); };
       silSpd.onclick = function (e) { e.stopPropagation(); silMenu(silSpd, 'spd'); };
+      // the box over the middle button opens the same list (the owner, Dec 11 2026: the speed out of the bar)
+      root.__silSpd = function (a) { silMenu(a, 'spd'); return silPop.classList.contains('on') ? silPop : null; };
+      root.__silSpdTxt = function () { return spdTxt(SIL.speed); };
       document.addEventListener('click', function (e) { if (!silPop.contains(e.target)) { silPop.classList.remove('on'); popFor = null; } });
       // a tap in silent recitation: on a word shown, «I missed it» (again: not missed); on a word not yet shown, a
       // look at it — which counts as missed too (the reader did not have it)
@@ -3483,14 +3487,21 @@
         var upB = document.createElement('button'); upB.type = 'button'; upB.className = 'pc-up'; upB.setAttribute('aria-label', MO[4]);
         upB.innerHTML = '<svg viewBox="0 0 22 12" width="16" height="9" aria-hidden="true"><path d="M2 10L11 2L20 10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         ppW.appendChild(upB);
+        // the same arrow over the middle button of the other modes' bar (reciting, silent), the same box (Dec 11 2026)
+        var upN = upB.cloneNode(true); upN.className = 'pc-up bk-mup'; nav.appendChild(upN);
+        var upAt = upB;
         var qp = document.createElement('div'); qp.className = 'pc-qp'; qp.hidden = true; document.body.appendChild(qp);
-        var qpClose = function () { qp.hidden = true; upB.classList.remove('on'); var l = document.querySelector('.pc-qlist'); if (l) l.remove(); };
+        var qpClose = function () { qp.hidden = true; upB.classList.remove('on'); upN.classList.remove('on'); var l = document.querySelector('.pc-qlist'); if (l) l.remove(); if (root.__silPopShut) root.__silPopShut(); };
+        var qSil = function () { return root.classList.contains('bk-ms') || document.body.classList.contains('bk-ms'); };
         var qpFill = function () {
           if (qp.hidden) return;
           var cb = timeEl.querySelector('b'), r = rec();
           qp.querySelector('.q-tm b').textContent = cb ? cb.textContent : '';
           qp.querySelector('.q-rc b').textContent = r ? recShort(r) : '';
-          qp.querySelector('.q-sp b').textContent = ((rep && rep.speed) || 1) + '×';
+          qp.querySelector('.q-sp b').textContent = qSil() && root.__silSpdTxt ? root.__silSpdTxt() : ((rep && rep.speed) || 1) + '×';
+          // what each mode has: reading and memorizing all three; silent recitation its pace and reciter; reciting the time alone
+          var mt = document.body.classList.contains('bk-mt') && !qSil();
+          qp.querySelector('.q-rc').hidden = mt; qp.querySelector('.q-sp').hidden = mt;
         };
         qp.innerHTML = '<div class="q-tm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><b></b><small>' + esc(({ ar: 'الوقت', ur: 'وقت', en: 'Time', fr: 'Temps', es: 'Tiempo', ru: 'Время' })[C.lang] || 'Time') + '</small></div>' +
           '<button type="button" class="q-rc"><small>' + esc(MO[1]) + '</small><b></b></button>' +
@@ -3515,6 +3526,19 @@
         };
         qp.querySelector('.q-sp').onclick = function (e) {
           e.stopPropagation(); var sp = (rep && rep.speed) || 1;
+          if (qSil() && root.__silSpd) {
+            var old = document.querySelector('.pc-qlist'); if (old) old.remove();
+            var btn0 = this, pop = root.__silSpd(btn0); btn0.classList.toggle('on', !!pop);
+            if (pop) {
+              var qr0 = qp.getBoundingClientRect(), br0 = btn0.getBoundingClientRect(), w0 = pop.offsetWidth, h0 = pop.offsetHeight;
+              var lx0 = qr0.left - w0 - 6 >= 6 ? qr0.left - w0 - 6 : qr0.right + 6 + w0 <= innerWidth - 6 ? qr0.right + 6 : -1;
+              pop.style.bottom = 'auto';
+              if (lx0 >= 0) { pop.style.left = Math.round(lx0) + 'px'; pop.style.top = Math.round(Math.max(8, Math.min(br0.bottom - h0, innerHeight - h0 - 8))) + 'px'; }
+              else { pop.style.left = Math.round(Math.max(6, Math.min(innerWidth - w0 - 6, qr0.left + qr0.width / 2 - w0 / 2))) + 'px'; pop.style.top = Math.round(Math.max(8, qr0.top - h0 - 8)) + 'px'; }
+              var iv = setInterval(function () { if (!pop.classList.contains('on')) { clearInterval(iv); pop.style.top = ''; btn0.classList.remove('on'); qpFill(); } }, 200);
+            }
+            return;
+          }
           qList(this, [1.5, 1.25, 1, 0.75].map(function (v) { return [v, v + '×', v === sp]; }), function (v) {
             rep.speed = v; if (!embed) store('lt_rec_rep', JSON.stringify(rep));
             if (audio) audio.defaultPlaybackRate = audio.playbackRate = rep.speed;
@@ -3530,18 +3554,18 @@
             if (was && !playing) { var pb = q('play'); if (pb) pb.click(); }
           });
         };
-        upB.onclick = function (e) {
+        upB.onclick = upN.onclick = function (e) {
           e.stopPropagation();
           if (!qp.hidden) return qpClose();
-          qp.hidden = false; upB.classList.add('on'); qpFill();
-          var pr = ppW.getBoundingClientRect(), cr = pc.getBoundingClientRect(), w = qp.offsetWidth;
+          upAt = this; qp.hidden = false; this.classList.add('on'); qpFill();
+          var pr = this.getBoundingClientRect(), cr = (this === upB ? pc : nav).getBoundingClientRect(), w = qp.offsetWidth;
           qp.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, pr.left + pr.width / 2 - w / 2))) + 'px';
-          qp.style.bottom = Math.round(innerHeight - Math.min(cr.top, upB.getBoundingClientRect().top) + 10) + 'px';
+          qp.style.bottom = Math.round(innerHeight - Math.min(cr.top, pr.top) + 10) + 'px';
           qp.style.setProperty('--qx', Math.round(pr.left + pr.width / 2 - parseFloat(qp.style.left)) + 'px');
         };
         // a tap anywhere else closes it, and does nothing more
         document.addEventListener('click', function (e) {
-          if (qp.hidden || qp.contains(e.target) || e.target.closest('.pc-qlist') || upB.contains(e.target)) return;
+          if (qp.hidden || qp.contains(e.target) || e.target.closest('.pc-qlist, .bk-silpop') || upB.contains(e.target) || upN.contains(e.target)) return;
           qpClose(); e.stopPropagation(); e.preventDefault();
         }, true);
         root.__qpClose = qpClose;
