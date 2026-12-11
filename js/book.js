@@ -1938,7 +1938,10 @@
             var GIC = C.translations.some(function (x) { return x.tafsir; }) ? ['mushaf', 'mine', 'tafsir', 'trans'] : ['mushaf', 'mine', 'trans'];
             var CHL = '<i class="bk-kch"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></i>';
             var openG = function (d, t) {
-              if (vc2) { vc2.remove(); vc2 = null; } if (vn) { vn.remove(); vn = null; }
+              // the buttons go back to their own group's list first: they were moved, not copied, so a group opened a
+              // second time (or after another) found its list empty (the owner, Dec 11 2026)
+              if (vc2) { vc2.querySelectorAll('button').forEach(function (x) { if (x.__home) x.__home.appendChild(x); }); vc2.remove(); vc2 = null; }
+              if (vn) { vn.remove(); vn = null; }
               var was = t.classList.contains('open');
               vc1.querySelectorAll('.open').forEach(function (x) { x.classList.remove('open'); });
               if (was) return;
@@ -1947,7 +1950,7 @@
               var sm = d.querySelector('summary'), nt = sm.querySelector('.bk-vnote');
               var h2 = document.createElement('div'); h2.className = 'bk-khd'; h2.textContent = sm.firstChild.textContent.trim(); vc2.appendChild(h2);
               if (nt && nt.textContent.indexOf(h2.textContent) < 0) { var p2 = document.createElement('p'); p2.className = 'bk-kdesc'; p2.textContent = nt.textContent.replace(/^\(|\)$/g, ''); vc2.appendChild(p2); }
-              d.querySelectorAll('.bk-vlist > button').forEach(function (b) { vc2.appendChild(b); });
+              d.querySelectorAll('.bk-vlist > button').forEach(function (b) { b.__home = b.parentNode; vc2.appendChild(b); });
               requestAnimationFrame(function () {
                 var B = cas.getBoundingClientRect(), R = t.getBoundingClientRect(), h = vc2.getBoundingClientRect().height;
                 var top = Math.max(B.top, Math.min(R.top - 6, B.bottom - h));
