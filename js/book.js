@@ -2208,7 +2208,7 @@
         ov.classList.toggle('bk-msview', k === 'view');
         menu.hidden = !!k; quick.hidden = !!k; backB.hidden = !k;
         // the tour and the font's credit: at the end of the settings list only, not under each page
-        sbody.querySelectorAll('.bk-mstour, .bk-msfoot, .bk-lgrow').forEach(function (e) { e.hidden = !!k; });
+        sbody.querySelectorAll('.bk-mstour, .bk-msfoot, .bk-lgrow, .bk-mstabs').forEach(function (e) { e.hidden = !!k; });
         headT.textContent = k ? secs[k].dataset.title : L.settings;
         if (k === 'stats') rsFill();
         if (k === 'subs') ltLoad(['/js/sync.js', '/js/myaccount.js?v=2'], function () { window.LtAcc.subs(subSec, { lang: C.lang, done: function () { fillMenu(); } }); });
@@ -2244,7 +2244,7 @@
                  en: ['My record', 'The Mushaf', 'Current mode: reading', 'Current mode: memorizing'], fr: ['Mon suivi', 'Le Mushaf', 'Mode : lecture', 'Mode : mémorisation'],
                  es: ['Mi registro', 'El Mushaf', 'Modo: lectura', 'Modo: memorización'], ru: ['Мой журнал', 'Мусхаф', 'Режим: чтение', 'Режим: заучивание'] }[C.lang] || null;
       var M3 = MS || ['My record', 'The Mushaf', 'Current mode: reading', 'Current mode: memorizing'];
-      newCard(M3[0]);
+      newCard(M3[0]); card.dataset.tab = 'me';
       // the person's account: where all of this is kept, and his children's profiles (js/myaccount.js)
       var ACL = { ar: ['حسابي', 'غير مسجّل', 'حساب:'], ur: ['میرا اکاؤنٹ', 'لاگ اِن نہیں', 'اکاؤنٹ:'], en: ['My account', 'Not signed in', 'Account:'], fr: ['Mon compte', 'Non connecté', 'Compte :'],
                   es: ['Mi cuenta', 'Sin conectar', 'Cuenta:'], ru: ['Мой аккаунт', 'Вход не выполнен', 'Аккаунт:'] }[C.lang] || ['My account', 'Not signed in', 'Account:'];
@@ -2269,7 +2269,7 @@
       var recSec = fb0 ? section('rec', S2.rec) : null;
       paneM = section('marks', S2.marks);
       paneR = section('recent', S2.recent);
-      newCard(M3[1]);
+      newCard(M3[1]); card.dataset.tab = 'mus';
       var viewSec = section('view', S2.view);
       // the language of the whole Mushaf (menus, tabs, settings, meanings): each language is its own page; the same page is kept
       var LGL = { ar: 'اللغة', ur: 'زبان', en: 'Language', fr: 'Langue', es: 'Idioma', ru: 'Язык' };
@@ -2354,7 +2354,7 @@
                  en: ['Modes', 'Reading & listening', 'In use', 'Use this mode'], fr: ['Modes', 'Lecture et écoute', 'Actif', 'Utiliser ce mode'],
                  es: ['Modos', 'Lectura y escucha', 'Activo', 'Usar este modo'], ru: ['Режимы', 'Чтение и слушание', 'Сейчас', 'Включить этот режим'] }[C.lang] ||
                ['Modes', 'Reading & listening', 'In use', 'Use this mode'];
-      newCard(MH[0]);
+      newCard(MH[0]); card.dataset.tab = 'mus';
       var listenSec = section('listen', S2.listen); card.removeChild(card.lastChild);
       var reciteSec = section('recite', S2.recite); card.removeChild(card.lastChild);
       var mTitles = [MH[1], MD[1], MD[2], SL[0]], mIcons = [IC.listen, I2.memo, IC.recite, '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 11.5 5.4M19 11a7 7 0 0 1-.4 2.3M12 18v3M3 3l18 18"/>'], mRows = {};
@@ -2382,7 +2382,7 @@
       // reminders (الضحى، أذكار الصباح والمساء) and the qibla; the iPhone app only
       if (window.Capacitor) {
         var PRL = { ar: 'الصلوات والأذكار', ur: 'نمازیں اور اذکار', en: 'Prayers and Adhkar', fr: 'Prières et adhkar', es: 'Oraciones y adhkar', ru: 'Молитвы и азкары' };
-        newCard(PRL[C.lang] || PRL.en);
+        newCard(PRL[C.lang] || PRL.en); card.dataset.tab = 'pr';
         if (C.lang === 'ar') {
           IC.palarm = '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/>';
           IC.xrem = '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M5 3L2 6M19 3l3 3"/>';
@@ -2424,7 +2424,7 @@
       }
       // the user guide: a page per service, folded (data/guide/<lang>.html, built by tools/build_guide.py; Arabic so far)
       var GDL = { ar: ['المساعدة', 'دليل الاستخدام'] }[C.lang];
-      var gdSec = GDL ? (newCard(GDL[0]), section('guide', GDL[1], 'guide')) : null;
+      var gdSec = GDL ? (newCard(GDL[0]), card.dataset.tab = 'help', section('guide', GDL[1], 'guide')) : null;
       // «تعريف» (the owner, Dec 6 2026): the site opens on the Mushaf; what the Last Testament is, and why, is here —
       // the introduction once on the home page (now /why/), its sections, and the questions page
       var INTRO = {
@@ -2437,7 +2437,7 @@
       }[C.lang] || null;
       if (INTRO) {
         var pre = C.lang === 'ar' ? '/' : '/' + C.lang + '/';
-        newCard(INTRO[0]);
+        newCard(INTRO[0]); card.dataset.tab = 'intro';
         [[INTRO[1], pre + 'why/', 'guide'], [INTRO[2], pre + 'why/#figures', 'rec'], [INTRO[3], pre + 'why/#topics', 'view'], [INTRO[4], pre + 'ask/', 'guide']].forEach(function (x) {
           var r = document.createElement('a'); r.className = 'bk-msitem'; r.href = x[1];
           r.innerHTML = '<span class="ic">' + svg(IC[x[2]]) + '</span><span class="tx"><b>' + esc(x[0]) + '</b><small></small></span><span class="ch">' + svg(C.lang === 'ar' || C.lang === 'ur' ? '<path d="M15 6l-6 6 6 6"/>' : '<path d="M9 6l6 6-6 6"/>') + '</span>';
@@ -2898,6 +2898,43 @@
       trb.onclick = function () { shut(); if (root.__tour) setTimeout(root.__tour, 350); };
       setTimeout(function () { trb.textContent = root.__tourLabel || 'Tour'; }, 0);
       sbody.appendChild(trb);
+      // the menu in tabs (the owner, Dec 11 2026), in the app: what is the user's own, the Mushaf, prayer and dhikr,
+      // and help — the pages about the Last Testament stay on the site (the app serves Muslims; the site, the others)
+      if (window.Capacitor || /[?&]tabs=1/.test(location.search)) (function () {
+        var TBL = { ar: ['حسابي', 'المصحف', 'الصلاة والذكر', 'المساعدة'], ur: ['میرا اکاؤنٹ', 'مصحف', 'نماز و ذکر', 'مدد'], en: ['My account', 'Mushaf', 'Prayer & dhikr', 'Help'],
+                    fr: ['Mon compte', 'Mushaf', 'Prière et dhikr', 'Aide'], es: ['Mi cuenta', 'Mushaf', 'Oración y dhikr', 'Ayuda'], ru: ['Мой аккаунт', 'Мусхаф', 'Намаз и зикр', 'Помощь'] }[C.lang] || ['My account', 'Mushaf', 'Prayer & dhikr', 'Help'];
+        var TIC = ['<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/>',
+                   '<path d="M12 3a6 6 0 0 0 0 12 6 6 0 0 1 0-12z"/><path d="M5 21h14M7 21v-4h10v4"/>', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h0"/>'];
+        var KEYS = ['me', 'mus', 'pr', 'help'];
+        var cards = [].slice.call(menu.querySelectorAll('.bk-mscard'));
+        var intro = cards.filter(function (c) { return c.dataset.tab === 'intro'; })[0];
+        var help = cards.filter(function (c) { return c.dataset.tab === 'help'; })[0];
+        if (!help) { var keep = card; help = newCard(TBL[3]); help.dataset.tab = 'help'; card = keep; }
+        // the staff's panel and the tour go to «المساعدة»; the pages about the Last Testament are not in the app
+        var adm = menu.querySelector('a.bk-msitem[href="/admin/"]'); if (adm) help.appendChild(adm);
+        if (intro) intro.remove();
+        if (help.parentNode !== menu) menu.appendChild(help);
+        var bar = document.createElement('div'); bar.className = 'bk-mstabs';
+        var has = {}; [].slice.call(menu.querySelectorAll('.bk-mscard')).forEach(function (c) { has[c.dataset.tab] = 1; });
+        KEYS.forEach(function (k, i) {
+          if (!has[k]) return;
+          var b = document.createElement('button'); b.type = 'button'; b.dataset.tab = k;
+          b.innerHTML = svg(TIC[i]) + '<span>' + esc(TBL[i]) + '</span>';
+          b.onclick = function () { show(k); };
+          bar.appendChild(b);
+        });
+        menu.parentNode.insertBefore(bar, menu);
+        var show = function (k) {
+          if (!has[k]) k = 'me';
+          [].slice.call(menu.querySelectorAll('.bk-mscard')).forEach(function (c) { c.hidden = c.dataset.tab !== k; });
+          [].slice.call(bar.children).forEach(function (b) { b.classList.toggle('on', b.dataset.tab === k); });
+          trb.style.display = k === 'help' ? '' : 'none';
+          try { localStorage.setItem('lt_ms_tab', k); } catch (e) {}
+        };
+        var t0 = 'me'; try { t0 = localStorage.getItem('lt_ms_tab') || 'me'; } catch (e) {}
+        show(t0);
+        root.__msTab = show;
+      })();
       var okb = document.createElement('button'); okb.type = 'button'; okb.className = 'bk-msok'; okb.textContent = L.done;
       okb.onclick = function () { shut(); };
       sbody.appendChild(okb);

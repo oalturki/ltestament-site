@@ -3479,3 +3479,10 @@ body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength]
 .dz-ln{ margin:4px 0 0; font-size:2.4rem; font-weight:800; color:#f6e7b8; min-height:1.2em; }
 .dz-al input{ width:200px; }
 .dz-foot{ justify-content:flex-start !important; }
+/* the menu in tabs (the app) */
+.bk-mstabs{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:4px 0 12px; }
+.bk-mstabs[hidden]{ display:none; }
+.bk-mstabs button{ display:flex; flex-direction:column; align-items:center; gap:4px; padding:8px 2px; border-radius:14px; border:1.5px solid #e2d3a4; background:#fffdf7; color:#3d2f0c; font:inherit; font-weight:700; font-size:.82rem; cursor:pointer; line-height:1.25; }
+.bk-mstabs button svg{ width:22px; height:22px; stroke:#2f6b45; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.bk-mstabs button.on{ background:#b8892e; border-color:#b8892e; color:#fff; }
+.bk-mstabs button.on svg{ stroke:#fff; }
