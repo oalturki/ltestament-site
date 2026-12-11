@@ -265,7 +265,7 @@
     var draw = function () {
       khSync();
       var a = active(), ls = list(), b = B();
-      var h = '<p class="mu-note">' + esc(l.note) + '</p>';
+      var h = '<p class="mu-note">(' + esc(l.note) + ')</p>';   // shown by the «?» at the page's title
       ls.forEach(function (m) {
         var on = m.id === a.id, pg = on && b.cur ? b.cur() : m.page, md = on && b.mode ? b.mode() : modeOf(m);
         if (m.id === 'g' && !on) md = 'read';
@@ -328,6 +328,9 @@
       wireExt(box);
     };
     var wireExt = function (box) {
+      // the open card's buttons in one row: its own («تعديل») joined to the wird's («ختماتي», «خططي»)
+      var own = box.parentNode && box.parentNode.querySelector(':scope > .mu-acts'), row = box.querySelector('.mu-acts');
+      if (own && row) { while (own.firstChild) row.appendChild(own.firstChild); own.remove(); }
       box.querySelectorAll('[data-x]').forEach(function (bt) {
         bt.onclick = function () {
           var x = bt.dataset.x, a = active();
@@ -344,6 +347,11 @@
     };
     var wire = function () {
       el.querySelectorAll('[data-open]').forEach(function (bt) { bt.onclick = function () { o.close(); switchTo(bt.dataset.open); }; });
+      // the card itself opens its Mushaf (the owner, Dec 11 2026: no «افتح» button on each) — not the open one, and
+      // not a tap on its own buttons or form
+      el.querySelectorAll('.mu-card[data-id]:not(.on)').forEach(function (c) {
+        c.onclick = function (e) { if (e.target.closest('button, input, select, label, .mu-form')) return; o.close(); switchTo(c.dataset.id); };
+      });
       el.querySelectorAll('[data-edit]').forEach(function (bt) { bt.onclick = function () { edit = bt.dataset.edit; ask = null; draw(); }; });
       el.querySelectorAll('[data-del]').forEach(function (bt) { bt.onclick = function () { ask = bt.dataset.del; edit = null; draw(); }; });
       el.querySelectorAll('[data-cancel]').forEach(function (bt) { bt.onclick = function () { edit = ask = null; draw(); }; });

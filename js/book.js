@@ -790,7 +790,7 @@
       if (!call) return;
       call.then(function (r) {
         if (!r || !(r.page > 0)) return;
-        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=8'], function () {
+        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=9'], function () {
           if (window.LtMushafs && window.LtMushafs.openKh && r.kh) window.LtMushafs.openKh(r.kh, r.page); else show(r.page, 0);
         });
       }).catch(function () {});
@@ -2257,6 +2257,12 @@
         // the tour and the font's credit: at the end of the settings list only, not under each page
         sbody.querySelectorAll('.bk-mstour, .bk-msfoot, .bk-lgrow, .bk-mstabs').forEach(function (e) { e.hidden = !!k; });
         headT.textContent = k ? secs[k].dataset.title : L.settings;
+        // «مصاحفي»: its explanation behind a «?» at the title (the owner, Dec 11 2026)
+        if (k === 'mushafs') {
+          var hq = document.createElement('button'); hq.type = 'button'; hq.className = 'bk-hq'; hq.textContent = '?';
+          hq.onclick = function () { var n = muSec.querySelector('.mu-note'); if (n) n.classList.toggle('show'); hq.classList.toggle('on'); };
+          headT.appendChild(hq);
+        }
         if (k === 'stats') rsFill();
         if (k === 'subs') ltLoad(['/js/sync.js', '/js/myaccount.js?v=2'], function () { window.LtAcc.subs(subSec, { lang: C.lang, done: function () { fillMenu(); } }); });
         if (k === 'account') ltLoad(['/js/sync.js', '/js/myaccount.js?v=2'], function () { window.LtAcc.ui(accSec, { lang: C.lang, done: function () { fillPanes(); }, open: function (pg, mode) { shut(); show(pg, 0); if (curMode() !== mode) setMode(mode); } }); });
@@ -2268,7 +2274,7 @@
         });
         if (k === 'halaqa') ltLoad(['/js/halaqa.js?v=31'], function () { window.LtHalaqa.ui(hqSec, { close: shut }); });
         if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=46', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
-        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=8'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
+        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=9'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
         if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=46'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
         sbody.scrollTop = 0;
       };
@@ -2637,7 +2643,7 @@
         setTimeout(function () { location.reload(); }, 150);
       });
       window.addEventListener('lt-profile', function () { if (window.Khatma) window.Khatma.pull().then(function () { root.__strip(); }); fillMenu(); });
-      ltLoad(['/js/push.js', '/js/khatma.js?v=46', '/js/reminders.js', '/js/mushafs.js?v=8'], function () {
+      ltLoad(['/js/push.js', '/js/khatma.js?v=46', '/js/reminders.js', '/js/mushafs.js?v=9'], function () {
         if (window.LtMushafs) try { window.LtMushafs.boot(); } catch (e) {}
         if (root.__vSync) root.__vSync();
         root.__strip();
