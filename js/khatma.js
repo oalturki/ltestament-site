@@ -188,14 +188,14 @@
         from = first + restNow + (ahead - 1) * n; to = Math.min(k.to, from + n - 1);
       } else { from = first; to = Math.min(k.to, from + n - readIn - 1); }
       if (extra && to >= from && k.to - to <= extra) to = k.to;          // the little left over goes with the last wird
-      return { cnt: cnt, pr: last.pr, from: to >= from ? from : 0, to: to >= from ? to : 0, left: Math.max(0, to - from + 1), behind: 0, dn: dn, first: first };
+      return { cnt: cnt, pr: last.pr, from: to >= from ? from : 0, to: to >= from ? to : 0, left: Math.max(0, to - from + 1), behind: 0, dn: dn, first: first, over: ahead ? 0 : Math.max(0, readIn - n) };
     }
     // added to the next: what should be read by this prayer, less what is read
     var want = cnt >= S ? total : Math.min(total, cnt * n), had = ahead ? Math.max(dn, Math.min(total, (cnt - 1) * n)) : dn;
     from = k.from + had; to = k.from + want - 1;
     if (!ahead) { from = first; to = Math.min(k.to, first + Math.max(0, want - dn) - 1); }
     return { cnt: cnt, pr: last.pr, from: to >= from ? from : 0, to: to >= from ? to : 0, left: Math.max(0, to - from + 1),
-      behind: ahead ? 0 : Math.max(0, Math.min(total, (cnt - 1) * n) - dn), dn: dn, first: first };
+      behind: ahead ? 0 : Math.max(0, Math.min(total, (cnt - 1) * n) - dn), dn: dn, first: first, over: ahead ? 0 : Math.max(0, dn - want) };
   }
   // the gauge (the owner, Dec 10 2026, after his design): a half circle in a gold rim, from the left like a car's
   // dial — green what is read, red what is behind (it goes once he catches up), grey what is left — a gold needle on
@@ -215,8 +215,8 @@
     var pc = function (n) { return num(n, lang) + (lang === 'ar' ? '٪' : '%'); };
     var tx = function (y, t, c, fs) { return '<text x="' + cx + '" y="' + y + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + c + '" stroke="#fbf5e6" stroke-width="' + (fs / 6).toFixed(1) + '" paint-order="stroke">' + esc(t) + '</text>'; };
     var base = '/';
-    var h = '<defs>' + rg('v', '#16542f', '#46b06c') + rg('r', '#8f1f1d', '#dc4a3e') + rg('y', '#a9aeb3', '#eceef0') + '</defs>' +
-      band(0, 1, G('y')) + band(0, d, G('v')) + band(d, w, G('r')) +
+    var h = '<defs>' + rg('v', '#16542f', '#46b06c') + rg('b', '#173f86', '#4a8fe0') + rg('r', '#8f1f1d', '#dc4a3e') + rg('y', '#a9aeb3', '#eceef0') + '</defs>' +
+      band(0, 1, G('y')) + band(0, d, G('v')) + band(d - (s.over || 0) / T, d, G('b')) + band(d, w, G('r')) +
       '<rect x="' + (cx - ro - 2) + '" y="' + (cy - 1) + '" width="' + (ro - ri + 4) + '" height="' + (bot - cy + 1) + '" fill="' + col(0.0001) + '"/>' +
       '<rect x="' + (cx + ri - 2) + '" y="' + (cy - 1) + '" width="' + (ro - ri + 4) + '" height="' + (bot - cy + 1) + '" fill="' + col(0.9999) + '"/>' +
       '<image href="' + base + 'img/gauge/frame.png" x="0" y="0" width="800" height="427"/>' +
@@ -226,7 +226,7 @@
     var svg = '<svg class="kh-gsvg' + (big ? ' big' : '') + '" viewBox="0 0 800 ' + (big ? 480 : 450) + '" aria-hidden="true">' + h + '</svg>';
     if (!big) return svg;
     var k = function (c, t) { return '<span><i style="background:' + c + '"></i>' + esc(t) + '</span>'; };
-    return svg + '<p class="kh-gkey">' + k('#2f7d4c', 'المنجز') + k('#c0392b', 'التأخر') + k('#d3d6d8', 'المتبقي') + '</p>';
+    return svg + '<p class="kh-gkey">' + k('#2f7d4c', 'المنجز') + (s.over ? k('#2f6fc4', 'السبق') : '') + k('#c0392b', 'التأخر') + k('#d3d6d8', 'المتبقي') + '</p>';
   }
   // where a khatma stands today
   function stat(k) {
@@ -245,7 +245,7 @@
         if (nx) { var w2 = pwird(k, nx + 1000); if (w2.to) { w2.dn = w.dn; w2.first = w.first; w2.behind = 0; w = w2; } }
       }
       return { notYet: (k.t0 || 0) > Date.now(), total: total0, done: w.dn, per: +k.pray.n || 4, want: 0, behind: w.behind, left: w.left, from: w.from, to: w.to, end: ymd(endD),
-        fin: w.dn >= total0, isDay: true, dayN: Math.max(1, Math.floor((Date.now() - (k.t0 || parse(k.start).getTime())) / 864e5) + 1), dayT: pdays(total0, per0), perDay: per0, pct: Math.round(w.dn * 100 / total0), first: w.first, unit: 'page', pr: w.pr, prName: w.pr ? PRN[w.pr] : '' };
+        fin: w.dn >= total0, isDay: true, dayN: Math.max(1, Math.floor((Date.now() - (k.t0 || parse(k.start).getTime())) / 864e5) + 1), dayT: pdays(total0, per0), perDay: per0, pct: Math.round(w.dn * 100 / total0), first: w.first, unit: 'page', pr: w.pr, prName: w.pr ? PRN[w.pr] : '', over: w.over || 0 };
     }
     var total = k.to - k.from + 1, sl = slots(k), t = ymd(new Date());
     var U = units(k), per = U ? Math.max(1, k.n || Math.ceil(U.length / sl.length)) : Math.ceil(total / sl.length);
@@ -259,7 +259,7 @@
     first = resume(k);
     var todayLeft = Math.max(0, want - dn);                             // today's share, with any days missed before it
     var before = upto(past - (isDay ? 1 : 0));
-    return { dayN: Math.max(1, past), dayT: sl.length, total: total, done: dn, per: per, want: want, behind: Math.max(0, before - dn), left: todayLeft,
+    return { over: Math.max(0, dn - want), dayN: Math.max(1, past), dayT: sl.length, total: total, done: dn, per: per, want: want, behind: Math.max(0, before - dn), left: todayLeft,
       from: todayLeft ? first : 0, to: todayLeft ? Math.min(k.to, first + todayLeft - 1) : 0, end: sl[sl.length - 1], fin: dn >= total,
       isDay: isDay, pct: Math.round(dn * 100 / total), first: first, unit: U ? k.unit : 'page' };
   }
@@ -398,12 +398,13 @@
           // the wird due (today's, or a prayer's, with what is late): its pages not read yet
           var dn = k.done || [], due = [];
           if (s.to && s.from) for (var p = s.from; p <= s.to; p++) if (dn.indexOf(p) < 0) due.push(p);
-          if (!due.length) return '<button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">أكمل الورد</button>';
+          if (!due.length) return '';                                   // the wird done: nothing to finish (the owner, Dec 11 2026)
           return '<div class="kh-rwb"><button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + due[0] + '">قراءة ورد اليوم</button>' +
             '<button type="button" class="kh-rgo kh-rplay" data-k="' + esc(k.id) + '" data-pp="' + due.join(',') + '">تشغيل الورد</button></div>';
         })() +
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
         (s.fin ? '' : todayRow(k, s, true) + muLine(k, true)) +
+        (s.over && !s.fin && !s.behind ? '<p class="kh-over kh-rover">سبقت الورد بـ' + esc(pagesText(s.over, lang)) + '.</p>' : '') +
         gapsHtml(k) +
         (bh ? '<p class="kh-rurge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</p>' : '') +
         '<div class="kh-rboxes">' + box('الهدف الكلي', T, '#1b2a3a') + box('المنجز', s.done, '#2f7d4c') + box('التأخر', bh, '#c0392b') + box('المتبقي', rest, '#6f7377') + '</div>' +
@@ -426,6 +427,7 @@
         var state = s.notYet ? '<span>' + esc(l.start) + ' ' + esc(hijri(k.start, lang)) + '</span>' : s.fin ? '<span class="kh-ok">' + esc(lang === 'ar' ? 'تمّت ' + nth(k.no || 1, lang) + '، تقبّل الله.' : l.done) + '</span>'
           : s.behind > 0 ? '<span class="kh-late">' + esc(l.behind) + ' ' + esc(pagesText(s.behind, lang)) + (lang === 'ar' ? '.' : '') + '</span>' + (lang === 'ar' ? '<span class="kh-urge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</span>' : '')
           : !s.isDay ? '<span>' + esc(l.rest) + '</span>'
+          : s.left === 0 && s.over > 0 && lang === 'ar' ? '<span class="kh-over">سبقت الورد بـ' + esc(pagesText(s.over, lang)) + '.</span>'
           : s.left === 0 ? '<span class="kh-ok">' + esc(l.ahead) + '</span>' : '<span>' + esc(l.onTime) + '</span>';
         // in Arabic (the owner, Dec 10 2026): a title band and the essentials; a tap anywhere opens the full report
         if (lang === 'ar') {

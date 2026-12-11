@@ -3442,3 +3442,6 @@ body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength]
 .kh-rwb{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:4px 0 10px; }
 .kh-rwb .kh-rgo{ margin:0; padding:0 18px; }
 .kh-rplay{ min-height:48px; border-radius:12px; border:2px solid #2f6b45; background:#fff; color:#2f6b45; font:inherit; font-weight:800; font-size:1.05rem; cursor:pointer; }
+.kh-over{ color:#2f6fc4; font-weight:700; }
+.kh-rover{ margin:4px 0 8px; font-size:1rem; }
+.kh-gkey{ gap:12px; flex-wrap:wrap; }
