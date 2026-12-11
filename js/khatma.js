@@ -398,7 +398,8 @@
           // the wird due (today's, or a prayer's, with what is late): its pages not read yet
           var dn = k.done || [], due = [];
           if (s.to && s.from) for (var p = s.from; p <= s.to; p++) if (dn.indexOf(p) < 0) due.push(p);
-          if (!due.length) return '';                                   // the wird done: nothing to finish (the owner, Dec 11 2026)
+          // the wird done: no «أكمل», but reading on ahead of it (the owner, Dec 11 2026)
+          if (!due.length) return s.first ? '<button type="button" class="kh-read kh-rgo kh-rnext" data-k="' + esc(k.id) + '" data-p="' + s.first + '">القراءة من الورد القادم</button>' : '';
           return '<div class="kh-rwb"><button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + due[0] + '">قراءة ورد اليوم</button>' +
             '<button type="button" class="kh-rgo kh-rplay" data-k="' + esc(k.id) + '" data-pp="' + due.join(',') + '">تشغيل الورد</button></div>';
         })() +
