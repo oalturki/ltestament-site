@@ -3617,3 +3617,31 @@ html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > sma
   width:100% !important; max-width:none !important; box-sizing:border-box; white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important; font-size:.76rem !important; padding:2px 2px 3px !important; margin:0 !important; flex:0 0 auto; }
 html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more,
 html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind{ height:52px !important; }
+/* a phone on its side (Dec 11 2026): the bar's column wide enough for «المصحف:» / «الوضع:»; the arrow beside the play
+   button, pointing to the page; the box opens to the right of the column */
+@media (orientation:landscape) and (max-height:500px){
+  html body.bk-mob.bk-dock.bk-pcon.bk-pcon:not(.bk-wide) .bk-pcard, html body.bk-mob.bk-dock.bk-pcon.bk-chrome-off:not(.bk-wide) .bk-pcard{ width:84px !important; }
+  html body.bk-mob.bk-dock:not(.bk-wide) .bk-stage{ margin-left:calc(84px + env(safe-area-inset-left)) !important; }
+  html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more{ width:76px !important; max-width:76px !important; flex:0 0 auto !important; }
+  html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw .pc-up{ top:50% !important; left:calc(100% + 3px) !important; transform:translateY(-50%) rotate(90deg) !important; width:26px !important; height:17px !important; }
+  html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw .pc-up.on{ transform:translateY(-50%) rotate(-90deg) !important; }
+  html body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ppw .pc-up.on svg{ transform:none; }
+}
+.pc-qp.side::after{ bottom:auto; left:-9px; top:var(--qy, 50%); margin-left:0; margin-top:-9px; border:9px solid transparent; border-left:0; border-right-color:#fbf6ec; }
+/* computers and iPads: the bar has room for the reciter, the speed and the time — no arrow, no box */
+html body.bk-wide .pc-up, html body.bk-wide .bk-mup{ display:none !important; }
+@media (orientation:landscape) and (max-height:500px){ html body.bk-mob .pc-qp:not([hidden]){ width:132px; } }
+/* a phone on its side, in the reciting modes (المتابعة، الإملاء، الصامت) too: the bar is the same column at the left
+   (it was hidden, or lay across the page) — «المصحف:» at its top, «الوضع:» at its foot, the arrow beside the middle */
+@media (orientation:landscape) and (max-height:500px){
+  html body.bk-mob:not(.bk-wide):not(.bk-dock) nav.bk-mnav, html body.bk-mob.bk-chrome-off:not(.bk-wide):not(.bk-dock) nav.bk-mnav{
+    display:flex !important; position:fixed !important; top:0 !important; bottom:0 !important; left:env(safe-area-inset-left) !important; right:auto !important; width:84px !important; height:auto !important;
+    flex-direction:column !important; align-items:center !important; justify-content:space-evenly !important; padding:6px 0 !important; gap:2px !important;
+    border-radius:0 !important; transform:none !important; opacity:1 !important; pointer-events:auto !important; background:#f8f2e4 !important; box-shadow:none !important; border-right:1px solid rgba(201,162,64,.25) !important; }
+  html body.bk-mob:not(.bk-wide):not(.bk-dock) nav.bk-mnav > *{ margin:0 !important; }
+  html.bk-uni body.bk-mob:not(.bk-wide):not(.bk-dock) nav.bk-mnav > .bk-mstat.bk-mstat{ order:-10 !important; width:76px !important; max-width:76px !important; flex:0 0 auto !important; }
+  html.bk-uni body.bk-mob:not(.bk-wide):not(.bk-dock) nav.bk-mnav > .bk-mkind.bk-mkind{ order:10 !important; width:76px !important; max-width:76px !important; flex:0 0 auto !important; }
+  html body.bk-mob:not(.bk-wide):not(.bk-dock) .bk-stage{ margin-left:calc(84px + env(safe-area-inset-left)) !important; }
+  html body.bk-mob:not(.bk-wide):not(.bk-dock) .bk-mnav .bk-mup{ top:50% !important; left:calc(50% + 26px) !important; transform:translateY(-50%) rotate(90deg) !important; width:26px !important; height:17px !important; }
+  html body.bk-mob:not(.bk-wide):not(.bk-dock) .bk-mnav .bk-mup.on{ transform:translateY(-50%) rotate(-90deg) !important; }
+}

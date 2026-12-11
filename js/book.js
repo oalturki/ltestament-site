@@ -3602,7 +3602,14 @@
           upAt = me; qp.hidden = false; me.classList.add('on'); qpFill();
           var pr = me.getBoundingClientRect(), cr = (me === upB ? pc : nav).getBoundingClientRect(), w = qp.offsetWidth;
           qp.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, pr.left + pr.width / 2 - w / 2))) + 'px';
-          qp.style.bottom = Math.round(innerHeight - Math.min(cr.top, pr.top) + 10) + 'px';
+          qp.style.bottom = Math.round(innerHeight - Math.min(cr.top, pr.top) + 10) + 'px'; qp.style.top = ''; qp.classList.remove('side');
+          // a phone on its side: the bar is a column at the left — the box opens beside it, level with the button
+          if (cr.height > cr.width * 2) {
+            var h0 = qp.offsetHeight, pc0 = (me.parentNode || me).getBoundingClientRect(), cy = pc0.top + pc0.height / 2;
+            qp.classList.add('side'); qp.style.bottom = 'auto'; qp.style.left = Math.round(cr.right + 10) + 'px';
+            var tp = Math.max(8, Math.min(innerHeight - h0 - 8, cy - h0 / 2));
+            qp.style.top = Math.round(tp) + 'px'; qp.style.setProperty('--qy', Math.round(cy - tp) + 'px');
+          }
           qp.style.setProperty('--qx', Math.round(pr.left + pr.width / 2 - parseFloat(qp.style.left)) + 'px');
         };
         // a tap anywhere else closes it, and does nothing more
