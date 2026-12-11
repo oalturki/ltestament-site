@@ -3542,3 +3542,18 @@ html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat b, html.bk-uni body.bk-
   line-height:1.15; text-align:center; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:.78rem !important; }
 html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat, html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind{ width:74px !important; max-width:74px !important; flex:0 0 74px !important; }
 html body.bk-mob:not(.bk-wide) nav.bk-mnav > .bk-mtime.bk-mtime.bk-mtime.bk-mtime.bk-mtime, html body.bk-mob:not(.bk-wide) nav.bk-mnav > .bk-mspd.bk-mspd.bk-mspd.bk-mspd.bk-mspd.bk-mspd{ display:none !important; }
+/* a long name: two lines at most, cut cleanly (the third line showed under the button, Dec 11 2026) */
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more b,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind b{
+  display:-webkit-box !important; -webkit-line-clamp:2 !important; -webkit-box-orient:vertical !important; overflow:hidden !important; max-height:2.3em !important; font-size:.72rem !important; line-height:1.15 !important; word-break:normal; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind{ overflow:hidden !important; gap:1px !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > b,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > b{
+  display:-webkit-box !important; -webkit-line-clamp:2 !important; -webkit-box-orient:vertical !important; overflow:hidden !important; max-height:2.3em !important; font-size:.74rem !important; line-height:1.15 !important; white-space:normal !important; }
+/* the wide buttons left the middle too little room: «المقطع» ran under «المصاحف» (Dec 11 2026) */
+html.bk-uni body.bk-mob.bk-dock.bk-pcon:not(.bk-wide) .bk-pcard{ grid-template-columns:80px minmax(0,1fr) 80px !important; column-gap:6px !important; padding-inline:8px !important; }
+html.bk-uni body.bk-mob.bk-dock.bk-pcon:not(.bk-wide) .bk-pcard .pc-stat, html.bk-uni body.bk-mob.bk-dock.bk-pcon:not(.bk-wide) .bk-pcard .pc-more{ max-width:80px !important; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl{ justify-content:space-evenly !important; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs{ flex:0 0 34px !important; width:34px !important; overflow:visible; }
+html.bk-uni body.bk-mob.bk-dock:not(.bk-wide) .bk-pcard .pc-ctl > button.pc-rs small{ white-space:nowrap; font-size:.6rem !important; }
