@@ -393,7 +393,15 @@
         (function () { var hd = Object.keys(k.src || {}).filter(function (p) { return (k.done || []).indexOf(+p) >= 0; }).length;
           return s.done ? '<p class="kh-rsrc">(منها ' + esc(pagesText(s.done - hd, lang)) + ' قراءة' + (hd ? '، و' + esc(pagesText(hd, lang)) + ' سماع' : '') + '، وبقي ' + esc(pagesText(Math.max(0, T - s.done), lang)) + '.)</p>' : ''; })() +
         '<div class="kh-odo" data-odo="' + esc(k.id) + '"></div>' +
-        (s.fin ? '' : '<button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">أكمل الورد</button>') +
+        (function () {
+          if (s.fin) return '';
+          // the wird due (today's, or a prayer's, with what is late): its pages not read yet
+          var dn = k.done || [], due = [];
+          if (s.to && s.from) for (var p = s.from; p <= s.to; p++) if (dn.indexOf(p) < 0) due.push(p);
+          if (!due.length) return '<button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">أكمل الورد</button>';
+          return '<div class="kh-rwb"><button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + due[0] + '">قراءة ورد اليوم</button>' +
+            '<button type="button" class="kh-rgo kh-rplay" data-k="' + esc(k.id) + '" data-pp="' + due.join(',') + '">تشغيل الورد</button></div>';
+        })() +
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
         (s.fin ? '' : todayRow(k, s, true) + muLine(k, true)) +
         gapsHtml(k) +
@@ -479,6 +487,14 @@
         '<button type="button" class="kh-read" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">' + esc(s.done ? l.cont : l.read) + '</button></div>';
     };
     var bind = function () {
+      el.querySelectorAll('.kh-rplay').forEach(function (b) { b.onclick = function () {
+        var pp = b.dataset.pp.split(',').map(Number), M = window.LtMushafs, m = M && M.khMu ? M.khMu(b.dataset.k) : null;
+        o.close();
+        if (m && M.active && M.active() && M.active().id !== m.id) {
+          try { sessionStorage.setItem('lt_wird_play', JSON.stringify({ p: pp, t: Date.now() })); } catch (e) {}
+          M.openKh(b.dataset.k, pp[0]);
+        } else if (window.__ltBook && window.__ltBook.playPages) window.__ltBook.playPages(pp);
+      }; });
       el.querySelectorAll('[data-gp]').forEach(function (b) { b.onclick = function () { o.close(); var M = window.LtMushafs; if (M && M.openKh) M.openKh(b.dataset.gk, +b.dataset.gp); }; });
       el.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { var k1 = list().filter(function (x) { return x.id === b.dataset.e; })[0]; (k1 && k1.pray ? formP : form)(k1); }; });
       el.querySelectorAll('[data-mu]').forEach(function (b) { b.onclick = function () { choose(list().filter(function (x) { return x.id === b.dataset.mu; })[0]); }; });
