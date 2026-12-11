@@ -382,6 +382,8 @@
       'المصحف': ['The Mushaf', 'Le Mushaf', 'El Mushaf', 'Мусхаф', 'مصحف'],
       'التجويد': ['Tajweed', 'Tajwid', 'Tajwid', 'Таджвид', 'تجوید'],
       'المصاحف': ['Mushafs', 'Mushafs', 'Mushafs', 'Мусхафы', 'مصاحف'],
+      'المصحف:': ['Mushaf:', 'Mushaf :', 'Mushaf:', 'Мусхаф:', 'مصحف:'],
+      'الوضع:': ['Mode:', 'Mode :', 'Modo:', 'Режим:', 'طریقہ:'],
       'المصاحف الأساسية': ['Main Mushafs', 'Mushafs principaux', 'Mushafs principales', 'Основные мусхафы', 'بنیادی مصاحف'],
       'الأساسية': ['Main', 'Principaux', 'Principales', 'Основные', 'بنیادی'],
       'المصحف العام': ['General Mushaf', 'Mushaf général', 'Mushaf general', 'Общий мусхаф', 'عام مصحف'],
@@ -3347,11 +3349,11 @@
         var vs = vShort();
         [].slice.call(document.querySelectorAll('.pc-stat, .bk-mstat')).forEach(function (el) {
           // two lines, no picture (the owner, Dec 10 2026): «المصاحف», and under it the one shown
-          el.classList.add('bk-two'); el.innerHTML = '<small>' + esc(tt('المصاحف')) + '</small><b>' + esc(vs.n) + '</b>'; el.setAttribute('aria-label', tt('المصاحف — المختار: ') + vs.n);
+          el.classList.add('bk-two'); el.innerHTML = '<small>' + esc(tt('المصحف:')) + '</small><b>' + esc(vs.n) + '</b>'; el.setAttribute('aria-label', tt('المصاحف — المختار: ') + vs.n);
         });
         [].slice.call(document.querySelectorAll('.bk-mkind')).concat(UNI ? [pcMore] : []).forEach(function (el) {
           var KSH = C.lang === 'ar' ? { follow: 'متابعة', hadr: 'إملاء', silent: 'صامت' } : {};
-          el.classList.add('bk-two'); el.innerHTML = '<small>' + esc(tt('الأوضاع')) + '</small><b>' + esc(KSH[kd] || kn) + '</b>'; el.setAttribute('aria-label', tt('الأوضاع — المختار: ') + kn);
+          el.classList.add('bk-two'); el.innerHTML = '<small>' + esc(tt('الوضع:')) + '</small><b>' + esc(KSH[kd] || kn) + '</b>'; el.setAttribute('aria-label', tt('الأوضاع — المختار: ') + kn);
         });
       };
       // the modes, one list: a row each, its icon and name, the one in use ticked

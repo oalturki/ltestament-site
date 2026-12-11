@@ -3574,3 +3574,12 @@ html body.bk-mob:not(.bk-wide) nav.bk-mnav > .bk-msnd.bk-msnd.bk-msnd.bk-msnd.bk
 .pc-qp .q-snd.son i{ color:#8a6a1e; }
 html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat, html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind{ width:80px !important; max-width:80px !important; flex:0 0 80px !important; }
 html.bk-uni body.bk-mob.bk-ms:not(.bk-wide) nav.bk-mnav{ justify-content:space-between !important; }
+/* «المصحف:» / «الوضع:» (the owner, Dec 11 2026): larger, a short line under it */
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > small,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > small{
+  font-size:.72rem !important; padding-bottom:3px !important; position:relative; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat > small::after, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more > small::after,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat > small::after, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind > small::after{
+  content:""; position:absolute; left:50%; bottom:0; transform:translateX(-50%); width:22px; height:1.5px; border-radius:1px; background:#c9a23a; }
+html body.bk-mob .bk-pcard .pc-stat > small, html body.bk-mob .bk-pcard .pc-more > small, html body.bk-mob .bk-mnav .bk-mstat > small, html body.bk-mob .bk-mnav .bk-mkind > small{ direction:rtl; unicode-bidi:isolate; }
+html.bk-uni body.bk-mob .bk-pcard .pc-stat > small, html.bk-uni body.bk-mob .bk-pcard .pc-more > small, html.bk-uni body.bk-mob .bk-mnav .bk-mstat > small, html.bk-uni body.bk-mob .bk-mnav .bk-mkind > small{ direction:rtl !important; }
