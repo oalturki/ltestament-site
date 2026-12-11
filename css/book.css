@@ -3645,3 +3645,4 @@ html body.bk-wide .pc-up, html body.bk-wide .bk-mup{ display:none !important; }
   html body.bk-mob:not(.bk-wide):not(.bk-dock) .bk-mnav .bk-mup{ top:50% !important; left:calc(50% + 26px) !important; transform:translateY(-50%) rotate(90deg) !important; width:26px !important; height:17px !important; }
   html body.bk-mob:not(.bk-wide):not(.bk-dock) .bk-mnav .bk-mup.on{ transform:translateY(-50%) rotate(-90deg) !important; }
 }
+@media (orientation:landscape) and (max-height:520px){ .bk-kcol{ max-height:calc(100vh - 16px); } }

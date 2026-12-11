@@ -3387,6 +3387,13 @@
           var ar = anchor.getBoundingClientRect();
           box.style.setProperty('bottom', Math.round(window.innerHeight - ar.top + 8) + 'px', 'important');
           box.style.setProperty('top', 'auto', 'important');
+          box.style.removeProperty('left');
+          // a phone on its side (Dec 11 2026): the button is in the column at the left — the menu opens beside it,
+          // its foot level with the button's, instead of above it (where its top ran off the screen)
+          if (ar.left < 140 && window.innerWidth > window.innerHeight && window.innerHeight < 520) {
+            box.style.setProperty('bottom', Math.round(Math.max(6, window.innerHeight - ar.bottom)) + 'px', 'important');
+            box.style.setProperty('left', Math.round(ar.right + 8) + 'px', 'important');
+          }
         }
         var col = function (cls) { var c = document.createElement('div'); c.className = 'bk-kcol ' + (cls || ''); box.appendChild(c); return c; };
         var CHV = '<i class="bk-kch"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></i>';
