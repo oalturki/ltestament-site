@@ -3431,3 +3431,6 @@ body.bk-mob .bk-msov .bk-msheet .kh-form.kh-form input.kh-name[class][maxlength]
 .kh-cl{ margin:0 0 6px !important; }
 .kh-odoh{ margin:8px 6px 4px; font-size:.95rem; font-weight:700; color:#2f6b45; line-height:1.7; }
 .kh-odoh small{ font-size:.8rem; color:#6b6250; font-weight:600; }
+.kh-gaps{ text-align:right; margin:8px 0; line-height:2.1; }
+.kh-gaps b{ color:#c0392b; }
+.kh-gap{ margin:0 3px; min-width:34px; padding:2px 8px; border-radius:8px; border:1px solid #e3a59d; background:#fdeeec; color:#a3221c; font:inherit; font-weight:700; cursor:pointer; }

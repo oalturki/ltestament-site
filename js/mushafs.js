@@ -196,6 +196,9 @@
     if (to.s) KEYS.forEach(function (k) { store(k, to.s[k]); });
     sSet('lt_book_artr', to.s ? to.artr : sGet('lt_book_artr'));
     var pg = pgTo || to.page || (B().cur ? B().cur() : 1);
+    // a khatma's Mushaf opens at its front: where he left it if that is at the front, else after the last page read
+    // (the owner, Dec 11 2026: he went back a few pages, left, and came back there instead of where he had reached)
+    if (!pgTo && to.kh && window.Khatma && window.Khatma.front) { var f = window.Khatma.front(to.kh); if (f && f.go && pg < f.hi) pg = f.go; }
     if (!pgTo && !to.page && to.kind === 'khatma' && window.Khatma) { var kt = window.Khatma.stripText('ar', to.kh); if (kt && kt.page) pg = kt.page; }
     if (!to.page && to.plan && window.LtPlans) { var w = window.LtPlans.wird(to.plan, 'ar'); if (w && w.page) pg = w.page; }
     store('lt_book_page', String(pg));
@@ -226,6 +229,7 @@
     // the mode it was left in (the general Mushaf opens in reading, as always)
     if (a.id !== 'g' && b.setMode && b.mode && b.mode() !== modeOf(a)) b.setMode(modeOf(a));
     sSet('lt_mus_go', null);
+    toFront(a, 0);
     if (a.plan) loadPlans(function () { try { window.dispatchEvent(new CustomEvent('lt-mushaf')); } catch (e) {} });
   }
   var plP = null;
@@ -237,6 +241,19 @@
     });
     plP.then(fn);
   }
+  // in a khatma's Mushaf, coming back (the app opened, or back after a minute away) goes to the khatma's front when
+  // the page in view is behind the last page read
+  function toFront(a, tries) {
+    if (!a || !a.kh) return;
+    if (!window.Khatma || !window.Khatma.front) { if (tries < 20) setTimeout(function () { toFront(a, tries + 1); }, 300); return; }
+    var f = window.Khatma.front(a.kh), b = B();
+    if (f && f.go && b.cur && b.show && b.cur() < f.hi) b.show(f.go);
+  }
+  var awayAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'hidden') awayAt = Date.now();
+    else if (awayAt && Date.now() - awayAt > 60000) toFront(active(), 0);
+  });
   // the place and the mode are kept as he leaves (another app, the phone locked, the page closed)
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && load(LIST)) saveActive(); });
   window.addEventListener('pagehide', function () { if (load(LIST)) saveActive(); });

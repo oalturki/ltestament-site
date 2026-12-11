@@ -767,7 +767,7 @@
       if (!call) return;
       call.then(function (r) {
         if (!r || !(r.page > 0)) return;
-        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=37', '/js/mushafs.js?v=6'], function () {
+        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=38', '/js/mushafs.js?v=7'], function () {
           if (window.LtMushafs && window.LtMushafs.openKh && r.kh) window.LtMushafs.openKh(r.kh, r.page); else show(r.page, 0);
         });
       }).catch(function () {});
@@ -2207,9 +2207,9 @@
           window.LtPlans.ui(plSec, { lang: C.lang, open: function (pg, mode) { shut(); show(pg, 0); if (curMode() !== mode) setMode(mode); } });
         });
         if (k === 'halaqa') ltLoad(['/js/halaqa.js?v=31'], function () { window.LtHalaqa.ui(hqSec, { close: shut }); });
-        if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=37', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
-        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=37', '/js/mushafs.js?v=6'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
-        if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=37'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
+        if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=38', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
+        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=38', '/js/mushafs.js?v=7'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
+        if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=38'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
         sbody.scrollTop = 0;
       };
       backB.onclick = function () { goSec(null); fillMenu(); };
@@ -2565,7 +2565,7 @@
         setTimeout(function () { location.reload(); }, 150);
       });
       window.addEventListener('lt-profile', function () { if (window.Khatma) window.Khatma.pull().then(function () { root.__strip(); }); fillMenu(); });
-      ltLoad(['/js/push.js', '/js/khatma.js?v=37', '/js/reminders.js', '/js/mushafs.js?v=6'], function () {
+      ltLoad(['/js/push.js', '/js/khatma.js?v=38', '/js/reminders.js', '/js/mushafs.js?v=7'], function () {
         if (window.LtMushafs) try { window.LtMushafs.boot(); } catch (e) {}
         if (root.__vSync) root.__vSync();
         root.__strip();

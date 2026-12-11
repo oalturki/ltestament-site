@@ -373,6 +373,7 @@
         (s.fin ? '' : '<button type="button" class="kh-read kh-rgo" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">أكمل الورد</button>') +
         (s.notYet ? '' : '<p class="kh-rday">اليوم ' + n(Math.min(s.dayN, s.dayT)) + ' من ' + n(s.dayT) + '</p>') +
         (s.fin ? '' : todayRow(k, s, true) + muLine(k, true)) +
+        gapsHtml(k) +
         (bh ? '<p class="kh-rurge">بادر بتدارك ما فات ليختفي اللون الأحمر، وتتم الختمة في موعدها.</p>' : '') +
         '<div class="kh-rboxes">' + box('الهدف الكلي', T, '#1b2a3a') + box('المنجز', s.done, '#2f7d4c') + box('التأخر', bh, '#c0392b') + box('المتبقي', rest, '#6f7377') + '</div>' +
         '<div class="kh-rbtns"><button type="button" class="kh-rback">‹ ' + esc(l.title) + '</button><button type="button" class="kh-rback" data-e="' + esc(k.id) + '">' + esc(l.edit) + '</button></div></div>';
@@ -437,6 +438,14 @@
         });
       });
     };
+    // a khatma is its pages one by one (the owner, Dec 11 2026): a page passed and not read is named in the report, and
+    // a tap opens it in the khatma's Mushaf
+    var gapsHtml = function (k) {
+      var d = (k.done || []).filter(function (p) { return p >= k.from && p <= k.to; }), hi = d.length ? Math.max.apply(null, d) : 0, g = [];
+      for (var p = k.from; p < hi; p++) if (d.indexOf(p) < 0) g.push(p);
+      if (!g.length) return '';
+      return '<div class="kh-gaps"><b>صفحات لم تُقرأ:</b> ' + g.slice(0, 40).map(function (p) { return '<button type="button" class="kh-gap" data-gk="' + esc(k.id) + '" data-gp="' + p + '">' + num(p, lang) + '</button>'; }).join('') + (g.length > 40 ? ' …' : '') + '</div>';
+    };
     var todayRow = function (k, s, noBtn) {
       if (s.fin || !s.to) return '';
       if (noBtn) return '<div class="kh-today"><span><b>' + esc(k.pray && s.prName ? 'ورد ' + s.prName : l.today) + ':</b> ' + (unitName(s, lang) ? esc(unitName(s, lang)) + ' · ' : '') + esc(l.p1) + ' ' + num(s.from, lang) + (s.to > s.from ? '–' + num(s.to, lang) : '') + '</span></div>';
@@ -444,6 +453,7 @@
         '<button type="button" class="kh-read" data-k="' + esc(k.id) + '" data-p="' + (s.first || k.from) + '">' + esc(s.done ? l.cont : l.read) + '</button></div>';
     };
     var bind = function () {
+      el.querySelectorAll('[data-gp]').forEach(function (b) { b.onclick = function () { o.close(); var M = window.LtMushafs; if (M && M.openKh) M.openKh(b.dataset.gk, +b.dataset.gp); }; });
       el.querySelectorAll('[data-e]').forEach(function (b) { b.onclick = function () { var k1 = list().filter(function (x) { return x.id === b.dataset.e; })[0]; (k1 && k1.pray ? formP : form)(k1); }; });
       el.querySelectorAll('[data-mu]').forEach(function (b) { b.onclick = function () { choose(list().filter(function (x) { return x.id === b.dataset.mu; })[0]); }; });
       el.querySelectorAll('[data-rp]').forEach(function (g) { g.onclick = function () { report(list().filter(function (x) { return x.id === g.dataset.rp; })[0]); }; });
@@ -685,6 +695,12 @@
     pull().then(draw);
   }
 
-  window.Khatma = { list: list, save: save, remove: remove, done: done, stat: stat, active: active, ui: ui, stripText: stripText, pull: pull, slots: slots, pwird: pwird, PRN: PRN };
+  // the khatma's front: the highest page read (hi) and where the reading goes on (go)
+  function front(kid) {
+    var k = list().filter(function (x) { return x.id === kid; })[0]; if (!k) return null;
+    var d = (k.done || []).filter(function (p) { return p >= k.from && p <= k.to; });
+    return { hi: d.length ? Math.max.apply(null, d) : 0, go: resume(k) };
+  }
+  window.Khatma = { front: front, resume: resume, list: list, save: save, remove: remove, done: done, stat: stat, active: active, ui: ui, stripText: stripText, pull: pull, slots: slots, pwird: pwird, PRN: PRN };
   window.addEventListener('lt-page', function (e) { if (e.detail && e.detail.page) done(+e.detail.page); });
 })();
