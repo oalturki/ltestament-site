@@ -3596,3 +3596,24 @@ html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > small
 html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > small{ font-size:.68rem !important; padding-bottom:2px !important; }
 html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > b,
 html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > b{ font-size:.72rem !important; line-height:1.12 !important; max-height:2.3em !important; }
+/* «المصحف:» / «الوضع:» larger, and air between the title and the name (the owner, Dec 11 2026) */
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > small,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > small{ font-size:.8rem !important; padding-bottom:3px !important; margin-bottom:4px !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind{ height:58px !important; gap:0 !important; }
+/* the title in a coloured band across the top of the button (the owner, Dec 11 2026) — as the section bands */
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind{
+  padding:0 !important; justify-content:flex-start !important; border-radius:12px !important; border:1px solid #c9a23a !important; overflow:hidden !important; height:58px !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > small,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > small{
+  align-self:stretch; display:block; text-align:center; padding:3px 4px 4px !important; margin:0 0 4px !important; background:linear-gradient(180deg, #a8832a, #8a6a1e) !important; color:#fff !important; font-size:.8rem !important; line-height:1.15 !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat > small::after, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more > small::after,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat > small::after, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind > small::after{ display:none !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > b,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > b{ margin:auto 3px !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > small,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > small{
+  width:100% !important; max-width:none !important; box-sizing:border-box; white-space:nowrap !important; overflow:visible !important; text-overflow:clip !important; font-size:.76rem !important; padding:2px 2px 3px !important; margin:0 !important; flex:0 0 auto; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind{ height:52px !important; }
