@@ -605,6 +605,12 @@
       // margin notes beside their line
       // margin notes beside their line, just outside the frame (or over the paper's edge when there is no room)
       var lines = box.children, room = Math.max(fr.offsetLeft, el.clientWidth - fr.offsetLeft - fr.offsetWidth);
+      // a note on a first or last line keeps within the page: its edge stops at the frame's (the owner, Dec 11 2026 —
+      // «نصف الحزب» on the last line ran down under the bottom bar)
+      var mmIn = function (n) {
+        var c = parseFloat(n.style.top), h = n.offsetHeight / 2, t0 = fr.offsetTop, t1 = fr.offsetTop + fr.offsetHeight;
+        n.style.top = Math.max(t0 + h, Math.min(t1 - h, c)) + 'px';
+      };
       el.querySelectorAll('.mm').forEach(function (n) {
         var ln = lines[+n.dataset.line];
         if (!ln) return;
@@ -615,6 +621,7 @@
           n.style.fontSize = '9.5px';
           var band = 13, w0 = n.offsetWidth;
           n.style.left = (fr.classList.contains('sp-l') ? fr.offsetLeft + fr.offsetWidth - band / 2 - w0 / 2 : fr.offsetLeft + band / 2 - w0 / 2) + 'px';
+          mmIn(n);
           return;
         }
         n.classList.remove('mm-band');
@@ -622,6 +629,7 @@
         var w = n.offsetWidth;
         var x = n.classList.contains('mm-l') ? fr.offsetLeft - w - 3 : fr.offsetLeft + fr.offsetWidth + 3;
         n.style.left = Math.max(1, Math.min(el.clientWidth - w - 1, x)) + 'px';
+        mmIn(n);
       });
       box.classList.add('ready');
     }
