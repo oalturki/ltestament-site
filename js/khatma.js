@@ -361,8 +361,22 @@
       };
     };
     // the daily report of a khatma (the owner's design, Dec 10 2026): the plan, the big gauge, the day, the key, the figures
-    var report = function (k) {
+    // what is on screen follows the reading as it happens (the owner, Dec 11 2026): a page read or heard while the list
+    // or a report is open shows at once, where he is on it (not while a form is being filled)
+    var view = null, liveT = null;
+    window.addEventListener('lt-khatma', function () {
+      if (!view || !el.isConnected || !el.offsetParent || el.querySelector('.kh-form')) return;
+      clearTimeout(liveT);
+      liveT = setTimeout(function () {
+        if (el.querySelector('.kh-form')) return;
+        var sc = el.parentNode ? el.parentNode.scrollTop : 0, st = el.scrollTop;
+        if (view === 'list') draw(); else { var k2 = list().filter(function (x) { return x.id === view; })[0]; if (k2) report(k2, true); }
+        el.scrollTop = st; if (el.parentNode) el.parentNode.scrollTop = sc;
+      }, 300);
+    });
+    var report = function (k, live) {
       if (!k) return;
+      view = k.id;
       if (window.__bkReadFlush && window.__bkReadFlush()) { setTimeout(function () { report(list().filter(function (x) { return x.id === k.id; })[0] || k); }, 500); }
       var s = stat(k), n = function (x) { return num(x, lang); }, T = s.total, bh = s.fin ? 0 : (s.behind || 0), rest = Math.max(0, T - s.done - bh);
       var plan = k.pray ? pagesText(s.per, lang) + ' ' + l.afterPr
@@ -387,9 +401,10 @@
         '<div class="kh-rboxes">' + box('الهدف الكلي', T, '#1b2a3a') + box('المنجز', s.done, '#2f7d4c') + box('التأخر', bh, '#c0392b') + box('المتبقي', rest, '#6f7377') + '</div>' +
         '<div class="kh-rbtns"><button type="button" class="kh-rback">‹ ' + esc(l.title) + '</button><button type="button" class="kh-rback" data-e="' + esc(k.id) + '">' + esc(l.edit) + '</button></div></div>';
       el.querySelector('.kh-rback').onclick = draw; bind(); lettersFill();
-      el.scrollTop = 0; if (el.parentNode) el.parentNode.scrollTop = 0;
+      if (!live) { el.scrollTop = 0; if (el.parentNode) el.parentNode.scrollTop = 0; }
     };
     var draw = function () {
+      view = 'list';
       if (window.__bkReadFlush && window.__bkReadFlush()) setTimeout(draw, 500);
       var ls = list();
       // number the khatmas made before numbering existed
