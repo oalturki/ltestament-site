@@ -505,7 +505,7 @@
   };
   function silHtml(c) {
     var S = c.sil, opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
-    return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><div class="pa-gt"><b>تصميت الجوال</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
+    return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><div class="pa-gt"><b>تصميت الجوال:</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
       '<div class="pa-qt" hidden><p>صامت: تصل المكالمات بالاهتزاز. عدم الإزعاج: تُحجب المكالمات إلا من تسمح لهم في إعدادات الجوال. وضع الطيران: ينقطع الجوال تمامًا.</p>' + tryHtml() + '</div>' +
       '<label class="pa-row"><span>تفعيل تصميت الجوال</span><input type="checkbox" data-s="on"' + (S.on ? ' checked' : '') + '></label>' +
       '<div class="pa-silb">' +
@@ -543,8 +543,8 @@
       '<div class="pa-pg pa-pmain">' +
       '<label class="pa-row pa-main"><span>تفعيل منبّه الصلاة</span><input type="checkbox" data-k="on"' + (c.on ? ' checked' : '') + '></label>' +
       '<p class="pa-sum"></p>' +
-      '<div class="pa-grp"><div class="pa-gt"><b>تنبيهات الصلوات</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
-        '<p class="pa-qt" hidden>لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو منبّه يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' + table + '<p class="pa-hint">اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.</p>' +
+      '<div class="pa-grp"><div class="pa-gt"><b>تنبيهات الصلوات:</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
+        '<p class="pa-qt" hidden>لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو منبّه يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' + table + '<p class="pa-hint">(اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.)</p>' +
         '</div>' +
       silHtml(c) +
       '</div>' +

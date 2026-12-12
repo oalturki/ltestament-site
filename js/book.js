@@ -2470,7 +2470,7 @@
           };
           if (/[?&]dz=1/.test(location.search)) dzMake();
           else if (window.Capacitor && window.Capacitor.nativePromise) window.Capacitor.nativePromise('PrayerAlarm', 'dhikrStop', {}).then(dzMake, function () {});
-          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=63';
+          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=64';
           paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
           document.head.appendChild(paJs);
         }

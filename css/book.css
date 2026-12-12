@@ -3675,3 +3675,5 @@ html body .bk-kcas.bk-kside:not([hidden]){ align-items:flex-start; }
 .bk-mssec[data-s="plans"] button[class*="done"], .bk-mssec[data-s="plans"] .pl-done{ color:#8a6a1e !important; border-color:#b08a35 !important; }
 .bk-mssec[data-s="plans"] .pl-btns .kh-read{ background:#b08a35 !important; border-color:#b08a35 !important; color:#fff !important; }
 .bk-mssec[data-s="plans"] .pl-btns .pl-done{ background:#fff !important; color:#8a6a1e !important; border-color:#b08a35 !important; }
+/* مواقيت الصلاة (Dec 12 2026): the explanation under the table in brackets, centred */
+.pa-hint{ text-align:center !important; }
