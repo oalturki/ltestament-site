@@ -3659,3 +3659,19 @@ html body .bk-kcas.bk-kside:not([hidden]){ align-items:flex-start; }
 .mu-card[data-id]:not(.on):not(.mu-new){ cursor:pointer; }
 .bk-hq{ margin-inline-start:8px; width:24px; height:24px; padding:0; border-radius:50%; border:1.5px solid #b08a35; background:transparent; color:#8a6a1e; font:700 14px/21px inherit; vertical-align:middle; cursor:pointer; }
 .bk-hq.on{ background:#b08a35; color:#fff; }
+/* Dec 12 2026 — the writing rules on the older pages:
+   «العرض»: a side label ends with a colon */
+.bk-mssec[data-s="view"] .bk-msrow > span:first-child::after{ content:":"; }
+/* «قراءتي»، «خططي»، the sub-accounts: the explanation behind the title's «?», shown in brackets, centred */
+.bk-mssec[data-s="stats"]:not(.bk-help) .rs-note, .bk-mssec[data-s="plans"]:not(.bk-help) .kh-note, .bk-mssec[data-s="subs"]:not(.bk-help) .ma-warn > p{ display:none !important; }
+.bk-mssec[data-s="stats"].bk-help .rs-note, .bk-mssec[data-s="plans"].bk-help .kh-note, .bk-mssec[data-s="subs"].bk-help .ma-warn > p{ text-align:center !important; }
+.bk-mssec[data-s="stats"].bk-help .rs-note::before, .bk-mssec[data-s="plans"].bk-help .kh-note::before, .bk-mssec[data-s="subs"].bk-help .ma-warn > p::before{ content:"("; }
+.bk-mssec[data-s="stats"].bk-help .rs-note::after, .bk-mssec[data-s="plans"].bk-help .kh-note::after, .bk-mssec[data-s="subs"].bk-help .ma-warn > p::after{ content:")"; }
+/* «قراءتي»: its title once, at the page's head */
+.bk-mssec[data-s="stats"] .rs-head > b{ display:none; }
+.bk-mssec[data-s="stats"] .rs-head{ justify-content:center; }
+/* «خططي»: its buttons in the app's gold, as everywhere else */
+.bk-mssec[data-s="plans"] .kh-c button.kh-open, .bk-mssec[data-s="plans"] button[class*="open"], .bk-mssec[data-s="plans"] .pl-go{ background:#b08a35 !important; border-color:#b08a35 !important; color:#fff !important; }
+.bk-mssec[data-s="plans"] button[class*="done"], .bk-mssec[data-s="plans"] .pl-done{ color:#8a6a1e !important; border-color:#b08a35 !important; }
+.bk-mssec[data-s="plans"] .pl-btns .kh-read{ background:#b08a35 !important; border-color:#b08a35 !important; color:#fff !important; }
+.bk-mssec[data-s="plans"] .pl-btns .pl-done{ background:#fff !important; color:#8a6a1e !important; border-color:#b08a35 !important; }

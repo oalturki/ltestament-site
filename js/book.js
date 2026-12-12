@@ -2263,6 +2263,13 @@
           hq.onclick = function () { var n = muSec.querySelector('.mu-note'); if (n) n.classList.toggle('show'); hq.classList.toggle('on'); };
           headT.appendChild(hq);
         }
+        // the same for the pages whose explanation was written under them (Dec 12 2026): «قراءتي», «خططي», the sub-accounts
+        if (k === 'stats' || k === 'plans' || k === 'subs') {
+          var sk = secs[k]; sk.classList.remove('bk-help');
+          var hq2 = document.createElement('button'); hq2.type = 'button'; hq2.className = 'bk-hq'; hq2.textContent = '?';
+          hq2.onclick = function () { hq2.classList.toggle('on', sk.classList.toggle('bk-help')); };
+          headT.appendChild(hq2);
+        }
         if (k === 'stats') rsFill();
         if (k === 'subs') ltLoad(['/js/sync.js', '/js/myaccount.js?v=2'], function () { window.LtAcc.subs(subSec, { lang: C.lang, done: function () { fillMenu(); } }); });
         if (k === 'account') ltLoad(['/js/sync.js', '/js/myaccount.js?v=2'], function () { window.LtAcc.ui(accSec, { lang: C.lang, done: function () { fillPanes(); }, open: function (pg, mode) { shut(); show(pg, 0); if (curMode() !== mode) setMode(mode); } }); });
@@ -2471,7 +2478,7 @@
         IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
         var QBL = { ar: 'القبلة', ur: 'قبلہ', en: 'Qibla', fr: 'Qibla', es: 'Alquibla', ru: 'Кибла' };
         var qbSec = section('qibla', QBL[C.lang] || QBL.en, 'qibla');
-        var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=6';
+        var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=7';
         qbJs.onload = function () { if (window.LtQibla) window.LtQibla.mount(qbSec, C.lang); };
         document.head.appendChild(qbJs);
       }
@@ -2545,7 +2552,7 @@
         if (subs.view) subs.view.textContent = selText(q('frameSel'));
         if (subs.plans) { var pls = []; try { pls = JSON.parse(localStorage.getItem('lt_plans') || '[]') || []; } catch (e) {} subs.plans.textContent = pls.length ? uiNum(pls.length) : ''; }
         if (subs.subs) { subs.subs.parentNode.parentNode.hidden = !(accInfo().parent); subs.subs.textContent = ''; }
-        if (subs.account) { var an = subs.account.parentNode.querySelector('b'), ai = accInfo(); if (an) an.textContent = ai.name ? ACL[2] + ' ' + ai.name : ACL[0]; if (secs.account) secs.account.dataset.title = an ? an.textContent : ACL[0]; }
+        if (subs.account) { var an = subs.account.parentNode.querySelector('b'), ai = accInfo(); if (an) an.textContent = ai.name ? ACL[2] + ' ' + ai.name : ACL[0]; if (secs.account) secs.account.dataset.title = ACL[0]; }   // the page's title «حسابي» (the name is under it) — the owner, Dec 12 2026
         if (subs.account) { var ap = null; try { if (localStorage.getItem('sb-nikwwjswwlwcqekbnpzq-auth-token')) ap = JSON.parse(localStorage.getItem('lt_profile') || 'null'); } catch (e) {} subs.account.textContent = ap ? '' : ACL[1]; }
         if (subs.lang) subs.lang.textContent = ({ ar: 'العربية', en: 'English', fr: 'Français', es: 'Español', ru: 'Русский', ur: 'اردو' })[C.lang] || '';
         if (subs.rec) {

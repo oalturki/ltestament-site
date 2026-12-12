@@ -71,9 +71,10 @@
       if (q != null) { kab.hidden = false; put(kab, q + shown, 47); } else kab.hidden = true;
     };
     var q = null, head = null, shown = 0, running = false, timer = null, webOn = false;
+    place2();   // the four directions in their places from the start (before, they lay one on another until a reading came)
     var setPlace = function () {
       var c = place();
-      if (!c) { q = null; top.textContent = L.dir; pl.textContent = L.loc; locB.hidden = false; return; }
+      if (!c) { q = null; top.textContent = L.dir; pl.textContent = '(' + L.loc + ')'; locB.hidden = false; return; }
       locB.hidden = true;
       q = bearing(c.lat, c.lng);
       top.textContent = L.dir + ' ' + arN(Math.round(q)) + '°';
