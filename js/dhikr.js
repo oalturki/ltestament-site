@@ -98,11 +98,12 @@
       return '<div class="dz-row' + (full ? ' full' : '') + (cur === d.id ? ' cur' : '') + (opened === d.id ? ' open' : '') + '" data-row="' + esc(d.id) + '">' +
         (edit ? '<span class="dz-hd" data-hd="' + esc(d.id) + '" aria-hidden="true">≡</span>' : '') +
         '<div role="button" tabindex="0" class="dz-tap" data-id="' + esc(d.id) + '"><span class="dz-tx"><span class="dz-t">' + esc(d.t) + '</span>' +
-        '<span class="dz-q"><small class="dz-all">الإجمالي: ' + arN(d.all) + '</small>' +
-        // the number written on the card itself, kept until changed; ↑/↓ beside it once there is a number
-        '<input class="dz-qg" data-live type="number" inputmode="numeric" min="0" max="100000" placeholder="العدد" value="' + (d.goal || '') + '" aria-label="العدد المطلوب">' +
+        '<small class="dz-all">الإجمالي: ' + arN(d.all) + '</small></span><span class="dz-n">' + shown(d) + '</span>' +
+        // the number written on the card itself (Arabic digits), kept until changed; ↑/↓ beside it once there is one —
+        // under the count, apart from it (Dec 12 2026)
+        '<span class="dz-q"><input class="dz-qg" data-live type="text" inputmode="numeric" maxlength="6" placeholder="العدد" value="' + (d.goal ? arN(d.goal) : '') + '" aria-label="العدد المطلوب">' +
         (d.goal ? '<button type="button" class="dz-qd" aria-label="' + (d.down ? 'تنازلي' : 'تصاعدي') + '">' + (d.down ? '↓' : '↑') + '</button>' : '') +
-        '</span></span><span class="dz-n">' + shown(d) + '</span></div>' +
+        '</span></div>' +
         (edit ? '' : '<button type="button" class="dz-zero" data-z="' + esc(d.id) + '" aria-label="تصفير">↺</button>') + '</div>' +
         (edit && opened === d.id ? form(d) : '');
     };
@@ -139,7 +140,8 @@
         var id = inp.closest('.dz-tap').dataset.id;
         var put = function () {
           var d = o.l.filter(function (x) { return x.id === id; })[0]; if (!d) return;
-          var g = Math.max(0, Math.min(100000, parseInt(inp.value, 10) || 0)); if (g === (d.goal || 0)) return;
+          var v = String(inp.value).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); });
+          var g = Math.max(0, Math.min(100000, parseInt(v, 10) || 0)); if (g === (d.goal || 0)) { inp.value = g ? arN(g) : ''; return; }
           d.goal = g; keep(o); draw();
         };
         inp.addEventListener('change', put);

@@ -3701,3 +3701,10 @@ html body .bk-kcas.bk-kside:not([hidden]){ align-items:flex-start; }
 .dz-qg{ width:66px; padding:3px 6px; border-radius:8px; border:1px solid #e2d3a4; background:#fbf6ea; font:inherit; font-size:.85rem; text-align:center; color:#5a4513; }
 .dz-qg::placeholder{ color:#b3a37e; }
 .dz-qd{ width:30px; height:26px; padding:0; border-radius:8px; border:1px solid #d9c690; background:#fff; color:#8a6a1e; font-size:1rem; font-weight:700; cursor:pointer; }
+/* the card in order (Dec 12 2026): the words and the total at the right; the count at the top left, and under it
+   the number to reach with ↑/↓ — nothing on top of anything */
+.dz-tap{ display:grid !important; grid-template-columns:1fr auto; grid-template-rows:auto auto; column-gap:10px; row-gap:6px; align-items:center; }
+.dz-tap > .dz-tx{ grid-column:1; grid-row:1 / 3; align-self:center; }
+.dz-tap > .dz-n{ grid-column:2; grid-row:1; justify-self:center; align-self:end; }
+.dz-tap > .dz-q{ grid-column:2; grid-row:2; justify-self:center; align-self:start; margin:0; flex-wrap:nowrap; gap:5px; }
+.dz-qg{ width:58px; }
