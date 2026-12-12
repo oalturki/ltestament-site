@@ -2466,7 +2466,7 @@
           if (dzIt) dzIt.hidden = true;
           var dzMake = function () {
             if (dzIt) dzIt.hidden = false;
-            ltLoad(['/js/dhikr.js?v=7'], function () { if (window.LtDhikr) { window.LtDhikr.hear = true; window.LtDhikr.mount(dzSec); } });
+            ltLoad(['/js/dhikr.js?v=8'], function () { if (window.LtDhikr) { window.LtDhikr.hear = true; window.LtDhikr.mount(dzSec); } });
           };
           if (/[?&]dz=1/.test(location.search)) dzMake();
           else if (window.Capacitor && window.Capacitor.nativePromise) window.Capacitor.nativePromise('PrayerAlarm', 'dhikrStop', {}).then(dzMake, function () {});

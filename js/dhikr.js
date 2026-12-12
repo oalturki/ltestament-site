@@ -25,8 +25,25 @@
       .replace(/[^ء-ي\s]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   }
   // how many times each phrase is in a text (the longest first, each stretch counted once)
+  var wn = function (x) { return nz(x).replace(/ و(?=(ال|سبحان|لا |استغفر))/g, ' '); };   // «والحمد لله» is «الحمد لله»
+  // a phrase heard at the very end that begins a longer one of the list («لا إله إلا الله» of «لا إله إلا الله وحده
+  // لا شريك له…»), and what follows it so far still fits that longer one: not counted yet — the reader may go on
+  // (the owner, Dec 12 2026). Returns the text without that last stretch, or the text as it is.
+  function settled(text, l) {
+    var t = wn(text), ps = l.map(function (d) { return wn(d.t); }).filter(function (p) { return p.trim().length >= 3; });
+    var best = -1;
+    ps.forEach(function (p) {
+      var longer = ps.filter(function (q) { return q.length > p.length && q.indexOf(p) === 0; });
+      if (!longer.length) return;
+      var i = t.lastIndexOf(p); if (i < 0) return;
+      var rest = t.slice(i + p.length - 1);   // from the space after it
+      var fits = longer.some(function (q) { var more = q.slice(p.length - 1); return rest.trim() === '' || (rest.trim().length < more.trim().length && more.indexOf(rest.replace(/\s+$/, ' ')) === 0); });
+      if (fits && (best < 0 || i < best)) best = i;
+    });
+    return best < 0 ? t : t.slice(0, best) + ' ';
+  }
   function count(text, l) {
-    var w = function (x) { return nz(x).replace(/ و(?=(ال|سبحان|لا |استغفر))/g, ' '); };   // «والحمد لله» is «الحمد لله»
+    var w = wn;
     var t = w(text), out = {};
     l.slice().sort(function (a, b) { return nz(b.t).length - nz(a.t).length; }).forEach(function (d) {
       var p = w(d.t), n = 0, i;
@@ -223,11 +240,22 @@
       live(last);
     };
     // a stretch heard: what it holds now, less what was counted of it before
+    // while the words are still coming, a phrase that may be the start of a longer one waits; when the reader
+    // stops (a moment of silence, or the phone's own end of a stretch) it is counted as it was said
+    var hold = null;
+    var tally = function (text, g) {
+      var c = count(text, o.l), before = seen[g] || {};
+      Object.keys(c).forEach(function (id) { var d = c[id] - (before[id] || 0); if (d > 0) add(id, d); });
+      var keepC = {}; Object.keys(c).forEach(function (id) { keepC[id] = Math.max(c[id], before[id] || 0); });
+      seen[g] = keepC;
+    };
     var heard = function (e) {
       if (!on || !e) return;
-      var c = count(e.text || '', o.l), g = e.gen || 0, before = seen[g] || {};
-      Object.keys(c).forEach(function (id) { var d = c[id] - (before[id] || 0); if (d > 0) add(id, d); });
-      seen[g] = c;
+      var g = e.gen || 0, text = e.text || '';
+      clearTimeout(hold);
+      if (e.final) { tally(text, g); return; }
+      tally(settled(text, o.l), g);
+      hold = setTimeout(function () { if (on) tally(text, g); }, 1300);
     };
     var start = function () {
       var P = plugin(); if (!P) return;
@@ -244,5 +272,5 @@
     draw();
     return { stop: stop };
   }
-  window.LtDhikr = { mount: mount, count: count };
+  window.LtDhikr = { mount: mount, count: count, settled: settled };
 })();
