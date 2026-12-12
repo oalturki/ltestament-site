@@ -1,0 +1,24 @@
+name: gemini-image
+on:
+  workflow_dispatch:
+    inputs:
+      prompt: { description: 'what to ask', required: true }
+      image: { description: 'picture path on the design branch (optional)', required: false, default: '' }
+      model: { description: 'model (optional)', required: false, default: '' }
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ask
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PROMPT: ${{ inputs.prompt }}
+          MODEL: ${{ inputs.model }}
+          IMG: ${{ inputs.image }}
+        run: |
+          if [ -n "$IMG" ]; then git fetch -q origin design; git show "origin/design:$IMG" > in_pic; export IMAGE=in_pic; case "$IMG" in *.png) mv in_pic in_pic.png; export IMAGE=in_pic.png;; esac; fi
+          python3 tools/gemini_image.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: out, path: out/, if-no-files-found: ignore }
