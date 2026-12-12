@@ -3696,3 +3696,8 @@ html body .bk-kcas.bk-kside:not([hidden]){ align-items:flex-start; }
 .dz-fdel{ align-self:flex-start; padding:7px 16px; border-radius:10px; border:1px solid #e3a59d; background:#fdeeec; color:#a3221c; font:inherit; cursor:pointer; }
 .dz-rs{ padding:8px 14px; border-radius:10px; border:1px dashed #b08a35; background:transparent; color:#8a6a1e; font:inherit; cursor:pointer; }
 .dz-foot{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+/* عدّاد الأذكار (Dec 12 2026): the number written on the card, and ↑/↓ beside it */
+.dz-q{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:3px; }
+.dz-qg{ width:66px; padding:3px 6px; border-radius:8px; border:1px solid #e2d3a4; background:#fbf6ea; font:inherit; font-size:.85rem; text-align:center; color:#5a4513; }
+.dz-qg::placeholder{ color:#b3a37e; }
+.dz-qd{ width:30px; height:26px; padding:0; border-radius:8px; border:1px solid #d9c690; background:#fff; color:#8a6a1e; font-size:1rem; font-weight:700; cursor:pointer; }

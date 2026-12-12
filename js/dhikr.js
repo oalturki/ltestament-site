@@ -7,9 +7,9 @@
 (function () {
   var KEY = 'lt_dhikr';
   var BASE = [
-    // a number only where the adhkar themselves give one (after the prayer); the rest are said without a count unless
-    // the reader sets one (the owner, Dec 12 2026)
-    ['سبحان الله', 33], ['الحمد لله', 33], ['الله أكبر', 34], ['لا إله إلا الله', 0],
+    // no number to begin with: the reader writes one on the phrase's card when he wants, and it stays until he
+    // changes it (the owner, Dec 12 2026)
+    ['سبحان الله', 0], ['الحمد لله', 0], ['الله أكبر', 0], ['لا إله إلا الله', 0],
     ['لا حول ولا قوة إلا بالله', 0], ['لا إله إلا أنت سبحانك إني كنت من الظالمين', 0]
   ];
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -80,8 +80,12 @@
       var full = d.goal && d.n >= d.goal;
       return '<div class="dz-row' + (full ? ' full' : '') + (cur === d.id ? ' cur' : '') + (opened === d.id ? ' open' : '') + '" data-row="' + esc(d.id) + '">' +
         (edit ? '<span class="dz-hd" data-hd="' + esc(d.id) + '" aria-hidden="true">≡</span>' : '') +
-        '<button type="button" class="dz-tap" data-id="' + esc(d.id) + '"><span class="dz-tx"><span class="dz-t">' + esc(d.t) + '</span>' +
-        '<small class="dz-all">الإجمالي: ' + arN(d.all) + '</small></span><span class="dz-n">' + shown(d) + '</span></button>' +
+        '<div role="button" tabindex="0" class="dz-tap" data-id="' + esc(d.id) + '"><span class="dz-tx"><span class="dz-t">' + esc(d.t) + '</span>' +
+        '<span class="dz-q"><small class="dz-all">الإجمالي: ' + arN(d.all) + '</small>' +
+        // the number written on the card itself, kept until changed; ↑/↓ beside it once there is a number
+        '<input class="dz-qg" data-live type="number" inputmode="numeric" min="0" max="100000" placeholder="العدد" value="' + (d.goal || '') + '" aria-label="العدد المطلوب">' +
+        (d.goal ? '<button type="button" class="dz-qd" aria-label="' + (d.down ? 'تنازلي' : 'تصاعدي') + '">' + (d.down ? '↓' : '↑') + '</button>' : '') +
+        '</span></span><span class="dz-n">' + shown(d) + '</span></div>' +
         (edit ? '' : '<button type="button" class="dz-zero" data-z="' + esc(d.id) + '" aria-label="تصفير">↺</button>') + '</div>' +
         (edit && opened === d.id ? form(d) : '');
     };
@@ -112,6 +116,21 @@
         '<div class="dz-foot">' + (edit && missing().length ? '<button type="button" class="dz-rs">استعادة الأذكار الأساسية</button>' : '') +
         '<button type="button" class="dz-ed">' + (edit ? 'تمّ' : 'تعديل القائمة') + '</button></div></div>';
       var $ = function (q) { return sec.querySelector(q); };
+      // the quick settings on the card: they count nothing
+      sec.querySelectorAll('.dz-q').forEach(function (q) { q.addEventListener('click', function (e) { e.stopPropagation(); }); });
+      sec.querySelectorAll('.dz-qg').forEach(function (inp) {
+        var id = inp.closest('.dz-tap').dataset.id;
+        var put = function () {
+          var d = o.l.filter(function (x) { return x.id === id; })[0]; if (!d) return;
+          var g = Math.max(0, Math.min(100000, parseInt(inp.value, 10) || 0)); if (g === (d.goal || 0)) return;
+          d.goal = g; keep(o); draw();
+        };
+        inp.addEventListener('change', put);
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+      });
+      sec.querySelectorAll('.dz-qd').forEach(function (b) {
+        b.onclick = function () { var d = o.l.filter(function (x) { return x.id === b.closest('.dz-tap').dataset.id; })[0]; if (d) { d.down = !d.down; keep(o); draw(); } };
+      });
       sec.querySelectorAll('.dz-tap').forEach(function (b) {
         b.onclick = function () { if (edit) { opened = opened === b.dataset.id ? null : b.dataset.id; draw(); return; } add(b.dataset.id, 1); };
       });
