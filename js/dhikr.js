@@ -86,26 +86,30 @@
     // each phrase: its count in this sitting (n, set back to 0 by its own ↺), and all it was ever said (all, kept);
     // a number to reach or none; counted up, or down from the number to «تمّ» (the owner, Dec 11 2026)
     o.l.forEach(function (d) { if (d.all == null) d.all = d.n || 0; });
+    // the count in its own box: up, what was said (✓ once the number is reached); down, what is left, then «تمّ»
     var shown = function (d) {
       if (!d.goal) return arN(d.n);
       if (d.down) return d.n >= d.goal ? 'تمّ' : arN(d.goal - d.n);
-      return (d.n >= d.goal ? '✓ ' : '') + arN(d.n) + ' / ' + arN(d.goal);
+      return (d.n >= d.goal ? '✓ ' : '') + arN(d.n);
     };
-    // a phrase's row; in «تعديل القائمة» a handle ≡ to drag it to its place, and a tap opens its own settings (the
-    // owner, Dec 12 2026): its words, its number, up or down, what tells it is done, and whether the next follows
+    // a phrase's card (the owner, Dec 12 2026): its words across the card, centred; under them seven equal boxes,
+    // from the right: up or down, the number to reach, the count, all ever said; then ↺, ✎ (its words, what tells it
+    // is done, whether the next follows) and delete. In «تعديل القائمة» a handle ≡ to drag it to its place
     var row = function (d) {
-      var full = d.goal && d.n >= d.goal;
-      return '<div class="dz-row' + (full ? ' full' : '') + (cur === d.id ? ' cur' : '') + (opened === d.id ? ' open' : '') + '" data-row="' + esc(d.id) + '">' +
-        (edit ? '<span class="dz-hd" data-hd="' + esc(d.id) + '" aria-hidden="true">≡</span>' : '') +
-        '<div role="button" tabindex="0" class="dz-tap" data-id="' + esc(d.id) + '"><span class="dz-tx"><span class="dz-t">' + esc(d.t) + '</span>' +
-        '<small class="dz-all">الإجمالي: ' + arN(d.all) + '</small></span><span class="dz-n">' + shown(d) + '</span>' +
-        // the number written on the card itself (Arabic digits), kept until changed; ↑/↓ beside it once there is one —
-        // under the count, apart from it (Dec 12 2026)
-        '<span class="dz-q"><input class="dz-qg" data-live type="text" inputmode="numeric" maxlength="6" placeholder="العدد" value="' + (d.goal ? arN(d.goal) : '') + '" aria-label="العدد المطلوب">' +
-        (d.goal ? '<button type="button" class="dz-qd" aria-label="' + (d.down ? 'تنازلي' : 'تصاعدي') + '">' + (d.down ? '↓' : '↑') + '</button>' : '') +
-        '</span></div>' +
-        (edit ? '' : '<button type="button" class="dz-zero" data-z="' + esc(d.id) + '" aria-label="تصفير">↺</button>') + '</div>' +
-        (edit && opened === d.id ? form(d) : '');
+      var full = d.goal && d.n >= d.goal, id = esc(d.id);
+      return '<div class="dz-row' + (full ? ' full' : '') + (cur === d.id ? ' cur' : '') + (opened === d.id ? ' open' : '') + '" data-row="' + id + '">' +
+        (edit ? '<span class="dz-hd" data-hd="' + id + '" aria-hidden="true">≡</span>' : '') +
+        '<div class="dz-card"><div role="button" tabindex="0" class="dz-tap" data-id="' + id + '"><span class="dz-t">' + esc(d.t) + '</span></div>' +
+        '<div class="dz-bar" data-b="' + id + '">' +
+        '<span class="dz-c"><small>العدّ</small><button type="button" class="dz-k dz-qd" aria-label="' + (d.down ? 'تنازلي' : 'تصاعدي') + '">' + (d.down ? '↓' : '↑') + '</button></span>' +
+        '<span class="dz-c"><small>المستهدف</small><input class="dz-k dz-qg" data-live type="text" inputmode="numeric" maxlength="6" placeholder="—" value="' + (d.goal ? arN(d.goal) : '') + '" aria-label="المستهدف"></span>' +
+        '<span class="dz-c"><small>العدد</small><button type="button" class="dz-k dz-n" data-cnt="' + id + '">' + shown(d) + '</button></span>' +
+        '<span class="dz-c"><small>الإجمالي</small><span class="dz-k dz-all">' + arN(d.all) + '</span></span>' +
+        '<button type="button" class="dz-k dz-zero" data-z="' + id + '" aria-label="تصفير">↺</button>' +
+        '<button type="button" class="dz-k dz-fx" data-fx="' + id + '" aria-label="تعديل">✎</button>' +
+        '<button type="button" class="dz-k dz-rm" data-rm="' + id + '" aria-label="حذف">🗑</button>' +
+        '</div></div></div>' +
+        (opened === d.id ? form(d) : '');
     };
     var seg = function (k, opts, v) {
       return '<span class="dz-seg" data-k="' + k + '">' + opts.map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (String(v) === String(x[0]) ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</span>';
@@ -113,11 +117,8 @@
     var form = function (d) {
       return '<div class="dz-form" data-f="' + esc(d.id) + '">' +
         '<label class="dz-al"><span>الذكر:</span><input class="dz-ft" type="text" maxlength="120" value="' + esc(d.t) + '"></label>' +
-        '<label><span>العدد المطلوب:</span><input class="dz-fg" type="number" inputmode="numeric" min="0" max="100000" value="' + (d.goal || '') + '" placeholder="بلا عدد"></label>' +
-        '<div class="dz-fr"><span>العدّ:</span>' + seg('down', [['0', 'تصاعدي'], ['1', 'تنازلي']], d.down ? 1 : 0) + '</div>' +
         '<div class="dz-fr"><span>عند الإتمام:</span>' + seg('alert', [['sound', 'صوت'], ['buzz', 'اهتزاز'], ['both', 'كلاهما'], ['none', 'لا شيء']], d.alert || 'buzz') + '</div>' +
-        '<label class="dz-fc"><input type="checkbox" class="dz-fn"' + (d.next ? ' checked' : '') + '><span>عند الإتمام ينتقل إلى الذكر التالي</span></label>' +
-        '<button type="button" class="dz-fdel">حذف</button></div>';
+        '<label class="dz-fc"><input type="checkbox" class="dz-fn"' + (d.next ? ' checked' : '') + '><span>عند الإتمام ينتقل إلى الذكر التالي</span></label></div>';
     };
     var missing = function () { var have = {}; o.l.forEach(function (d) { have[d.id] = 1; }); return BASE.map(function (b, i) { return 'b' + i; }).filter(function (id) { return !have[id]; }); };
     var draw = function () {
@@ -135,9 +136,8 @@
         '<button type="button" class="dz-ed">' + (edit ? 'تمّ' : 'تعديل القائمة') + '</button></div></div>';
       var $ = function (q) { return sec.querySelector(q); };
       // the quick settings on the card: they count nothing
-      sec.querySelectorAll('.dz-q').forEach(function (q) { q.addEventListener('click', function (e) { e.stopPropagation(); }); });
       sec.querySelectorAll('.dz-qg').forEach(function (inp) {
-        var id = inp.closest('.dz-tap').dataset.id;
+        var id = inp.closest('.dz-bar').dataset.b;
         var put = function () {
           var d = o.l.filter(function (x) { return x.id === id; })[0]; if (!d) return;
           var v = String(inp.value).replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }).replace(/[۰-۹]/g, function (c) { return '۰۱۲۳۴۵۶۷۸۹'.indexOf(c); });
@@ -148,10 +148,18 @@
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
       });
       sec.querySelectorAll('.dz-qd').forEach(function (b) {
-        b.onclick = function () { var d = o.l.filter(function (x) { return x.id === b.closest('.dz-tap').dataset.id; })[0]; if (d) { d.down = !d.down; keep(o); draw(); } };
+        b.onclick = function () { var d = o.l.filter(function (x) { return x.id === b.closest('.dz-bar').dataset.b; })[0]; if (d) { d.down = !d.down; keep(o); draw(); } };
       });
       sec.querySelectorAll('.dz-tap').forEach(function (b) {
         b.onclick = function () { if (edit) { opened = opened === b.dataset.id ? null : b.dataset.id; draw(); return; } add(b.dataset.id, 1); };
+      });
+      sec.querySelectorAll('[data-cnt]').forEach(function (b) { b.onclick = function () { add(b.dataset.cnt, 1); }; });
+      sec.querySelectorAll('[data-fx]').forEach(function (b) { b.onclick = function () { opened = opened === b.dataset.fx ? null : b.dataset.fx; draw(); }; });
+      sec.querySelectorAll('[data-rm]').forEach(function (b) {
+        b.onclick = function () {
+          if (!window.confirm('هل تريد حذف هذا الذكر؟')) return;
+          o.l = o.l.filter(function (x) { return x.id !== b.dataset.rm; }); if (opened === b.dataset.rm) opened = null; keep(o); draw();
+        };
       });
       // a phrase's settings: each change kept as it is made
       var f = $('.dz-form');
@@ -159,17 +167,15 @@
         var d = o.l.filter(function (x) { return x.id === f.dataset.f; })[0];
         var save = function () { keep(o); var r = sec.querySelector('[data-row="' + d.id + '"]'); if (r) { r.querySelector('.dz-t').textContent = d.t; r.querySelector('.dz-n').textContent = shown(d); r.classList.toggle('full', !!(d.goal && d.n >= d.goal)); } };
         f.querySelector('.dz-ft').oninput = function () { var t = this.value.trim(); if (t) { d.t = t; save(); } };
-        f.querySelector('.dz-fg').oninput = function () { d.goal = Math.max(0, Math.min(100000, parseInt(this.value, 10) || 0)); save(); };
         f.querySelectorAll('.dz-seg').forEach(function (g) {
           g.onclick = function (e) {
             var b = e.target.closest('button'); if (!b) return;
             g.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
-            if (g.dataset.k === 'down') d.down = b.dataset.v === '1'; else { d.alert = b.dataset.v; if (d.alert === 'sound' || d.alert === 'both') ding(); }
+            d.alert = b.dataset.v; if (d.alert === 'sound' || d.alert === 'both') ding();
             save();
           };
         });
         f.querySelector('.dz-fn').onchange = function () { d.next = this.checked; save(); };
-        f.querySelector('.dz-fdel').onclick = function () { o.l = o.l.filter(function (x) { return x !== d; }); opened = null; keep(o); draw(); };
       }
       // the usual adhkar deleted come back, each to its own place among the rest
       if ($('.dz-rs')) $('.dz-rs').onclick = function () {
@@ -234,10 +240,11 @@
           var nr = sec.querySelector('[data-row="' + nx.id + '"]'); if (nr) { nr.classList.add('cur'); try { nr.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }
         }
       }
-      var el = sec.querySelector('[data-id="' + id + '"]');
-      if (el) {
-        el.querySelector('.dz-n').textContent = shown(d); el.querySelector('.dz-all').textContent = 'الإجمالي: ' + arN(d.all);
-        el.parentNode.classList.toggle('full', !!(d.goal && d.n >= d.goal)); el.classList.remove('dz-hit'); void el.offsetWidth; el.classList.add('dz-hit');
+      var rw = sec.querySelector('[data-row="' + id + '"]');
+      if (rw) {
+        rw.querySelector('.dz-n').textContent = shown(d); rw.querySelector('.dz-all').textContent = arN(d.all);
+        rw.classList.toggle('full', !!(d.goal && d.n >= d.goal));
+        var el = rw.querySelector('.dz-card'); el.classList.remove('dz-hit'); void el.offsetWidth; el.classList.add('dz-hit');
       }
       live(last);
     };
