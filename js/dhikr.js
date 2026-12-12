@@ -7,8 +7,10 @@
 (function () {
   var KEY = 'lt_dhikr';
   var BASE = [
-    ['سبحان الله', 33], ['الحمد لله', 33], ['الله أكبر', 34], ['لا إله إلا الله', 100],
-    ['لا حول ولا قوة إلا بالله', 100], ['لا إله إلا أنت سبحانك إني كنت من الظالمين', 100]
+    // a number only where the adhkar themselves give one (after the prayer); the rest are said without a count unless
+    // the reader sets one (the owner, Dec 12 2026)
+    ['سبحان الله', 33], ['الحمد لله', 33], ['الله أكبر', 34], ['لا إله إلا الله', 0],
+    ['لا حول ولا قوة إلا بالله', 0], ['لا إله إلا أنت سبحانك إني كنت من الظالمين', 0]
   ];
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var arN = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
@@ -104,7 +106,7 @@
           : '<p class="dz-hint">(اضغط على الذكر لعدّه.)</p>') +
         '<div class="dz-list">' + o.l.map(row).join('') + '</div>' +
         (edit ? '<div class="dz-add"><label class="dz-al"><span>اكتب الذكر:</span><input class="dz-at" type="text" maxlength="120"></label>' +
-          '<label><span>العدد المطلوب:</span><input class="dz-ag" type="number" inputmode="numeric" min="0" max="100000" value="33" placeholder="بلا عدد"></label>' +
+          '<label><span>العدد المطلوب:</span><input class="dz-ag" type="number" inputmode="numeric" min="0" max="100000" value="" placeholder="بلا عدد"></label>' +
           '<label><span>العدّ:</span><select class="dz-ad"><option value="up">تصاعدي</option><option value="down">تنازلي</option></select></label>' +
           '<button type="button" class="dz-ab">إضافة</button></div>' : '') +
         '<div class="dz-foot">' + (edit && missing().length ? '<button type="button" class="dz-rs">استعادة الأذكار الأساسية</button>' : '') +

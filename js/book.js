@@ -2466,7 +2466,7 @@
           if (dzIt) dzIt.hidden = true;
           var dzMake = function () {
             if (dzIt) dzIt.hidden = false;
-            ltLoad(['/js/dhikr.js?v=5'], function () { if (window.LtDhikr) { window.LtDhikr.hear = true; window.LtDhikr.mount(dzSec); } });
+            ltLoad(['/js/dhikr.js?v=6'], function () { if (window.LtDhikr) { window.LtDhikr.hear = true; window.LtDhikr.mount(dzSec); } });
           };
           if (/[?&]dz=1/.test(location.search)) dzMake();
           else if (window.Capacitor && window.Capacitor.nativePromise) window.Capacitor.nativePromise('PrayerAlarm', 'dhikrStop', {}).then(dzMake, function () {});
@@ -2672,15 +2672,23 @@
       document.addEventListener('change', function (e) { if (e.target.closest && e.target.closest('.bk-rset, .bk-msrow')) setTimeout(root.__strip, 0); }, true);
       window.addEventListener('resize', function () { setTimeout(root.__strip, 300); });
       // a form being filled in (a new khatma…) is not lost to a stray tap outside (the owner, Dec 10 2026)
-      var filling = function () { var f = ov.querySelector('.kh-form'); return !!(f && f.offsetParent); };
-      // leaving it asks first; «البقاء» stands out, «الخروج» goes back to «ختماتي», not to the Mushaf
+      // …nor anything written and not yet kept (the owner, Dec 12 2026): an open form (a khatma, a plan, a Mushaf, the
+      // sign-in), or a box written in whose words are not saved — the settings kept as they change ask nothing
+      var filling = function () {
+        var f = [].slice.call(ov.querySelectorAll('.kh-form')).some(function (x) { return !!x.offsetParent; });   // other forms ask only once written in (below)
+        if (f) return true;
+        return [].slice.call(ov.querySelectorAll('input[type="text"], input[type="number"], input[type="email"], input:not([type]), textarea')).some(function (i) {
+          return i.offsetParent && !i.closest('.dz-form, .bk-srch, [data-live]') && i.value !== i.defaultValue;
+        });
+      };
+      // leaving asks first: «نعم» leaves (a khatma's or plan's form back to its list), «إلغاء الأمر» stays
       var askLeave = function () {
         if (ov.querySelector('.bk-leave')) return;
         var q = document.createElement('div'); q.className = 'bk-leave';
-        q.innerHTML = '<div class="bk-leavebox"><p>هل تريد الخروج دون حفظ الختمة؟</p><div><button type="button" class="bk-stay">البقاء</button><button type="button" class="bk-go">الخروج</button></div></div>';
+        q.innerHTML = '<div class="bk-leavebox"><p>هل تريد الخروج دون حفظ؟</p><div><button type="button" class="bk-stay">إلغاء الأمر</button><button type="button" class="bk-go">نعم</button></div></div>';
         ov.appendChild(q);
         q.querySelector('.bk-stay').onclick = function () { q.remove(); };
-        q.querySelector('.bk-go').onclick = function () { q.remove(); var c = ov.querySelector('.kh-form .kh-cancel'); if (c) c.click(); };
+        q.querySelector('.bk-go').onclick = function () { q.remove(); var c = ov.querySelector('.kh-form .kh-cancel'); if (c && c.offsetParent) c.click(); else shut(); };
         q.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === q) q.remove(); });
       };
       ov.addEventListener('click', function (e) { if (e.target === ov) { if (filling()) askLeave(); else shut(); } });
