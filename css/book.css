@@ -3677,3 +3677,22 @@ html body .bk-kcas.bk-kside:not([hidden]){ align-items:flex-start; }
 .bk-mssec[data-s="plans"] .pl-btns .pl-done{ background:#fff !important; color:#8a6a1e !important; border-color:#b08a35 !important; }
 /* مواقيت الصلاة (Dec 12 2026): the explanation under the table in brackets, centred */
 .pa-hint{ text-align:center !important; }
+/* عدّاد الأذكار (Dec 12 2026): the handle to drag, a phrase's settings, the next phrase marked */
+.dz-row{ position:relative; transition:transform .15s; }
+.dz-row.drag{ transition:none; z-index:5; box-shadow:0 8px 20px rgba(60,45,15,.25); border-radius:14px; }
+.dz-hd{ display:flex; align-items:center; justify-content:center; width:40px; border-radius:12px; border:1px solid #e2d3a4; background:#f6efdc; color:#8a6a1e; font-size:1.4rem; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; }
+.dz-row.open .dz-tap{ border-color:#b08a35; background:#fbf3df; }
+.dz-row.cur .dz-tap{ border-color:#b08a35; box-shadow:0 0 0 3px rgba(201,162,58,.35); }
+.dz-form{ display:flex; flex-direction:column; gap:10px; margin:-2px 0 8px; padding:12px 14px; border-radius:14px; background:#f6efdc; border:1px solid #e2d3a4; }
+.dz-form label, .dz-form .dz-fr{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.dz-form label > span:first-child, .dz-form .dz-fr > span:first-child{ font-weight:700; min-width:96px; }
+.dz-form input[type="text"], .dz-form input[type="number"], .dz-add input[type="number"]{ flex:1; min-width:0; padding:8px 10px; border-radius:10px; border:1px solid #d9c690; background:#fff; font:inherit; }
+.dz-form input[type="number"], .dz-add input[type="number"]{ flex:0 0 110px; text-align:center; }
+.dz-seg{ display:inline-flex; flex-wrap:wrap; gap:4px; }
+.dz-seg button{ padding:6px 10px; border-radius:9px; border:1px solid #d9c690; background:#fff; font:inherit; font-size:.85rem; color:#5a4513; cursor:pointer; }
+.dz-seg button.on{ background:#b08a35; border-color:#b08a35; color:#fff; font-weight:700; }
+.dz-form .dz-fc{ font-size:.9rem; }
+.dz-form .dz-fc > span{ font-weight:400 !important; min-width:0 !important; }
+.dz-fdel{ align-self:flex-start; padding:7px 16px; border-radius:10px; border:1px solid #e3a59d; background:#fdeeec; color:#a3221c; font:inherit; cursor:pointer; }
+.dz-rs{ padding:8px 14px; border-radius:10px; border:1px dashed #b08a35; background:transparent; color:#8a6a1e; font:inherit; cursor:pointer; }
+.dz-foot{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }

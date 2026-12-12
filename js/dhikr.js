@@ -46,10 +46,23 @@
     var p = h.filter(function (x) { return x.name === 'PrayerAlarm'; })[0];
     return !!(p && p.methods && p.methods.some(function (m) { return m.name === 'dhikrStart'; }));
   }
+  // the sound when a number is reached: two short soft notes, made here (no file to load)
+  var actx = null;
+  function ding() {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.13].forEach(function (t, i) {
+        var o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime + t;
+        o.type = 'sine'; o.frequency.value = i ? 1046 : 784;
+        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.25, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.22);
+        o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + 0.25);
+      });
+    } catch (e) {}
+  }
   function buzz() { try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {} var C = window.Capacitor; if (C && C.Plugins && C.Plugins.Haptics) try { C.Plugins.Haptics.vibrate({ duration: 120 }); } catch (e) {} }
 
   function mount(sec) {
-    var o = load(), on = false, seen = {}, sub = null, edit = false, last = null;
+    var o = load(), on = false, seen = {}, sub = null, edit = false, last = null, opened = null, cur = null;
     var hear = canHear();
     // each phrase: its count in this sitting (n, set back to 0 by its own ↺), and all it was ever said (all, kept);
     // a number to reach or none; counted up, or down from the number to «تمّ» (the owner, Dec 11 2026)
@@ -57,15 +70,32 @@
     var shown = function (d) {
       if (!d.goal) return arN(d.n);
       if (d.down) return d.n >= d.goal ? 'تمّ' : arN(d.goal - d.n);
-      return arN(d.n) + ' / ' + arN(d.goal);
+      return (d.n >= d.goal ? '✓ ' : '') + arN(d.n) + ' / ' + arN(d.goal);
     };
+    // a phrase's row; in «تعديل القائمة» a handle ≡ to drag it to its place, and a tap opens its own settings (the
+    // owner, Dec 12 2026): its words, its number, up or down, what tells it is done, and whether the next follows
     var row = function (d) {
       var full = d.goal && d.n >= d.goal;
-      return '<div class="dz-row' + (full ? ' full' : '') + '"><button type="button" class="dz-tap" data-id="' + esc(d.id) + '"><span class="dz-tx"><span class="dz-t">' + esc(d.t) + '</span>' +
+      return '<div class="dz-row' + (full ? ' full' : '') + (cur === d.id ? ' cur' : '') + (opened === d.id ? ' open' : '') + '" data-row="' + esc(d.id) + '">' +
+        (edit ? '<span class="dz-hd" data-hd="' + esc(d.id) + '" aria-hidden="true">≡</span>' : '') +
+        '<button type="button" class="dz-tap" data-id="' + esc(d.id) + '"><span class="dz-tx"><span class="dz-t">' + esc(d.t) + '</span>' +
         '<small class="dz-all">الإجمالي: ' + arN(d.all) + '</small></span><span class="dz-n">' + shown(d) + '</span></button>' +
-        (edit ? '<button type="button" class="dz-del" data-del="' + esc(d.id) + '" aria-label="حذف">×</button>'
-          : '<button type="button" class="dz-zero" data-z="' + esc(d.id) + '" aria-label="تصفير">↺</button>') + '</div>';
+        (edit ? '' : '<button type="button" class="dz-zero" data-z="' + esc(d.id) + '" aria-label="تصفير">↺</button>') + '</div>' +
+        (edit && opened === d.id ? form(d) : '');
     };
+    var seg = function (k, opts, v) {
+      return '<span class="dz-seg" data-k="' + k + '">' + opts.map(function (x) { return '<button type="button" data-v="' + x[0] + '"' + (String(v) === String(x[0]) ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</span>';
+    };
+    var form = function (d) {
+      return '<div class="dz-form" data-f="' + esc(d.id) + '">' +
+        '<label class="dz-al"><span>الذكر:</span><input class="dz-ft" type="text" maxlength="120" value="' + esc(d.t) + '"></label>' +
+        '<label><span>العدد المطلوب:</span><input class="dz-fg" type="number" inputmode="numeric" min="0" max="100000" value="' + (d.goal || '') + '" placeholder="بلا عدد"></label>' +
+        '<div class="dz-fr"><span>العدّ:</span>' + seg('down', [['0', 'تصاعدي'], ['1', 'تنازلي']], d.down ? 1 : 0) + '</div>' +
+        '<div class="dz-fr"><span>عند الإتمام:</span>' + seg('alert', [['sound', 'صوت'], ['buzz', 'اهتزاز'], ['both', 'كلاهما'], ['none', 'لا شيء']], d.alert || 'buzz') + '</div>' +
+        '<label class="dz-fc"><input type="checkbox" class="dz-fn"' + (d.next ? ' checked' : '') + '><span>عند الإتمام ينتقل إلى الذكر التالي</span></label>' +
+        '<button type="button" class="dz-fdel">حذف</button></div>';
+    };
+    var missing = function () { var have = {}; o.l.forEach(function (d) { have[d.id] = 1; }); return BASE.map(function (b, i) { return 'b' + i; }).filter(function (id) { return !have[id]; }); };
     var draw = function () {
       sec.innerHTML = '<div class="dz">' +
         (hear ? '<button type="button" class="dz-go' + (on ? ' on' : '') + '">' + (on ? 'إيقاف' : 'ابدأ الذكر') + '</button>' +
@@ -74,18 +104,67 @@
           : '<p class="dz-hint">(اضغط على الذكر لعدّه.)</p>') +
         '<div class="dz-list">' + o.l.map(row).join('') + '</div>' +
         (edit ? '<div class="dz-add"><label class="dz-al"><span>اكتب الذكر:</span><input class="dz-at" type="text" maxlength="120"></label>' +
-          '<label><span>العدد المطلوب:</span><select class="dz-ag"><option value="0">بلا عدد</option>' + [3, 7, 10, 33, 34, 100, 200, 1000].map(function (n) { return '<option value="' + n + '"' + (n === 100 ? ' selected' : '') + '>' + arN(n) + '</option>'; }).join('') + '</select></label>' +
+          '<label><span>العدد المطلوب:</span><input class="dz-ag" type="number" inputmode="numeric" min="0" max="100000" value="33" placeholder="بلا عدد"></label>' +
           '<label><span>العدّ:</span><select class="dz-ad"><option value="up">تصاعدي</option><option value="down">تنازلي</option></select></label>' +
           '<button type="button" class="dz-ab">إضافة</button></div>' : '') +
-        '<div class="dz-foot"><button type="button" class="dz-ed">' + (edit ? 'تمّ' : 'تعديل القائمة') + '</button></div></div>';
+        '<div class="dz-foot">' + (edit && missing().length ? '<button type="button" class="dz-rs">استعادة الأذكار الأساسية</button>' : '') +
+        '<button type="button" class="dz-ed">' + (edit ? 'تمّ' : 'تعديل القائمة') + '</button></div></div>';
       var $ = function (q) { return sec.querySelector(q); };
-      sec.querySelectorAll('.dz-tap').forEach(function (b) { b.onclick = function () { add(b.dataset.id, 1); }; });
-      sec.querySelectorAll('[data-del]').forEach(function (b) { b.onclick = function () { o.l = o.l.filter(function (d) { return d.id !== b.dataset.del; }); keep(o); draw(); }; });
+      sec.querySelectorAll('.dz-tap').forEach(function (b) {
+        b.onclick = function () { if (edit) { opened = opened === b.dataset.id ? null : b.dataset.id; draw(); return; } add(b.dataset.id, 1); };
+      });
+      // a phrase's settings: each change kept as it is made
+      var f = $('.dz-form');
+      if (f) {
+        var d = o.l.filter(function (x) { return x.id === f.dataset.f; })[0];
+        var save = function () { keep(o); var r = sec.querySelector('[data-row="' + d.id + '"]'); if (r) { r.querySelector('.dz-t').textContent = d.t; r.querySelector('.dz-n').textContent = shown(d); r.classList.toggle('full', !!(d.goal && d.n >= d.goal)); } };
+        f.querySelector('.dz-ft').oninput = function () { var t = this.value.trim(); if (t) { d.t = t; save(); } };
+        f.querySelector('.dz-fg').oninput = function () { d.goal = Math.max(0, Math.min(100000, parseInt(this.value, 10) || 0)); save(); };
+        f.querySelectorAll('.dz-seg').forEach(function (g) {
+          g.onclick = function (e) {
+            var b = e.target.closest('button'); if (!b) return;
+            g.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+            if (g.dataset.k === 'down') d.down = b.dataset.v === '1'; else { d.alert = b.dataset.v; if (d.alert === 'sound' || d.alert === 'both') ding(); }
+            save();
+          };
+        });
+        f.querySelector('.dz-fn').onchange = function () { d.next = this.checked; save(); };
+        f.querySelector('.dz-fdel').onclick = function () { o.l = o.l.filter(function (x) { return x !== d; }); opened = null; keep(o); draw(); };
+      }
+      // the usual adhkar deleted come back, each to its own place among the rest
+      if ($('.dz-rs')) $('.dz-rs').onclick = function () {
+        missing().forEach(function (id) {
+          var i = +id.slice(1), at = o.l.length;
+          for (var k = 0; k < o.l.length; k++) { var m = /^b(\d+)$/.exec(o.l[k].id); if (m && +m[1] > i) { at = k; break; } }
+          o.l.splice(at, 0, { id: id, t: BASE[i][0], goal: BASE[i][1], n: 0, all: 0 });
+        });
+        keep(o); draw();
+      };
+      // dragging by the handle: the row follows the finger, the others make room; let go, it stays there
+      sec.querySelectorAll('[data-hd]').forEach(function (h) {
+        h.addEventListener('pointerdown', function (e) {
+          e.preventDefault(); opened = null;
+          var list = $('.dz-list'), r0 = h.parentNode, rows = [].slice.call(list.querySelectorAll('.dz-row')), y0 = e.clientY;
+          var tops = rows.map(function (r) { var b = r.getBoundingClientRect(); return b.top + b.height / 2; }), from = rows.indexOf(r0), to = from, hgt = r0.offsetHeight + 10;
+          r0.classList.add('drag'); try { h.setPointerCapture(e.pointerId); } catch (x) {}
+          var move = function (ev) {
+            var dy = ev.clientY - y0, c = tops[from] + dy; r0.style.transform = 'translateY(' + dy + 'px)';
+            to = from; tops.forEach(function (t, i) { if (i < from && c < t) to = Math.min(to, i); if (i > from && c > t) to = Math.max(to, i); });
+            rows.forEach(function (r, i) { if (r === r0) return; var sh = (from < to && i > from && i <= to) ? -hgt : (from > to && i < from && i >= to) ? hgt : 0; r.style.transform = sh ? 'translateY(' + sh + 'px)' : ''; });
+          };
+          var up = function () {
+            h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+            if (to !== from) { var it = o.l.splice(from, 1)[0]; o.l.splice(to, 0, it); keep(o); }
+            draw();
+          };
+          h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+        });
+      });
       sec.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function () { var d = o.l.filter(function (x) { return x.id === b.dataset.z; })[0]; if (d) { d.n = 0; keep(o); draw(); } }; });
-      $('.dz-ed').onclick = function () { edit = !edit; draw(); };
+      $('.dz-ed').onclick = function () { edit = !edit; opened = null; draw(); };
       if ($('.dz-ab')) $('.dz-ab').onclick = function () {
         var t = $('.dz-at').value.trim(); if (!t) return;
-        o.l.push({ id: 'u' + Date.now(), t: t, goal: +$('.dz-ag').value || 0, down: $('.dz-ad').value === 'down', n: 0, all: 0 }); keep(o); draw();
+        o.l.push({ id: 'u' + Date.now(), t: t, goal: Math.max(0, Math.min(100000, parseInt($('.dz-ag').value, 10) || 0)), down: $('.dz-ad').value === 'down', n: 0, all: 0 }); keep(o); draw();
       };
       if ($('.dz-go')) $('.dz-go').onclick = function () { on ? stop() : start(); };
       if (last) live(last);
@@ -99,14 +178,28 @@
     var add = function (id, k) {
       var d = o.l.filter(function (x) { return x.id === id; })[0]; if (!d || k <= 0) return;
       var was = !d.goal || d.n < d.goal; d.n += k; d.all = (d.all || 0) + k; keep(o);
-      if (d.goal && was && d.n >= d.goal) buzz();
+      var done = d.goal && was && d.n >= d.goal;
+      if (done) {
+        var al = d.alert || 'buzz';
+        if (al === 'buzz' || al === 'both') buzz();
+        if (al === 'sound' || al === 'both') ding();
+      }
       last = d;
+      // the phrase done, the next one is the one to say now: marked, brought into view, shown in the listening panel
+      if (done && d.next) {
+        var i = o.l.indexOf(d), nx = o.l[i + 1];
+        if (nx) {
+          cur = nx.id; last = nx;
+          sec.querySelectorAll('.dz-row.cur').forEach(function (r) { r.classList.remove('cur'); });
+          var nr = sec.querySelector('[data-row="' + nx.id + '"]'); if (nr) { nr.classList.add('cur'); try { nr.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (x) {} }
+        }
+      }
       var el = sec.querySelector('[data-id="' + id + '"]');
       if (el) {
         el.querySelector('.dz-n').textContent = shown(d); el.querySelector('.dz-all').textContent = 'الإجمالي: ' + arN(d.all);
         el.parentNode.classList.toggle('full', !!(d.goal && d.n >= d.goal)); el.classList.remove('dz-hit'); void el.offsetWidth; el.classList.add('dz-hit');
       }
-      live(d);
+      live(last);
     };
     // a stretch heard: what it holds now, less what was counted of it before
     var heard = function (e) {
