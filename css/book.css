@@ -4380,3 +4380,8 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame
 @media (orientation:portrait){
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .bk-page.bk-trpage > .bk-content{ margin:0 16px !important; }
 }
+@media (orientation:portrait){
+/* the strips joined to the head row above and the band below (no gap of paper between, Dec 14 2026) */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-page.bk-trpage.bk-trpage.bk-trpage{ padding:48px 0 calc(10px + var(--pfW) * 87 / 1306 + env(safe-area-inset-bottom, 0px) * .4 - 22px) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-page.bk-trpage > .bk-content.bk-content{ padding:12px 8px 10px !important; }
+}
