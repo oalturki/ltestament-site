@@ -3879,8 +3879,8 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe.sp-l, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe.sp-r{ border-left-width:calc(var(--pfW) * 63 / 1306) !important; border-right-width:calc(var(--pfW) * 63 / 1306) !important; border-color:transparent !important; border-image:none !important;
   /* drawn as backgrounds (Safari left one side of a border image out) */
   background:url('/img/pf-side-l.png') left top / calc(var(--pfW) * 63 / 1306) auto repeat-y border-box, url('/img/pf-side-r.png') right top / calc(var(--pfW) * 63 / 1306) auto repeat-y border-box, var(--pfBg, #fffdf7) padding-box !important; }
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])[data-frame="sides"] .bk-mframe.sp-l{ background:url('/img/pf-side-l.png') left top / calc(var(--pfW) * 63 / 1306) auto repeat-y border-box, var(--pfBg, #fffdf7) padding-box !important; }
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])[data-frame="sides"] .bk-mframe.sp-r{ background:url('/img/pf-side-r.png') right top / calc(var(--pfW) * 63 / 1306) auto repeat-y border-box, var(--pfBg, #fffdf7) padding-box !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])[data-frame="sides"] .bk-mframe.sp-l{ background:url('/img/pf-side-r.png') right top / calc(var(--pfW) * 63 / 1306) auto repeat-y border-box, var(--pfBg, #fffdf7) padding-box !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])[data-frame="sides"] .bk-mframe.sp-r{ background:url('/img/pf-side-l.png') left top / calc(var(--pfW) * 63 / 1306) auto repeat-y border-box, var(--pfBg, #fffdf7) padding-box !important; }
 /* the head row: the top band, its foot resting on the frame; the page's head room as tall as the band */
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-mpage .bk-mhead{ height:calc(var(--pfW) * 142 / 1306) !important; min-height:0 !important; margin-bottom:0 !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2{ left:var(--pfL, 8px) !important; right:auto !important; width:var(--pfW) !important; height:calc(var(--pfW) * 142 / 1306) !important; transform:translateY(-50%) !important;
@@ -4008,11 +4008,11 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 /* «زخرفي بتمييز اليمين واليسار» (the owner, Dec 13 2026): on the spine side the bands are closed — a gold line under the top
    band's corner and over the bottom band's, where the side's ornament would have gone on */
 @media (orientation:portrait){
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide)[data-frame="sides"].bk-hdr .bk-hdr2::after{ content:''; position:absolute; bottom:1.5px; width:calc(var(--pfW) * 80 / 1306); height:0; border-top:3px double #b8923a; pointer-events:none; z-index:3; left:0; right:auto; }
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide)[data-frame="sides"].bk-hdr.bk-spl .bk-hdr2::after{ left:auto; right:0; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide)[data-frame="sides"].bk-hdr .bk-hdr2::after{ content:''; position:absolute; bottom:1.5px; width:calc(var(--pfW) * 80 / 1306); height:0; border-top:3px double #b8923a; pointer-events:none; z-index:3; left:auto; right:0; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide)[data-frame="sides"].bk-hdr.bk-spl .bk-hdr2::after{ left:0; right:auto; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide)[data-frame="sides"]::after{ content:''; position:fixed; z-index:31; pointer-events:none; width:calc(var(--pfW) * 80 / 1306); height:0; border-top:3px double #b8923a;
-  bottom:calc(env(safe-area-inset-bottom, 0px) + 50px - var(--obY) - var(--pfW) * 89 / 1306 + var(--pfW) * 182 / 1306 - 5.5px); left:var(--pfL, 8px); }
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide)[data-frame="sides"].bk-spl::after{ left:calc(var(--pfL, 8px) + var(--pfW) - var(--pfW) * 80 / 1306); }
+  bottom:calc(env(safe-area-inset-bottom, 0px) + 50px - var(--obY) - var(--pfW) * 89 / 1306 + var(--pfW) * 182 / 1306 - 5.5px); left:calc(var(--pfL, 8px) + var(--pfW) - var(--pfW) * 80 / 1306); }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide)[data-frame="sides"].bk-spl::after{ left:var(--pfL, 8px); }
 }
 /* the basic designs (the owner, Dec 13 2026): a firmer line; with the right and left pages, a double line on the three
    outer sides and nothing on the spine */
@@ -4065,3 +4065,11 @@ html body.bk-zoomin .bk-mframe{ overflow:hidden !important; }
    nothing and shows no copy menu; the Mushaf's words keep their own long press */
 .bk-hdr2, .bk-hdr2 *, nav.bk-mnav, nav.bk-mnav *, .bk-pcard, .bk-pcard *, .pc-qp, .pc-qp *, .bk-mframe > .mm, .mm, .mh, .mh *,
 button, button *, [role="button"], [role="button"] *{ -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; }
+/* the sides run on a little under the bands (hidden there), so no gap shows where they meet (the owner, Dec 13 2026) */
+@media (orientation:portrait){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]):not(.bk-zoomed) .bk-mframe.bk-mframe::before{ display:block !important; content:'' !important; position:absolute !important; pointer-events:none; z-index:0;
+  top:-16px !important; bottom:-16px !important; left:calc(-1 * calc(var(--pfW) * 63 / 1306)) !important; right:calc(-1 * calc(var(--pfW) * 63 / 1306)) !important; width:auto !important;
+  background:url('/img/pf-side-l.png') left top / calc(var(--pfW) * 63 / 1306) auto repeat-y, url('/img/pf-side-r.png') right top / calc(var(--pfW) * 63 / 1306) auto repeat-y !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])[data-frame="sides"]:not(.bk-zoomed) .bk-mframe.sp-l::before{ background:url('/img/pf-side-r.png') right top / calc(var(--pfW) * 63 / 1306) auto repeat-y !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])[data-frame="sides"]:not(.bk-zoomed) .bk-mframe.sp-r::before{ background:url('/img/pf-side-l.png') left top / calc(var(--pfW) * 63 / 1306) auto repeat-y !important; }
+}

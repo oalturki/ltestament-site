@@ -622,7 +622,7 @@
         if (!ln) return;
         n.style.top = (fr.offsetTop + box.offsetTop + ln.offsetTop + ln.offsetHeight / 2) + 'px';
         var dfr = root.getAttribute('data-frame');
-        if ((dfr === 'edge' || dfr === 'full') && room < 24) {
+        if ((dfr === 'edge' || dfr === 'full' || dfr === 'sides') && room < 24) {
           // the ornament band on the outer edge is the margin: the note sits on it, as a small medallion
           n.classList.add('mm-band'); n.classList.toggle('mm-sj', /سجدة/.test(n.textContent));
           n.style.fontSize = '9.5px';
