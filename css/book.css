@@ -4073,3 +4073,6 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])[data-frame="sides"]:not(.bk-zoomed) .bk-mframe.sp-l::before{ background:url('/img/pf-side-r.png') right top / calc(var(--pfW) * 63 / 1306) auto repeat-y !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])[data-frame="sides"]:not(.bk-zoomed) .bk-mframe.sp-r::before{ background:url('/img/pf-side-l.png') left top / calc(var(--pfW) * 63 / 1306) auto repeat-y !important; }
 }
+/* تصميت الجوال's setup (Dec 13 2026): the steps' heading, and its two parts */
+.pa-sth{ margin:10px 0 2px; font-weight:800; font-size:.95rem; color:#1f2a37; }
+.pa-sst{ margin:10px 0 0; font-weight:700; font-size:.9rem; color:#6b5418; }

@@ -367,7 +367,7 @@
   }
   // the trial of each mode (the owner, Dec 9 2026): seen before it is chosen, and its leave asked at the setting up
   var tryHtml = function () {
-    return '<div class="pa-try"><span>جرّب لنصف دقيقة:</span><div class="pa-tryb">' +
+    return '<div class="pa-try"><div class="pa-tryb">' +
       [['silent', 'الصامت'], ['dnd', 'عدم الإزعاج'], ['air', 'الطيران']].map(function (x) { return '<button type="button" class="pa-btn pa-lite" data-a="stest" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
       '</div><p class="pa-tryt" hidden></p></div>';
   };
@@ -396,7 +396,7 @@
     }, function () { st.textContent = 'هذه الميزة في تطبيق «مصحف العهد» على الآيفون فقط.'; });
   }
   function drawS(body) {
-    body.innerHTML = '<div class="pa-pg pa-pmain">' + silHtml(cfg()) + silSetupHtml() + '</div>';
+    body.innerHTML = '<div class="pa-pg pa-pmain">' + silSetupHtml() + silHtml(cfg()) + '</div>';
     var sg = body.querySelector('.pa-sil'), today = null;
     var showTimes = function () {
       var c2 = cfg(); if (c2.lat == null) return;
@@ -588,24 +588,30 @@
   }
   // the shortcut's setup, in the owner's own words (Dec 9 2026): in «الإعدادات العامة», and in the window that asks
   // for it when the silencing is turned on before the shortcut has ever run
-  var SETUP_INTRO = 'لإضافة خدمة «تصميت الجوال» في أوقات محددة، ومنها أوقات الصلوات، فإن ذلك يتطلب منك بعض الإعدادات السريعة التي تعملها مرة واحدة في جوالك، لأن نظام الهاتف لا يسمح بذلك آليًا، وذلك باتباع الخطوات التالية:';
-  var SETUP_STEPS = [
-    'اضغط الزر أدناه، لفتح تطبيق «الاختصارات».',
-    'ستجد ضمن الصفحة اختصارًا بعنوان: «تصميت الجوال».',
-    'اضغط «إضافة اختصار» في أسفل تلك الصفحة. ولا تغيّر فيه شيئًا.',
-    'ارجع إلى «ضبط التصميت»، وجرّب كل وضع بالضغط على زره في أسفل هذه الصفحة: الصامت، عدم الإزعاج، الطيران.',
-    'إن سألك الجوال عن السماح لـ«تصميت الجوال» بتغيير التركيز، أو وضع الطيران، أو الصامت، فاختر «السماح دائمًا».',
-    'سيتغير وضع الجوال فورًا للوضع الذي جرّبته، ويعود بعد نصف دقيقة. وبهذا اكتمل الإعداد.',
-    'يمكنك عندها ضبط الوقت الذي ترغب أن يتحول جوالك إلى أي من الأوضاع المختارة آليًا في كل صلاة، أو فترة خاصة.'
+  var SETUP_INTRO = 'نظام الجوال لا يسمح للتطبيق بتصميته مباشرة، أي باختيار أوضاع التصميت آليًا (وهي الأوضاع التي لا صوت فيها يزعج المصلين: مثل وضع الصامت، أو عدم الإزعاج، أو وضع الطيران). ولتفعيل هذه الأوضاع وضبطها آليًا مع أوقات الصلاة المتغيرة يلزم القيام بإعداد سريع لمرة واحدة في جوالك، ليقوم التطبيق بعدها بتنفيذ التصميت في كل صلاة آليًا.';
+  // the steps in two parts (the owner, Dec 13 2026): adding the shortcut, then checking it works by a trial of each mode
+  var SETUP_ADD = [
+    'اضغط الزر أدناه لفتح تطبيق «الاختصارات».',
+    'ستجد اختصارًا بعنوان «تصميت الجوال».',
+    'اضغط «إضافة اختصار» في أسفل الصفحة، ولا تغيّر فيه شيئًا.'
   ];
+  var SETUP_CHECK = [
+    'اضغط أحد الأزرار أدناه: الصامت، أو عدم الإزعاج، أو الطيران.',
+    'إن سألك الجوال عن السماح لـ«تصميت الجوال»، فاختر «السماح دائمًا».',
+    'تأكد أن الجوال تحوّل إلى الوضع المختار، ثم عاد إلى وضعه بعد نصف دقيقة.',
+    'كرّر ذلك مع الوضعين الآخرين.'
+  ];
+  var olOf = function (a) { return '<ol class="pa-setup">' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>'; };
   var setupBody = function () {
-    return '<p class="pa-hint">' + SETUP_INTRO + '</p><ol class="pa-setup">' + SETUP_STEPS.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' +
+    return '<p class="pa-hint">' + SETUP_INTRO + '</p><p class="pa-sth">خطوات إعداد الجوال:</p>' +
+      '<p class="pa-sst">أولًا: إضافة الاختصار:</p>' + olOf(SETUP_ADD) +
       '<button type="button" class="pa-btn" data-a="scadd">إضافة الاختصار «تصميت الجوال»</button>' +
-      tryHtml();
+      '<p class="pa-sst">ثانيًا: التحقق من نجاح التفعيل:</p>' + olOf(SETUP_CHECK) + tryHtml() +
+      '<p class="pa-hint">(بعد ذلك تضبط التصميت لكل صلاة، أو لأوقات خاصة.)</p>';
   };
   // the silencing's one-time setup (the shortcut), in «الإعدادات العامة»
   function silSetupHtml() {
-    return '<div class="pa-grp"><b>إعداد تصميت الجوال</b>' + setupBody() + '</div>';
+    return '<div class="pa-grp"><b>تصميت الجوال:</b>' + setupBody() + '</div>';
   }
   // a bell's repeat, set with the bell itself (the owner, Dec 9 2026)
   var AG = [1, 2, 3, 5, 10, 15, 20, 30];
@@ -644,7 +650,7 @@
   };
   function silHtml(c) {
     var S = c.sil, opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
-    return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><div class="pa-gt"><b>تصميت الجوال:</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
+    return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><div class="pa-gt"><b>أوقات التصميت:</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
       '<div class="pa-qt" hidden><p>صامت: تصل المكالمات بالاهتزاز. عدم الإزعاج: تُحجب المكالمات إلا من تسمح لهم في إعدادات الجوال. وضع الطيران: ينقطع الجوال تمامًا.</p>' + '</div>' +
       '<label class="pa-row"><span>تفعيل تصميت الجوال</span><input type="checkbox" data-s="on"' + (S.on ? ' checked' : '') + '></label>' +
       '<div class="pa-silb">' +
