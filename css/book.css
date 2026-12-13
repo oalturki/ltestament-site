@@ -4058,3 +4058,8 @@ html body .bk-plsides .bk-mframe.sp-r, html body.bk-plsides .bk-mframe.sp-r{ bor
   linear-gradient(#48a2a3,#48a2a3) 100% 100% / 100% 2px no-repeat border-box, linear-gradient(#48a2a3,#48a2a3) 100% calc(100% - 3.5px) / calc(100% - 3.5px) 1.5px no-repeat border-box,
   linear-gradient(#48a2a3,#48a2a3) 0 0 / 2px 100% no-repeat border-box, linear-gradient(#48a2a3,#48a2a3) 3.5px 3.5px / 1.5px calc(100% - 7px) no-repeat border-box,
   var(--pfBg, #fdfaf1) padding-box !important; }
+/* while the page is enlarged by pinching (the owner, Dec 13 2026): the head and the bar keep their place and size, so the
+   frame's sides, enlarged with the page, are not drawn — only the paper and the text */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-zoomed:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe.bk-mframe{ background:var(--pfBg, #fffdf7) !important; border-color:transparent !important; box-shadow:none !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-zoomed:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe::before,
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-zoomed:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe::after{ display:none !important; }
