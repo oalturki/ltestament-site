@@ -2866,7 +2866,11 @@
         var railNow = function () { return !mushaf ? (tr().tafsir ? 'taf' : 'tr') : load('lt_book_one') === '1' ? '1' : '0'; };
         // shown from a button in the top bar, in its middle beside the search (the owner, Nov 29: the side list hid
         // behind the page's own taps; «الشريط العلوي فيه مجال أن نضيف زر جديد»)
-        var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'bk-tbtn bk-laybtn'; lb.setAttribute('aria-label', OPL[0]); lb.title = OPL[0];
+        var lb = document.createElement('button'); lb.type = 'button'; lb.className = 'bk-tbtn bk-laybtn';
+        // sideways (the owner, Dec 13 2026): the page's views gathered under one button «العرض» in the right column
+        var VWL = { ar: 'العرض', ur: 'ڈسپلے', en: 'View', fr: 'Affichage', es: 'Vista', ru: 'Вид' }[C.lang] || 'View';
+        lb.setAttribute('aria-label', VWL); lb.title = VWL; lb.innerHTML = RIC['0'] + '<small>' + esc(VWL) + '</small>';
+        var sideways = function () { return window.matchMedia && window.matchMedia('(orientation:landscape) and (max-height:500px)').matches; };
         var srch = root.querySelector('.bk-tsrch');
         // in two groups, the search between them (the owner, Nov 29: «العدسة في المنتصف … على اليمين صفحة أو صفحتين،
         // وعلى اليسار ترجمة أو تفسير»): the pages on the reading side, the meaning on the other
@@ -2874,12 +2878,25 @@
         ['taf', 'tr'].forEach(function (k) { var b = rail.querySelector('[data-v="' + k + '"]'); if (b) railL.appendChild(b); });
         if (!railL.children.length) railL.classList.add('bk-orail-none');
         if (srch && srch.parentNode) { srch.parentNode.insertBefore(rail, srch); srch.parentNode.insertBefore(railL, srch.nextSibling); }
+        if (srch && srch.parentNode && (mushaf || arRail)) srch.parentNode.insertBefore(lb, srch);
         var railBtns = function () { return Array.prototype.slice.call(rail.querySelectorAll('button')).concat(Array.prototype.slice.call(railL.querySelectorAll('button'))); };
-        var railShut = function () { rail.classList.remove('open'); lb.classList.remove('on'); };
+        var railShut = function () {
+          rail.classList.remove('open', 'bk-orail-side'); lb.classList.remove('on');
+          ['taf', 'tr'].forEach(function (k) { var b = rail.querySelector('[data-v="' + k + '"]'); if (b) railL.appendChild(b); });   // back to their own group
+        };
         lb.addEventListener('click', function (e) {
           e.stopPropagation();
           if (rail.classList.contains('open')) return railShut();
           var r = lb.getBoundingClientRect();
+          if (sideways()) {
+            // all the views in one list, beside the column, level with the button
+            Array.prototype.slice.call(railL.children).forEach(function (b) { rail.appendChild(b); });
+            rail.classList.add('open', 'bk-orail-side'); lb.classList.add('on');
+            var h = rail.offsetHeight, w2 = rail.offsetWidth;
+            rail.style.top = Math.round(Math.max(6, Math.min(window.innerHeight - 6 - h, r.top + r.height / 2 - h / 2))) + 'px';
+            rail.style.left = Math.round(r.left - w2 - 10) + 'px';
+            return;
+          }
           rail.style.top = Math.round(r.bottom + 6) + 'px';
           rail.classList.add('open'); lb.classList.add('on');
           // centred under the button, kept inside the screen
@@ -2939,7 +2956,7 @@
         var railSync = function () {
           var ai = rail.querySelector('[data-v=auto]'); if (ai) ai.hidden = railNow() !== '1';
           if (AS.on && railNow() !== '1') asStop();
-          var v = railNow(); railBtns().forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); lb.innerHTML = RIC[v] || RIC['0']; };
+          var v = railNow(); railBtns().forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); }); lb.innerHTML = (RIC[v] || RIC['0']) + '<small>' + esc(VWL) + '</small>'; };
         var railView = function (key) { var ts = q('trSel'); if (!ts || ts.value === key) return; ts.value = key; ts.dispatchEvent(new Event('change')); };
         var railClick = function (e) {
           e.stopPropagation();
