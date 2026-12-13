@@ -4074,12 +4074,28 @@
       // Two-finger zoom on the page (the page itself grows — its fifteen lines stay as printed); one finger then moves
       // it about; back to its size by pinching in, a double tap, or turning the page
       var ZM = { s: 1, x: 0, y: 0, multi: false, d0: 0, s0: 1, m0: null, t0: null, p: null, last: 0 };
+      // the ornate design on a phone (the owner, Dec 13 2026): the frame, the head and the bar stay; only the text inside the
+      // frame grows, held within it — for one who needs a word nearer
+      var zTarget = function () {
+        if (!(document.body.classList.contains('bk-mob') && !document.body.classList.contains('bk-wide') && /^(full|sides)$/.test(document.body.getAttribute('data-frame') || '') && window.innerHeight > window.innerWidth)) return book;
+        var W = window.innerWidth, t = null;
+        root.querySelectorAll('.bk-mpage .bk-mframe > .bk-mushaf').forEach(function (m) { var r = m.getBoundingClientRect(); if (r.width && r.left > -5 && r.right < W + 5) t = m; });
+        return t || book;
+      };
+      var zEl = null;
       var zApply = function () {
-        if (ZM.s <= 1.02) { ZM.s = 1; ZM.x = ZM.y = 0; book.style.transform = ''; book.style.transformOrigin = ''; document.body.classList.remove('bk-zoomed'); return; }
-        var r = book.parentNode.getBoundingClientRect(), w = book.offsetWidth, h = book.offsetHeight;
-        // keep the page covering the view: no empty band beyond its edges
+        if (!zEl) zEl = zTarget();
+        if (ZM.s <= 1.02) {
+          ZM.s = 1; ZM.x = ZM.y = 0;
+          [book, zEl].forEach(function (el) { el.style.transform = ''; el.style.transformOrigin = ''; });
+          if (zEl.parentNode && zEl !== book) zEl.parentNode.style.overflow = '';
+          zEl = null; document.body.classList.remove('bk-zoomed'); return;
+        }
+        var w = zEl.offsetWidth, h = zEl.offsetHeight;
+        // keep the text covering its box: no empty band beyond its edges
         ZM.x = Math.min(0, Math.max(w - w * ZM.s, ZM.x)); ZM.y = Math.min(0, Math.max(h - h * ZM.s, ZM.y));
-        book.style.transformOrigin = '0 0'; book.style.transform = 'translate(' + ZM.x + 'px,' + ZM.y + 'px) scale(' + ZM.s + ')';
+        zEl.style.transformOrigin = '0 0'; zEl.style.transform = 'translate(' + ZM.x + 'px,' + ZM.y + 'px) scale(' + ZM.s + ')';
+        if (zEl !== book) { zEl.parentNode.style.overflow = 'hidden'; document.body.classList.add('bk-zoomin'); } else document.body.classList.remove('bk-zoomin');
         document.body.classList.add('bk-zoomed');
       };
       var zReset = function () { if (ZM.s !== 1) { ZM.s = 1; zApply(); } };
@@ -4087,7 +4103,7 @@
       book.addEventListener('gesturestart', function (e) { e.preventDefault(); });   // Safari's own page zoom: ours instead
       var mid = function (t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }; };
       var dist = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
-      var base = function () { var r = book.getBoundingClientRect(); return { x: r.left - ZM.x, y: r.top - ZM.y }; };
+      var base = function () { if (!zEl) zEl = zTarget(); var r = zEl.getBoundingClientRect(); return { x: r.left - ZM.x, y: r.top - ZM.y }; };
       book.addEventListener('touchstart', function (e) {
         if (e.touches.length === 2) {
           ZM.multi = true; ZM.d0 = dist(e.touches); ZM.s0 = ZM.s; ZM.m0 = mid(e.touches); ZM.t0 = { x: ZM.x, y: ZM.y }; ZM.b = base();
