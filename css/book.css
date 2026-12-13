@@ -3938,3 +3938,8 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 }
 /* «ص» for the page in the ornate head's narrow plaque, so a number of three digits has room (the owner, Dec 13 2026) */
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr:lang(ar) .bk-hdr2 .bk-h2pm::before, html[lang="ar"] body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-hdr2 .bk-h2pm::before{ content:'ص' !important; }
+/* the menu and the page at the right, the search and the juz at the left (the owner, Dec 13 2026) */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2g.bk-h2g{ left:calc(var(--pfW) * .7458) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2s.bk-h2s{ left:calc(var(--pfW) * .2527) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2p.bk-h2p{ left:calc(var(--pfW) * .8614) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2j.bk-h2j{ left:calc(var(--pfW) * .1394) !important; }
