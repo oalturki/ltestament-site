@@ -4019,3 +4019,42 @@ html body [data-frame="none"] .bk-mframe, html body[data-frame="none"] .bk-mfram
 html body .bk-plsides .bk-mframe, html body.bk-plsides .bk-mframe{ border:5px double #48a2a3 !important; border-image:none !important; }
 html body .bk-plsides .bk-mframe.sp-l, html body.bk-plsides .bk-mframe.sp-l{ border-left-color:transparent !important; }
 html body .bk-plsides .bk-mframe.sp-r, html body.bk-plsides .bk-mframe.sp-r{ border-right-color:transparent !important; }
+/* the basic design's bottom bar (the owner, Dec 13 2026): every button an equal plate, its picture and a word under it;
+   the play button a larger gold circle in the middle */
+.pc-bw, nav.bk-mnav > .bk-mfx > small{ display:none; }
+@media (orientation:portrait){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .bk-pcard .pc-ctl{ display:flex !important; align-items:center !important; justify-content:center !important; gap:3px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-dock.bk-pcon .bk-pcard.bk-pcard{ grid-template-columns:72px minmax(0,1fr) 72px !important; column-gap:2px !important; padding-inline:6px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .bk-pcard :is(.pc-rs, .pc-prev, .pc-next){ display:flex !important; width:40px !important; max-width:40px !important; height:48px !important; min-width:0 !important; flex:0 0 40px !important; padding:0 !important; margin:0 !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:2px !important; background:#fffdf7 !important; border:1px solid #d9c690 !important; border-radius:11px !important; box-shadow:0 1px 2px rgba(90,70,20,.12) !important; color:#1b2a3a !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-ms nav.bk-mnav > .bk-msk:not(.bk-msnd){ display:flex !important; width:40px !important; max-width:40px !important; height:48px !important; min-width:0 !important; flex:0 0 40px !important; padding:0 !important; margin:0 !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:2px !important; background:#fffdf7 !important; border:1px solid #d9c690 !important; border-radius:11px !important; box-shadow:0 1px 2px rgba(90,70,20,.12) !important; color:#1b2a3a !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-mt nav.bk-mnav > .bk-mfx{ display:flex !important; position:static !important; transform:none !important; width:40px !important; max-width:40px !important; height:48px !important; min-width:0 !important; flex:0 0 40px !important; padding:0 !important; margin:0 !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:2px !important; background:#fffdf7 !important; border:1px solid #d9c690 !important; border-radius:11px !important; box-shadow:0 1px 2px rgba(90,70,20,.12) !important; color:#1b2a3a !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-mt nav.bk-mnav > .bk-meye{ display:none !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) :is(.pc-rs, .pc-prev, .pc-next, .bk-msk, .bk-mfx) svg{ width:19px !important; height:19px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) :is(.pc-rs, .pc-prev, .pc-next, .bk-msk, .bk-mfx) > small, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .pc-bw{ display:block !important; font-size:9.5px !important; font-weight:700 !important; line-height:1 !important; color:#3d2f10 !important; margin:0 !important; white-space:nowrap; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .bk-pcard .pc-ppw{ flex:0 0 46px !important; width:46px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .bk-pcard .pc-pp, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) nav.bk-mnav > :is(.bk-msil, .bk-mmic){ width:46px !important; height:46px !important; min-width:46px !important; max-width:46px !important; border-radius:50% !important; flex:0 0 46px !important; }
+}
+@media (orientation:portrait){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) :is(.pc-stat, .pc-more, .bk-mstat, .bk-mkind).bk-two.bk-two.bk-two.bk-two{ width:72px !important; max-width:72px !important; flex:0 0 72px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) nav.bk-mnav{ display:flex !important; direction:ltr !important; justify-content:space-between !important; align-items:center !important; padding:0 6px !important; gap:0 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) nav.bk-mnav > .bk-mkind{ order:1 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) nav.bk-mnav > :is(.bk-msk-af, .bk-mfh){ order:2 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) nav.bk-mnav > .bk-msk-wf{ order:3 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) nav.bk-mnav > :is(.bk-msil, .bk-mmic){ order:4 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) nav.bk-mnav > .bk-msk-wb{ order:5 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) nav.bk-mnav > :is(.bk-msk-ab, .bk-mfa){ order:6 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) nav.bk-mnav > .bk-mstat{ order:7 !important; }
+}
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-prev, .pc-next, .bk-mfx) > small{ display:none !important; }
+/* «أساسي بتمييز اليمين واليسار»: the double line drawn so both lines end together at the spine (the owner, Dec 13 2026) */
+html body .bk-plsides .bk-mframe, html body.bk-plsides .bk-mframe{ border:5px solid transparent !important; }
+html body .bk-plsides .bk-mframe.sp-l, html body.bk-plsides .bk-mframe.sp-l{ border-left-width:0 !important; background:
+  linear-gradient(#48a2a3,#48a2a3) 0 0 / 100% 2px no-repeat border-box, linear-gradient(#48a2a3,#48a2a3) 0 3.5px / calc(100% - 3.5px) 1.5px no-repeat border-box,
+  linear-gradient(#48a2a3,#48a2a3) 0 100% / 100% 2px no-repeat border-box, linear-gradient(#48a2a3,#48a2a3) 0 calc(100% - 3.5px) / calc(100% - 3.5px) 1.5px no-repeat border-box,
+  linear-gradient(#48a2a3,#48a2a3) 100% 0 / 2px 100% no-repeat border-box, linear-gradient(#48a2a3,#48a2a3) calc(100% - 3.5px) 3.5px / 1.5px calc(100% - 7px) no-repeat border-box,
+  var(--pfBg, #fdfaf1) padding-box !important; }
+html body .bk-plsides .bk-mframe.sp-r, html body.bk-plsides .bk-mframe.sp-r{ border-right-width:0 !important; background:
+  linear-gradient(#48a2a3,#48a2a3) 100% 0 / 100% 2px no-repeat border-box, linear-gradient(#48a2a3,#48a2a3) 100% 3.5px / calc(100% - 3.5px) 1.5px no-repeat border-box,
+  linear-gradient(#48a2a3,#48a2a3) 100% 100% / 100% 2px no-repeat border-box, linear-gradient(#48a2a3,#48a2a3) 100% calc(100% - 3.5px) / calc(100% - 3.5px) 1.5px no-repeat border-box,
+  linear-gradient(#48a2a3,#48a2a3) 0 0 / 2px 100% no-repeat border-box, linear-gradient(#48a2a3,#48a2a3) 3.5px 3.5px / 1.5px calc(100% - 7px) no-repeat border-box,
+  var(--pfBg, #fdfaf1) padding-box !important; }

@@ -1843,6 +1843,8 @@
       var mfh = document.createElement('button'); mfh.type = 'button'; mfh.className = 'bk-mfx bk-mfh'; mfh.setAttribute('aria-label', FAL[1]); mfh.title = FAL[1];
       mfh.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a12.7 12.7 0 0 1-3 4M6.6 6.6C4.3 8 2.7 10.1 2 12c1 2.5 5 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
       mfh.onclick = function (e) { e.stopPropagation(); var b = hideBtn(); if (b) b.click(); mfh.classList.toggle('on', hideNow()); if (typeof syncEye === 'function') syncEye(); };
+      var FAW = { ar: ['تشغيل', 'إخفاء'], ur: ['سنیں', 'چھپائیں'], en: ['Play', 'Hide'], fr: ['Écouter', 'Masquer'], es: ['Escuchar', 'Ocultar'], ru: ['Слушать', 'Скрыть'] }[C.lang] || ['Play', 'Hide'];
+      mfa.insertAdjacentHTML('beforeend', '<small>' + esc(FAW[0]) + '</small>'); mfh.insertAdjacentHTML('beforeend', '<small>' + esc(FAW[1]) + '</small>');
       nav.appendChild(mfa); nav.appendChild(mfh);
       // the mark of the mode, here too (the owner, Dec 7 2026): in every mode it stands at the right of the bar
       if (UNI) {
@@ -3173,6 +3175,8 @@
       var pOn = false, pT = null;
       var pc = document.createElement('div'); pc.className = 'bk-pcard'; pc.setAttribute('role', 'region');
       var ic = function (d, f) { return '<svg viewBox="0 0 24 24" width="26" height="26" fill="' + (f ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+      // words under the previous / next buttons on the basic design's plates (the owner, Dec 13 2026)
+      var PNW = { ar: ['السابقة', 'التالية'], ur: ['پچھلی', 'اگلی'], en: ['Previous', 'Next'], fr: ['Précédent', 'Suivant'], es: ['Anterior', 'Siguiente'], ru: ['Назад', 'Далее'] }[C.lang] || ['Previous', 'Next'];
       pc.innerHTML = '<div class="pc-top"><button type="button" class="pc-x" aria-label="' + esc(PL[0]) + '">' + ic('<path d="M6 6l12 12M18 6L6 18"/>') + '</button>' +
         '<div class="pc-t"><button type="button" class="pc-r"></button><small class="pc-w"></small></div><button type="button" class="pc-set" aria-label="' + esc(PL[3]) + '">' + ic('<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>') +
           '<small class="pc-setl">' + esc(({ ar: 'خيارات التلاوة', ur: 'تلاوت کے اختیارات', en: 'Recitation options', fr: 'Options de récitation', es: 'Opciones de recitación', ru: 'Настройки чтения' })[C.lang] || 'Audio options') + '</small></button></div>' +
@@ -3180,9 +3184,9 @@
         (UNI ? '<button type="button" class="pc-stat"></button>' : '') + '</div>' +   // time left (left), the speed (right), at hand
         '<div class="pc-ctl">' +   // (the speed: in the settings)
         '<button type="button" class="pc-rs pc-ra" aria-label="' + esc(PL[8]) + '">' + ic('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>') + '<small>' + esc(PL[6]) + '</small></button>' +
-        '<button type="button" class="pc-prev" aria-label="' + esc(PL[1]) + '">' + ic('<path d="M11 19l-9-7 9-7zM22 19l-9-7 9-7z"/>', true) + '</button>' +
+        '<button type="button" class="pc-prev" aria-label="' + esc(PL[1]) + '">' + ic('<path d="M11 19l-9-7 9-7zM22 19l-9-7 9-7z"/>', true) + '<small class="pc-bw">' + esc(PNW[0]) + '</small></button>' +
         '<button type="button" class="pc-pp">' + ic('<path d="M7 4h4v16H7zM13 4h4v16h-4z"/>', true) + '</button>' +
-        '<button type="button" class="pc-next" aria-label="' + esc(PL[2]) + '">' + ic('<path d="M13 5l9 7-9 7zM2 5l9 7-9 7z"/>', true) + '</button>' +
+        '<button type="button" class="pc-next" aria-label="' + esc(PL[2]) + '">' + ic('<path d="M13 5l9 7-9 7zM2 5l9 7-9 7z"/>', true) + '<small class="pc-bw">' + esc(PNW[1]) + '</small></button>' +
         '<button type="button" class="pc-rs pc-rp" aria-label="' + esc(PL[7]) + '">' + ic('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>') + '<small>' + esc(PL[5]) + '</small></button></div>';
       document.body.appendChild(pc);
       var $p = function (c) { return pc.querySelector(c); };
