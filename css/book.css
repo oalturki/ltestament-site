@@ -3771,3 +3771,17 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob[data-paper="yellow"]:not(.bk-wide) .bk-mna
 /* air between «المصحف:» / «الوضع:» and the name under it (the owner, Dec 13 2026) */
 html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more,
 html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind{ gap:6px !important; }
+/* the surah's plate (the owner, Dec 13 2026): three pieces, the middle stretching; the name in the middle, Meccan or
+   Medinan and the verses inside the plate's two ends. Sized by the line's width (the old artwork was a glyph sized by the
+   font), the writing by the plate's height */
+.bk-mushaf .mh.mh2{ font-family:inherit; display:flex; align-items:stretch; width:100%; height:auto; aspect-ratio:8.55; line-height:1; direction:ltr; container-type:size; font-size:16px; }
+.bk-mushaf .mh2 > i{ display:block; font-style:normal; background-repeat:no-repeat; background-size:100% 100%; }
+.bk-mushaf .mh2 .mh2-l{ flex:0 0 auto; height:100%; aspect-ratio:164/96; background-image:url('/img/surah-plate-l.png'); }
+.bk-mushaf .mh2 .mh2-r{ flex:0 0 auto; height:100%; aspect-ratio:163/96; background-image:url('/img/surah-plate-r.png'); }
+.bk-mushaf .mh2 .mh2-m{ flex:1 1 auto; min-width:0; background-image:url('/img/surah-plate-m.png'); display:flex; align-items:center; justify-content:center; }
+.bk-mushaf .mh2 .mh2-n{ font-family:'QPC Head Surah'; font-weight:normal; font-size:78cqh; line-height:1; color:#1f1a10; }
+.bk-mushaf .mh2 .mh2-t{ font-family:'Amiri', 'Noto Naskh Arabic', serif; font-size:40cqh; color:#1f1a10; }
+.bk-mushaf .mh.mh2 .mh-i{ font-size:24cqh; font-weight:700; color:#7d6a3c; }
+.bk-mushaf .mh.mh2 .mh-r{ right:22.5%; left:auto; transform:translateY(-50%); }
+.bk-mushaf .mh.mh2 .mh-l{ left:22.5%; right:auto; transform:translateY(-50%); }
+.bk-mushaf .mh2 .mh2-m, .bk-mushaf .mh2 .mh2-r{ margin-left:-1px; }

@@ -501,7 +501,11 @@
     function renderAr(el, p, m) {
       var first = MAP.pages[p - 1][0], html = '';
       m.l.forEach(function (L) {
-        if (L[0] === 's') html += '<div class="ml ml-s"><span class="mh" role="img" aria-label="سورة ' + esc(C.arabicNames[L[1] - 1]) + '">' + L[2] + surahNote(L[1]) + '</span></div>';
+        // the surah's plate (the owner, Dec 13 2026): the teal and gold plate, its middle stretched to the line; the name
+        // in the calligraphic name font (al-Fatiha, which that font lacks, in plain letters)
+        if (L[0] === 's') html += '<div class="ml ml-s"><span class="mh mh2" role="img" aria-label="سورة ' + esc(C.arabicNames[L[1] - 1]) + '">' +
+          '<i class="mh2-l"></i><i class="mh2-m">' + (L[1] === 1 ? '<b class="mh2-t">سورة الفاتحة</b>' : '<b class="mh2-n">' + String.fromCharCode(0xE000 + L[1]) + '</b>') + '</i><i class="mh2-r"></i>' +
+          surahNote(L[1]) + '</span></div>';
         else if (L[0] === 'b') html += '<div class="ml ml-c ml-b">' + BASMALA.map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</div>';
         else html += '<div class="ml' + (L[1] ? ' ml-c' : '') + '">' + L[2].map(function (w) {
           if (w[2]) WTXT[w[1]] = w[2];
