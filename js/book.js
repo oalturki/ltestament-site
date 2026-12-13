@@ -227,7 +227,20 @@
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function track(ev, d) { try { if (window.ltTrack) window.ltTrack(ev, d); } catch (e) {} }
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  // The Mushaf kept on the device (the owner, Dec 13 2026): each page's words and its font, once fetched, are kept in the
+  // browser's own store and read from there after — no network needed again, and data counted only once
+  var OFFC = 'lt-mushaf-v1';
+  function keepGet(url) {
+    if (!window.caches) return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r; });
+    return caches.open(OFFC).then(function (c) {
+      return c.match(url).then(function (hit) {
+        if (hit) return hit;
+        return fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); c.put(url, r.clone()).catch(function () {}); return r; });
+      });
+    });
+  }
   function getJSON(url, ms) {
+    if (/\/data\/(mushaf\/p\d+|quran-pages)\.json$/.test(url)) return keepGet(url).then(function (r) { return r.json(); });
     var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, ms || 15000);
     return fetch(url, { signal: ctl.signal }).then(function (r) {
       clearTimeout(timer);
@@ -265,7 +278,10 @@
     var key = (TAJ ? 't' : 'v') + p;
     if (!fontCache[key]) {
       var fam = famOf(p), dir = TAJ ? 'qpc-v4' : 'qpc-v2';
-      var get = function (d) { var f = new FontFace(fam, 'url(' + BASE + '/fonts/' + d + '/p' + p + '.woff2)', { display: 'block' }); return f.load().then(function (ff) { document.fonts.add(ff); }); };
+      var get = function (d) {
+        return keepGet(BASE + '/fonts/' + d + '/p' + p + '.woff2').then(function (r) { return r.arrayBuffer(); })
+          .then(function (buf) { var f = new FontFace(fam, buf, { display: 'block' }); return f.load(); }).then(function (ff) { document.fonts.add(ff); });
+      };
       fontCache[key] = get(dir).catch(function () { if (dir !== 'qpc-v2') return get('qpc-v2'); throw 0; });   // a tajweed page missing: the plain one
       fontCache[key].catch(function () { delete fontCache[key]; });
     }
@@ -1086,6 +1102,25 @@
     var queued = 0;
     function go(delta) { if (busy) { queued = delta; return; } show(cur + delta * step(), delta); }
     function next() { if (queued) { var q = queued; queued = 0; go(q); } }
+    // the whole Mushaf kept in the background, a few pages at a time, once the first page is shown; again on each visit
+    // until all 604 are kept (a tajweed reader keeps its coloured fonts too)
+    var offRun = false;
+    function offKeep() {
+      if (offRun || !window.caches || embed) return; offRun = true;
+      var dir = TAJ ? 'qpc-v4' : 'qpc-v2', p = 1, kept = 0;
+      caches.open(OFFC).then(function (c) {
+        var one = function () {
+          if (p > 604) { store('lt_off_n', String(kept)); window.dispatchEvent(new Event('lt-offkeep')); offRun = false; return; }
+          var q = p++, urls = [BASE + '/data/mushaf/p' + q + '.json', BASE + '/fonts/' + dir + '/p' + q + '.woff2'];
+          Promise.all(urls.map(function (u) { return c.match(u).then(function (h) { return h || fetch(u).then(function (r) { if (!r.ok) throw 0; return c.put(u, r); }); }); }))
+            .then(function () { kept++; if (kept % 10 === 0 || kept === 604) { store('lt_off_n', String(kept)); window.dispatchEvent(new Event('lt-offkeep')); } setTimeout(one, 30); })
+            .catch(function () { store('lt_off_n', String(kept)); window.dispatchEvent(new Event('lt-offkeep')); offRun = false; });   // no network: on again next visit
+        };
+        one();
+      }).catch(function () { offRun = false; });
+    }
+    setTimeout(offKeep, 6000);
+    if ('serviceWorker' in navigator && !embed) { try { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {}); } catch (e) {} }
     function prefetch() {   // the next two pages and the one before, so turning either way does not wait
       [cur + step(), cur + 2 * step(), cur - step()].forEach(function (n) { if (n >= 1 && n <= TOTAL) pageData(norm(n)).catch(function () {}); });
     }
@@ -2364,6 +2399,17 @@
       paneR = section('recent', S2.recent);
       newCard(M3[1]); card.dataset.tab = 'mus';
       var viewSec = section('view', S2.view);
+      // whether the whole Mushaf is kept on the device, and how far its keeping has gone
+      var offLn = document.createElement('p'); offLn.className = 'bk-offst'; viewSec.appendChild(offLn);
+      var offShow = function () {
+        var n = +(load('lt_off_n') || 0), T = { ar: ['المصحف محفوظ للقراءة دون إنترنت.', 'جارٍ حفظ المصحف: '], en: ['The Mushaf is kept for reading offline.', 'Keeping the Mushaf: '],
+          fr: ['Le Mushaf est gardé pour la lecture hors ligne.', 'Enregistrement du Mushaf : '], es: ['El Mushaf está guardado para leer sin internet.', 'Guardando el Mushaf: '],
+          ru: ['Мусхаф сохранён для чтения без интернета.', 'Сохранение Мусхафа: '], ur: ['مصحف بغیر انٹرنیٹ پڑھنے کے لیے محفوظ ہے۔', 'مصحف محفوظ ہو رہا ہے: '] }[C.lang] || null;
+        if (!T) T = ['The Mushaf is kept for reading offline.', 'Keeping the Mushaf: '];
+        var pc = Math.min(100, Math.round(n * 100 / 604));
+        offLn.textContent = n >= 604 ? T[0] : T[1] + (C.lang === 'ar' ? arNum(pc) + '٪' : pc + '%');
+      };
+      offShow(); window.addEventListener('lt-offkeep', offShow);
       // the language of the whole Mushaf (menus, tabs, settings, meanings): each language is its own page; the same page is kept
       var LGL = { ar: 'اللغة', ur: 'زبان', en: 'Language', fr: 'Langue', es: 'Idioma', ru: 'Язык' };
       var LANGS = [['ar', 'العربية', 'Arabic', 'ع'], ['en', 'English', 'English', 'En'], ['fr', 'Français', 'French', 'Fr'],
