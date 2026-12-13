@@ -4076,3 +4076,5 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 /* تصميت الجوال's setup (Dec 13 2026): the steps' heading, and its two parts */
 .pa-sth{ margin:10px 0 2px; font-weight:800; font-size:.95rem; color:#1f2a37; }
 .pa-sst{ margin:10px 0 0; font-weight:700; font-size:.9rem; color:#6b5418; }
+.pa-sil > .pa-gt.pa-sst{ margin:14px 0 2px; }
+.pa-sil > .pa-gt.pa-sst b{ color:#6b5418; font-size:.9rem; font-weight:700; }

@@ -376,7 +376,7 @@
   // the window that asks for the shortcut, when the silencing is on and it has never run
   function scPop() {
     var ov = document.createElement('div'); ov.className = 'pa-ov';
-    ov.innerHTML = '<div class="pa-ed pa-scpop"><b>خطوة واحدة قبل التصميت</b>' + setupBody() +
+    ov.innerHTML = '<div class="pa-ed pa-scpop"><b>خطوة واحدة قبل التصميت</b>' + setupBody(1) +
       '<div class="pa-edb"><button type="button" class="pa-btn pa-lite" data-x>لاحقًا</button></div></div>';
     ov.querySelector('[data-a="scadd"]').onclick = function () { location.href = SC_URL; };
     ov.querySelectorAll('[data-a="stest"]').forEach(function (b) { b.onclick = function () { trialRun(b); }; });
@@ -396,7 +396,7 @@
     }, function () { st.textContent = 'هذه الميزة في تطبيق «مصحف العهد» على الآيفون فقط.'; });
   }
   function drawS(body) {
-    body.innerHTML = '<div class="pa-pg pa-pmain">' + silSetupHtml() + silHtml(cfg()) + '</div>';
+    body.innerHTML = '<div class="pa-pg pa-pmain"><div class="pa-grp">' + silSetupHtml() + silHtml(cfg()) + '</div></div>';
     var sg = body.querySelector('.pa-sil'), today = null;
     var showTimes = function () {
       var c2 = cfg(); if (c2.lat == null) return;
@@ -602,16 +602,16 @@
     'كرّر ذلك مع الوضعين الآخرين.'
   ];
   var olOf = function (a) { return '<ol class="pa-setup">' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>'; };
-  var setupBody = function () {
+  var setupBody = function (pop) {
     return '<p class="pa-hint">' + SETUP_INTRO + '</p><p class="pa-sth">خطوات إعداد الجوال:</p>' +
       '<p class="pa-sst">أولًا: إضافة الاختصار:</p>' + olOf(SETUP_ADD) +
       '<button type="button" class="pa-btn" data-a="scadd">إضافة الاختصار «تصميت الجوال»</button>' +
       '<p class="pa-sst">ثانيًا: التحقق من نجاح التفعيل:</p>' + olOf(SETUP_CHECK) + tryHtml() +
-      '<p class="pa-hint">(بعد ذلك تضبط التصميت لكل صلاة، أو لأوقات خاصة.)</p>';
+      (pop ? '<p class="pa-hint">(بعد ذلك تضبط التصميت لكل صلاة، أو لأوقات خاصة.)</p>' : '');
   };
   // the silencing's one-time setup (the shortcut), in «الإعدادات العامة»
   function silSetupHtml() {
-    return '<div class="pa-grp"><b>تصميت الجوال:</b>' + setupBody() + '</div>';
+    return '<b>تصميت الجوال:</b>' + setupBody();
   }
   // a bell's repeat, set with the bell itself (the owner, Dec 9 2026)
   var AG = [1, 2, 3, 5, 10, 15, 20, 30];
@@ -650,8 +650,10 @@
   };
   function silHtml(c) {
     var S = c.sil, opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
-    return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><div class="pa-gt"><b>أوقات التصميت:</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
+    // the third step, under the setup (the owner, Dec 13 2026): the table, and how its times are reckoned
+    return '<div class="pa-sil' + (S.on ? '' : ' off') + '"><div class="pa-gt pa-sst"><b>ثالثًا: ضبط وقت التصميت بما يناسبك في الجدول التالي:</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
       '<div class="pa-qt" hidden><p>صامت: تصل المكالمات بالاهتزاز. عدم الإزعاج: تُحجب المكالمات إلا من تسمح لهم في إعدادات الجوال. وضع الطيران: ينقطع الجوال تمامًا.</p>' + '</div>' +
+      '<p class="pa-hint">(يبدأ التصميت من الوقت المختار: قبل الأذان، أو عند الأذان، أو بعده، ويستمر المدة المختارة، ثم يعود الجوال إلى وضعه العادي.)</p>' +
       '<label class="pa-row"><span>تفعيل تصميت الجوال</span><input type="checkbox" data-s="on"' + (S.on ? ' checked' : '') + '></label>' +
       '<div class="pa-silb">' +
       '<p class="pa-scw" hidden>لن يعمل التصميت حتى تضيف اختصار «تصميت الجوال». <button type="button" class="pa-scwb">أضفه الآن</button></p>' +
@@ -662,7 +664,6 @@
             ['kind', 'start', 'dur'].map(function (f) {
               return '<td><button type="button" class="pa-c pa-sc pa-sc-' + f + '" data-sk="' + k + '" data-sf="' + f + '">' + silCol(S, k, f) + '</button></td>'; }).join('') + '</tr>';
         }).join('') + '</tbody></table>' +
-      '<p class="pa-hint">المدة تُحسب من بداية التصميت، ثم يعود الجوال إلى وضعه.</p>' +
       '<div class="pa-cxl">' + (S.cx || []).map(cxRow).join('') + '<button type="button" class="pa-btn pa-lite pa-cxadd" data-cx="new">+ إضافة وقت آخر</button></div>' +
       '</div></div>';
   }
