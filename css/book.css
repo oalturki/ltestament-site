@@ -4005,13 +4005,14 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2g.bk-h2g.bk-h2g.bk-h2g{ left:calc(var(--pfW) * .1064) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2s.bk-h2s.bk-h2s.bk-h2s{ left:calc(var(--pfW) * .894) !important; }
 }
-/* «زخرفي بتمييز اليمين واليسار»: the spine side closed from the top band to the bottom one by a double gold line
-   (the owner, Dec 13 2026) */
+/* «زخرفي بتمييز اليمين واليسار» (the owner, Dec 13 2026): on the spine side the bands are closed — a gold line under the top
+   band's corner and over the bottom band's, where the side's ornament would have gone on */
 @media (orientation:portrait){
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="sides"])[data-frame="sides"] .bk-mframe.sp-l{ background:linear-gradient(90deg, transparent calc(100% - 6px), #b8923a calc(100% - 6px), #b8923a calc(100% - 4.5px), transparent calc(100% - 4.5px), transparent calc(100% - 2px), #b8923a calc(100% - 2px)) border-box, url('/img/pf-side-l.png') left top / calc(var(--pfW) * 63 / 1306) auto repeat-y border-box, var(--pfBg, #fffdf7) padding-box !important; }
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="sides"])[data-frame="sides"] .bk-mframe.sp-r{ background:linear-gradient(270deg, transparent calc(100% - 6px), #b8923a calc(100% - 6px), #b8923a calc(100% - 4.5px), transparent calc(100% - 4.5px), transparent calc(100% - 2px), #b8923a calc(100% - 2px)) border-box, url('/img/pf-side-r.png') right top / calc(var(--pfW) * 63 / 1306) auto repeat-y border-box, var(--pfBg, #fffdf7) padding-box !important; }
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="sides"])[data-frame="sides"] .bk-mframe.sp-l{ border-right-width:6px !important; }
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="sides"])[data-frame="sides"] .bk-mframe.sp-r{ border-left-width:6px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide)[data-frame="sides"].bk-hdr .bk-hdr2::after{ content:''; position:absolute; bottom:1.5px; width:calc(var(--pfW) * 80 / 1306); height:0; border-top:3px double #b8923a; pointer-events:none; z-index:3; left:0; right:auto; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide)[data-frame="sides"].bk-hdr.bk-spl .bk-hdr2::after{ left:auto; right:0; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide)[data-frame="sides"]::after{ content:''; position:fixed; z-index:31; pointer-events:none; width:calc(var(--pfW) * 80 / 1306); height:0; border-top:3px double #b8923a;
+  bottom:calc(env(safe-area-inset-bottom, 0px) + 50px - var(--obY) - var(--pfW) * 89 / 1306 + var(--pfW) * 182 / 1306 - 5.5px); left:var(--pfL, 8px); }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide)[data-frame="sides"].bk-spl::after{ left:calc(var(--pfL, 8px) + var(--pfW) - var(--pfW) * 80 / 1306); }
 }
 /* the basic designs (the owner, Dec 13 2026): a firmer line; with the right and left pages, a double line on the three
    outer sides and nothing on the spine */
