@@ -3989,3 +3989,9 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-pcard .pc-pp.pc-pp, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) nav.bk-mnav.bk-mnav > :is(.bk-msil, .bk-mmic):not(.x){ width:calc(var(--pfW) * .058) !important; height:calc(var(--pfW) * .058) !important; max-width:calc(var(--pfW) * .058) !important; max-height:calc(var(--pfW) * .058) !important; min-width:0 !important; min-height:0 !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-pcard .pc-pp svg, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) nav.bk-mnav > :is(.bk-msil, .bk-mmic) svg{ width:calc(var(--pfW) * .03) !important; height:calc(var(--pfW) * .03) !important; }
 }
+/* menu and search: a plain square plate like the page's, larger, over the end medallions (the owner, Dec 13 2026) */
+@media (orientation:portrait){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2b.bk-h2b{ width:29px !important; height:29px !important; border-radius:6px !important; background:#fdf8ea !important;
+  border:1.5px solid #b8923a !important; box-shadow:none !important; color:#1b2a3a !important; padding:0 !important; display:flex !important; align-items:center !important; justify-content:center !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2b.bk-h2b svg{ width:17px !important; height:17px !important; }
+}
