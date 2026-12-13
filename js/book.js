@@ -4172,7 +4172,7 @@
           ZM.s = 1; ZM.x = ZM.y = 0;
           [book, zEl].forEach(function (el) { el.style.transform = ''; el.style.transformOrigin = ''; });
           if (zEl.parentNode && zEl !== book) zEl.parentNode.style.overflow = '';
-          zEl = null; document.body.classList.remove('bk-zoomed'); return;
+          zEl = null; document.body.classList.remove('bk-zoomed', 'bk-zoomin'); return;
         }
         var w = zEl.offsetWidth, h = zEl.offsetHeight;
         // keep the text covering its box: no empty band beyond its edges
@@ -4183,6 +4183,11 @@
       };
       var zReset = function () { if (ZM.s !== 1) { ZM.s = 1; zApply(); } };
       window.__ltZoomReset = zReset;
+      // turning the phone ends the zoom (the owner, Dec 14 2026: zoomed sideways, then upright, the frame broke)
+      if (window.matchMedia) {
+        var zOr = window.matchMedia('(orientation: portrait)'), zOrF = function () { if (ZM.s !== 1) { ZM.s = 1; zApply(); } else { [book].forEach(function (el) { el.style.transform = ''; }); } };
+        if (zOr.addEventListener) zOr.addEventListener('change', zOrF); else if (zOr.addListener) zOr.addListener(zOrF);
+      }
       book.addEventListener('gesturestart', function (e) { e.preventDefault(); });   // Safari's own page zoom: ours instead
       var mid = function (t) { return { x: (t[0].clientX + t[1].clientX) / 2, y: (t[0].clientY + t[1].clientY) / 2 }; };
       var dist = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
