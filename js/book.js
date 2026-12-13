@@ -549,7 +549,7 @@
         '<div class="bk-head bk-mhead">' +
           '<span class="hj" role="img" aria-label="' + esc(jName) + '">' + String.fromCharCode(0xE000 + juz) + '</span>' +
           '<span class="hp">' + arNum(p) + '</span>' +
-          (first === 1 ? '<b>' + esc(sName) + '</b>' : '<span class="hs" role="img" aria-label="' + esc(sName) + '">' + String.fromCharCode(0xE000 + first) + '</span>') +
+          (first === 1 ? '<span class="hs hsf" role="img" aria-label="' + esc(sName) + '">سُورَةُ الفَاتِحَةِ</span>' : '<span class="hs" role="img" aria-label="' + esc(sName) + '">' + String.fromCharCode(0xE000 + first) + '</span>') +
         '</div>' +
         // the frame is ornamented on three sides; toward the spine it runs into the fold of the book
         '<div class="bk-mframe ' + (side === 'r' ? 'sp-l' : 'sp-r') + '">' +
@@ -622,6 +622,8 @@
       var hh = Math.max(14, Math.min(lh * 0.95, (Math.min(W, lineW + 40) * 0.42) / 2.25));
       if (W < 500) hh = Math.max(14, Math.min(hh, fs * 1.1));   // phones: no larger than the text, as in print
       el.querySelectorAll('.bk-mhead .hs, .bk-mhead .hj').forEach(function (h) { h.style.fontSize = hh + 'px'; });
+      // al-Fatiha: the head font has no artwork for it — its name in the Mushaf's own letters, in scale (the owner, Dec 13 2026)
+      el.querySelectorAll('.bk-mhead .hsf').forEach(function (h) { h.style.fontSize = Math.round(hh * .42) + 'px'; });
       var hpS = W < 500 ? Math.max(15, hh * 0.62) : Math.max(10, hh * 0.4);   // phones: the page number large enough to read
       el.querySelectorAll('.bk-mhead .hp').forEach(function (h) { h.style.fontSize = hpS + 'px'; });   // in scale with the juz/surah artwork
       // margin notes beside their line
@@ -1251,6 +1253,8 @@
         // page, so the bar needs none — the reader taps the name where it is
         root.addEventListener('click', function (e) {
           if (!document.body.classList.contains('bk-mob')) return;
+          // sideways, the surah's own list opens instead, as for the juz and the page (the owner, Dec 13 2026)
+          if (!document.body.classList.contains('bk-hdr') && document.querySelector('.bk-h2u .bk-gpick')) return;
           var h = e.target.closest && e.target.closest('.bk-head .hs, .bk-head > b');
           if (!h) return;
           e.stopPropagation(); e.preventDefault(); idxOpen();
@@ -2150,6 +2154,15 @@
         var sSel2 = q('surahSel');
         if (sSel2) { var hSu = AR2 ? glyphPick(sSel2, 'su') : overSel(sSel2); cSu.appendChild(hSu); }
         else cSu.onclick = function (e) { e.stopPropagation(); var h = bar.querySelector('.bk-hamb'); if (h) h.click(); };
+        // the page's own head (sideways, where the head row is not used): its juz, number and surah open the same lists
+        // as the row does (the owner, Dec 13 2026)
+        root.addEventListener('click', function (e) {
+          var t = e.target.closest && e.target.closest('.bk-mhead .hj, .bk-mhead .hp, .bk-mhead .hs');
+          if (!t || document.body.classList.contains('bk-hdr')) return;
+          var go = t.classList.contains('hj') ? hJz : t.classList.contains('hp') ? hPg : (typeof hSu !== 'undefined' ? hSu : null);
+          if (!go) return;
+          e.stopPropagation(); e.preventDefault(); go.click();
+        }, true);
         document.body.appendChild(hdr);
         // a cap over the status bar, fixed at the very top in the bar's colour: iOS 26 takes the colour of a fixed element
         // at the top for the status bar; without one it lays its own soft fade there, and the fade reached over the head

@@ -4143,3 +4143,6 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mt nav.bk-mnav > .bk-mfx.bk-mfx 
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mt nav.bk-mnav > .bk-mfx.bk-mfx > small{ display:block !important; font-size:.72rem; font-weight:700; line-height:1.1; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mt nav.bk-mnav > .bk-mfx.bk-mfx.on{ color:#b8892e !important; }
 }
+/* the page's own head: al-Fatiha's name in the Mushaf's letters; its parts open their lists (the owner, Dec 13 2026) */
+.bk-mhead .hsf{ font-family:'KFGQPC Hafs','UthmanicHafs','Amiri',serif !important; line-height:1.2; white-space:nowrap; }
+body:not(.bk-hdr) .bk-mhead :is(.hj, .hp, .hs){ cursor:pointer; }
