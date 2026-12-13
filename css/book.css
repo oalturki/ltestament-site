@@ -3877,17 +3877,18 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"
    its sides the frame's, its bottom band the bar; all measured from the frame's width (the screen less 16px) */
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]){ --pfW:calc(100vw - 16px); --obY:calc(var(--pfW) * 85 / 1306 - 10px); }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe.sp-l, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe.sp-r{ border-left-width:calc(var(--pfW) * 63 / 1306) !important; border-right-width:calc(var(--pfW) * 63 / 1306) !important;
-  border-image:url('/img/pf-side.png') 0 36 0 36 / 0 calc(var(--pfW) * 63 / 1306) round !important; border-image-outset:40px 0 !important; }
+  border-image:url('/img/pf-side.png') 0 36 0 36 / 0 calc(var(--pfW) * 63 / 1306) round !important; border-image-outset:2px 0 40px !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])[data-frame="sides"] .bk-mframe.sp-l{ border-image-width:0 0 0 calc(var(--pfW) * 63 / 1306) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])[data-frame="sides"] .bk-mframe.sp-r{ border-image-width:0 calc(var(--pfW) * 63 / 1306) 0 0 !important; }
-/* the head row: the top band, its foot resting on the frame */
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2{ left:8px !important; right:8px !important; height:calc(var(--pfW) * 170 / 1306) !important; transform:translateY(calc(21px - 100%)) !important;
+/* the head row: the top band, its foot resting on the frame; the page's head room as tall as the band */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-mpage .bk-mhead{ height:calc(var(--pfW) * 109 / 1306) !important; min-height:0 !important; margin-bottom:0 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2{ left:8px !important; right:8px !important; height:calc(var(--pfW) * 109 / 1306) !important; transform:translateY(-50%) !important;
   background:url('/img/pf-top.png') 0 0 / 100% 100% no-repeat !important; --ohH:0px; }
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2b{ top:61% !important; width:34px !important; height:34px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2b{ top:50% !important; width:34px !important; height:34px !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2b svg{ width:12px !important; height:12px !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2g{ left:calc(var(--pfW) * .2527) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2s{ left:calc(var(--pfW) * .7458) !important; }
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2c{ top:61% !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2c{ top:50% !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2p{ left:calc(var(--pfW) * .1394) !important; width:calc(var(--pfW) * .121) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2j{ left:calc(var(--pfW) * .8614) !important; width:calc(var(--pfW) * .121) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2u{ left:calc(var(--pfW) * .4977) !important; width:calc(var(--pfW) * .25) !important; }
