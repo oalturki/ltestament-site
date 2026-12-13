@@ -4385,3 +4385,5 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-page.bk-trpage.bk-trpage.bk-trpage{ padding:48px 0 calc(10px + var(--pfW) * 87 / 1306 + env(safe-area-inset-bottom, 0px) * .4 - 22px) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-page.bk-trpage > .bk-content.bk-content{ padding:12px 8px 10px !important; }
 }
+/* the marks on the band: only their own shape, no square of paper behind (the paper colours had one, Dec 14 2026) */
+html body[data-paper] .mm.mm-band.mm-band, html body .mm.mm-band.mm-band{ background:none !important; box-shadow:none !important; }
