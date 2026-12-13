@@ -3875,7 +3875,7 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe::before{ display:none !important; }
 /* the whole page frame as one design (the owner, Dec 13 2026, his thin full-page frame): its top band is the head row,
    its sides the frame's, its bottom band the bar; all measured from the frame's width (the screen less 16px) */
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]){ --pfW:calc(100vw - 16px); --obY:calc(var(--pfW) * 85 / 1306 - 10px); }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]){ --pfW:calc(100vw - 16px); --obY:calc(var(--pfW) * 85 / 1306 - 10px + env(safe-area-inset-bottom, 0px) * .4); }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe.sp-l, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe.sp-r{ border-left-width:calc(var(--pfW) * 63 / 1306) !important; border-right-width:calc(var(--pfW) * 63 / 1306) !important;
   border-image:url('/img/pf-side.png') 0 36 0 36 / 0 calc(var(--pfW) * 63 / 1306) round !important; border-image-outset:2px 0 40px !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])[data-frame="sides"] .bk-mframe.sp-l{ border-image-width:0 0 0 calc(var(--pfW) * 63 / 1306) !important; }
@@ -3896,7 +3896,7 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 :is(.bk-h2pm, .bk-h2jn)::before{ font-size:8.5px !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2k.hs{ font-size:20px !important; }
 /* the bar: the bottom band, its top line where the frame ends */
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) nav.bk-mnav::before{ left:8px !important; width:var(--pfW) !important; top:calc(-10px - var(--pfW) * 87 / 1306) !important; height:calc(var(--pfW) * 338 / 1306) !important;
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) nav.bk-mnav::before{ left:8px !important; width:var(--pfW) !important; top:calc(-10px - var(--pfW) * 87 / 1306 + env(safe-area-inset-bottom, 0px) * .4) !important; height:calc(var(--pfW) * 338 / 1306) !important;
   background:url('/img/pf-bot4.png') 0 0 / 100% 100% no-repeat !important; z-index:-1; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) nav.bk-mnav{ background:transparent !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav::before{ background-image:url('/img/pf-bot2.png') !important; }
