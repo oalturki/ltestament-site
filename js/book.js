@@ -6128,13 +6128,16 @@
                     ru: ['Показать текст', 'Скрыть текст', 'Стоп', 'Ошибки', 'Ошибок нет — молодец.', 'Коснитесь слова, чтобы услышать'] };
         var LB = LBL[C.lang] || LBL.en, nmb = function (x) { return C.lang === 'ar' ? arNum(x) : String(x); };
         var REDO = C.lang === 'ar' || C.lang === 'ur' ? 'إعادة الآية' : 'Verse again';
+        // the words under the icons, on the basic design's plates (the owner, Dec 13 2026): the eye's first word, and the verse
+        var RW = { ar: 'الآية', ur: 'آیت', en: 'Verse', fr: 'Verset', es: 'Aleya', ru: 'Аят' }[C.lang] || 'Verse';
+        var eyeW = function (on) { return String(LB[on ? 1 : 0]).split(' ')[0]; };
         var lbar = document.createElement('div'); lbar.className = 'bk-mlive';
         var eyeSvg = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
         lbar.innerHTML = '<div class="lv-side">' + (UNI ? '<button type="button" class="bk-mstat"></button>' : '') + '<span class="lv-time">٠٠:٠٠</span>' +
-          '<button type="button" class="lv-eye" aria-label="' + esc(LB[0]) + '" title="' + esc(LB[0]) + '">' + eyeSvg + '</button></div>' +
+          '<button type="button" class="lv-eye" aria-label="' + esc(LB[0]) + '" title="' + esc(LB[0]) + '">' + eyeSvg + '<small class="lv-w">' + esc(eyeW(false)) + '</small></button></div>' +
           '<button type="button" class="lv-stop" aria-label="' + esc(LB[2]) + '" title="' + esc(LB[2]) + '"><i></i></button>' +
           '<div class="lv-side"><button type="button" class="lv-redo" aria-label="' + esc(REDO) + '" title="' + esc(REDO) + '">' +
-            '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button>' +
+            '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg><small class="lv-w">' + esc(RW) + '</small></button>' +
             '<button type="button" class="lv-err"><span>' + esc(LB[3]) + '</span><b>' + nmb(0) + '</b></button></div>';
         document.body.appendChild(lbar);
         var lbSt = lbar.querySelector('.bk-mstat');
@@ -6161,7 +6164,7 @@
         lbar.querySelector('.lv-stop').onclick = function () { if (live && live.running) live.stop(); };
         lbar.querySelector('.lv-eye').onclick = function () {
           var on = root.classList.toggle('bk-peek'), b = lbar.querySelector('.lv-eye');
-          b.classList.toggle('on', on); b.setAttribute('aria-label', on ? LB[1] : LB[0]); b.title = on ? LB[1] : LB[0];
+          b.classList.toggle('on', on); b.setAttribute('aria-label', on ? LB[1] : LB[0]); b.title = on ? LB[1] : LB[0]; b.querySelector('.lv-w').textContent = eyeW(on);
         };
         // words not from the Quran were heard (someone talking nearby, or the reader saying something else): not counted —
         // a card asks to say it again from that word; it goes once he does, or by itself

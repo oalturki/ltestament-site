@@ -4078,3 +4078,68 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 .pa-sst{ margin:10px 0 0; font-weight:700; font-size:.9rem; color:#6b5418; }
 .pa-sil > .pa-gt.pa-sst{ margin:14px 0 2px; }
 .pa-sil > .pa-gt.pa-sst b{ color:#6b5418; font-size:.9rem; font-weight:700; }
+/* the recitation's live bar on the ornate band (the owner, Dec 13 2026): the band stays; the stop in the large
+   medallion, the eye and «again» in the small ones beside it, the time and the mistakes in the two cartouches */
+@media (orientation:portrait){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living{ --lvB:calc(env(safe-area-inset-bottom, 0px) + 50px - var(--obY)); --lvR:.5992; --lvL:.3989; --lvPR:.8277; --lvPL:.1688; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living.bk-mt{ --lvR:.6187; --lvL:.3786; --lvPR:.807; --lvPL:.1872; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living nav.bk-mnav.bk-mnav{ display:flex !important; pointer-events:none !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living :is(nav.bk-mnav.bk-mnav, .bk-pcard.bk-pcard) *{ visibility:hidden !important; pointer-events:none !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive.bk-mlive{ display:block !important; background:none !important; box-shadow:none !important; border:0 !important; height:0 !important; min-height:0 !important; padding:0 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive .lv-side{ display:contents !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive :is(.lv-stop, .lv-eye, .lv-redo, .lv-time, .lv-err){
+  position:fixed !important; top:auto !important; bottom:var(--lvB) !important; transform:translate(-50%, 50%) !important; margin:0 !important; z-index:41; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive .lv-stop{
+  left:calc(var(--pfL, 8px) + var(--pfW) * .4996) !important; width:calc(var(--pfW) * .072) !important; height:calc(var(--pfW) * .072) !important; min-width:0 !important; max-width:none !important; flex:none !important;
+  border-radius:50% !important; background:#C8463C !important; box-shadow:0 0 0 2px #e9d28a !important; animation:none !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive .lv-stop i{ width:38%; height:38%; border-radius:2px; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive :is(.lv-eye, .lv-redo){
+  width:calc(var(--pfW) * .058) !important; height:calc(var(--pfW) * .058) !important; padding:0 !important; border-radius:50% !important; background:none !important; color:#1b2a3a !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive :is(.lv-eye, .lv-redo) svg{ width:72%; height:72%; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive .lv-eye.on{ background:#c9a227 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive .lv-eye{ left:calc(var(--pfL, 8px) + var(--pfW) * var(--lvR)) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive .lv-redo{ left:calc(var(--pfL, 8px) + var(--pfW) * var(--lvL)) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive .lv-time{ left:calc(var(--pfL, 8px) + var(--pfW) * var(--lvPR)) !important; direction:ltr; unicode-bidi:isolate; color:#6d5216 !important; font-weight:800; font-size:1rem; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive .lv-err{
+  left:calc(var(--pfL, 8px) + var(--pfW) * var(--lvPL)) !important; height:auto !important; padding:0 !important; gap:5px; background:none !important; border:0 !important; color:#6d5216 !important; font-size:.82rem; font-weight:800; }
+}
+@media (orientation:portrait){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-living .bk-mlive .bk-mstat.bk-mstat.bk-mstat.bk-mstat{ display:none !important; }
+}
+/* the live bar on the basic design (the owner, Dec 13 2026): plates as on its own bar — a word under each icon, the
+   time and the mistakes in the side plates, the stop in the middle */
+.bk-mlive .lv-w{ display:none; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-living .bk-mlive .lv-side{ gap:6px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-living .bk-mlive :is(.lv-eye, .lv-redo){
+  width:40px !important; height:48px !important; flex-direction:column !important; gap:2px !important; background:#fffdf7 !important; border:1px solid #d9c690 !important; border-radius:11px !important; box-shadow:0 1px 2px rgba(90,70,20,.12) !important; color:#1b2a3a !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-living .bk-mlive :is(.lv-eye, .lv-redo) svg{ width:19px; height:19px; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-living .bk-mlive .lv-w{ display:block; font-size:.62rem; font-weight:700; line-height:1; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-living .bk-mlive .lv-eye.on{ background:#c9a227 !important; border-color:#c9a227 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-living .bk-mlive :is(.lv-time, .lv-err){
+  display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:3px !important; width:72px !important; height:48px !important; padding:0 !important;
+  background:#efe6cc !important; border:0 !important; border-radius:11px !important; color:#6d5216 !important; font-weight:800 !important; font-size:.95rem; direction:ltr; unicode-bidi:isolate; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-living .bk-mlive .lv-err{ direction:rtl; font-size:.75rem !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-living .bk-mlive .lv-stop{ width:46px !important; height:46px !important; min-width:46px !important; max-width:46px !important; flex:0 0 46px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]).bk-living.bk-follow .bk-mlive .lv-err{ display:none !important; }
+/* the live bar on a phone held sideways (the owner, Dec 13 2026): not across the pages' last lines, but in the side
+   column where the player is — the time, the eye, the stop, «again» and the mistakes, one under another */
+@media (orientation:landscape){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living .bk-mlive.bk-mlive{ display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:space-evenly !important;
+  left:0 !important; right:auto !important; top:0 !important; bottom:0 !important; width:84px !important; height:auto !important; padding:8px 0 !important; border-radius:0 !important; box-shadow:1px 0 0 rgba(150,120,50,.18) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living .bk-mlive .lv-side{ display:contents !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living .bk-mlive .lv-time{ order:1; direction:ltr; unicode-bidi:isolate; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living .bk-mlive .lv-eye{ order:2; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living .bk-mlive .lv-stop{ order:3; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living .bk-mlive .lv-redo{ order:4; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living .bk-mlive .lv-err{ order:5; flex-direction:column !important; height:auto !important; padding:6px 8px !important; gap:3px !important; font-size:.75rem !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living .bk-mlive .bk-mstat{ display:none !important; }
+}
+/* the follow mode held sideways (the owner, Dec 13 2026): its two buttons — the verse played, the text hidden — in the
+   side column too, with their words, as on the bar in portrait */
+@media (orientation:landscape){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mt nav.bk-mnav > .bk-mfx.bk-mfx{ display:flex !important; position:static !important; transform:none !important; flex-direction:column !important; align-items:center !important; justify-content:center !important;
+  gap:2px !important; width:56px !important; height:48px !important; margin:0 !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; color:#1b2a3a !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mt nav.bk-mnav > .bk-mfx.bk-mfx svg{ width:20px !important; height:20px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mt nav.bk-mnav > .bk-mfx.bk-mfx > small{ display:block !important; font-size:.72rem; font-weight:700; line-height:1.1; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mt nav.bk-mnav > .bk-mfx.bk-mfx.on{ color:#b8892e !important; }
+}
