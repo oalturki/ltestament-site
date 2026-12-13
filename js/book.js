@@ -2526,6 +2526,9 @@
           IC.palarm = '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/>';
           IC.xrem = '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M5 3L2 6M19 3l3 3"/>';
           var paSec = section('palarm', 'مواقيت الصلاة', 'palarm');
+          // تصميت الجوال (the owner, Dec 13 2026): its own item, after the prayer times
+          IC.psil = '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
+          var siSec = section('psil', 'تصميت الجوال', 'psil');
           // the prayer times on the home screen (the owner, Dec 10 2026): the phone lets no app put its widget there
           // itself, so the steps to do it by hand
           IC.wdg = '<rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/>';
@@ -2549,8 +2552,8 @@
           };
           if (/[?&]dz=1/.test(location.search)) dzMake();
           else if (window.Capacitor && window.Capacitor.nativePromise) window.Capacitor.nativePromise('PrayerAlarm', 'dhikrStop', {}).then(dzMake, function () {});
-          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=64';
-          paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); } };
+          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=65';
+          paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); if (window.LtPrayerAlarm.mountS) window.LtPrayerAlarm.mountS(siSec); } };
           document.head.appendChild(paJs);
         }
         // القبلة — every language of the Mushaf; the widget's «القبلة» opens it (js/qibla.js); it reads the phone's compass

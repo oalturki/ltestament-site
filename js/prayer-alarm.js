@@ -178,12 +178,13 @@
     var bells = [], notes = [], sil = [], iv = [], now = Date.now(), d0 = new Date(), KH = prayKh(); d0.setHours(12, 0, 0, 0);
     for (var i = 0; i < days; i++) {
       var day = new Date(d0.getTime() + i * 864e5), t = times(A, c, day), fri = day.getDay() === 5;
-      if (c.on) RR.forEach(function (x) {
+      // the silencing has its own page and switch (the owner, Dec 13 2026): it works with the prayer alarm off too
+      RR.forEach(function (x) {
         var k = x[0];
         if (k === 'jumua' ? !fri : (fri && k === 'dhuhr')) return;          // Friday's noon: the Jumu'ah's own setting
-        var s = c.p[k]; if (!s || !s.on) return;
+        var s = c.p[k];
         var adh = t[k === 'jumua' ? 'dhuhr' : k].getTime(), g0 = day.toISOString().slice(0, 10) + '-' + k;
-        ['pre', 'adh', 'post'].forEach(function (w) {
+        if (c.on && s && s.on) ['pre', 'adh', 'post'].forEach(function (w) {
           var r = s[w]; if (!r || !r.on) return;
           var m = w === 'adh' ? 0 : mins(w, r.min), at = adh + (w === 'pre' ? -m : m) * 60000;
           if (at <= now + 30000) return;
@@ -199,7 +200,7 @@
         }
       });
       // the reader's own times (a meeting, a lecture): from an hour to an hour, on the days chosen
-      if (c.on && c.sil.on) (c.sil.cx || []).forEach(function (o) {
+      if (c.sil.on) (c.sil.cx || []).forEach(function (o) {
         if (!o.days || o.days.indexOf(day.getDay()) < 0 || !o.from || !o.to) return;
         var a = o.from.split(':'), b = o.to.split(':'), d1 = new Date(day), d2 = new Date(day);
         d1.setHours(+a[0], +a[1], 0, 0); d2.setHours(+b[0], +b[1], 0, 0); if (d2 <= d1) d2 = new Date(d2.getTime() + 864e5);
@@ -279,7 +280,7 @@
     if (!(window.Khatma && window.Khatma.pwird) && !khTried) { khTried = true; return khLoad().then(apply); }
     var c = cfg();
     var anyX = XR.some(function (x) { return c.x && c.x[x[0]] && c.x[x[0]].on; }) || prayKh().length > 0;
-    if ((!c.on && !anyX) || c.lat == null) return Promise.all([nat('cancelAll').catch(function () {}), nat('scheduleNotes', { notes: [] }).catch(function () {}), nat('setSilence', { events: [] }).catch(function () {})]);
+    if ((!c.on && !anyX && !(c.sil && c.sil.on)) || c.lat == null) return Promise.all([nat('cancelAll').catch(function () {}), nat('scheduleNotes', { notes: [] }).catch(function () {}), nat('setSilence', { events: [] }).catch(function () {})]);
     if (applying) return applying;
     applying = adhan().then(function (A) {
       var pb = plan(A, c, DAYS), nd = noteDays(c), lim = Date.now() + nd * 864e5;
@@ -382,6 +383,144 @@
     ov.querySelector('[data-x]').onclick = function () { ov.remove(); };
     ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
     document.body.appendChild(ov);
+  }
+
+  // «تصميت الجوال» — its own page in «الصلاة والذكر» (the owner, Dec 13 2026): its table, its own times, and the
+  // shortcut's one-time setup with the trials
+  function mountS(box) {
+    box.innerHTML = '<div class="pa-wrap"><p class="pa-st">…</p><div class="pa-body" hidden></div></div>';
+    var st = box.querySelector('.pa-st'), body = box.querySelector('.pa-body');
+    nat('status').then(function (s) {
+      if (!s || !s.supported) { st.textContent = 'هذه الميزة تحتاج iOS 26 أو أحدث.'; return; }
+      st.hidden = true; body.hidden = false; drawS(body);
+    }, function () { st.textContent = 'هذه الميزة في تطبيق «مصحف العهد» على الآيفون فقط.'; });
+  }
+  function drawS(body) {
+    body.innerHTML = '<div class="pa-pg pa-pmain">' + silHtml(cfg()) + silSetupHtml() + '</div>';
+    var sg = body.querySelector('.pa-sil'), today = null;
+    var showTimes = function () {
+      var c2 = cfg(); if (c2.lat == null) return;
+      adhan().then(function (A) {
+        today = times(A, c2, new Date());
+        body.querySelectorAll('.pa-t').forEach(function (e) { var k = e.getAttribute('data-t'); e.textContent = '(' + hm(today[k === 'jumua' ? 'dhuhr' : k]) + ')'; });
+      });
+    };
+    var setC = function (fn) { var c2 = cfg(); fn(c2); save(c2); apply().catch(function () {}); };
+    var silRe = function () { var c3 = cfg(); sg.outerHTML = silHtml(c3); sg = body.querySelector('.pa-sil'); silWire(); showTimes(); };
+    var silSet = function (fn, redraw) { setC(function (c3) { fn(c3.sil); }); if (redraw) silRe(); };
+    // a prayer's silencing: when it starts and for how long (the owner's arrangement, Dec 9 2026)
+    var silEdit = function (k, f) {
+      var S = cfg().sil, r0 = k === 'all' ? (silAll(S) || S.p.fajr) : S.p[k];
+      var side = r0.side || 0, kind = r0.on ? (r0.kind || S.kind || 'dnd') : 'off', mn = r0.min || 10, dur = r0.dur || 20, ownM = false, ownD = false;
+      if (!r0.on && f !== 'kind') f = 'kind';   // a prayer not silenced: its kind first
+      var nm = k === 'all' ? 'لكل الصلوات' : k === 'jumua' ? 'لصلاة الجمعة' : 'لصلاة ' + PR.filter(function (x) { return x[0] === k; })[0][1];
+      var MM = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 45, 60], DD = [5, 10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90, 120];
+      var ov = document.createElement('div'); ov.className = 'pa-ov';
+      var list = function (vals, cur, own, attr) {
+        if (vals.indexOf(cur) < 0) { vals = vals.concat([cur]).sort(function (a, b) { return a - b; }); }
+        return '<select ' + attr + '>' + vals.map(function (v) { return '<option value="' + v + '"' + (v === cur && !own ? ' selected' : '') + '>' + arMin(v) + '</option>'; }).join('') +
+          '<option value="own"' + (own ? ' selected' : '') + '>رقم آخر…</option></select>';
+      };
+      var draw3 = function () {
+        var line = '';
+        if (kind !== 'off' && today && k !== 'all') {
+          var st = today[k === 'jumua' ? 'dhuhr' : k].getTime() + side * (side ? mn : 0) * 60000;
+          line = 'يصمت الجوال من ' + hm(new Date(st)) + ' إلى ' + hm(new Date(st + dur * 60000)) + '.';
+        } else if (kind !== 'off') line = 'يصمت الجوال ' + arMin(dur) + ' من ' + (side < 0 ? 'قبل الأذان بـ' + arMin(mn) : side > 0 ? 'بعد الأذان بـ' + arMin(mn) : 'الأذان') + '.';
+        var FT = { kind: 'وضع التصميت ', start: 'بداية التصميت ', dur: 'مدة التصميت ' };
+        ov.innerHTML = '<div class="pa-ed"><b>' + FT[f] + nm + '</b>' +
+          (f !== 'kind' ? '' : '<label class="pa-edf"><span>الوضع</span><select data-skind>' + [['off', 'لا تصميت'], ['silent', 'صامت'], ['dnd', 'عدم الإزعاج'], ['air', 'وضع الطيران']].map(function (x) {
+            return '<option value="' + x[0] + '"' + (x[0] === kind ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>') +
+          (f !== 'start' ? '' : '<label class="pa-edf"><span>البداية</span><select data-side>' + [[-1, 'قبل الأذان'], [0, 'عند الأذان'], [1, 'بعد الأذان']].map(function (x) {
+            return '<option value="' + x[0] + '"' + (String(x[0]) === String(side) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>') +
+          (f === 'start' && (side === -1 || side === 1) ? '<label class="pa-edf"><span>' + (side < 0 ? 'قبل الأذان بـ' : 'بعد الأذان بـ') + '</span>' + list(MM, mn, ownM, 'data-mn') + '</label>' +
+            (ownM ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-ownm type="number" inputmode="numeric" min="1" max="120" value="' + mn + '"></label>' : '') : '') +
+          (f === 'dur' ? '<label class="pa-edf"><span>المدة</span>' + list(DD, dur, ownD, 'data-du') + '</label>' +
+            (ownD ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-ownd type="number" inputmode="numeric" min="1" max="240" value="' + dur + '"></label>' : '') : '') +
+          (line ? '<p class="pa-edh">' + line + '</p>' : '') +
+          '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
+        if (ov.querySelector('[data-skind]')) ov.querySelector('[data-skind]').onchange = function () { kind = this.value; draw3(); };
+        if (ov.querySelector('[data-side]')) ov.querySelector('[data-side]').onchange = function () { side = +this.value; draw3(); };
+        var q = function (sel) { return ov.querySelector(sel); }, cl = function (v, mx) { return Math.max(1, Math.min(mx, Math.round(+v || 0))); };
+        if (q('[data-mn]')) q('[data-mn]').onchange = function () { if (this.value === 'own') { ownM = true; draw3(); q('[data-ownm]').focus(); } else { ownM = false; mn = +this.value; draw3(); } };
+        if (q('[data-du]')) q('[data-du]').onchange = function () { if (this.value === 'own') { ownD = true; draw3(); q('[data-ownd]').focus(); } else { ownD = false; dur = +this.value; draw3(); } };
+        if (q('[data-ownm]')) q('[data-ownm]').onchange = function () { mn = cl(this.value, 120); draw3(); };
+        if (q('[data-ownd]')) q('[data-ownd]').onchange = function () { dur = cl(this.value, 240); draw3(); };
+        q('[data-x]').onclick = function () { ov.remove(); };
+        q('[data-ok]').onclick = function () {
+          var i1 = q('[data-ownm]'), i2 = q('[data-ownd]'); if (i1) mn = cl(i1.value, 120); if (i2) dur = cl(i2.value, 240);
+          ov.remove();
+          silSet(function (S2) {
+            (k === 'all' ? PR.map(function (x) { return x[0]; }) : [k]).forEach(function (kk) {
+              var r = S2.p[kk];
+              if (f === 'kind') { r.on = kind === 'off' ? 0 : 1; if (kind !== 'off') { r.kind = kind; if (!r.dur) r.dur = dur; } }
+              else if (f === 'start') { r.side = side; if (side) r.min = mn; }
+              else r.dur = dur;
+            });
+          }, true);
+        };
+      };
+      ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+      draw3(); document.body.appendChild(ov);
+    };
+    // a time of the reader's own: a name, from, to, the days, and the kind
+    var cxEdit = function (ix) {
+      var S = cfg().sil, o0 = ix === 'new' ? { name: '', from: '09:00', to: '10:00', days: [0, 1, 2, 3, 4], kind: 'silent' } : S.cx[+ix];
+      var o = JSON.parse(JSON.stringify(o0));
+      var ov = document.createElement('div'); ov.className = 'pa-ov';
+      var draw4 = function () {
+        ov.innerHTML = '<div class="pa-ed"><b>' + (ix === 'new' ? 'إضافة وقت آخر' : 'ضبط ' + esc(o.name || 'وقت آخر')) + '</b>' +
+          '<label class="pa-edf"><span>الاسم (اختياري)</span><input data-nm type="text" maxlength="30" value="' + esc(o.name || '') + '"></label>' +
+          '<label class="pa-edf"><span>من</span><input data-fr type="time" value="' + o.from + '"></label>' +
+          '<label class="pa-edf"><span>إلى</span><input data-to type="time" value="' + o.to + '"></label>' +
+          '<div class="pa-edf pa-cxd"><span>الأيام</span><div>' + [6, 0, 1, 2, 3, 4, 5].map(function (i) {
+            return '<button type="button" data-d="' + i + '"' + (o.days.indexOf(i) >= 0 ? ' class="on"' : '') + '>' + DN[i].replace(/^ال/, '') + '</button>'; }).join('') + '</div></div>' +
+          '<label class="pa-edf"><span>نوع التصميت</span><select data-ck>' + [['silent', 'صامت'], ['dnd', 'عدم الإزعاج'], ['air', 'وضع الطيران']].map(function (x) {
+            return '<option value="' + x[0] + '"' + (x[0] === o.kind ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
+          '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button>' +
+            (ix === 'new' ? '' : '<button type="button" class="pa-btn pa-lite" data-del>حذف</button>') +
+            '<button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
+        var q = function (sl) { return ov.querySelector(sl); };
+        q('[data-nm]').oninput = function () { o.name = this.value.trim(); };
+        q('[data-fr]').onchange = function () { if (this.value) o.from = this.value; };
+        q('[data-to]').onchange = function () { if (this.value) o.to = this.value; };
+        q('[data-ck]').onchange = function () { o.kind = this.value; };
+        ov.querySelectorAll('[data-d]').forEach(function (b) {
+          b.onclick = function () { var d = +b.getAttribute('data-d'), i = o.days.indexOf(d); if (i >= 0) o.days.splice(i, 1); else o.days.push(d); b.classList.toggle('on', i < 0); };
+        });
+        q('[data-x]').onclick = function () { ov.remove(); };
+        if (q('[data-del]')) q('[data-del]').onclick = function () { ov.remove(); silSet(function (S2) { S2.cx.splice(+ix, 1); }, true); };
+        q('[data-ok]').onclick = function () {
+          if (!o.days.length || o.from === o.to) return;
+          ov.remove();
+          silSet(function (S2) { S2.cx = S2.cx || []; if (ix === 'new') S2.cx.push(o); else S2.cx[+ix] = o; }, true);
+        };
+      };
+      ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
+      draw4(); document.body.appendChild(ov);
+    };
+    var silWire = function () {
+      sg.querySelectorAll('[data-cx]').forEach(function (b) { b.onclick = function () { cxEdit(b.getAttribute('data-cx')); }; });
+      sg.querySelector('[data-s="on"]').onchange = function () {
+        var on = this.checked;
+        if (on) nat('notesStatus').then(function (n) { if (n.auth !== 'authorized') return nat('notesRequest'); }).catch(function () {});
+        silSet(function (S) { S.on = on ? 1 : 0; }, true);
+        if (on) scSeen().then(function (v) { if (v === false) scPop(); });
+      };
+      var w0 = sg.querySelector('.pa-scw');
+      if (w0 && cfg().sil.on) scSeen().then(function (v) { w0.hidden = v !== false; });
+      if (w0) w0.querySelector('.pa-scwb').onclick = scPop;
+      sg.querySelectorAll('.pa-seg[data-s] button').forEach(function (b) {
+        b.onclick = function () { var k = b.parentNode.getAttribute('data-s'), v = b.getAttribute('data-v'); silSet(function (S) { S[k] = v; }, true); };
+      });
+      sg.querySelectorAll('[data-a="q"]').forEach(function (q) { q.onclick = function () { var t = q.closest('.pa-gt').nextElementSibling; t.hidden = !t.hidden; q.classList.toggle('on', !t.hidden); }; });
+      sg.querySelectorAll('.pa-sc').forEach(function (bt) { bt.onclick = function () { silEdit(bt.getAttribute('data-sk'), bt.getAttribute('data-sf')); }; });
+      document.querySelectorAll('[data-a="stest"]').forEach(function (b) { b.onclick = function () { trialRun(b); }; });
+    };
+    silWire();
+    body.querySelectorAll('[data-a="scadd"]').forEach(function (b) { b.onclick = function () { location.href = SC_URL; }; });
+    body.querySelectorAll('[data-a="stest"]').forEach(function (b) { b.onclick = function () { trialRun(b); }; });
+    showTimes();
   }
 
   // the section in the Mushaf's settings
@@ -506,7 +645,7 @@
   function silHtml(c) {
     var S = c.sil, opt = function (v, t, cur) { return '<option value="' + v + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(t) + '</option>'; };
     return '<div class="pa-grp pa-sil' + (S.on ? '' : ' off') + '"><div class="pa-gt"><b>تصميت الجوال:</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
-      '<div class="pa-qt" hidden><p>صامت: تصل المكالمات بالاهتزاز. عدم الإزعاج: تُحجب المكالمات إلا من تسمح لهم في إعدادات الجوال. وضع الطيران: ينقطع الجوال تمامًا.</p>' + tryHtml() + '</div>' +
+      '<div class="pa-qt" hidden><p>صامت: تصل المكالمات بالاهتزاز. عدم الإزعاج: تُحجب المكالمات إلا من تسمح لهم في إعدادات الجوال. وضع الطيران: ينقطع الجوال تمامًا.</p>' + '</div>' +
       '<label class="pa-row"><span>تفعيل تصميت الجوال</span><input type="checkbox" data-s="on"' + (S.on ? ' checked' : '') + '></label>' +
       '<div class="pa-silb">' +
       '<p class="pa-scw" hidden>لن يعمل التصميت حتى تضيف اختصار «تصميت الجوال». <button type="button" class="pa-scwb">أضفه الآن</button></p>' +
@@ -546,7 +685,6 @@
       '<div class="pa-grp"><div class="pa-gt"><b>تنبيهات الصلوات:</b><button type="button" class="pa-q" data-a="q" aria-label="?">?</button></div>' +
         '<p class="pa-qt" hidden>لكل صلاة حتى ثلاثة تذكيرات: قبل الأذان للتجهّز، ومعه، وبعده لمن انشغل. ولكل تذكير طريقته: إشعار صامت، أو إشعار بصوت، أو منبّه يرنّ ولو كان الجوال صامتًا ويبقى حتى توقفه — يوقظك للفجر. الميزة في طور التجربة.</p>' + table + '<p class="pa-hint">(اضغط أي خانة لضبطها. وصف «الكل» يضبط العمود لكل الصلوات دفعة واحدة.)</p>' +
         '</div>' +
-      silHtml(c) +
       '</div>' +
       '<div class="pa-pg pa-pgen" hidden>' +
       '<div class="pa-ghd"><h3 class="pa-gh">الإعدادات العامة</h3><button type="button" class="pa-gx" data-a="ungen" aria-label="إغلاق">✕</button></div><div class="pa-gbody">' +
@@ -565,7 +703,6 @@
         '<div class="pa-row"><span>الإحداثيات</span><span class="pa-pv pa-coord">' + (c.lat != null ? arN(c.lat.toFixed(2)) + '، ' + arN(c.lng.toFixed(2)) : '—') + '</span></div>' +
       '</div>' +
       calcHtml(c) +
-      silSetupHtml() +
       '</div></div>';
 
     var sum = body.querySelector('.pa-sum'), today = null;
@@ -753,119 +890,6 @@
         draw2(); document.body.appendChild(ov);
       };
     });
-    var sg = body.querySelector('.pa-sil');
-    var silRe = function () { var c3 = cfg(); sg.outerHTML = silHtml(c3); sg = body.querySelector('.pa-sil'); silWire(); showTimes(); };
-    var silSet = function (fn, redraw) { setC(function (c3) { fn(c3.sil); }); if (redraw) silRe(); };
-    // a prayer's silencing: when it starts and for how long (the owner's arrangement, Dec 9 2026)
-    var silEdit = function (k, f) {
-      var S = cfg().sil, r0 = k === 'all' ? (silAll(S) || S.p.fajr) : S.p[k];
-      var side = r0.side || 0, kind = r0.on ? (r0.kind || S.kind || 'dnd') : 'off', mn = r0.min || 10, dur = r0.dur || 20, ownM = false, ownD = false;
-      if (!r0.on && f !== 'kind') f = 'kind';   // a prayer not silenced: its kind first
-      var nm = k === 'all' ? 'لكل الصلوات' : k === 'jumua' ? 'لصلاة الجمعة' : 'لصلاة ' + PR.filter(function (x) { return x[0] === k; })[0][1];
-      var MM = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 45, 60], DD = [5, 10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90, 120];
-      var ov = document.createElement('div'); ov.className = 'pa-ov';
-      var list = function (vals, cur, own, attr) {
-        if (vals.indexOf(cur) < 0) { vals = vals.concat([cur]).sort(function (a, b) { return a - b; }); }
-        return '<select ' + attr + '>' + vals.map(function (v) { return '<option value="' + v + '"' + (v === cur && !own ? ' selected' : '') + '>' + arMin(v) + '</option>'; }).join('') +
-          '<option value="own"' + (own ? ' selected' : '') + '>رقم آخر…</option></select>';
-      };
-      var draw3 = function () {
-        var line = '';
-        if (kind !== 'off' && today && k !== 'all') {
-          var st = today[k === 'jumua' ? 'dhuhr' : k].getTime() + side * (side ? mn : 0) * 60000;
-          line = 'يصمت الجوال من ' + hm(new Date(st)) + ' إلى ' + hm(new Date(st + dur * 60000)) + '.';
-        } else if (kind !== 'off') line = 'يصمت الجوال ' + arMin(dur) + ' من ' + (side < 0 ? 'قبل الأذان بـ' + arMin(mn) : side > 0 ? 'بعد الأذان بـ' + arMin(mn) : 'الأذان') + '.';
-        var FT = { kind: 'وضع التصميت ', start: 'بداية التصميت ', dur: 'مدة التصميت ' };
-        ov.innerHTML = '<div class="pa-ed"><b>' + FT[f] + nm + '</b>' +
-          (f !== 'kind' ? '' : '<label class="pa-edf"><span>الوضع</span><select data-skind>' + [['off', 'لا تصميت'], ['silent', 'صامت'], ['dnd', 'عدم الإزعاج'], ['air', 'وضع الطيران']].map(function (x) {
-            return '<option value="' + x[0] + '"' + (x[0] === kind ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>') +
-          (f !== 'start' ? '' : '<label class="pa-edf"><span>البداية</span><select data-side>' + [[-1, 'قبل الأذان'], [0, 'عند الأذان'], [1, 'بعد الأذان']].map(function (x) {
-            return '<option value="' + x[0] + '"' + (String(x[0]) === String(side) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>') +
-          (f === 'start' && (side === -1 || side === 1) ? '<label class="pa-edf"><span>' + (side < 0 ? 'قبل الأذان بـ' : 'بعد الأذان بـ') + '</span>' + list(MM, mn, ownM, 'data-mn') + '</label>' +
-            (ownM ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-ownm type="number" inputmode="numeric" min="1" max="120" value="' + mn + '"></label>' : '') : '') +
-          (f === 'dur' ? '<label class="pa-edf"><span>المدة</span>' + list(DD, dur, ownD, 'data-du') + '</label>' +
-            (ownD ? '<label class="pa-edf"><span>اكتب الدقائق</span><input data-ownd type="number" inputmode="numeric" min="1" max="240" value="' + dur + '"></label>' : '') : '') +
-          (line ? '<p class="pa-edh">' + line + '</p>' : '') +
-          '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button><button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
-        if (ov.querySelector('[data-skind]')) ov.querySelector('[data-skind]').onchange = function () { kind = this.value; draw3(); };
-        if (ov.querySelector('[data-side]')) ov.querySelector('[data-side]').onchange = function () { side = +this.value; draw3(); };
-        var q = function (sel) { return ov.querySelector(sel); }, cl = function (v, mx) { return Math.max(1, Math.min(mx, Math.round(+v || 0))); };
-        if (q('[data-mn]')) q('[data-mn]').onchange = function () { if (this.value === 'own') { ownM = true; draw3(); q('[data-ownm]').focus(); } else { ownM = false; mn = +this.value; draw3(); } };
-        if (q('[data-du]')) q('[data-du]').onchange = function () { if (this.value === 'own') { ownD = true; draw3(); q('[data-ownd]').focus(); } else { ownD = false; dur = +this.value; draw3(); } };
-        if (q('[data-ownm]')) q('[data-ownm]').onchange = function () { mn = cl(this.value, 120); draw3(); };
-        if (q('[data-ownd]')) q('[data-ownd]').onchange = function () { dur = cl(this.value, 240); draw3(); };
-        q('[data-x]').onclick = function () { ov.remove(); };
-        q('[data-ok]').onclick = function () {
-          var i1 = q('[data-ownm]'), i2 = q('[data-ownd]'); if (i1) mn = cl(i1.value, 120); if (i2) dur = cl(i2.value, 240);
-          ov.remove();
-          silSet(function (S2) {
-            (k === 'all' ? PR.map(function (x) { return x[0]; }) : [k]).forEach(function (kk) {
-              var r = S2.p[kk];
-              if (f === 'kind') { r.on = kind === 'off' ? 0 : 1; if (kind !== 'off') { r.kind = kind; if (!r.dur) r.dur = dur; } }
-              else if (f === 'start') { r.side = side; if (side) r.min = mn; }
-              else r.dur = dur;
-            });
-          }, true);
-        };
-      };
-      ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
-      draw3(); document.body.appendChild(ov);
-    };
-    // a time of the reader's own: a name, from, to, the days, and the kind
-    var cxEdit = function (ix) {
-      var S = cfg().sil, o0 = ix === 'new' ? { name: '', from: '09:00', to: '10:00', days: [0, 1, 2, 3, 4], kind: 'silent' } : S.cx[+ix];
-      var o = JSON.parse(JSON.stringify(o0));
-      var ov = document.createElement('div'); ov.className = 'pa-ov';
-      var draw4 = function () {
-        ov.innerHTML = '<div class="pa-ed"><b>' + (ix === 'new' ? 'إضافة وقت آخر' : 'ضبط ' + esc(o.name || 'وقت آخر')) + '</b>' +
-          '<label class="pa-edf"><span>الاسم (اختياري)</span><input data-nm type="text" maxlength="30" value="' + esc(o.name || '') + '"></label>' +
-          '<label class="pa-edf"><span>من</span><input data-fr type="time" value="' + o.from + '"></label>' +
-          '<label class="pa-edf"><span>إلى</span><input data-to type="time" value="' + o.to + '"></label>' +
-          '<div class="pa-edf pa-cxd"><span>الأيام</span><div>' + [6, 0, 1, 2, 3, 4, 5].map(function (i) {
-            return '<button type="button" data-d="' + i + '"' + (o.days.indexOf(i) >= 0 ? ' class="on"' : '') + '>' + DN[i].replace(/^ال/, '') + '</button>'; }).join('') + '</div></div>' +
-          '<label class="pa-edf"><span>نوع التصميت</span><select data-ck>' + [['silent', 'صامت'], ['dnd', 'عدم الإزعاج'], ['air', 'وضع الطيران']].map(function (x) {
-            return '<option value="' + x[0] + '"' + (x[0] === o.kind ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' +
-          '<div class="pa-edb"><button type="button" class="pa-btn" data-ok>حفظ</button>' +
-            (ix === 'new' ? '' : '<button type="button" class="pa-btn pa-lite" data-del>حذف</button>') +
-            '<button type="button" class="pa-btn pa-lite" data-x>إلغاء</button></div></div>';
-        var q = function (sl) { return ov.querySelector(sl); };
-        q('[data-nm]').oninput = function () { o.name = this.value.trim(); };
-        q('[data-fr]').onchange = function () { if (this.value) o.from = this.value; };
-        q('[data-to]').onchange = function () { if (this.value) o.to = this.value; };
-        q('[data-ck]').onchange = function () { o.kind = this.value; };
-        ov.querySelectorAll('[data-d]').forEach(function (b) {
-          b.onclick = function () { var d = +b.getAttribute('data-d'), i = o.days.indexOf(d); if (i >= 0) o.days.splice(i, 1); else o.days.push(d); b.classList.toggle('on', i < 0); };
-        });
-        q('[data-x]').onclick = function () { ov.remove(); };
-        if (q('[data-del]')) q('[data-del]').onclick = function () { ov.remove(); silSet(function (S2) { S2.cx.splice(+ix, 1); }, true); };
-        q('[data-ok]').onclick = function () {
-          if (!o.days.length || o.from === o.to) return;
-          ov.remove();
-          silSet(function (S2) { S2.cx = S2.cx || []; if (ix === 'new') S2.cx.push(o); else S2.cx[+ix] = o; }, true);
-        };
-      };
-      ov.onclick = function (e) { if (e.target === ov) ov.remove(); };
-      draw4(); document.body.appendChild(ov);
-    };
-    var silWire = function () {
-      sg.querySelectorAll('[data-cx]').forEach(function (b) { b.onclick = function () { cxEdit(b.getAttribute('data-cx')); }; });
-      sg.querySelector('[data-s="on"]').onchange = function () {
-        var on = this.checked;
-        if (on) nat('notesStatus').then(function (n) { if (n.auth !== 'authorized') return nat('notesRequest'); }).catch(function () {});
-        silSet(function (S) { S.on = on ? 1 : 0; }, true);
-        if (on) scSeen().then(function (v) { if (v === false) scPop(); });
-      };
-      var w0 = sg.querySelector('.pa-scw');
-      if (w0 && cfg().sil.on) scSeen().then(function (v) { w0.hidden = v !== false; });
-      if (w0) w0.querySelector('.pa-scwb').onclick = scPop;
-      sg.querySelectorAll('.pa-seg[data-s] button').forEach(function (b) {
-        b.onclick = function () { var k = b.parentNode.getAttribute('data-s'), v = b.getAttribute('data-v'); silSet(function (S) { S[k] = v; }, true); };
-      });
-      sg.querySelectorAll('[data-a="q"]').forEach(function (q) { q.onclick = function () { var t = q.closest('.pa-gt').nextElementSibling; t.hidden = !t.hidden; q.classList.toggle('on', !t.hidden); }; });
-      sg.querySelectorAll('.pa-sc').forEach(function (bt) { bt.onclick = function () { silEdit(bt.getAttribute('data-sk'), bt.getAttribute('data-sf')); }; });
-      document.querySelectorAll('[data-a="stest"]').forEach(function (b) { b.onclick = function () { trialRun(b); }; });
-    };
-    silWire();
     // the one-time settings («إعدادات المواقيت», behind the gear): opened by itself while no place is set
     // the general settings (set once): a sheet over the page, opened by the gear in the page's head; closing it
     // leaves «مواقيت الصلاة» as it was (the owner, Dec 9 2026)
@@ -896,9 +920,9 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
     var last = +(localStorage.getItem('lt_palarm_at') || 0);
-    if (cfg().on && Date.now() - last > 6 * 3600e3) apply().catch(function () {});
+    if ((cfg().on || cfg().sil.on) && Date.now() - last > 6 * 3600e3) apply().catch(function () {});
   });
-  setTimeout(function () { if (cfg().on && window.Capacitor) apply().catch(function () {}); }, 4000);
+  setTimeout(function () { if ((cfg().on || cfg().sil.on) && window.Capacitor) apply().catch(function () {}); }, 4000);
 
   // the trials for the site's team (the owner, Dec 9 2026): in «لوحة التحكم» opened inside the app, not for users
   function testBell() {
@@ -931,5 +955,5 @@
   }
   var khT = null;
   window.addEventListener('lt-khatma', function () { if (!window.Capacitor) return; clearTimeout(khT); khT = setTimeout(function () { apply(); }, 4000); });
-  window.LtPrayerAlarm = { mount: mount, mountX: mountX, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
+  window.LtPrayerAlarm = { mount: mount, mountX: mountX, mountS: mountS, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
 })();
