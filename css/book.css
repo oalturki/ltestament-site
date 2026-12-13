@@ -3842,5 +3842,11 @@ html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-
 html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfx.on{ color:#b8892e; }
 html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfa{ left:calc(50vw + var(--obH) * .549) !important; }
 html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfh{ left:calc(50vw - var(--obH) * .549) !important; }
+/* stronger than the page-colour boxes; the eye of the dictation mode is the medallion's own button here */
+html.bk-uni.bk-uni body.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-pcard .pc-stat.pc-stat.pc-stat.pc-stat, html.bk-uni.bk-uni body.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-pcard .pc-more.pc-more.pc-more.pc-more,
+html.bk-uni.bk-uni body.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mnav .bk-mstat.bk-mstat.bk-mstat.bk-mstat, html.bk-uni.bk-uni body.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mnav .bk-mkind.bk-mkind.bk-mkind.bk-mkind{ background:none !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-stat, .pc-more, .bk-mstat, .bk-mkind) > b{ display:block !important; white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis !important; max-width:100% !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-meye{ display:none !important; }
 }
+
 nav.bk-mnav > .bk-mfx{ display:none; }
