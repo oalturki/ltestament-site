@@ -3870,7 +3870,13 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-hdr2 .bk-h2u, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-hdr2 .bk-h2u .bk-gpick{ background:none !important; border:0 !important; box-shadow:none !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-hdr2 .bk-h2k.hs{ font-size:22px !important; color:#1f1a10 !important; }
 /* with the ornate head row and bar the frame keeps only its sides: the head closes it above, the bar below */
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe.sp-l, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe.sp-r{ border-top-width:0 !important; border-bottom-width:0 !important; border-image-width:0 13px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe.sp-l, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe.sp-r{ border-top-width:0 !important; border-bottom-width:0 !important; border-image-width:0 13px !important; border-image-outset:26px 0 !important; }
+/* the sides run on under the head and the bar (hidden there), so no gap shows; no thin spine rules past them */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mframe::before{ display:none !important; }
 }
 
 nav.bk-mnav > .bk-mfx{ display:none; }
+/* «الاسم المختصر:» with its «?» (Dec 13 2026) */
+.mu-short{ position:relative; }
+.mu-short .mu-q{ width:22px; height:22px; border-radius:50%; border:1px solid #c9a23a; background:#fff; color:#8a6a1e; font-weight:800; font-size:12px; line-height:1; padding:0; margin-inline-start:6px; flex:none; cursor:pointer; }
+.mu-hint{ text-align:center; color:#6a5d43; font-size:13px; margin:0 0 6px; }

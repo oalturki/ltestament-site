@@ -33,7 +33,7 @@
           modes: { read: 'تلاوة', hifz: 'تحفيظ', tasmee: 'تسميع', silent: 'تسميع صامت' },
           note: 'هو المصحف نفسه، ولكلٍّ منها موضعُه وإعداداته: يُحفظ موضعك فيه وأنت تقلّب الصفحات، ويفتح على وضعه وقارئه وطريقة عرضه.',
           inUse: 'المفتوح الآن', open: 'افتح', page: 'ص', mode: 'الوضع', edit: 'تعديل', del: 'حذف', delAsk: 'حذف هذا المصحف؟ لا يمسّ ذلك ختماتك ولا خططك.',
-          yes: 'نعم، احذف', no: 'إلغاء', save: 'حفظ', name: 'الاسم', kind: 'النوع', add: 'مصحف جديد', addB: 'إضافة', nameReq: 'اكتب اسمًا للمصحف.',
+          yes: 'نعم، احذف', no: 'إلغاء', save: 'حفظ', short: 'الاسم المختصر', desc: 'الوصف', shortHint: 'هدف الاسم المختصر أن يكون قصيرًا ليظهر في الشاشة الرئيسية.', name: 'الاسم', kind: 'النوع', add: 'مصحف جديد', addB: 'إضافة', nameReq: 'اكتب اسمًا للمصحف.',
           plan: 'الخطة', noPlan: 'بلا خطة', plansB: 'خططي', khB: 'ختماتي', goWird: 'اذهب إلى الورد', test: 'اختبر نفسي في نطاق الخطة',
           noKh: 'لا ختمة جارية. ابدأ ختمة من «ختماتي» فيظهر وردها هنا.', noPl: 'اربطه بخطة من «خططي» فيظهر وردها هنا وعلى الصفحة.', noPlans: 'لا خطط بعد.',
           newPl: 'إنشاء خطة', today: 'ورد اليوم', back: 'العودة إلى المصحف العام', manage: 'إدارة مصاحفي' },
@@ -42,7 +42,7 @@
           modes: { read: 'Reading', hifz: 'Memorizing', tasmee: 'Reciting', silent: 'Silent recitation' },
           note: 'The same Mushaf, each with its own place and settings: your place is kept as you turn the pages, and it opens in its own mode, reciter and view.',
           inUse: 'Open now', open: 'Open', page: 'p.', mode: 'Mode', edit: 'Edit', del: 'Delete', delAsk: 'Delete this Mushaf? Your khatmas and plans stay.',
-          yes: 'Yes, delete', no: 'Cancel', save: 'Save', name: 'Name', kind: 'Type', add: 'New Mushaf', addB: 'Add', nameReq: 'Write a name for the Mushaf.',
+          yes: 'Yes, delete', no: 'Cancel', save: 'Save', short: 'Short name', desc: 'Description', shortHint: 'The short name is kept short so it shows on the main screen.', name: 'Name', kind: 'Type', add: 'New Mushaf', addB: 'Add', nameReq: 'Write a name for the Mushaf.',
           plan: 'Plan', noPlan: 'No plan', plansB: 'My plans', khB: 'My khatmas', goWird: 'Go to the wird', test: 'Test myself in the plan’s range',
           noKh: 'No khatma under way. Start one in «My khatmas» and its wird shows here.', noPl: 'Link it to a plan from «My plans» and its wird shows here and on the page.', noPlans: 'No plans yet.',
           newPl: 'Make a plan', today: 'Today', back: 'Back to the General Mushaf', manage: 'Manage my Mushafs' },
@@ -51,7 +51,7 @@
           modes: { read: 'تلاوت', hifz: 'حفظ', tasmee: 'تسمیع', silent: 'خاموش تسمیع' },
           note: 'ایک ہی مصحف، ہر ایک کی اپنی جگہ اور ترتیبات: صفحے پلٹتے ہوئے آپ کی جگہ محفوظ ہوتی ہے۔',
           inUse: 'ابھی کھلا ہے', open: 'کھولیں', page: 'ص', mode: 'انداز', edit: 'ترمیم', del: 'حذف', delAsk: 'یہ مصحف حذف کریں؟ آپ کے ختم اور منصوبے باقی رہیں گے۔',
-          yes: 'ہاں، حذف کریں', no: 'منسوخ', save: 'محفوظ کریں', name: 'نام', kind: 'قسم', add: 'نیا مصحف', addB: 'شامل کریں', nameReq: 'مصحف کا نام لکھیں۔',
+          yes: 'ہاں، حذف کریں', no: 'منسوخ', save: 'محفوظ کریں', short: 'مختصر نام', desc: 'تفصیل', shortHint: 'مختصر نام اس لیے مختصر رکھا جاتا ہے کہ مرکزی اسکرین پر نظر آئے۔', name: 'نام', kind: 'قسم', add: 'نیا مصحف', addB: 'شامل کریں', nameReq: 'مصحف کا نام لکھیں۔',
           plan: 'منصوبہ', noPlan: 'کوئی منصوبہ نہیں', plansB: 'میرے منصوبے', khB: 'میرے ختم', goWird: 'ورد پر جائیں', test: 'منصوبے کے حصے میں اپنا امتحان',
           noKh: 'کوئی ختم جاری نہیں۔', noPl: 'اسے «میرے منصوبے» سے کسی منصوبے سے جوڑیں۔', noPlans: 'ابھی کوئی منصوبہ نہیں۔',
           newPl: 'منصوبہ بنائیں', today: 'آج', back: 'عام مصحف پر واپس', manage: 'میرے مصاحف' },
@@ -60,7 +60,7 @@
           modes: { read: 'Lecture', hifz: 'Mémorisation', tasmee: 'Récitation', silent: 'Récitation silencieuse' },
           note: 'Le même Mushaf, chacun avec sa place et ses réglages : votre place est gardée en tournant les pages.',
           inUse: 'Ouvert', open: 'Ouvrir', page: 'p.', mode: 'Mode', edit: 'Modifier', del: 'Supprimer', delAsk: 'Supprimer ce Mushaf ? Vos khatmas et plans restent.',
-          yes: 'Oui, supprimer', no: 'Annuler', save: 'Enregistrer', name: 'Nom', kind: 'Type', add: 'Nouveau Mushaf', addB: 'Ajouter', nameReq: 'Écrivez un nom.',
+          yes: 'Oui, supprimer', no: 'Annuler', save: 'Enregistrer', short: 'Nom court', desc: 'Description', shortHint: 'Le nom court reste court pour s’afficher sur l’écran principal.', name: 'Nom', kind: 'Type', add: 'Nouveau Mushaf', addB: 'Ajouter', nameReq: 'Écrivez un nom.',
           plan: 'Plan', noPlan: 'Aucun plan', plansB: 'Mes plans', khB: 'Mes khatmas', goWird: 'Aller au wird', test: 'Me tester sur le plan',
           noKh: 'Aucune khatma en cours.', noPl: 'Liez-le à un plan de «Mes plans».', noPlans: 'Aucun plan.',
           newPl: 'Créer un plan', today: 'Aujourd’hui', back: 'Revenir au Mushaf général', manage: 'Gérer mes Mushafs' },
@@ -69,7 +69,7 @@
           modes: { read: 'Lectura', hifz: 'Memorizar', tasmee: 'Recitar', silent: 'Recitación en silencio' },
           note: 'El mismo Mushaf, cada uno con su lugar y sus ajustes: su lugar se guarda al pasar las páginas.',
           inUse: 'Abierto', open: 'Abrir', page: 'p.', mode: 'Modo', edit: 'Editar', del: 'Borrar', delAsk: '¿Borrar este Mushaf? Sus jatmas y planes se quedan.',
-          yes: 'Sí, borrar', no: 'Cancelar', save: 'Guardar', name: 'Nombre', kind: 'Tipo', add: 'Nuevo Mushaf', addB: 'Añadir', nameReq: 'Escriba un nombre.',
+          yes: 'Sí, borrar', no: 'Cancelar', save: 'Guardar', short: 'Nombre corto', desc: 'Descripción', shortHint: 'El nombre corto es breve para que se vea en la pantalla principal.', name: 'Nombre', kind: 'Tipo', add: 'Nuevo Mushaf', addB: 'Añadir', nameReq: 'Escriba un nombre.',
           plan: 'Plan', noPlan: 'Sin plan', plansB: 'Mis planes', khB: 'Mis jatmas', goWird: 'Ir al wird', test: 'Ponerme a prueba en el plan',
           noKh: 'Ninguna jatma en curso.', noPl: 'Vincúlelo a un plan de «Mis planes».', noPlans: 'Aún no hay planes.',
           newPl: 'Crear un plan', today: 'Hoy', back: 'Volver al Mushaf general', manage: 'Gestionar mis Mushafs' },
@@ -78,7 +78,7 @@
           modes: { read: 'Чтение', hifz: 'Заучивание', tasmee: 'Чтение наизусть', silent: 'Беззвучная проверка' },
           note: 'Тот же мусхаф, у каждого своё место и настройки: место сохраняется при листании.',
           inUse: 'Открыт', open: 'Открыть', page: 'с.', mode: 'Режим', edit: 'Изменить', del: 'Удалить', delAsk: 'Удалить этот мусхаф? Хатмы и планы останутся.',
-          yes: 'Да, удалить', no: 'Отмена', save: 'Сохранить', name: 'Название', kind: 'Тип', add: 'Новый мусхаф', addB: 'Добавить', nameReq: 'Напишите название.',
+          yes: 'Да, удалить', no: 'Отмена', save: 'Сохранить', short: 'Короткое имя', desc: 'Описание', shortHint: 'Короткое имя короткое, чтобы помещаться на главном экране.', name: 'Название', kind: 'Тип', add: 'Новый мусхаф', addB: 'Добавить', nameReq: 'Напишите название.',
           plan: 'План', noPlan: 'Без плана', plansB: 'Мои планы', khB: 'Мои хатмы', goWird: 'К вирду', test: 'Проверить себя по плану',
           noKh: 'Нет текущей хатмы.', noPl: 'Свяжите его с планом из «Мои планы».', noPlans: 'Планов пока нет.',
           newPl: 'Создать план', today: 'Сегодня', back: 'Вернуться к общему мусхафу', manage: 'Мои мусхафы' }
@@ -98,9 +98,16 @@
   var active = function () { var a = activeId(); return list().filter(function (m) { return m.id === a; })[0]; };
   var khOf = function (m) { return m && m.kh && window.Khatma ? window.Khatma.list().filter(function (k) { return k.id === m.kh; })[0] : null; };
   var name = function (m, lang) {
+    if (m.short) return m.short;
     if (m.name) return m.name;
     var k = m.kind === 'khatma' ? khOf(m) : null; if (k && k.name) return L(lang).kinds.khatma + ' · ' + k.name;
     return L(lang).kinds[m.kind] || L(lang).kinds.custom;
+  };
+  // the short name for the main screen (the owner, Dec 13 2026): his own, else one word of what he wrote, else the kind's
+  var short = function (m, lang) {
+    if (m.short) return m.short;
+    if (m.name) return m.name.split(/\s+/)[0].slice(0, 10);
+    return L(lang).kindsS[m.kind === 'custom' ? 'g' : m.kind] || L(lang).kindsS.g;
   };
   /* a khatma is read in one Mushaf (the owner, Nov 29 2026): one of his, or one of its own made for it. He chooses when
      he makes it (js/khatma.js asks); only the pages read in that Mushaf count in the khatma. The khatmas made before
@@ -265,6 +272,11 @@
     var draw = function () {
       khSync();
       var a = active(), ls = list(), b = B();
+      // «الاسم المختصر:» one word, ten letters at most; why, behind its «?»
+      var shortRow = function (v, f) {
+        return '<label class="mu-short">' + esc(l.short) + ':<input type="text" data-f="' + f + '" maxlength="10" value="' + esc(v) + '"><button type="button" class="mu-q" aria-label="?">?</button></label>' +
+          '<p class="mu-hint" hidden>(' + esc(l.shortHint) + ')</p>';
+      };
       var h = '<p class="mu-note">(' + esc(l.note) + ')</p>';   // shown by the «?» at the page's title
       ls.forEach(function (m) {
         var on = m.id === a.id, pg = on && b.cur ? b.cur() : m.page, md = on && b.mode ? b.mode() : modeOf(m);
@@ -276,7 +288,7 @@
         if (on) h += '<div class="mu-ext" data-ext="' + esc(m.id) + '"></div>';
         if (edit === m.id) {
           h += '<div class="mu-form">' +
-            (m.id === 'g' ? '' : '<label>' + esc(l.name) + ':<input type="text" data-f="name" maxlength="30" value="' + esc(name(m, lang)) + '"></label>') +
+            (m.id === 'g' ? '' : shortRow(m.short || '', 'short') + '<label>' + esc(l.desc) + ':<input type="text" data-f="name" maxlength="60" value="' + esc(m.name || '') + '"></label>') +
             '<label>' + esc(l.mode) + ':<select data-f="mode">' + ['read', 'hifz', 'tasmee', 'silent'].map(function (x) { return '<option value="' + x + '"' + (modeOf(m) === x ? ' selected' : '') + '>' + esc(l.modes[x]) + '</option>'; }).join('') + '</select></label>' +
             (m.kind === 'hifz' || m.kind === 'review' || m.kind === 'custom' ? '<label>' + esc(l.plan) + ':<select data-f="plan"><option value="">' + esc(l.noPlan) + '</option></select></label>' : '') +
             '<div class="mu-btns"><button type="button" class="mu-b1" data-save="' + esc(m.id) + '">' + esc(l.save) + '</button><button type="button" class="mu-b2" data-cancel="1">' + esc(l.no) + '</button></div></div>';
@@ -291,7 +303,7 @@
       });
       // a new one: a name and its kind
       h += '<div class="mu-card mu-new"><div class="mu-top"><b>' + esc(l.add) + '</b></div><div class="mu-form">' +
-        '<label>' + esc(l.name) + ':<input type="text" data-f="nname" maxlength="30"></label>' +
+        shortRow('', 'nshort') + '<label>' + esc(l.desc) + ':<input type="text" data-f="nname" maxlength="60"></label>' +
         '<label>' + esc(l.kind) + ':<select data-f="nkind">' + ['g', 'hifz', 'review'].map(function (k) { return '<option value="' + (k === 'g' ? 'custom' : k) + '">' + esc(l.kindsS[k]) + '</option>'; }).join('') + '</select></label>' +
         '<p class="mu-err" hidden></p><div class="mu-btns"><button type="button" class="mu-b1" data-add="1">' + esc(l.addB) + '</button></div></div></div>';
       el.innerHTML = '<div class="mu">' + h + '</div>';
@@ -352,6 +364,8 @@
       el.querySelectorAll('.mu-card[data-id]:not(.on)').forEach(function (c) {
         c.onclick = function (e) { if (e.target.closest('button, input, select, label, .mu-form')) return; o.close(); switchTo(c.dataset.id); };
       });
+      el.querySelectorAll('.mu-q').forEach(function (q) { q.onclick = function (e) { e.preventDefault(); var h = q.closest('label').nextElementSibling; if (h) h.hidden = !h.hidden; }; });
+      el.querySelectorAll('[data-f=short], [data-f=nshort]').forEach(function (i) { i.addEventListener('input', function () { var v = i.value.replace(/\s+/g, ''); if (v !== i.value) i.value = v; }); });
       el.querySelectorAll('[data-edit]').forEach(function (bt) { bt.onclick = function () { edit = bt.dataset.edit; ask = null; draw(); }; });
       el.querySelectorAll('[data-del]').forEach(function (bt) { bt.onclick = function () { ask = bt.dataset.del; edit = null; draw(); }; });
       el.querySelectorAll('[data-cancel]').forEach(function (bt) { bt.onclick = function () { edit = ask = null; draw(); }; });
@@ -363,6 +377,7 @@
           var id = bt.dataset.save, m = all().filter(function (x) { return x.id === id; })[0]; if (!m) return;
           var f = function (k) { var e = el.querySelector('[data-f=' + k + ']'); return e ? e.value : null; };
           var nm = f('name'); if (nm != null) { nm = nm.trim(); m.name = nm && nm !== L(lang).kinds[m.kind] ? nm : ''; }
+          var sh = f('short'); if (sh != null) m.short = sh.replace(/\s+/g, '').slice(0, 10);
           var md = f('mode'), was = modeOf(m); if (md) m.mode = md;
           var pl = f('plan'); if (pl != null) m.plan = pl || null;
           m.t = Date.now(); put(m); edit = null;
@@ -374,8 +389,9 @@
       var ad = el.querySelector('[data-add]');
       if (ad) ad.onclick = function () {
         var nm = (el.querySelector('[data-f=nname]').value || '').trim(), kd = el.querySelector('[data-f=nkind]').value, er = el.querySelector('.mu-err');
-        if (!nm) { er.textContent = l.nameReq; er.hidden = false; return; }
-        var m = { id: 'm' + Date.now().toString(36), kind: kd, name: nm, mode: MODE0[kd], t: Date.now() };
+        var sh = (el.querySelector('[data-f=nshort]').value || '').replace(/\s+/g, '').slice(0, 10);
+        if (!sh) { er.textContent = l.nameReq; er.hidden = false; return; }
+        var m = { id: 'm' + Date.now().toString(36), kind: kd, short: sh, name: nm, mode: MODE0[kd], t: Date.now() };
         put(m); edit = null; draw();
       };
     };
@@ -383,5 +399,5 @@
     window.addEventListener('lt-sync', function () { if (el.isConnected && !el.hidden && !edit && !ask) draw(); });
   }
 
-  window.LtMushafs = { boot: boot, ui: ui, list: list, active: active, name: name, switchTo: switchTo, openKh: openKh, linkKh: linkKh, khOwn: khOwn, khMu: khMu, strip: strip, save: saveActive, L: L };
+  window.LtMushafs = { boot: boot, ui: ui, list: list, active: active, name: name, short: short, switchTo: switchTo, openKh: openKh, linkKh: linkKh, khOwn: khOwn, khMu: khMu, strip: strip, save: saveActive, L: L };
 })();

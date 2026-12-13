@@ -797,7 +797,7 @@
       if (!call) return;
       call.then(function (r) {
         if (!r || !(r.page > 0)) return;
-        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=9'], function () {
+        ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=10'], function () {
           if (window.LtMushafs && window.LtMushafs.openKh && r.kh) window.LtMushafs.openKh(r.kh, r.page); else show(r.page, 0);
         });
       }).catch(function () {});
@@ -1875,6 +1875,7 @@
         var muName = function (short) {
           var mu = window.LtMushafs && window.LtMushafs.active(), ts = q('trSel'), v = ts ? ts.value : '';
           if (!mu || mu.id === 'g' || (v && v !== '__taj')) return null;
+          if (short && window.LtMushafs.short) return window.LtMushafs.short(mu, C.lang);   // the short name (Dec 13 2026)
           var n = window.LtMushafs.name(mu, C.lang);
           return short ? n.replace(/^مصحف\s+/, '') : n;
         };
@@ -2308,7 +2309,7 @@
         });
         if (k === 'halaqa') ltLoad(['/js/halaqa.js?v=31'], function () { window.LtHalaqa.ui(hqSec, { close: shut }); });
         if (k === 'remind') ltLoad(['/js/push.js', '/js/khatma.js?v=46', '/js/reminders.js'], function () { window.LtRemind.ui(remSec, { lang: C.lang }); });
-        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=9'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
+        if (k === 'mushafs') ltLoad(['/js/sync.js', '/js/push.js', '/js/khatma.js?v=46', '/js/mushafs.js?v=10'], function () { window.LtMushafs.ui(muSec, { lang: C.lang, close: shut, openSec: function (x) { goSec(x); } }); });
         if (k === 'khatma') ltLoad(['/js/push.js', '/js/khatma.js?v=46'], function () { window.Khatma.ui(khSec, { lang: C.lang, names: C.uiNames, close: shut, show: function (p) { show(p, 0); } }); });
         sbody.scrollTop = 0;
       };
@@ -2677,7 +2678,7 @@
         setTimeout(function () { location.reload(); }, 150);
       });
       window.addEventListener('lt-profile', function () { if (window.Khatma) window.Khatma.pull().then(function () { root.__strip(); }); fillMenu(); });
-      ltLoad(['/js/push.js', '/js/khatma.js?v=46', '/js/reminders.js', '/js/mushafs.js?v=9'], function () {
+      ltLoad(['/js/push.js', '/js/khatma.js?v=46', '/js/reminders.js', '/js/mushafs.js?v=10'], function () {
         if (window.LtMushafs) try { window.LtMushafs.boot(); } catch (e) {}
         if (root.__vSync) root.__vSync();
         root.__strip();
@@ -3404,7 +3405,7 @@
         var ts0 = document.querySelector('[data-bk="trSel"]'), v0 = ts0 ? ts0.value : '', mu0 = window.LtMushafs && window.LtMushafs.active();
         var vk0 = v0 === '__taj' ? 'tajweed' : !v0 ? 'mushaf' : /^arabic_/.test(v0) ? 'tafsir' : 'trans';
         if (mu0 && mu0.id !== 'g' && (!v0 || v0 === '__taj')) vk0 = 'mine';
-        var nm0 = vk0 === 'mushaf' ? tt('العام') : vk0 === 'tajweed' ? tt('التجويد') : vk0 === 'mine' && window.LtMushafs ? (mu0.name || window.LtMushafs.name(mu0, C.lang)).replace(/^مصحف\s+/, '') : (root.__vShort ? root.__vShort() : root.__vName ? root.__vName() : '');
+        var nm0 = vk0 === 'mushaf' ? tt('العام') : vk0 === 'tajweed' ? tt('التجويد') : vk0 === 'mine' && window.LtMushafs ? (window.LtMushafs.short ? window.LtMushafs.short(mu0, C.lang) : mu0.name || window.LtMushafs.name(mu0, C.lang)).replace(/^مصحف\s+/, '') : (root.__vShort ? root.__vShort() : root.__vName ? root.__vName() : '');
         return { k: vk0, n: nm0 };
       };
       root.__statSync = function () {
