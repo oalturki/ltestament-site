@@ -4368,3 +4368,15 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame
   width:28px !important; height:28px !important; min-width:28px !important; min-height:28px !important; max-width:28px !important; max-height:28px !important; margin:0 !important; flex:0 0 28px !important; border-radius:50% !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-pcard.bk-pcard .pc-ppw.pc-ppw .pc-pp.pc-pp svg{ width:13px !important; height:13px !important; }
 }
+@media (orientation:landscape) and (max-height:500px){
+/* the cascades (the modes, the mushafs) open beside the columns, never over them */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-kcas.bk-kcas.bk-kcas:not([hidden]){ left:calc(var(--lcL, 58px) + 8px + env(safe-area-inset-left)) !important; right:calc(var(--lcR, 52px) + 8px + env(safe-area-inset-right)) !important; }
+}
+@media (orientation:portrait){
+/* the basic designs too: the translation and tafsir pages below the head row, their own head and foot left to it */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .bk-page.bk-trpage.bk-trpage{ padding:54px 0 18px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .bk-page.bk-trpage > :is(.bk-head, .bk-foot){ display:none !important; }
+}
+@media (orientation:portrait){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .bk-page.bk-trpage > .bk-content{ margin:0 16px !important; }
+}
