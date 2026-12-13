@@ -25,7 +25,7 @@ jobs:
           cp native/CapacitorView.swift ios/App/App/CapacitorView.swift
           cp native/AppDelegate.swift ios/App/App/AppDelegate.swift   # its scenes: the car's gets the car's delegate (CarPlay)
           P=ios/App/App/Info.plist
-          /usr/libexec/PlistBuddy -c "Add :NSAlarmKitUsageDescription string 'ليذكّرك التطبيق بجرس عند الأذان بتصميت جوالك، في الصلوات التي تختارها.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSAlarmKitUsageDescription string 'ليذكّرك التطبيق بمنبّه عند الأذان بتصميت جوالك، في الصلوات التي تختارها.'" $P
           # the app speaks the Mushaf's six languages: the system's own words (its prompts) come in the phone's language
           /usr/libexec/PlistBuddy -c "Set :CFBundleDevelopmentRegion ar" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string ar" $P
           /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" -c "Add :CFBundleLocalizations:0 string ar" -c "Add :CFBundleLocalizations:1 string en" -c "Add :CFBundleLocalizations:2 string fr" -c "Add :CFBundleLocalizations:3 string es" -c "Add :CFBundleLocalizations:4 string ru" -c "Add :CFBundleLocalizations:5 string ur" $P
