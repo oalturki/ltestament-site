@@ -644,7 +644,9 @@
           // the ornament band on the outer edge is the margin: the note sits on it, as a small medallion
           n.classList.add('mm-band'); n.classList.toggle('mm-sj', /سجدة/.test(n.textContent));
           n.style.fontSize = '9.5px';
-          var band = 13, w0 = n.offsetWidth;
+          // the band's middle: the ornate frames' teal strip sits 2.25% of the frame's width in from its edge (measured on
+          // the art, the owner, Dec 14 2026: the note was 2px off it, over the frame's outer edge); the plain one, half of 13px
+          var band = (dfr === 'full' || dfr === 'sides') ? fr.offsetWidth * 0.045 : 13, w0 = n.offsetWidth;
           // the full frame (the owner, Dec 13 2026): on the band of the note's own side, the outer one
           var onL = dfr === 'full' ? n.classList.contains('mm-l') : !fr.classList.contains('sp-l');
           n.style.left = (onL ? fr.offsetLeft + band / 2 - w0 / 2 : fr.offsetLeft + fr.offsetWidth - band / 2 - w0 / 2) + 'px';

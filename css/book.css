@@ -4352,3 +4352,19 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living:not(.bk-wide) :is(.bk-pca
 @media (orientation:landscape) and (max-height:500px){
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mlive.bk-mlive .lv-time.lv-time.lv-time.lv-time{ position:fixed !important; top:28px !important; bottom:auto !important; left:calc(env(safe-area-inset-left) + 56px) !important; transform:translateX(-50%) !important; }
 }
+/* phones held upright, the ornate designs: the translation and tafsir pages under the head row and above the band, in the
+   Mushaf's own side strips (the owner, Dec 14 2026: the text ran under the head row); their own head and foot are the head
+   row's (juz, surah, page) */
+@media (orientation:portrait){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-page.bk-trpage.bk-trpage{ padding:56px 0 calc(var(--pfW) * 85 / 1306 + 8px) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-page.bk-trpage > :is(.bk-head, .bk-foot){ display:none !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-page.bk-trpage > .bk-content{ margin:0 8px !important; box-sizing:border-box;
+  border-style:solid; border-color:transparent; border-width:0 calc(var(--pfW) * 63 / 1306); padding:4px 8px !important;
+  background:url('/img/pf-side-l.png') left top / calc(var(--pfW) * 63 / 1306) auto repeat-y border-box, url('/img/pf-side-r.png') right top / calc(var(--pfW) * 63 / 1306) auto repeat-y border-box, var(--pfBg, #fffdf7) padding-box !important; }
+}
+@media (orientation:landscape) and (max-height:500px){
+/* the play's gold circle exactly on the medallion's inner disc (the owner, Dec 14 2026) */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-pcard.bk-pcard .pc-ppw.pc-ppw .pc-pp.pc-pp{
+  width:28px !important; height:28px !important; min-width:28px !important; min-height:28px !important; max-width:28px !important; max-height:28px !important; margin:0 !important; flex:0 0 28px !important; border-radius:50% !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-pcard.bk-pcard .pc-ppw.pc-ppw .pc-pp.pc-pp svg{ width:13px !important; height:13px !important; }
+}
