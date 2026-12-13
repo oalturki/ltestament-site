@@ -3795,3 +3795,52 @@ html body .mm.mm-band.mm-sj i{ color:#2a2f6b; }
 /* «أساسي بتمييز اليمين واليسار» (the owner, Dec 13 2026): the basic line on three sides, the spine side open */
 .bk-plsides .bk-mframe.sp-l{ border-left-color:transparent !important; }
 .bk-plsides .bk-mframe.sp-r{ border-right-color:transparent !important; }
+@media (orientation:portrait){
+/* the ornate bottom bar (the owner, Dec 13 2026): his teal, navy and gold band in seven pieces — the two side panels
+   stretch, the middle keeps its shape; the play button in the large medallion, the four small buttons in the small ones,
+   «المصحف:» and «الوضع:» in the side cartouches. Only with the ornate designs, on phones */
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]){
+  --obH:88px; --obC:calc(var(--obH) * 688 / 300); --ob1:calc(var(--obH) * 120 / 300); --ob3:calc(var(--obH) * 30 / 300); --obY:30px; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) nav.bk-mnav::before{
+  content:""; position:absolute; left:0; width:100vw; top:calc(var(--obY) - var(--obH) / 2); height:var(--obH); pointer-events:none; z-index:-1;
+  background-image:url('/img/obar-1.png'), url('/img/obar-7.png'), url('/img/obar-4.png'), url('/img/obar-3.png'), url('/img/obar-5.png'), url('/img/obar-2.png'), url('/img/obar-6.png');
+  background-repeat:no-repeat;
+  background-size:auto 100%, auto 100%, auto 100%, auto 100%, auto 100%,
+    calc(50vw - var(--obC) / 2 - var(--ob3) + 2px) 100%, calc(50vw - var(--obC) / 2 - var(--ob3) + 2px) 100%;
+  background-position:left 0 top 0, right 0 top 0, left calc(50vw - var(--obC) / 2) top 0,
+    left calc(50vw - var(--obC) / 2 - var(--ob3) + 1px) top 0, left calc(50vw + var(--obC) / 2 - 1px) top 0,
+    left 0 top 0, left calc(50vw + var(--obC) / 2 + var(--ob3) - 2px) top 0; }
+/* the buttons on it, placed on the medallions: outer ones 0.96 of the height from the middle, inner ones 0.55 */
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-rs.pc-ra, .pc-prev, .pc-next, .pc-rs.pc-rp, .bk-msk-af, .bk-msk-wf, .bk-msk-wb, .bk-msk-ab){
+  position:fixed !important; bottom:auto !important; width:calc(var(--obH) * .34) !important; height:calc(var(--obH) * .34) !important; margin:0 !important; padding:0 !important;
+  top:auto !important; bottom:calc(env(safe-area-inset-bottom, 0px) + 50px - var(--obY)) !important; transform:translate(-50%, 50%) !important; background:none !important; border:0 !important; align-items:center; justify-content:center; color:#1b2a3a !important; z-index:40; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-rs, .pc-prev, .pc-next, .bk-msk) span,
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-rs, .bk-msk) > :not(svg){ display:none !important; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-rs.pc-ra, .bk-msk-af){ left:calc(50vw - var(--obH) * .96) !important; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-prev, .bk-msk-wf){ left:calc(50vw - var(--obH) * .549) !important; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-next, .bk-msk-wb){ left:calc(50vw + var(--obH) * .549) !important; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-rs.pc-rp, .bk-msk-ab){ left:calc(50vw + var(--obH) * .96) !important; }
+/* the follow mode: the bar with one small medallion on each side */
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt{ --obC:calc(var(--obH) * 442 / 300); }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav::before{ background-image:url('/img/obar2-1.png'), url('/img/obar2-7.png'), url('/img/obar2-4.png'), url('/img/obar2-3.png'), url('/img/obar2-5.png'), url('/img/obar2-2.png'), url('/img/obar2-6.png'); }
+/* «المصحف:» and «الوضع:»: no box of their own, the writing in the side cartouches */
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-stat.pc-stat.pc-stat.pc-stat, .pc-more.pc-more.pc-more.pc-more, .bk-mstat.bk-mstat.bk-mstat.bk-mstat, .bk-mkind.bk-mkind.bk-mkind.bk-mkind){
+  position:fixed !important; top:auto !important; bottom:calc(env(safe-area-inset-bottom, 0px) + 50px - var(--obY)) !important; transform:translate(-50%, 50%) !important;
+  width:calc(50vw - var(--obC) / 2 - var(--obH) * .5) !important; max-width:none !important; height:calc(var(--obH) * .34) !important; flex:none !important;
+  background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; gap:1px !important; z-index:40; overflow:visible !important; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-more, .bk-mkind).bk-two{ left:calc((var(--obH) * .3 + 50vw - var(--obC) / 2) / 2) !important; right:auto !important; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-stat, .bk-mstat).bk-two{ left:calc(100vw - (var(--obH) * .3 + 50vw - var(--obC) / 2) / 2) !important; right:auto !important; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-stat, .pc-more, .bk-mstat, .bk-mkind) > small{ font-size:.66rem !important; padding:0 !important; margin:0 !important; line-height:1.1 !important; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-stat, .pc-more, .bk-mstat, .bk-mkind) > b{ font-size:.74rem !important; line-height:1.1 !important; -webkit-line-clamp:1 !important; max-height:1.2em !important; }
+/* the bar's own cream strip under the ornament stays, the rounded card above it does not */
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-pcard{ background:none !important; box-shadow:none !important; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-rs, .pc-prev, .pc-next, .bk-msk) svg{ width:calc(var(--obH) * .2) !important; height:calc(var(--obH) * .2) !important; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) nav.bk-mnav > :is(.bk-msil, .bk-mmic){ position:fixed !important; left:50vw !important; top:auto !important; bottom:calc(env(safe-area-inset-bottom, 0px) + 50px - var(--obY)) !important; transform:translate(-50%, 50%) !important; margin:0 !important; z-index:40; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfx{ display:flex !important; position:fixed !important; top:auto !important; bottom:calc(env(safe-area-inset-bottom, 0px) + 50px - var(--obY)) !important;
+  transform:translate(-50%, 50%) !important; width:calc(var(--obH) * .34); height:calc(var(--obH) * .34); margin:0; padding:0; border:0; background:none; color:#1b2a3a; align-items:center; justify-content:center; z-index:40; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfx svg{ width:calc(var(--obH) * .2); height:calc(var(--obH) * .2); }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfx.on{ color:#b8892e; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfa{ left:calc(50vw + var(--obH) * .549) !important; }
+html body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfh{ left:calc(50vw - var(--obH) * .549) !important; }
+}
+nav.bk-mnav > .bk-mfx{ display:none; }

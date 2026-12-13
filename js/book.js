@@ -1824,6 +1824,26 @@
       mmic.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
       mmic.onclick = function (e) { e.stopPropagation(); if (root.__liveToggle) root.__liveToggle(); setTimeout(syncEye, 50); };
       nav.appendChild(mmic);
+      // following, on the ornate bar (the owner, Dec 13 2026): two small medallions beside the microphone — hear the ayah
+      // being followed, and hide the text
+      var FAL = { ar: ['تشغيل الآية', 'إخفاء النص'], ur: ['آیت سنیں', 'متن چھپائیں'], en: ['Play the verse', 'Hide the text'],
+                  fr: ['Écouter le verset', 'Masquer le texte'], es: ['Escuchar la aleya', 'Ocultar el texto'], ru: ['Прослушать аят', 'Скрыть текст'] }[C.lang] || ['Play the verse', 'Hide the text'];
+      var mfa = document.createElement('button'); mfa.type = 'button'; mfa.className = 'bk-mfx bk-mfa'; mfa.setAttribute('aria-label', FAL[0]); mfa.title = FAL[0];
+      mfa.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>';
+      mfa.onclick = function (e) {
+        e.stopPropagation();
+        // the ayah under the follow mark, else the last word followed, else the page's first
+        var at = null, cm = document.querySelector('.bk-twcur');
+        if (cm && cm.style.display !== 'none') { var r = cm.getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); el = el && el.closest && el.closest('[data-l]'); if (el) at = el.dataset.l; }
+        if (!at) { var dn = root.querySelectorAll('.bk-mpage .tw-done[data-l]'); if (dn.length) at = dn[dn.length - 1].dataset.l; }
+        if (!at) { var f0 = root.querySelector('.bk-mpage [data-l]'); if (f0) at = f0.dataset.l; }
+        if (!at) return;
+        var pa = at.split(':'); playAyah(+pa[0], +pa[1]);
+      };
+      var mfh = document.createElement('button'); mfh.type = 'button'; mfh.className = 'bk-mfx bk-mfh'; mfh.setAttribute('aria-label', FAL[1]); mfh.title = FAL[1];
+      mfh.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a12.7 12.7 0 0 1-3 4M6.6 6.6C4.3 8 2.7 10.1 2 12c1 2.5 5 7 10 7a9.8 9.8 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+      mfh.onclick = function (e) { e.stopPropagation(); var b = hideBtn(); if (b) b.click(); mfh.classList.toggle('on', hideNow()); if (typeof syncEye === 'function') syncEye(); };
+      nav.appendChild(mfa); nav.appendChild(mfh);
       // the mark of the mode, here too (the owner, Dec 7 2026): in every mode it stands at the right of the bar
       if (UNI) {
         var mst = document.createElement('button'); mst.type = 'button'; mst.className = 'bk-mstat';
