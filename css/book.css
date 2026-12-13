@@ -81,11 +81,11 @@ body.bk{ display:flex; flex-direction:column; height:100vh; height:100dvh; backg
 /* spine side: no ornament — the text keeps its place, then a soft shade, then a thin continuous rule
    (sp-l: spine on the left = right-hand page; sp-r: the mirror). A light fold shadow sits at the page edge. */
 .bk-mframe.sp-l{ border-left-width:14px; border-image-width:22px 22px 22px 0;
-  background:linear-gradient(90deg, #2f6b3a 0 1.5px, rgba(47,107,58,0.16) 1.5px, rgba(47,107,58,0) 14px) border-box, #fdfaf1; }
+  background:linear-gradient(90deg, #48a2a3 0 1.5px, rgba(72,162,163,0.16) 1.5px, rgba(72,162,163,0) 14px) border-box, #fdfaf1; }
 .bk-mframe.sp-r{ border-right-width:14px; border-image-width:22px 0 22px 22px;
-  background:linear-gradient(270deg, #2f6b3a 0 1.5px, rgba(47,107,58,0.16) 1.5px, rgba(47,107,58,0) 14px) border-box, #fdfaf1; }
+  background:linear-gradient(270deg, #48a2a3 0 1.5px, rgba(72,162,163,0.16) 1.5px, rgba(72,162,163,0) 14px) border-box, #fdfaf1; }
 /* the thin rule runs the full height, closing the top and bottom ornament bands on the spine side */
-.bk-mframe.sp-l::before, .bk-mframe.sp-r::before{ content:""; position:absolute; top:-22px; bottom:-22px; width:1.5px; background:#2f6b3a; }
+.bk-mframe.sp-l::before, .bk-mframe.sp-r::before{ content:""; position:absolute; top:-22px; bottom:-22px; width:1.5px; background:#48a2a3; }
 .bk-mframe.sp-l::before{ left:-14px; }
 .bk-mframe.sp-r::before{ right:-14px; }
 .bk-mpage.pg-r::after, .bk-mpage.pg-l::after{ content:""; position:absolute; top:0; bottom:0; width:18px; pointer-events:none; z-index:2; }
@@ -104,9 +104,9 @@ body.bk{ display:flex; flex-direction:column; height:100vh; height:100dvh; backg
 @media (max-width:600px){
   .bk-mframe{ border-width:13px; padding:2px 5px; }
   .bk-mframe.sp-l{ border-left-width:9px; border-image-width:13px 13px 13px 0;
-    background:linear-gradient(90deg, #2f6b3a 0 1.2px, rgba(47,107,58,0.16) 1.2px, rgba(47,107,58,0) 9px) border-box, #fdfaf1; }
+    background:linear-gradient(90deg, #48a2a3 0 1.2px, rgba(72,162,163,0.16) 1.2px, rgba(72,162,163,0) 9px) border-box, #fdfaf1; }
   .bk-mframe.sp-r{ border-right-width:9px; border-image-width:13px 0 13px 13px;
-    background:linear-gradient(270deg, #2f6b3a 0 1.2px, rgba(47,107,58,0.16) 1.2px, rgba(47,107,58,0) 9px) border-box, #fdfaf1; }
+    background:linear-gradient(270deg, #48a2a3 0 1.2px, rgba(72,162,163,0.16) 1.2px, rgba(72,162,163,0) 9px) border-box, #fdfaf1; }
   .bk-mpage.pg-r::after, .bk-mpage.pg-l::after{ width:12px; }
   .bk-mframe.sp-l::before, .bk-mframe.sp-r::before{ top:-13px; bottom:-13px; width:1.2px; }
   .bk-mframe.sp-l::before{ left:-9px; }
@@ -118,7 +118,7 @@ body.bk{ display:flex; flex-direction:column; height:100vh; height:100dvh; backg
 [data-frame="full"] .bk-mframe.sp-l, [data-frame="full"] .bk-mframe.sp-r{ border-width:22px; border-image-width:22px; background:#fdfaf1; }
 [data-frame="full"] .bk-mframe::before, [data-frame="full"] .bk-mpage::after,
 [data-frame="none"] .bk-mframe::before{ display:none; }
-[data-frame="none"] .bk-mframe{ border:1px solid rgba(47,107,58,0.35) !important; border-image:none !important; background:#fdfaf1 !important; padding:6px 10px; }
+[data-frame="none"] .bk-mframe{ border:1px solid rgba(72,162,163,0.35) !important; border-image:none !important; background:#fdfaf1 !important; padding:6px 10px; }
 .bk-framesel{ max-width:190px; }
 @media (max-width:600px){
   [data-frame="full"] .bk-mframe.sp-l, [data-frame="full"] .bk-mframe.sp-r{ border-width:13px; border-image-width:13px; }
@@ -328,7 +328,7 @@ body.bk-mob.bk-chrome-off .bk-bar{ transform:translateY(-140%); }
 [data-frame="edge"] .bk-mpage::after{ display:none; }
 /* the other three sides: a thin rule closing the box, meeting the band at its outer edge */
 [data-frame="edge"] .bk-mframe::before{ display:block; content:""; position:absolute; top:0; bottom:0; left:0; right:0; width:auto; background:none;
-  border:2px solid #2f6b3a; pointer-events:none; }
+  border:2px solid #48a2a3; pointer-events:none; }
 [data-frame="edge"] .bk-mframe.sp-l::before{ left:0; right:-22px; border-right:0; }
 [data-frame="edge"] .bk-mframe.sp-r::before{ right:0; left:-22px; border-left:0; }
 [data-frame="edge"] .bk-mframe.sp-l{ border-right-width:22px !important; border-image-width:0 22px 0 0 !important; }
