@@ -3923,3 +3923,16 @@ nav.bk-mnav > .bk-mfx{ display:none; }
 .mu-short .mu-q{ width:22px; height:22px; border-radius:50%; border:1px solid #c9a23a; background:#fff; color:#8a6a1e; font-weight:800; font-size:12px; line-height:1; padding:0; margin-inline-start:6px; flex:none; cursor:pointer; }
 .mu-hint{ text-align:center; color:#6a5d43; font-size:13px; margin:0 0 6px; }
 body[data-paper="white"]{ --pfBg:#ffffff; } body[data-paper="blue"]{ --pfBg:#f1f7fb; } body[data-paper="yellow"]{ --pfBg:#f8efd6; } body.bk-night{ --pfBg:#1d1b16; }
+
+/* «الوضع:» and «المصحف:» centred in their cartouches, a clearer type (the owner, Dec 13 2026); with two medallions the
+   cartouches are wider and further in */
+@media (orientation:portrait){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-stat, .pc-more, .bk-mstat, .bk-mkind).bk-two{ display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; text-align:center !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-stat, .pc-more, .bk-mstat, .bk-mkind).bk-two > *{ width:100% !important; text-align:center !important; margin:0 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-stat, .pc-more, .bk-mstat, .bk-mkind) > small{ font-size:10.5px !important; font-weight:800 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-stat, .pc-more, .bk-mstat, .bk-mkind) > b{ font-size:12.5px !important; font-weight:800 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt :is(.pc-more, .bk-mkind).bk-two{ left:calc(8px + var(--pfW) * .1907) !important; width:calc(var(--pfW) * .22) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt :is(.pc-stat, .bk-mstat).bk-two{ left:calc(8px + var(--pfW) * .8074) !important; width:calc(var(--pfW) * .22) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfh{ left:calc(8px + var(--pfW) * .3629) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfa{ left:calc(8px + var(--pfW) * .6332) !important; }
+}
