@@ -304,12 +304,12 @@
 
   // phone layout labels (mobileShell)
   var MOB = {
-    ar: { done: 'تم', tools: 'أدوات المصحف', hint1: 'المس الصفحة لإظهار الأزرار أو إخفائها.', hint2: 'اضغط مطوّلًا على أي كلمة لمعرفة معناها وتفسير آيتها.', ok: 'فهمت', juzs: 'الأجزاء', juz: 'الجزء', index: 'الفهرس', tr: 'الترجمة', search: 'بحث', more: 'الإعدادات', settings: 'إعدادات المصحف', close: 'إغلاق', frame: 'إطار الصفحة', reciter: 'القارئ', page: 'الذهاب إلى صفحة' },
-    ur: { done: 'ٹھیک ہے', tools: 'مصحف کے اوزار', hint1: 'بٹن دکھانے یا چھپانے کے لیے صفحے کو چھوئیں۔', hint2: 'کسی لفظ کا مطلب اور آیت کی تفسیر دیکھنے کے لیے اسے دبا کر رکھیں۔', ok: 'ٹھیک ہے', juzs: 'پارے', juz: 'پارہ', index: 'فہرست', tr: 'ترجمہ', search: 'تلاش', more: 'ترتیبات', settings: 'ترتیبات', close: 'بند کریں', frame: 'صفحے کا فریم', reciter: 'قاری', page: 'صفحے پر جائیں' },
-    en: { done: 'Done', tools: 'Book tools', hint1: 'Tap the page to show or hide the buttons.', hint2: 'Press and hold any word for its meaning and the verse explained.', ok: 'Got it', juzs: 'Juz', juz: 'Juz', index: 'Index', tr: 'Translation', search: 'Search', more: 'Settings', settings: 'Settings', close: 'Close', frame: 'Page frame', reciter: 'Reciter', page: 'Go to page' },
-    fr: { done: 'Terminé', tools: 'Outils', hint1: 'Touchez la page pour afficher ou masquer les boutons.', hint2: 'Appuyez longuement sur un mot pour son sens et l’explication du verset.', ok: 'Compris', juzs: 'Juz', juz: 'Juz', index: 'Sommaire', tr: 'Traduction', search: 'Rechercher', more: 'Réglages', settings: 'Réglages', close: 'Fermer', frame: 'Cadre de la page', reciter: 'Récitateur', page: 'Aller à la page' },
-    es: { done: 'Listo', tools: 'Herramientas', hint1: 'Toca la página para mostrar u ocultar los botones.', hint2: 'Mantén pulsada una palabra para ver su significado y la explicación del versículo.', ok: 'Entendido', juzs: 'Yuz', juz: 'Yuz', index: 'Índice', tr: 'Traducción', search: 'Buscar', more: 'Ajustes', settings: 'Ajustes', close: 'Cerrar', frame: 'Marco de la página', reciter: 'Recitador', page: 'Ir a la página' },
-    ru: { done: 'Готово', tools: 'Инструменты', hint1: 'Коснитесь страницы, чтобы показать или скрыть кнопки.', hint2: 'Нажмите и удерживайте слово, чтобы увидеть его смысл и толкование аята.', ok: 'Понятно', juzs: 'Джузы', juz: 'Джуз', index: 'Оглавление', tr: 'Перевод', search: 'Поиск', more: 'Настройки', settings: 'Настройки', close: 'Закрыть', frame: 'Рамка страницы', reciter: 'Чтец', page: 'Перейти к странице' }
+    ar: { done: 'تم', tools: 'أدوات المصحف', hint1: 'المس الصفحة لإظهار الأزرار أو إخفائها.', hint2: 'اضغط مطوّلًا على أي كلمة لمعرفة معناها وتفسير آيتها.', ok: 'فهمت', juzs: 'الأجزاء', juz: 'الجزء', index: 'الفهرس', tr: 'الترجمة', search: 'بحث', more: 'الإعدادات', settings: 'إعدادات المصحف', close: 'إغلاق', frame: 'التصميم', reciter: 'القارئ', page: 'الذهاب إلى صفحة' },
+    ur: { done: 'ٹھیک ہے', tools: 'مصحف کے اوزار', hint1: 'بٹن دکھانے یا چھپانے کے لیے صفحے کو چھوئیں۔', hint2: 'کسی لفظ کا مطلب اور آیت کی تفسیر دیکھنے کے لیے اسے دبا کر رکھیں۔', ok: 'ٹھیک ہے', juzs: 'پارے', juz: 'پارہ', index: 'فہرست', tr: 'ترجمہ', search: 'تلاش', more: 'ترتیبات', settings: 'ترتیبات', close: 'بند کریں', frame: 'ڈیزائن', reciter: 'قاری', page: 'صفحے پر جائیں' },
+    en: { done: 'Done', tools: 'Book tools', hint1: 'Tap the page to show or hide the buttons.', hint2: 'Press and hold any word for its meaning and the verse explained.', ok: 'Got it', juzs: 'Juz', juz: 'Juz', index: 'Index', tr: 'Translation', search: 'Search', more: 'Settings', settings: 'Settings', close: 'Close', frame: 'Design', reciter: 'Reciter', page: 'Go to page' },
+    fr: { done: 'Terminé', tools: 'Outils', hint1: 'Touchez la page pour afficher ou masquer les boutons.', hint2: 'Appuyez longuement sur un mot pour son sens et l’explication du verset.', ok: 'Compris', juzs: 'Juz', juz: 'Juz', index: 'Sommaire', tr: 'Traduction', search: 'Rechercher', more: 'Réglages', settings: 'Réglages', close: 'Fermer', frame: 'Présentation', reciter: 'Récitateur', page: 'Aller à la page' },
+    es: { done: 'Listo', tools: 'Herramientas', hint1: 'Toca la página para mostrar u ocultar los botones.', hint2: 'Mantén pulsada una palabra para ver su significado y la explicación del versículo.', ok: 'Entendido', juzs: 'Yuz', juz: 'Yuz', index: 'Índice', tr: 'Traducción', search: 'Buscar', more: 'Ajustes', settings: 'Ajustes', close: 'Cerrar', frame: 'Diseño', reciter: 'Recitador', page: 'Ir a la página' },
+    ru: { done: 'Готово', tools: 'Инструменты', hint1: 'Коснитесь страницы, чтобы показать или скрыть кнопки.', hint2: 'Нажмите и удерживайте слово, чтобы увидеть его смысл и толкование аята.', ok: 'Понятно', juzs: 'Джузы', juz: 'Джуз', index: 'Оглавление', tr: 'Перевод', search: 'Поиск', more: 'Настройки', settings: 'Настройки', close: 'Закрыть', frame: 'Оформление', reciter: 'Чтец', page: 'Перейти к странице' }
   };
   // trial: the phone layout is on only for whoever opens the book once with ?new (and off again with ?old)
   // one sound at a time on the page: whatever starts last plays, the others stop (the page's recitation, a word's
@@ -5193,20 +5193,29 @@
     var sidesOpt = null;
     function applyFrame() {
       var spread = mushaf && step() === 2;
-      root.setAttribute('data-frame', frameChoice === 'sides' && spread ? 'full' : frameChoice);
+      // the design (the owner, Dec 13 2026): ornate or basic, each with or without the right/left pages; «أساسي بتمييز
+      // اليمين واليسار» is the basic line on three sides, none on the spine
+      var fv = frameChoice === 'lines' ? (spread ? 'none' : 'none') : frameChoice === 'sides' && spread ? 'full' : frameChoice;
+      root.setAttribute('data-frame', fv);
+      root.classList.toggle('bk-plsides', frameChoice === 'lines' && !spread);
       // the right/left choice means nothing when both pages lie open side by side: hide it there
       var sel = q('frameSel');
       if (!sel) return;
-      if (!sidesOpt) sidesOpt = sel.querySelector('option[value="sides"]');
-      if (spread && sidesOpt.parentNode) sel.removeChild(sidesOpt);
-      if (!spread && !sidesOpt.parentNode) sel.insertBefore(sidesOpt, sel.firstChild);
-      sel.value = spread && frameChoice === 'sides' ? 'full' : frameChoice;
+      if (!sidesOpt) sidesOpt = [sel.querySelector('option[value="sides"]'), sel.querySelector('option[value="lines"]')];
+      sidesOpt.forEach(function (o, i) {
+        if (!o) return;
+        if (spread && o.parentNode) sel.removeChild(o);
+        if (!spread && !o.parentNode) sel.insertBefore(o, sel.options[i === 0 ? 1 : 3] || null);
+      });
+      sel.value = spread && frameChoice === 'sides' ? 'full' : spread && frameChoice === 'lines' ? 'none' : frameChoice;
     }
     function setupFrame() {
       var sel = q('frameSel'), v = load('lt_book_frame');
       // no choice made yet: the full ornament (the owner, Dec 13 2026); «زخرفة مذهّبة», for a day a choice of its own, is it
-      if (v === 'orn') v = 'full';
-      if (['sides', 'full', 'edge', 'leaves', 'none', 'bare'].indexOf(v) < 0) v = 'full';
+      // the old choices go to the nearest design: the outer-edge ornament keeps its right/left pages, the page edges become
+      // the ornate one, no frame the basic one
+      v = { orn: 'full', edge: 'sides', leaves: 'full', bare: 'none' }[v] || v;
+      if (['full', 'sides', 'none', 'lines'].indexOf(v) < 0) v = 'full';
       frameChoice = v; applyFrame();
       if (!sel) return;
       sel.value = v;

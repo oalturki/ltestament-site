@@ -3792,3 +3792,6 @@ html body .mm.mm-band{ width:19px; box-sizing:border-box; padding:0 !important; 
 html body .mm.mm-band.mm-sj{ border-width:19px 0 24px; border-image:url('/img/mark-sajda.png') 75 0 94 fill / 19px 0 24px stretch; color:#2a2f6b; }
 html body .mm.mm-band i{ color:#b8892e; font-size:1.2em; }
 html body .mm.mm-band.mm-sj i{ color:#2a2f6b; }
+/* «أساسي بتمييز اليمين واليسار» (the owner, Dec 13 2026): the basic line on three sides, the spine side open */
+.bk-plsides .bk-mframe.sp-l{ border-left-color:transparent !important; }
+.bk-plsides .bk-mframe.sp-r{ border-right-color:transparent !important; }
