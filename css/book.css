@@ -3727,3 +3727,7 @@ html body .bk-kcas.bk-kside:not([hidden]){ align-items:flex-start; }
 .dz-row.open .dz-card{ border-color:#b08a35; background:#fbf3df; }
 .dz-row.cur .dz-card{ border-color:#b08a35; box-shadow:0 0 0 3px rgba(201,162,58,.35); }
 .dz-row.open .dz-tap, .dz-row.cur .dz-tap{ box-shadow:none !important; }
+/* «زخرفة مذهّبة» (Dec 12 2026): the full frame with the teal and gold band, its corners mitred; as thin as the full frame,
+   so the text keeps its size */
+.bk-orn .bk-mframe{ border-image-source:url('/img/frame-orn.png') !important; border-image-slice:72 !important; border-image-repeat:round !important; }
+body.bk-hdr .bk-orn[data-frame="full"] .bk-mframe, body.bk-hdr.bk-orn[data-frame="full"] .bk-mframe{ box-shadow:none; }
