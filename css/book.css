@@ -4312,3 +4312,43 @@ html body.bk-mob:not(.bk-wide) .bk-gpbox.bk-gpbox.pg .bk-gpit{ padding:10px 0 !i
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-bar.bk-bar.bk-bar.bk-bar.bk-bar > :is(.bk-mjz, .bk-mpg, .bk-laybtn){ display:none !important; }
 html body.bk-mob:not(.bk-wide) .bk-gpbox.bk-gpbox.pg .bk-gpit i{ flex:0 0 auto !important; padding:2px 8px; }
 }
+/* sideways, the ornate designs with his framed panels (the owner, Dec 13 2026, a trial: «نجرب بالإطار وبدون إطار»):
+   each column a panel — an arch above holding the settings or the search, a cartouche below holding «الوضع:» or
+   «المصحف:», the buttons between */
+@media (orientation:landscape) and (max-height:500px){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]){ --lcL:112px; --lcR:112px; --lpT:80px; --lpB:100px; }
+html.bk-uni.bk-uni:has(body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]))::before,
+html.bk-uni.bk-uni:has(body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]))::after{
+  top:5px; bottom:5px; width:102px; background:none; box-shadow:none; box-sizing:border-box;
+  border-style:solid; border-width:80px 17px 100px; border-image:url('/img/lcol-panel.png') 267 54 331 54 fill / 80px 17px 100px stretch; }
+html.bk-uni.bk-uni:has(body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]))::before{ left:calc(5px + env(safe-area-inset-left)); }
+html.bk-uni.bk-uni:has(body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]))::after{ right:calc(5px + env(safe-area-inset-right)); }
+html.bk-uni.bk-uni:has(body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"])){ background:#fdfae9; }
+/* the columns' room between the arch and the cartouche */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.bk-pcard.bk-pcard.bk-pcard, nav.bk-mnav.bk-mnav.bk-mnav, .bk-bar.bk-bar.bk-bar, .bk-mlive.bk-mlive.bk-mlive){
+  padding-top:82px !important; padding-bottom:102px !important; justify-content:space-evenly !important; gap:0 !important; background:transparent !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-pcard .pc-ctl.pc-ctl{ justify-content:space-evenly !important; gap:0 !important; height:100% !important; }
+/* the settings and the search in the arches */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-bar.bk-bar > :is(.bk-tgear, .bk-tsrch).bk-tbtn{ top:23px !important; }
+/* «الوضع:» and «المصحف:» in the cartouches (the panel draws them: no plate of their own) */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-stat.pc-stat.pc-stat.pc-stat.pc-stat.pc-stat, .pc-more.pc-more.pc-more.pc-more.pc-more.pc-more, .bk-mstat.bk-mstat.bk-mstat.bk-mstat.bk-mstat.bk-mstat, .bk-mkind.bk-mkind.bk-mkind.bk-mkind.bk-mkind.bk-mkind, .bk-mlive .lv-time.lv-time.lv-time, .bk-mlive .lv-err.lv-err.lv-err){
+  position:fixed !important; top:auto !important; bottom:20px !important; width:56px !important; height:36px !important; background:none !important; border:0 !important; padding:0 !important; z-index:45; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-more.pc-more.pc-more.pc-more.pc-more.pc-more, .bk-mkind.bk-mkind.bk-mkind.bk-mkind.bk-mkind.bk-mkind, .bk-mlive .lv-err.lv-err.lv-err){
+  left:calc(env(safe-area-inset-left) + 56px) !important; right:auto !important; transform:translateX(-50%) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-stat.pc-stat.pc-stat.pc-stat.pc-stat.pc-stat, .bk-mstat.bk-mstat.bk-mstat.bk-mstat.bk-mstat.bk-mstat){
+  right:calc(env(safe-area-inset-right) + 56px) !important; left:auto !important; transform:translateX(50%) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mlive .lv-time.lv-time.lv-time{ top:28px !important; bottom:auto !important; left:calc(env(safe-area-inset-left) + 56px) !important; transform:translateX(-50%) !important; }
+/* the buttons a little smaller, to fit between */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-rs, .pc-prev, .pc-next, .bk-msk, nav.bk-mnav > .bk-mfx, .bk-bar > .bk-orail button, .bk-mlive .lv-eye, .bk-mlive .lv-redo).bk-x, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-rs, .pc-prev, .pc-next, .bk-msk, nav.bk-mnav > .bk-mfx, .bk-mlive .lv-eye, .bk-mlive .lv-redo):not(.bk-x), html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-bar.bk-bar > .bk-orail button.bk-y, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-bar.bk-bar > .bk-orail button:not(.bk-y){
+  width:37px !important; height:37px !important; min-width:37px !important; max-width:37px !important; min-height:37px !important; max-height:37px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-ppw, nav.bk-mnav > .bk-msil, nav.bk-mnav > .bk-mmic, .bk-mlive .lv-stop):not(.bk-x){
+  width:52px !important; height:52px !important; min-width:52px !important; max-width:52px !important; min-height:52px !important; max-height:52px !important; flex:0 0 52px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-pcard .pc-ppw .pc-pp{ width:26px !important; height:26px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-bar.bk-bar > .bk-orail.bk-orail.bk-orail{ gap:5px !important; }
+}
+@media (orientation:landscape) and (max-height:500px){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living:not(.bk-wide) :is(.bk-pcard, nav.bk-mnav), html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living:not(.bk-wide) :is(.bk-pcard, nav.bk-mnav) *{ visibility:hidden !important; }
+}
+@media (orientation:landscape) and (max-height:500px){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-mlive.bk-mlive .lv-time.lv-time.lv-time.lv-time{ position:fixed !important; top:28px !important; bottom:auto !important; left:calc(env(safe-area-inset-left) + 56px) !important; transform:translateX(-50%) !important; }
+}
