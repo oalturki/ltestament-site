@@ -4000,3 +4000,8 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) nav.bk-mnav.bk-mnav::before, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav.bk-mnav::before{ top:auto !important; bottom:calc(env(safe-area-inset-bottom, 0px) + 50px - var(--obY) - var(--pfW) * 89 / 1306) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) nav.bk-mnav.bk-mnav > .bk-msil.bk-msil.bk-msil.bk-msil:not(.x){ width:calc(var(--pfW) * .058) !important; height:calc(var(--pfW) * .058) !important; max-width:calc(var(--pfW) * .058) !important; max-height:calc(var(--pfW) * .058) !important; min-width:0 !important; min-height:0 !important; flex:0 0 auto !important; }
 }
+/* the menu at the left, the search at the right, as people are used to (the owner, Dec 13 2026) */
+@media (orientation:portrait){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2g.bk-h2g.bk-h2g.bk-h2g{ left:calc(var(--pfW) * .1064) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2s.bk-h2s.bk-h2s.bk-h2s{ left:calc(var(--pfW) * .894) !important; }
+}
