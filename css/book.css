@@ -76,7 +76,7 @@ body.bk{ display:flex; flex-direction:column; height:100vh; height:100dvh; backg
 .bk-mhead{ width:100%; margin-inline:auto; align-items:flex-end; padding:0 6px 2px; margin-bottom:2px; color:#2a2a22; border-bottom:none; }
 /* the ornamental frame around the text (img/mushaf-frame.svg: drawn for this site, in the style of printed Mushaf frames) */
 .bk-mframe{ position:relative; flex:1; min-height:0; min-width:0; width:100%; overflow:visible; margin:0 auto; display:flex; flex-direction:column; border:22px solid transparent;
-  border-image:url('/img/mushaf-frame.svg') 30 round; background:#fdfaf1; padding:4px 10px; }
+  border-image:url('/img/frame-orn.png') 72 round; background:#fdfaf1; padding:4px 10px; }
 .bk-mpage{ background:#fffdf7 !important; }
 /* spine side: no ornament — the text keeps its place, then a soft shade, then a thin continuous rule
    (sp-l: spine on the left = right-hand page; sp-r: the mirror). A light fold shadow sits at the page edge. */
@@ -3727,7 +3727,6 @@ html body .bk-kcas.bk-kside:not([hidden]){ align-items:flex-start; }
 .dz-row.open .dz-card{ border-color:#b08a35; background:#fbf3df; }
 .dz-row.cur .dz-card{ border-color:#b08a35; box-shadow:0 0 0 3px rgba(201,162,58,.35); }
 .dz-row.open .dz-tap, .dz-row.cur .dz-tap{ box-shadow:none !important; }
-/* «زخرفة مذهّبة» (Dec 12 2026): the full frame with the teal and gold band, its corners mitred; as thin as the full frame,
-   so the text keeps its size */
-.bk-orn .bk-mframe{ border-image-source:url('/img/frame-orn.png') !important; border-image-slice:72 !important; border-image-repeat:round !important; }
-body.bk-hdr .bk-orn[data-frame="full"] .bk-mframe, body.bk-hdr.bk-orn[data-frame="full"] .bk-mframe{ box-shadow:none; }
+/* the ornament (Dec 13 2026): the teal and gold band, corners mitred, in every ornamented frame; the full frame's top
+   line under the row is not needed with it */
+body.bk-hdr[data-frame="full"] .bk-mframe.sp-l, body.bk-hdr[data-frame="full"] .bk-mframe.sp-r{ box-shadow:none !important; }

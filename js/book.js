@@ -5186,9 +5186,7 @@
     var sidesOpt = null;
     function applyFrame() {
       var spread = mushaf && step() === 2;
-      // «زخرفة مذهّبة» (Dec 12 2026) is the full frame drawn with another ornament: everything placed as for 'full'
-      root.setAttribute('data-frame', (frameChoice === 'sides' && spread) || frameChoice === 'orn' ? 'full' : frameChoice);
-      root.classList.toggle('bk-orn', frameChoice === 'orn');
+      root.setAttribute('data-frame', frameChoice === 'sides' && spread ? 'full' : frameChoice);
       // the right/left choice means nothing when both pages lie open side by side: hide it there
       var sel = q('frameSel');
       if (!sel) return;
@@ -5199,8 +5197,9 @@
     }
     function setupFrame() {
       var sel = q('frameSel'), v = load('lt_book_frame');
-      // no choice made yet: on phones the ornament on the outer edge (the margin carries the juz/hizb marks), elsewhere both sides
-      if (['sides', 'full', 'orn', 'edge', 'leaves', 'none', 'bare'].indexOf(v) < 0) v = !embed && mobTrial() && window.matchMedia('(max-width:600px)').matches ? 'edge' : 'sides';
+      // no choice made yet: the full ornament (the owner, Dec 13 2026); «زخرفة مذهّبة», for a day a choice of its own, is it
+      if (v === 'orn') v = 'full';
+      if (['sides', 'full', 'edge', 'leaves', 'none', 'bare'].indexOf(v) < 0) v = 'full';
       frameChoice = v; applyFrame();
       if (!sel) return;
       sel.value = v;
