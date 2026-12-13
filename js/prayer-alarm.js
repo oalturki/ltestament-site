@@ -385,7 +385,7 @@
     document.body.appendChild(ov);
   }
 
-  // «تصميت الجوال» — its own page in «الصلاة والذكر» (the owner, Dec 13 2026): its table, its own times, and the
+  // «تصميت الجوال» — its own page in «الصلوات والأذكار» (the owner, Dec 13 2026): its table, its own times, and the
   // shortcut's one-time setup with the trials
   function mountS(box) {
     box.innerHTML = '<div class="pa-wrap"><p class="pa-st">…</p><div class="pa-body" hidden></div></div>';

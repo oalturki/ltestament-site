@@ -3063,8 +3063,8 @@
       // the menu in tabs (the owner, Dec 11 2026), in the app: what is the user's own, the Mushaf, prayer and dhikr,
       // and help — the pages about the Last Testament stay on the site (the app serves Muslims; the site, the others)
       if (window.Capacitor || /[?&]tabs=1/.test(location.search)) (function () {
-        var TBL = { ar: ['حسابي', 'المصحف', 'الصلاة والذكر', 'المساعدة'], ur: ['میرا اکاؤنٹ', 'مصحف', 'نماز و ذکر', 'مدد'], en: ['My account', 'Mushaf', 'Prayer & dhikr', 'Help'],
-                    fr: ['Mon compte', 'Mushaf', 'Prière et dhikr', 'Aide'], es: ['Mi cuenta', 'Mushaf', 'Oración y dhikr', 'Ayuda'], ru: ['Мой аккаунт', 'Мусхаф', 'Намаз и зикр', 'Помощь'] }[C.lang] || ['My account', 'Mushaf', 'Prayer & dhikr', 'Help'];
+        var TBL = { ar: ['حسابي', 'المصحف', 'الصلوات والأذكار', 'المساعدة'], ur: ['میرا اکاؤنٹ', 'مصحف', 'نمازیں اور اذکار', 'مدد'], en: ['My account', 'Mushaf', 'Prayers & Adhkar', 'Help'],
+                    fr: ['Mon compte', 'Mushaf', 'Prières et adhkar', 'Aide'], es: ['Mi cuenta', 'Mushaf', 'Oraciones y adhkar', 'Ayuda'], ru: ['Мой аккаунт', 'Мусхаф', 'Молитвы и азкары', 'Помощь'] }[C.lang] || ['My account', 'Mushaf', 'Prayers & Adhkar', 'Help'];
         var TIC = ['<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/>',
                    '<path d="M12 3a6 6 0 0 0 0 12 6 6 0 0 1 0-12z"/><path d="M5 21h14M7 21v-4h10v4"/>', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h0"/>'];
         var KEYS = ['me', 'mus', 'pr', 'help'];
