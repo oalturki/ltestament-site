@@ -484,7 +484,7 @@
       var d = arNum(n);
       return n === 1 ? one : n === 2 ? two : (n % 100 >= 3 && n % 100 <= 10) ? d + ' ' + few : d + ' ' + many;
     }
-    function surahNote(sN) {
+    function surahNote(sN, split) {
       if (!MAP || !MAP.verses) return '';
       var mk = MECCAN.charAt(sN - 1) === '1', n = MAP.verses[sN - 1], lg = C.lang || 'ar', r, l;
       // in the Mushaf's language, like the rest of its interface
@@ -496,16 +496,16 @@
       else if (lg === 'ur') { r = mk ? 'مکی' : 'مدنی'; l = arNum(n) + ' آیات'; }
       else { r = mk ? 'مكية' : 'مدنية'; l = arCount(n, 'آية', 'آيتان', 'آيات', 'آية'); }
       var lt = lg === 'ar' || lg === 'ur' ? '' : ' mh-lt" dir="ltr';      // Latin and Cyrillic: read left to right, a little smaller
-      return '<i class="mh-i mh-r' + lt + '" aria-hidden="true">' + r + '</i><i class="mh-i mh-l' + lt + '" aria-hidden="true">' + l + '</i>';
+      var hr = '<i class="mh-i mh-r' + lt + '" aria-hidden="true">' + r + '</i>', hl = '<i class="mh-i mh-l' + lt + '" aria-hidden="true">' + l + '</i>';
+      return split ? [hr, hl] : hr + hl;
     }
     function renderAr(el, p, m) {
-      var first = MAP.pages[p - 1][0], html = '';
+      var first = MAP.pages[p - 1][0], html = '', sNt;
       m.l.forEach(function (L) {
         // the surah's plate (the owner, Dec 13 2026): the teal and gold plate, its middle stretched to the line; the name
         // in the calligraphic name font (al-Fatiha, which that font lacks, in plain letters)
         if (L[0] === 's') html += '<div class="ml ml-s"><span class="mh mh2" role="img" aria-label="سورة ' + esc(C.arabicNames[L[1] - 1]) + '">' +
-          '<i class="mh2-l"></i><i class="mh2-m">' + (L[1] === 1 ? '<b class="mh2-t">سورة الفاتحة</b>' : '<b class="mh2-n">' + String.fromCharCode(0xE000 + L[1]) + '</b>') + '</i><i class="mh2-r"></i>' +
-          surahNote(L[1]) + '</span></div>';
+          '<i class="mh2-l">' + (sNt = surahNote(L[1], true))[1] + '</i><i class="mh2-m">' + (L[1] === 1 ? '<b class="mh2-t">سورة الفاتحة</b>' : '<b class="mh2-n">' + String.fromCharCode(0xE000 + L[1]) + '</b>') + '</i><i class="mh2-r">' + sNt[0] + '</i></span></div>';
         else if (L[0] === 'b') html += '<div class="ml ml-c ml-b">' + BASMALA.map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</div>';
         else html += '<div class="ml' + (L[1] ? ' ml-c' : '') + '">' + L[2].map(function (w) {
           if (w[2]) WTXT[w[1]] = w[2];
