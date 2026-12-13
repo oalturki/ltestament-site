@@ -4241,3 +4241,37 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living .bk-mlive .bk-mstat.bk-ms
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-msheet.bk-msheet{ left:calc(var(--lcL, 58px) + env(safe-area-inset-left)) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-kcas.bk-kcas:not([hidden]){ left:calc(var(--lcL, 58px) + 8px + env(safe-area-inset-left)) !important; right:calc(var(--lcR, 52px) + 8px + env(safe-area-inset-right)) !important; }
 }
+/* sideways, as the portrait head and band (the owner, Dec 13 2026): the settings at the top of the left column, the
+   search at the top of the right; «المصحف:» at the foot of the right column, «الوضع:» at the foot of the left; the
+   index's button gone (the surah's name and the juz open their lists) */
+@media (orientation:landscape) and (max-height:500px){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-bar > .bk-hamb{ display:none !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-bar > .bk-tsrch{ order:0 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-bar > .bk-mjz{ order:1 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-bar > .bk-laybtn{ order:2 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-bar > .bk-mpg{ order:3 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-bar.bk-bar{ padding-bottom:78px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) :is(.bk-pcard.bk-pcard, nav.bk-mnav.bk-mnav){ padding-top:58px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-bar.bk-bar > .bk-tgear.bk-tgear{ position:fixed !important; top:8px !important; bottom:auto !important; right:auto !important;
+  left:calc(env(safe-area-inset-left) + var(--lcL) / 2) !important; transform:translateX(-50%) !important; z-index:45; margin:0 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) :is(.pc-stat.pc-stat.pc-stat.pc-stat.pc-stat, .bk-mstat.bk-mstat.bk-mstat.bk-mstat.bk-mstat){ position:fixed !important; top:auto !important; bottom:8px !important; left:auto !important;
+  right:calc(env(safe-area-inset-right) + var(--lcR) / 2) !important; transform:translateX(50%) !important; z-index:45; margin:0 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) :is(.pc-stat.pc-stat.pc-stat.pc-stat.pc-stat, .bk-mstat.bk-mstat.bk-mstat.bk-mstat.bk-mstat){ width:62px !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .bk-bar.bk-bar > .bk-tgear.bk-tgear{ width:56px !important; }
+}
+@media (orientation:landscape) and (max-height:500px){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-bar.bk-bar.bk-bar{ z-index:62 !important; }
+}
+@media (orientation:landscape) and (max-height:500px){
+/* each column holds one button standing in the other (the settings, «المصحف:»): the columns' paper drawn under both,
+   from the page itself, and the columns themselves clear and above each other's buttons */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) :is(.bk-pcard.bk-pcard.bk-pcard, nav.bk-mnav.bk-mnav.bk-mnav, .bk-bar.bk-bar.bk-bar){ background:transparent !important; border:0 !important; box-shadow:none !important; z-index:62 !important; }
+html.bk-uni.bk-uni:has(body.bk-mob:not(.bk-wide))::before, html.bk-uni.bk-uni:has(body.bk-mob:not(.bk-wide))::after{ content:""; position:fixed; top:0; bottom:0; z-index:1; pointer-events:none; background:#f8f2e4; }
+html.bk-uni.bk-uni:has(body.bk-mob:not(.bk-wide))::before{ left:0; width:calc(84px + env(safe-area-inset-left)); box-shadow:1px 0 0 rgba(150,120,50,.18); }
+html.bk-uni.bk-uni:has(body.bk-mob:not(.bk-wide))::after{ right:0; width:calc(72px + env(safe-area-inset-right)); box-shadow:-1px 0 0 rgba(150,120,50,.18); }
+html.bk-uni.bk-uni:has(body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]))::before, html.bk-uni.bk-uni:has(body.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]))::after{ background:#fdfae9; box-shadow:none; width:calc(92px + env(safe-area-inset-left)); }
+}
+@media (orientation:landscape) and (max-height:500px){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living:not(.bk-wide) .bk-bar.bk-bar > .bk-tgear.bk-tgear{ visibility:hidden !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-living:not(.bk-wide) .bk-mlive.bk-mlive{ z-index:64 !important; }
+}
