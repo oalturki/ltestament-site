@@ -3785,3 +3785,10 @@ html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat, html
 .bk-mushaf .mh.mh2 .mh-r{ right:22.5%; left:auto; transform:translateY(-50%); }
 .bk-mushaf .mh.mh2 .mh-l{ left:22.5%; right:auto; transform:translateY(-50%); }
 .bk-mushaf .mh2 .mh2-m, .bk-mushaf .mh2 .mh2-r{ margin-left:-1px; }
+/* hizb and sajda marks drawn into the frame's band (the owner, Dec 13 2026): the band runs into a cartouche and out of it;
+   its middle grows with the words; the sajda's cartouche has navy arches */
+html body .mm.mm-band{ width:19px; box-sizing:border-box; padding:0 !important; border-radius:0 !important; background:none !important; box-shadow:none !important;
+  border-style:solid; border-color:transparent; border-width:18px 0; border-image:url('/img/mark-hizb.png') 71 0 71 fill / 18px 0 stretch; color:#5a4513; gap:2px; }
+html body .mm.mm-band.mm-sj{ border-width:19px 0 24px; border-image:url('/img/mark-sajda.png') 75 0 94 fill / 19px 0 24px stretch; color:#2a2f6b; }
+html body .mm.mm-band i{ color:#b8892e; font-size:1.2em; }
+html body .mm.mm-band.mm-sj i{ color:#2a2f6b; }
