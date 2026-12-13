@@ -3736,3 +3736,16 @@ body.bk-hdr[data-frame="full"] .bk-mframe.sp-l, body.bk-hdr[data-frame="full"] .
 body.bk-hdr [data-frame="full"] .bk-mframe.sp-l, body.bk-hdr [data-frame="full"] .bk-mframe.sp-r{ border-top-width:13px !important; border-image-width:13px !important; }
 html body.bk-hdr .bk-hdr2{ border:0 !important; background:transparent !important; box-shadow:none !important; }
 html body.bk-night.bk-hdr .bk-hdr2{ background:transparent !important; }
+
+/* «المصحف:» / «الوضع:» (the owner, Dec 13 2026, choice «١»): one beige box holding the title and the name, its corners
+   only slightly rounded, no border and no gold band; the title in the frame's teal */
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind{ background:#efe6cc !important; border:0 !important; border-radius:5px !important; justify-content:center !important; gap:2px !important; box-shadow:none !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > small,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > small, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > small{ background:none !important; color:#2f7f80 !important; padding:0 2px !important; margin:0 !important; font-weight:800 !important; }
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > b,
+html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > b, html.bk-uni body.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > b{ margin:0 3px !important; }
+html.bk-uni body.bk-night.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat, html.bk-uni body.bk-night.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more,
+html.bk-uni body.bk-night.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat, html.bk-uni body.bk-night.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind{ background:#243049 !important; }
+html.bk-uni body.bk-night.bk-mob:not(.bk-wide) .bk-pcard .pc-stat.pc-stat.pc-stat > small, html.bk-uni body.bk-night.bk-mob:not(.bk-wide) .bk-pcard .pc-more.pc-more.pc-more > small,
+html.bk-uni body.bk-night.bk-mob:not(.bk-wide) .bk-mnav .bk-mstat.bk-mstat.bk-mstat > small, html.bk-uni body.bk-night.bk-mob:not(.bk-wide) .bk-mnav .bk-mkind.bk-mkind.bk-mkind > small{ color:#6cc4c4 !important; }
