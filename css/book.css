@@ -3936,3 +3936,5 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfh{ left:calc(8px + var(--pfW) * .3629) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfa{ left:calc(8px + var(--pfW) * .6332) !important; }
 }
+/* «ص» for the page in the ornate head's narrow plaque, so a number of three digits has room (the owner, Dec 13 2026) */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr:lang(ar) .bk-hdr2 .bk-h2pm::before, html[lang="ar"] body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-hdr2 .bk-h2pm::before{ content:'ص' !important; }
