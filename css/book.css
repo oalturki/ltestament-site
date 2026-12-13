@@ -4152,7 +4152,7 @@ body:not(.bk-hdr) .bk-mhead :is(.hj, .hp, .hs){ cursor:pointer; }
    medallions and cartouches; the basic ones: plates with a word under each icon ===== */
 @media (orientation:landscape) and (max-height:500px){
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide){ --lcL:84px; --lcR:72px; }
-html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]){ --lcL:112px; --lcR:112px; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]){ --lcL:92px; --lcR:92px; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-stage.bk-stage{ margin-left:calc(var(--lcL) + env(safe-area-inset-left)) !important; margin-right:calc(var(--lcR) + env(safe-area-inset-right)) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) :is(.bk-pcard.bk-pcard, nav.bk-mnav.bk-mnav){ width:var(--lcL) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide) .bk-bar.bk-bar{ width:var(--lcR) !important; justify-content:space-evenly !important; }
@@ -4187,11 +4187,11 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .bk-pcard :is(.pc-rs, .pc-prev, .pc-next) > small{ display:block !important; font-size:10px !important; font-weight:700 !important; line-height:1 !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="none"], [data-frame="lines"]) .bk-pcard .pc-ctl.pc-ctl{ justify-content:center !important; gap:7px !important; }
 
-/* --- the ornate designs: his strips down both sides of each column, the medallions and the cartouches --- */
+/* --- the ornate designs: the medallions and the cartouches on the paper, no strips (the owner, Dec 13 2026: the page's own frame is enough) --- */
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.bk-pcard.bk-pcard, nav.bk-mnav.bk-mnav, .bk-mlive.bk-mlive){
-  background:url('/img/lcol-strip-a.png') left top / auto 100% no-repeat, url('/img/lcol-strip-b.png') right top / auto 100% no-repeat, #fdfae9 !important; border:0 !important; box-shadow:none !important; justify-content:space-evenly !important; }
+  background:#fdfae9 !important; border:0 !important; box-shadow:none !important; justify-content:space-evenly !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .bk-bar.bk-bar{
-  background:url('/img/lcol-strip-b.png') left top / auto 100% no-repeat, url('/img/lcol-strip-a.png') right top / auto 100% no-repeat, #fdfae9 !important; border:0 !important; }
+  background:#fdfae9 !important; border:0 !important; }
 /* the small medallions */
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-rs, .pc-prev, .pc-next, .bk-msk, nav.bk-mnav > .bk-mfx, .bk-bar > .bk-hamb, .bk-bar > .bk-laybtn, .bk-bar > .bk-tsrch, .bk-bar > .bk-tgear, .bk-mlive .lv-eye, .bk-mlive .lv-redo){
   align-items:center !important; justify-content:center !important; width:44px !important; height:44px !important; min-width:44px !important; max-width:44px !important; min-height:44px !important; max-height:44px !important; padding:0 !important; margin:0 !important;
