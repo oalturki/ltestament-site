@@ -4060,3 +4060,7 @@ html body .bk-plsides .bk-mframe.sp-r, html body.bk-plsides .bk-mframe.sp-r{ bor
   var(--pfBg, #fdfaf1) padding-box !important; }
 /* while the text is enlarged by pinching (the owner, Dec 13 2026): the frame stays as it is; the text grows inside it */
 html body.bk-zoomin .bk-mframe{ overflow:hidden !important; }
+/* buttons, bars, the head and the frame are not text to select (the owner, Dec 13 2026): a long press there selects
+   nothing and shows no copy menu; the Mushaf's words keep their own long press */
+.bk-hdr2, .bk-hdr2 *, nav.bk-mnav, nav.bk-mnav *, .bk-pcard, .bk-pcard *, .pc-qp, .pc-qp *, .bk-mframe > .mm, .mm, .mh, .mh *,
+button, button *, [role="button"], [role="button"] *{ -webkit-user-select:none !important; user-select:none !important; -webkit-touch-callout:none !important; }
