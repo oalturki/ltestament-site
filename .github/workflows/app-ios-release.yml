@@ -44,6 +44,9 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication array" -c "Add :UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication:0 dict" -c "Add :UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication:0:UISceneClassName string CPTemplateApplicationScene" -c "Add :UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication:0:UISceneConfigurationName string CarPlay" -c "Add :UIApplicationSceneManifest:UISceneConfigurations:CPTemplateApplicationSceneSessionRoleApplication:0:UISceneDelegateClassName string LTCarPlayDelegate" $P
           /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName 'مصحف العهد'" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDisplayName string 'مصحف العهد'" $P
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" $P
+          # the Mushaf offline (Dec 13 2026): with its own domain app-bound, the web view keeps a service worker, so the
+          # Mushaf opens with no network
+          /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains array" -c "Add :WKAppBoundDomains:0 string ltestament.com" -c "Add :WKAppBoundDomains:1 string www.ltestament.com" $P
           # the icon: one 1024-pixel picture, as the template's single-size icon set holds
           I=ios/App/App/Assets.xcassets/AppIcon.appiconset
           f=$(python3 -c "import json;print([i['filename'] for i in json.load(open('$I/Contents.json'))['images'] if i.get('filename')][0])")

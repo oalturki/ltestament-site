@@ -7,5 +7,5 @@
     "allowNavigation": ["ltestament.com", "*.ltestament.com", "*.supabase.co", "*.hf.space"],
     "errorPath": "index.html"
   },
-  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": false }
+  "ios": { "contentInset": "never", "limitsNavigationsToAppBoundDomains": true }
 }

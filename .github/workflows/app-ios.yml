@@ -30,6 +30,7 @@ jobs:
           /usr/libexec/PlistBuddy -c "Set :CFBundleDevelopmentRegion ar" $P || /usr/libexec/PlistBuddy -c "Add :CFBundleDevelopmentRegion string ar" $P
           /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" -c "Add :CFBundleLocalizations:0 string ar" -c "Add :CFBundleLocalizations:1 string en" -c "Add :CFBundleLocalizations:2 string fr" -c "Add :CFBundleLocalizations:3 string es" -c "Add :CFBundleLocalizations:4 string ru" -c "Add :CFBundleLocalizations:5 string ur" $P
           /usr/libexec/PlistBuddy -c "Add :CFBundleAllowMixedLocalizations bool true" $P
+          /usr/libexec/PlistBuddy -c "Add :WKAppBoundDomains array" -c "Add :WKAppBoundDomains:0 string ltestament.com" -c "Add :WKAppBoundDomains:1 string www.ltestament.com" $P
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.ltestament.app" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string ltestament" $P
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'لحساب مواقيت الصلاة في مكانك، لتنبيه الصلاة. لا يُرسل موقعك إلى أي جهة.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'يستمع التطبيق إلى تلاوتك أثناء التسميع فقط، ليقارنها بنص المصحف. Used only during recitation checking.'" $P
