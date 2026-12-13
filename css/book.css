@@ -3730,3 +3730,9 @@ html body .bk-kcas.bk-kside:not([hidden]){ align-items:flex-start; }
 /* the ornament (Dec 13 2026): the teal and gold band, corners mitred, in every ornamented frame; the full frame's top
    line under the row is not needed with it */
 body.bk-hdr[data-frame="full"] .bk-mframe.sp-l, body.bk-hdr[data-frame="full"] .bk-mframe.sp-r{ box-shadow:none !important; }
+/* the frame closed on four sides under the head row, and the row itself with no frame of its own: its tools sit on the
+   page's cream above the ornament (the owner, Dec 13 2026) */
+body.bk-hdr[data-frame="full"] .bk-mframe.sp-l, body.bk-hdr[data-frame="full"] .bk-mframe.sp-r,
+body.bk-hdr [data-frame="full"] .bk-mframe.sp-l, body.bk-hdr [data-frame="full"] .bk-mframe.sp-r{ border-top-width:13px !important; border-image-width:13px !important; }
+html body.bk-hdr .bk-hdr2{ border:0 !important; background:transparent !important; box-shadow:none !important; }
+html body.bk-night.bk-hdr .bk-hdr2{ background:transparent !important; }

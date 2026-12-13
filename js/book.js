@@ -617,12 +617,15 @@
         var ln = lines[+n.dataset.line];
         if (!ln) return;
         n.style.top = (fr.offsetTop + box.offsetTop + ln.offsetTop + ln.offsetHeight / 2) + 'px';
-        if (root.getAttribute('data-frame') === 'edge' && room < 24) {
+        var dfr = root.getAttribute('data-frame');
+        if ((dfr === 'edge' || dfr === 'full') && room < 24) {
           // the ornament band on the outer edge is the margin: the note sits on it, as a small medallion
           n.classList.add('mm-band'); n.classList.toggle('mm-sj', /سجدة/.test(n.textContent));
           n.style.fontSize = '9.5px';
           var band = 13, w0 = n.offsetWidth;
-          n.style.left = (fr.classList.contains('sp-l') ? fr.offsetLeft + fr.offsetWidth - band / 2 - w0 / 2 : fr.offsetLeft + band / 2 - w0 / 2) + 'px';
+          // the full frame (the owner, Dec 13 2026): on the band of the note's own side, the outer one
+          var onL = dfr === 'full' ? n.classList.contains('mm-l') : !fr.classList.contains('sp-l');
+          n.style.left = (onL ? fr.offsetLeft + band / 2 - w0 / 2 : fr.offsetLeft + fr.offsetWidth - band / 2 - w0 / 2) + 'px';
           mmIn(n);
           return;
         }
@@ -2110,7 +2113,7 @@
           root.querySelectorAll('.bk-mpage .bk-mhead').forEach(function (h) { var r = h.getBoundingClientRect(); if (r.width && r.left > -5 && r.right < W + 5) hd = h; });
           if (hd) {                                        // over the head's room, as wide as the frame below it
             var r = hd.getBoundingClientRect(), pgE = hd.parentNode, fr3 = pgE.querySelector('.bk-mframe');
-            if (root.getAttribute('data-frame') === 'full' && fr3) {
+            if (false && root.getAttribute('data-frame') === 'full' && fr3) {   // the frame closed on four sides now (the owner, Dec 13 2026): the row above it, as for the others
               // the full frame: the row rests on the frame (closed at its top by a thin line), as wide as it. Placed from
               // the layout (not the page's turning picture), so it never moves or changes size while a page turns.
               var bR = book.getBoundingClientRect(), fl = bR.left + pgE.offsetLeft + fr3.offsetLeft, ft = bR.top + pgE.offsetTop + fr3.offsetTop;
