@@ -3943,3 +3943,23 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2s.bk-h2s{ left:calc(var(--pfW) * .2527) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2p.bk-h2p{ left:calc(var(--pfW) * .8614) !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2j.bk-h2j{ left:calc(var(--pfW) * .1394) !important; }
+/* his reworked frame (Dec 13 2026): the top band with the medallions at its ends — menu and page at the right, search and
+   juz at the left; the follow bar's band with a small central medallion, held within the band */
+@media (orientation:portrait){
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2g.bk-h2g.bk-h2g{ left:calc(var(--pfW) * .894) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2s.bk-h2s.bk-h2s{ left:calc(var(--pfW) * .1064) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2p.bk-h2p.bk-h2p{ left:calc(var(--pfW) * .7894) !important; width:calc(var(--pfW) * .12) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2j.bk-h2j.bk-h2j{ left:calc(var(--pfW) * .2102) !important; width:calc(var(--pfW) * .105) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-hdr .bk-hdr2 .bk-h2u.bk-h2u{ left:calc(var(--pfW) * .5) !important; width:calc(var(--pfW) * .24) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt{ --obY:calc(var(--pfW) * 87 / 1306 - 10px + env(safe-area-inset-bottom, 0px) * .4); }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav::before{ top:calc(-10px - var(--pfW) * 6 / 1306 + env(safe-area-inset-bottom, 0px) * .4) !important; height:calc(var(--pfW) * 182 / 1306) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt :is(.pc-more, .bk-mkind).bk-two{ left:calc(8px + var(--pfW) * .1872) !important; width:calc(var(--pfW) * .22) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt :is(.pc-stat, .bk-mstat).bk-two{ left:calc(8px + var(--pfW) * .807) !important; width:calc(var(--pfW) * .22) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfh{ left:calc(8px + var(--pfW) * .3786) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mfa{ left:calc(8px + var(--pfW) * .6187) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mmic{ width:calc(var(--pfW) * .078) !important; height:calc(var(--pfW) * .078) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mmic svg{ width:calc(var(--pfW) * .045) !important; height:calc(var(--pfW) * .045) !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mmic{ background:none !important; box-shadow:none !important; border:0 !important; color:#b8892e !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt nav.bk-mnav > .bk-mmic svg{ color:#1b2a3a !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt .pc-up, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]).bk-mt .bk-mup{ bottom:calc(env(safe-area-inset-bottom, 0px) + 50px - var(--obY) + var(--pfW) * .11) !important; top:auto !important; transform:translateX(-50%) !important; }
+}
