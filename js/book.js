@@ -2140,6 +2140,9 @@
           root.querySelectorAll('.bk-mpage .bk-mhead').forEach(function (h) { var r = h.getBoundingClientRect(); if (r.width && r.left > -5 && r.right < W + 5) hd = h; });
           if (hd) {                                        // over the head's room, as wide as the frame below it
             var r = hd.getBoundingClientRect(), pgE = hd.parentNode, fr3 = pgE.querySelector('.bk-mframe');
+            // the ornate design's bands follow the frame below them, wherever the page puts it (the owner, Dec 13 2026)
+            if (fr3) { var bR0 = book.getBoundingClientRect(), fl0 = bR0.left + pgE.offsetLeft + fr3.offsetLeft;
+              document.body.style.setProperty('--pfL', Math.round(fl0 * 10) / 10 + 'px'); document.body.style.setProperty('--pfW', fr3.offsetWidth + 'px'); }
             if (false && root.getAttribute('data-frame') === 'full' && fr3) {   // the frame closed on four sides now (the owner, Dec 13 2026): the row above it, as for the others
               // the full frame: the row rests on the frame (closed at its top by a thin line), as wide as it. Placed from
               // the layout (not the page's turning picture), so it never moves or changes size while a page turns.
