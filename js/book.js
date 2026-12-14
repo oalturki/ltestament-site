@@ -4613,24 +4613,31 @@
         var sr = ab.sampleRate, d = ab.getChannelData(0), fr = Math.round(sr * 0.02), n = Math.floor(d.length / fr), env = new Float32Array(n), peak = 0;
         for (var i = 0; i < n; i++) { var e = 0; for (var j = i * fr; j < (i + 1) * fr; j++) e += d[j] * d[j]; env[i] = Math.sqrt(e / fr); if (env[i] > peak) peak = env[i]; }
         if (!peak) throw 0;
-        var quiet = Math.max(peak * 0.1, 0.003), voice = peak * 0.2;
-        // the voice starts where it is clearly heard (an echo of the ayah before is quieter), and ends after its last sound
+        // words were cut (the owner, Dec 14 2026): «quiet» was a tenth of the loudest, so a word's soft end (a fading
+        // madd, ه، ح، س، ف, a ghunnah) counted as silence and was cut with it. Now «quiet» is measured from the file's
+        // own silence (its quietest frames), far lower; and more is kept around every cut.
+        var srt = Array.prototype.slice.call(env).sort(function (x, y) { return x - y; }), floor = srt[Math.floor(n * 0.1)] || 0;
+        var quiet = Math.min(Math.max(floor * 2.5, peak * 0.03, 0.002), peak * 0.08), voice = peak * 0.2;
+        // the voice starts where it is clearly heard (an echo of the ayah before is quieter) — then back to where its
+        // first soft sound begins
         var first = 0; while (first < n && env[first] < voice) first++;
-        var last = n - 1; while (last > first && env[last] < quiet) last--;
         if (first >= n) throw 0;
-        var keep = [], a0 = Math.max(0, first - 4), k = a0, KEEP = 9;     // 4 frames (80 ms) before the voice; inner pauses kept to 180 ms
+        while (first > 0 && env[first - 1] >= quiet) first--;
+        var last = n - 1; while (last > first && env[last] < quiet) last--;
+        var keep = [], a0 = Math.max(0, first - 6), k = a0, PRE = 6, POST = 8;   // 120 ms before a sound; 160 ms after it
         for (var t = a0; t <= last; t++) {
           if (env[t] >= quiet) continue;
           var u = t; while (u <= last && env[u] < quiet) u++;
-          if (u - t > KEEP + 4) { keep.push([k, t + Math.floor(KEEP / 2)]); k = u - Math.ceil(KEEP / 2); }
+          if (u - t > 25) { keep.push([k, t + POST]); k = u - PRE; }               // only pauses over half a second are shortened
           t = u;
         }
-        keep.push([k, Math.min(n, last + 7)]);                               // 140 ms after the last sound
+        keep.push([k, Math.min(n, last + 10)]);                              // 200 ms after the last sound
         var len = 0; keep.forEach(function (r) { len += (r[1] - r[0]) * fr; });
         var out = new Int16Array(len), o = 0, map = [];
         keep.forEach(function (r) {
           map.push([o / sr * 1000, r[0] * fr / sr * 1000, (r[1] - r[0]) * fr / sr * 1000]);
-          for (var x = r[0] * fr; x < r[1] * fr; x++) { var v = Math.max(-1, Math.min(1, d[x])); out[o++] = v < 0 ? v * 0x8000 : v * 0x7fff; }
+          var x0 = r[0] * fr, x1 = r[1] * fr, FD = Math.round(sr * 0.008);      // 8 ms fades at each join (no click)
+          for (var x = x0; x < x1; x++) { var g = Math.min(1, (x - x0) / FD, (x1 - x) / FD); var v = Math.max(-1, Math.min(1, d[x] * g)); out[o++] = v < 0 ? v * 0x8000 : v * 0x7fff; }
         });
         // a plain WAV file of it
         var hd = new DataView(new ArrayBuffer(44)), w = function (off, str) { for (var c = 0; c < str.length; c++) hd.setUint8(off + c, str.charCodeAt(c)); };
