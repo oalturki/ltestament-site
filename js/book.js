@@ -119,6 +119,36 @@
     var txt = note ? (rtl ? esc(note) : esc(K.items[r]) + ' · <span lang="ar" dir="rtl">' + esc(note) + '</span>') : esc(K.items[r]);
     return '<span class="tj-chip"><i style="background:' + TJCOL[r] + '"></i>' + txt + '</span>';
   }
+  var SHB = { ar: 'نسخ الآية ومشاركتها', ur: 'آیت کاپی اور شیئر کریں', en: 'Copy & share verse', fr: 'Copier et partager le verset', es: 'Copiar y compartir la aleya', ru: 'Копировать и поделиться аятом' };
+  var STB = { ar: ['تمييز الآية', 'إزالة التمييز'], ur: ['آیت نمایاں کریں', 'نمایاں ہٹائیں'], en: ['Star this verse', 'Remove star'], fr: ['Marquer le verset', 'Retirer la marque'], es: ['Destacar la aleya', 'Quitar el destacado'], ru: ['Отметить аят', 'Снять отметку'] };
+  var TFB = { ar: 'التفسير', ur: 'تفسیر', en: 'Tafsir', fr: 'Tafsir', es: 'Tafsir', ru: 'Тафсир' };
+  function shareOpen(C, s, a) {
+    var go = function () { window.LtShare.open({ s: s, a: a, lang: C.lang || 'ar', arName: C.arabicNames[s - 1], name: ((C.names && C.names[C.lang === 'ru' ? 'ru' : 'en']) || C.arabicNames)[s - 1] }); };
+    if (window.LtShare) return go();
+    var sc = document.createElement('script'); sc.src = '/js/share-ayah.js?v=2'; sc.onload = go; document.head.appendChild(sc);
+  }
+  /* a long press on an ayah's number (the owner, Dec 15 2026): a short list beside it — star it, copy and share it,
+     its tafsir. Its plain tap keeps what it does in each mode (where reciting begins, the tajweed rules) */
+  function ayahMenu(C, ae) {
+    var old = document.querySelector('.bk-aemenu'); if (old) old.remove();
+    var y = ae.getAttribute('data-l').split(':').map(Number), s = y[0], a = y[1], on = isStar(s, a);
+    var m = document.createElement('div'); m.className = 'bk-aemenu'; m.dir = C.lang === 'ar' || C.lang === 'ur' ? 'rtl' : 'ltr';
+    var st = STB[C.lang] || STB.en;
+    m.innerHTML = '<button type="button" data-k="st"><span class="bk-aest' + (on ? ' on' : '') + '" aria-hidden="true">' + (on ? '★' : '☆') + '</span>' + esc(st[on ? 1 : 0]) + '</button>' +
+      '<button type="button" data-k="sh">' + esc(SHB[C.lang] || SHB.en) + '</button><button type="button" data-k="tf">' + esc(TFB[C.lang] || TFB.en) + '</button>';
+    document.body.appendChild(m);
+    var r = ae.getBoundingClientRect(), mw = m.offsetWidth, mh = m.offsetHeight;
+    m.style.left = Math.max(8, Math.min(innerWidth - mw - 8, r.left + r.width / 2 - mw / 2)) + 'px';
+    m.style.top = (r.bottom + 8 + mh < innerHeight - 70 ? r.bottom + 8 : Math.max(8, r.top - mh - 8)) + 'px';
+    var shutM = function () { m.remove(); document.removeEventListener('click', away, true); ae.classList.remove('bk-wsel'); };
+    var away = function (e) {
+      if (ae.contains(e.target)) { e.stopPropagation(); e.preventDefault(); return; }   // the tap that ends the long press
+      if (!m.contains(e.target)) { e.stopPropagation(); e.preventDefault(); shutM(); } };
+    setTimeout(function () { document.addEventListener('click', away, true); }, 0);
+    m.querySelector('[data-k="st"]').onclick = function (e) { e.stopPropagation(); setStar(s, a, !on); shutM(); };
+    m.querySelector('[data-k="sh"]').onclick = function (e) { e.stopPropagation(); shutM(); shareOpen(C, s, a); };
+    m.querySelector('[data-k="tf"]').onclick = function (e) { e.stopPropagation(); shutM(); wordSheet(C, ae.getAttribute('data-l')); };
+  }
   function wordSheet(C, loc) {
     var L = EXPL[C.lang] || EXPL.en, ar = (C.lang || 'ar') === 'ar', rtl = ar || C.lang === 'ur';
     var parts = loc.split(':'), s = +parts[0], a = +parts[1], word = WTXT[loc] || '';
@@ -148,20 +178,16 @@
       '<div class="bk-wsc">…</div>';
     sheet.classList.add('on');
     // copy and share the verse (js/share-ayah.js, loaded when first asked for)
-    var SHB = { ar: 'نسخ الآية ومشاركتها', ur: 'آیت کاپی اور شیئر کریں', en: 'Copy & share verse', fr: 'Copier et partager le verset', es: 'Copiar y compartir la aleya', ru: 'Копировать и поделиться аятом' };
     var shb = document.createElement('button'); shb.type = 'button'; shb.className = 'bk-wsshare';
     shb.textContent = SHB[C.lang] || SHB.en;
     var wr1 = body.querySelector('.bk-wsr'); if (wr1) wr1.parentNode.insertBefore(shb, wr1.nextSibling);
-    var STB = { ar: ['تمييز الآية', 'إزالة التمييز'], ur: ['آیت نمایاں کریں', 'نمایاں ہٹائیں'], en: ['Star this verse', 'Remove star'], fr: ['Marquer le verset', 'Retirer la marque'], es: ['Destacar la aleya', 'Quitar el destacado'], ru: ['Отметить аят', 'Снять отметку'] };
     var stb = document.createElement('button'); stb.type = 'button'; stb.className = 'bk-wsshare bk-wsstar';
     var stDraw = function () { var on = isStar(s, a); stb.classList.toggle('on', on); stb.innerHTML = '<span aria-hidden="true">' + (on ? '★' : '☆') + '</span> ' + esc((STB[C.lang] || STB.en)[on ? 1 : 0]); };
     stDraw(); shb.parentNode.insertBefore(stb, shb.nextSibling);
     stb.onclick = function () { setStar(s, a, !isStar(s, a)); stDraw(); };
     shb.onclick = function () {
       sheet.classList.remove('on'); document.querySelectorAll('.bk-wsel').forEach(function (e) { e.classList.remove('bk-wsel'); });
-      var go = function () { window.LtShare.open({ s: s, a: a, lang: C.lang || 'ar', arName: C.arabicNames[s - 1], name: ((C.names && C.names[C.lang === 'ru' ? 'ru' : 'en']) || C.arabicNames)[s - 1] }); };
-      if (window.LtShare) return go();
-      var sc = document.createElement('script'); sc.src = '/js/share-ayah.js?v=2'; sc.onload = go; document.head.appendChild(sc);
+      shareOpen(C, s, a);
     };
     // colour Mushaf, the ayah's number: the ayah's words that carry tajweed rules, each with its rules
     if (C.__tjAyah && isEnd && document.body.classList.contains('bk-tajweed')) {
@@ -2170,6 +2196,36 @@
         // fonts, as the head bar shows them — the owner, Nov 2026); the phone's list cannot take a font. The page's list
         // stays the phone's own (numbers)
         var AR2 = C.lang === 'ar' || C.lang === 'ur';
+        /* the pages' list (the owner, Dec 15 2026): a circle beside each number — empty, or the page's bookmark colour;
+           a tap on it puts the five colours in the row (and «×» on a marked page); a colour marks the page in it */
+        var pgDot = function (it, n) {
+          var d = document.createElement('span'); d.className = 'bk-gpdot'; it.appendChild(d);
+          var paint = function () {
+            var on = jl('lt_book_marks').indexOf(n) >= 0;
+            d.classList.toggle('on', on); d.style.background = on ? MCOL[markCol(n)] : '';
+          };
+          paint();
+          d.onclick = function (ev) {
+            ev.stopPropagation();
+            var row = document.createElement('span'); row.className = 'bk-gpcols';
+            var on = jl('lt_book_marks').indexOf(n) >= 0;
+            row.innerHTML = MCOL.map(function (c, i) { return '<span data-c="' + i + '" style="background:' + c + '"></span>'; }).join('') + (on ? '<span data-c="x">×</span>' : '');
+            // a narrow cell (the pages' grid on a phone held wide): the colours take the whole row of cells
+            var box0 = it.parentNode;
+            if (it.offsetWidth < 200 && box0) { row.classList.add('wide'); row.style.top = it.offsetTop + 'px'; row.style.height = it.offsetHeight + 'px'; box0.appendChild(row); }
+            else it.appendChild(row);
+            it.classList.add('bk-gpopen');
+            row.onclick = function (e2) {
+              e2.stopPropagation();
+              var t = e2.target.closest('[data-c]'), m = jl('lt_book_marks');
+              if (t && t.dataset.c === 'x') m = m.filter(function (x) { return x !== n; });
+              else if (t) { if (m.indexOf(n) < 0) m.unshift(n); setMarkCol(n, +t.dataset.c); }
+              store('lt_book_marks', JSON.stringify(m.slice(0, 50)));
+              row.remove(); it.classList.remove('bk-gpopen'); paint();
+              if (window.LtRibbons) window.LtRibbons();
+            };
+          };
+        };
         var glyphPick = function (src, kind) {
           var b = document.createElement('button'); b.type = 'button'; b.className = 'bk-gpick';
           b.setAttribute('aria-label', src.getAttribute('aria-label') || '');
@@ -2186,19 +2242,20 @@
               var name = kind === 'pg' ? ''
                 : kind === 'jz' ? '<b class="g hj">' + String.fromCharCode(0xE000 + n) + '</b>'
                 : n > 1 ? '<b class="g hs">' + String.fromCharCode(0xE000 + n) + '</b>' : '<b class="g ht">سُورَةُ الفَاتِحَةِ</b>';
-              it.innerHTML = '<i>' + arNum(n) + '</i>' + name;
+              it.innerHTML = '<i>' + (AR2 ? arNum(n) : n) + '</i>' + name;
               it.onclick = function (ev) { ev.stopPropagation(); ov.remove(); src.value = String(n); src.dispatchEvent(new Event('change')); };
+              if (kind === 'pg') pgDot(it, n);
               box.appendChild(it);
             });
             ov.appendChild(box);
             ov.onclick = function () { ov.remove(); };
             document.body.appendChild(ov);
-            var on = box.querySelector('.on'); if (on) box.scrollTop = on.offsetTop - box.clientHeight / 2 + on.offsetHeight / 2;
+            var on = box.querySelector('.bk-gpit.on'); if (on) box.scrollTop = on.offsetTop - box.clientHeight / 2 + on.offsetHeight / 2;
           };
           return b;
         };
         var jzSrc = bar.querySelector('.bk-mjz') || pg;
-        var hPg = AR2 ? glyphPick(pg, 'pg') : overSel(pg), hJz = AR2 && jzSrc !== pg ? glyphPick(jzSrc, 'jz') : overSel(jzSrc);
+        var hPg = glyphPick(pg, 'pg'), hJz = AR2 && jzSrc !== pg ? glyphPick(jzSrc, 'jz') : overSel(jzSrc);
         cPg.appendChild(hPg); cJz.appendChild(hJz);
         // the surah: its list (not the full index)
         var sSel2 = q('surahSel');
@@ -3943,7 +4000,7 @@
           lpDone = true;
           root.querySelectorAll('.bk-wsel').forEach(function (x) { x.classList.remove('bk-wsel'); });
           w.classList.add('bk-wsel');
-          wordSheet(C, w.getAttribute('data-l'));
+          if (w.classList.contains('ae')) ayahMenu(C, w); else wordSheet(C, w.getAttribute('data-l'));
         }, 450);
       }, { passive: true });
       book.addEventListener('touchmove', function (e) {

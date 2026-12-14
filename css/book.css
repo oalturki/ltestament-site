@@ -4404,3 +4404,22 @@ html body[data-paper] .mm.mm-band.mm-band, html body .mm.mm-band.mm-band{ backgr
 .bk-msplace > button:not(.bk-msdel){ flex:1; display:grid; justify-items:start; gap:2px; padding:12px 4px; background:none; border:none; color:var(--parch); font:inherit; cursor:pointer; text-align:start; }
 .bk-msside .bk-msplace > button:not(.bk-msdel){ color:#1b2a3a; }
 .bk-mpage .ae.bk-star::after{ font-size:.5em; top:-.55em; }
+
+/* the pages' list: a bookmark circle by each number (Dec 15 2026) */
+.bk-gpbox.pg .bk-gpit{ position:relative; }
+.bk-gpdot{ position:absolute; inset-inline-start:14px; top:50%; transform:translateY(-50%); width:20px; height:20px; border-radius:50%; border:1.5px solid rgba(160,120,40,.55); box-sizing:border-box; }
+.bk-gpdot.on{ border-color:rgba(255,255,255,.8); box-shadow:0 1px 2px rgba(0,0,0,.3); }
+.bk-gpdot::after{ content:''; position:absolute; inset:-12px; }
+.bk-gpcols{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:10px; background:#FBF6EA; z-index:2; }
+.bk-gpcols span{ width:28px; height:28px; border-radius:50%; border:2px solid #fff; box-shadow:0 1px 3px rgba(0,0,0,.3); cursor:pointer; display:grid; place-items:center; color:#8a6a1f; font-size:1.1rem; line-height:1; }
+.bk-gpcols span[data-c="x"]{ background:#fff; border-color:rgba(160,120,40,.55); }
+.bk-aemenu{ position:fixed; z-index:10001; background:#FBF6EA; color:#2a2418; border:1px solid rgba(200,155,60,.6); border-radius:12px; box-shadow:0 10px 30px rgba(0,0,0,.3); padding:6px; min-width:200px; font-size:.98rem; }
+.bk-aemenu button{ display:flex; align-items:center; gap:8px; width:100%; text-align:start; font:inherit; background:none; border:none; border-radius:8px; padding:10px 12px; color:inherit; cursor:pointer; }
+.bk-aemenu button:active{ background:rgba(200,155,60,.16); }
+.bk-aest{ color:#b08a2a; font-size:1.05rem; } .bk-aest.on{ color:#c9a227; }
+.bk-gpcols.wide{ inset:auto 0 auto 0; border-radius:10px; box-shadow:0 2px 8px rgba(0,0,0,.2); }
+@media (orientation:landscape) and (max-height:500px){
+  .bk-gpbox.pg .bk-gpdot{ width:11px; height:11px; inset-inline-start:5px; top:7px; transform:none; border-width:1px; }
+}
+@media (orientation:landscape) and (max-height:500px){ .bk-gpbox.pg .bk-gpdot::after{ inset:-5px; } }
+body.bk-night .bk-gpcols, body.bk-night .bk-aemenu{ background:#1a2230; color:#e8e0cc; }
