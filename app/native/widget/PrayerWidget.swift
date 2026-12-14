@@ -364,18 +364,19 @@ struct PWLockRect: View {
                 .lineLimit(1)
                 HStack(spacing: 4) {
                     Text(e.topPast ? "مضى" : "بقي").font(.subheadline)
+                    // a live count sizes itself for its longest form (h:mm:ss): given a narrow fixed box it was cut to
+                    // «…52» (the owner, Dec 14 2026); now it has the rest of the line
                     count(t, e.topPast).font(.title3.weight(.semibold).monospacedDigit())
-                        .frame(width: 92, alignment: .leading)
+                        .frame(maxWidth: .infinity, alignment: .leading).minimumScaleFactor(0.7)
                 }
                 .lineLimit(1)
             }
             if let o = e.other {
+                // the other prayer: its name and its count only — with its time too, the line did not fit
                 HStack(spacing: 3) {
                     Text(o.name)
-                    Text(PWCalc.clock(o.at, e.locale)).monospacedDigit()
-                    Text("·")
                     Text(e.otherPast ? "مضى" : "بقي")
-                    count(o, e.otherPast).monospacedDigit().frame(width: 52, alignment: .leading)
+                    count(o, e.otherPast).monospacedDigit().frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .font(.caption2).lineLimit(1).foregroundStyle(.secondary)
             }
