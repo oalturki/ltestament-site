@@ -28,3 +28,9 @@ alter table public.profile_data add constraint profile_data_data_check check (pg
 -- «مصاحفي» (js/mushafs.js): the reader's own Mushafs, kept the same way (migration "profile_data_mushafs", Nov 28 2026).
 alter table public.profile_data drop constraint profile_data_key_check;
 alter table public.profile_data add constraint profile_data_key_check check (key in ('reminders', 'marks', 'plans', 'mushafs'));
+
+-- Bookmark colours and starred verses (js/book.js «علاماتي»), kept the same way (migration "profile_data_mcol_stars",
+-- Dec 14 2026): 'mcol' = [{id: page, c: colour 0-4, t}], 'stars' = [{id: 's:a', t, off?}] (a removed one kept as off,
+-- so another device's copy does not bring it back).
+alter table public.profile_data drop constraint profile_data_key_check;
+alter table public.profile_data add constraint profile_data_key_check check (key in ('reminders', 'marks', 'plans', 'mushafs', 'mcol', 'stars'));

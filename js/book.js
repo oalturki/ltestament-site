@@ -152,6 +152,11 @@
     var shb = document.createElement('button'); shb.type = 'button'; shb.className = 'bk-wsshare';
     shb.textContent = SHB[C.lang] || SHB.en;
     var wr1 = body.querySelector('.bk-wsr'); if (wr1) wr1.parentNode.insertBefore(shb, wr1.nextSibling);
+    var STB = { ar: ['تمييز الآية', 'إزالة التمييز'], ur: ['آیت نمایاں کریں', 'نمایاں ہٹائیں'], en: ['Star this verse', 'Remove star'], fr: ['Marquer le verset', 'Retirer la marque'], es: ['Destacar la aleya', 'Quitar el destacado'], ru: ['Отметить аят', 'Снять отметку'] };
+    var stb = document.createElement('button'); stb.type = 'button'; stb.className = 'bk-wsshare bk-wsstar';
+    var stDraw = function () { var on = isStar(s, a); stb.classList.toggle('on', on); stb.innerHTML = '<span aria-hidden="true">' + (on ? '★' : '☆') + '</span> ' + esc((STB[C.lang] || STB.en)[on ? 1 : 0]); };
+    stDraw(); shb.parentNode.insertBefore(stb, shb.nextSibling);
+    stb.onclick = function () { setStar(s, a, !isStar(s, a)); stDraw(); };
     shb.onclick = function () {
       sheet.classList.remove('on'); document.querySelectorAll('.bk-wsel').forEach(function (e) { e.classList.remove('bk-wsel'); });
       var go = function () { window.LtShare.open({ s: s, a: a, lang: C.lang || 'ar', arName: C.arabicNames[s - 1], name: ((C.names && C.names[C.lang === 'ru' ? 'ru' : 'en']) || C.arabicNames)[s - 1] }); };
@@ -223,7 +228,26 @@
   function arNum(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS[d]; }); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function fnMarks(t) { return esc(t).replace(/\[(\d+)\]/g, '<sup>$1</sup>'); }
-  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} if (k === 'lt_book_marks' && window.LtSync) window.LtSync.touch('marks'); }
+  var SYNCK = { lt_book_marks: 'marks', lt_book_mcol: 'mcol', lt_book_stars: 'stars' };
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} if (SYNCK[k] && window.LtSync) window.LtSync.touch(SYNCK[k]); }
+  /* coloured bookmarks and starred verses (the owner, Dec 14 2026). A bookmark's colour: lt_book_mcol [{id: page, c, t}]
+     (none: the first colour); a starred verse: lt_book_stars [{id: 's:a', t, off?}] — a removed one kept as off, so
+     another device's copy does not bring it back (js/sync.js joins the lists by id, the later t winning). */
+  var MCOL = ['#b8322a', '#d58a1c', '#2f8a4e', '#2c68b0', '#7a4a9e'];
+  function jl(k) { try { return JSON.parse(load(k) || '[]') || []; } catch (e) { return []; } }
+  function markCol(p) { var r = jl('lt_book_mcol').filter(function (x) { return x.id === p; })[0]; return r ? r.c : 0; }
+  function setMarkCol(p, c) { var l = jl('lt_book_mcol').filter(function (x) { return x.id !== p; }); l.unshift({ id: p, c: c, t: Date.now() }); store('lt_book_mcol', JSON.stringify(l.slice(0, 80))); }
+  function starList() { return jl('lt_book_stars').filter(function (x) { return !x.off; }); }
+  function isStar(s, a) { return starList().some(function (x) { return x.id === s + ':' + a; }); }
+  function setStar(s, a, on) {
+    var id = s + ':' + a, l = jl('lt_book_stars').filter(function (x) { return x.id !== id; });
+    l.unshift(on ? { id: id, t: Date.now() } : { id: id, t: Date.now(), off: 1 });
+    // the removed ones are dropped once there are many (they only guard against a stale copy for a while)
+    var live = l.filter(function (x) { return !x.off; }), gone = l.filter(function (x) { return x.off; }).slice(0, 60);
+    store('lt_book_stars', JSON.stringify(live.slice(0, 300).concat(gone)));
+    document.querySelectorAll('.bk-mpage .ae[data-l^="' + id + ':"]').forEach(function (e) { e.classList.toggle('bk-star', on); });
+    try { window.dispatchEvent(new CustomEvent('lt-stars')); } catch (e) {}
+  }
   function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function track(ev, d) { try { if (window.ltTrack) window.ltTrack(ev, d); } catch (e) {} }
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -516,7 +540,8 @@
       return split ? [hr, hl] : hr + hl;
     }
     function renderAr(el, p, m) {
-      var first = MAP.pages[p - 1][0], html = '', sNt;
+      var first = MAP.pages[p - 1][0], html = '', sNt, stars = {};
+      starList().forEach(function (x) { stars[x.id] = 1; });
       m.l.forEach(function (L) {
         // the surah's plate (the owner, Dec 13 2026): the teal and gold plate, its middle stretched to the line; the name
         // in the calligraphic name font (al-Fatiha, which that font lacks, in plain letters)
@@ -528,11 +553,12 @@
           // a word opening a quarter of a hizb carries the ۞ as its first glyph: set apart from the word, as in print
           var g0 = w[0];
           if (/^۞/.test(w[2] || '') && g0.length > 1) g0 = '<span class="hzs">' + g0.charAt(0) + '</span>' + g0.slice(1);
-          return '<span data-l="' + w[1] + '"' + (/^[\u0660-\u0669\u06F0-\u06F9]+$/.test(w[2] || '') ? ' class="ae"' : '') + '>' + g0 + '</span>';
+          var isAe = /^[\u0660-\u0669\u06F0-\u06F9]+$/.test(w[2] || '');
+          return '<span data-l="' + w[1] + '"' + (isAe ? ' class="ae' + (stars[w[1].split(':').slice(0, 2).join(':')] ? ' bk-star' : '') + '"' : '') + '>' + g0 + '</span>';
         }).join('') + '</div>';
       });
       el.setAttribute('dir', 'rtl'); el.setAttribute('lang', 'ar'); el.style.fontFamily = '';
-      el.classList.add('bk-arpage', 'bk-mpage'); el.classList.remove('bk-trpage');
+      el.classList.add('bk-arpage', 'bk-mpage'); el.classList.remove('bk-trpage'); el.dataset.pg = p;
       var juz = MAP.juz[p - 1], sName = 'سورة ' + C.arabicNames[first - 1], jName = 'الجزء ' + arNum(juz);
       // margin notes (hizb quarters, sajdas): on the outer edge — right for a right-hand page, left for a left-hand one
       // Odd pages are right-hand pages in the printed Mushaf, even pages left-hand — also when one page is shown,
@@ -673,8 +699,30 @@
           if (sh) { pa.style.top = (parseFloat(pa.style.top) + sh) + 'px'; cu.style.top = (parseFloat(cu.style.top) + sh) + 'px'; }
         }
       }
+      ribPaint(el);
       box.classList.add('ready');
     }
+    /* a marked page: a ribbon in the bookmark's colour hanging from the top of the frame, as in a printed Mushaf
+       (the owner, Dec 14 2026) — on the ornate frames over the band away from the margin notes, else at the frame's edge */
+    function ribPaint(el) {
+      var p = +el.dataset.pg, rb = el.querySelector('.bk-rib'), on = p && jl('lt_book_marks').indexOf(p) >= 0;
+      if (!on) { if (rb) rb.remove(); return; }
+      var box = el.querySelector('.bk-mushaf'); if (!box) return;
+      var fr = box.parentNode, dfr = root.getAttribute('data-frame'), orn = dfr === 'full' || dfr === 'sides';
+      if (!rb) { rb = document.createElement('i'); rb.className = 'bk-rib'; rb.setAttribute('aria-hidden', 'true'); el.appendChild(rb); }
+      rb.style.background = MCOL[markCol(p)];
+      var band = orn ? fr.offsetWidth * 0.045 : 12, w = Math.round(Math.max(10, band * 0.72)), side = el.classList.contains('pg-l') ? 'r' : 'l';
+      rb.style.width = w + 'px'; rb.style.height = Math.round(w * 3.6) + 'px';
+      rb.style.top = (fr.offsetTop + (orn ? box.offsetTop : 0)) + 'px';
+      rb.style.left = (side === 'l' ? fr.offsetLeft + band / 2 - w / 2 : fr.offsetLeft + fr.offsetWidth - band / 2 - w / 2) + 'px';
+    }
+    window.LtRibbons = function () { [pgR, pgL].forEach(function (e) { if (e && e.classList.contains('bk-mpage')) ribPaint(e); }); };
+    // another device's bookmarks or stars arrived (js/sync.js)
+    window.addEventListener('lt-sync', function () {
+      window.LtRibbons();
+      var st = {}; starList().forEach(function (x) { st[x.id] = 1; });
+      document.querySelectorAll('.bk-mpage .ae[data-l]').forEach(function (e) { e.classList.toggle('bk-star', !!st[e.dataset.l.split(':').slice(0, 2).join(':')]); });
+    });
     function wideNow() { return document.body.classList.contains('bk-wide'); }
     function renderTr(el, p, d) {
       if (d.trFail) {
@@ -2272,17 +2320,17 @@
         '<div class="bk-msbody"></div></section>';
       document.body.appendChild(ov);
       var SH = {
-        ar: { main: 'أساسي', recent: 'آخر المواضع', marks: 'علاماتي', view: 'العرض', listen: 'الاستماع', recite: 'التسميع', rec: 'السجل', go: 'الانتقال',
+        ar: { stars: 'الآيات المميّزة', main: 'أساسي', recent: 'آخر المواضع', marks: 'علاماتي', view: 'العرض', listen: 'الاستماع', recite: 'التسميع', rec: 'السجل', go: 'الانتقال',
               mark: 'علامة على الصفحة', unmark: 'إزالة العلامة', noRecent: 'لا مواضع بعد.', noMarks: 'لا علامات بعد. ضع علامة على الصفحة من الزر أعلاه.', page: 'صفحة', juz: 'الجزء', del: 'حذف' },
-        ur: { main: 'بنیادی', recent: 'حالیہ مقامات', marks: 'میرے نشانات', view: 'منظر', listen: 'سننا', recite: 'تسمیع', rec: 'ریکارڈ', go: 'جائیں',
+        ur: { stars: 'نمایاں آیات', main: 'بنیادی', recent: 'حالیہ مقامات', marks: 'میرے نشانات', view: 'منظر', listen: 'سننا', recite: 'تسمیع', rec: 'ریکارڈ', go: 'جائیں',
               mark: 'صفحے پر نشان', unmark: 'نشان ہٹائیں', noRecent: 'ابھی کوئی مقام نہیں۔', noMarks: 'ابھی کوئی نشان نہیں۔', page: 'صفحہ', juz: 'پارہ', del: 'حذف' },
-        en: { main: 'Main', recent: 'Recent places', marks: 'My bookmarks', view: 'View', listen: 'Listening', recite: 'Recitation', rec: 'Record', go: 'Go to',
+        en: { stars: 'Starred verses', main: 'Main', recent: 'Recent places', marks: 'My bookmarks', view: 'View', listen: 'Listening', recite: 'Recitation', rec: 'Record', go: 'Go to',
               mark: 'Bookmark this page', unmark: 'Remove bookmark', noRecent: 'No places yet.', noMarks: 'No bookmarks yet. Bookmark a page with the button above.', page: 'Page', juz: 'Juz', del: 'Delete' },
-        fr: { main: 'Principal', recent: 'Derniers passages', marks: 'Mes signets', view: 'Affichage', listen: 'Écoute', recite: 'Récitation', rec: 'Dossier', go: 'Aller à',
+        fr: { stars: 'Versets marqués', main: 'Principal', recent: 'Derniers passages', marks: 'Mes signets', view: 'Affichage', listen: 'Écoute', recite: 'Récitation', rec: 'Dossier', go: 'Aller à',
               mark: 'Marquer la page', unmark: 'Retirer le signet', noRecent: 'Aucun passage encore.', noMarks: 'Aucun signet encore.', page: 'Page', juz: 'Juz', del: 'Supprimer' },
-        es: { main: 'Principal', recent: 'Últimos lugares', marks: 'Mis marcadores', view: 'Vista', listen: 'Escucha', recite: 'Recitación', rec: 'Registro', go: 'Ir a',
+        es: { stars: 'Aleyas destacadas', main: 'Principal', recent: 'Últimos lugares', marks: 'Mis marcadores', view: 'Vista', listen: 'Escucha', recite: 'Recitación', rec: 'Registro', go: 'Ir a',
               mark: 'Marcar la página', unmark: 'Quitar el marcador', noRecent: 'Aún no hay lugares.', noMarks: 'Aún no hay marcadores.', page: 'Página', juz: 'Juz', del: 'Borrar' },
-        ru: { main: 'Основное', recent: 'Недавние места', marks: 'Мои закладки', view: 'Вид', listen: 'Слушание', recite: 'Чтение наизусть', rec: 'Журнал', go: 'Перейти',
+        ru: { stars: 'Отмеченные аяты', main: 'Основное', recent: 'Недавние места', marks: 'Мои закладки', view: 'Вид', listen: 'Слушание', recite: 'Чтение наизусть', rec: 'Журнал', go: 'Перейти',
               mark: 'Закладка на страницу', unmark: 'Убрать закладку', noRecent: 'Пока ничего.', noMarks: 'Закладок пока нет.', page: 'Стр.', juz: 'Джуз', del: 'Удалить' } };
       var S2 = SH[C.lang] || SH.en;
       // «سجل محمد»: the record named by whose it is («الطالب» is a school's word, not a family's)
@@ -2622,13 +2670,45 @@
         return '<b>' + esc(C.uiNames[pg2[0] - 1]) + '</b><small>' + esc(S2.page) + ' ' + uiNum(p) + ' · ' + esc(S2.juz) + ' ' + uiNum(MAP.juz[p - 1]) + '</small>';
       };
       var listJ = function (k) { try { return JSON.parse(load(k) || '[]'); } catch (e) { return []; } };
+      var ribbons = function () { if (window.LtRibbons) window.LtRibbons(); };
       var fillPanes = function () {
         var rec = listJ('lt_book_recent'), marks = listJ('lt_book_marks');
         paneR.innerHTML = rec.length ? rec.map(function (p) { return '<button type="button" class="bk-msplace" data-p="' + p + '">' + pageLabel(p) + '</button>'; }).join('') : '<p class="bk-msnone">' + esc(S2.noRecent) + '</p>';
-        paneM.innerHTML = marks.length ? marks.map(function (p) { return '<div class="bk-msplace"><button type="button" data-p="' + p + '">' + pageLabel(p) + '</button><button type="button" class="bk-msdel" data-d="' + p + '" aria-label="' + esc(S2.del) + '">×</button></div>'; }).join('') : '<p class="bk-msnone">' + esc(S2.noMarks) + '</p>';
+        paneM.innerHTML = marks.length ? marks.map(function (p) { return '<div class="bk-msplace"><i class="bk-mdot" style="background:' + MCOL[markCol(p)] + '"></i><button type="button" data-p="' + p + '">' + pageLabel(p) + '</button><button type="button" class="bk-msdel" data-d="' + p + '" aria-label="' + esc(S2.del) + '">×</button></div>'; }).join('') : '<p class="bk-msnone">' + esc(S2.noMarks) + '</p>';
         [paneR, paneM].forEach(function (pn) { pn.querySelectorAll('[data-p]').forEach(function (b) { b.onclick = function () { shut(); show(+b.dataset.p, 0); }; }); });
         paneM.insertBefore(bmk, paneM.firstChild); bmk.classList.add('bk-msmark');
-        paneM.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { store('lt_book_marks', JSON.stringify(listJ('lt_book_marks').filter(function (x) { return x !== +b.dataset.d; }))); fillPanes(); fillMenu(); }; });
+        // the five colours under it: a tap marks the page in that colour (or gives a marked page that colour)
+        var onP = marks.indexOf(cur) >= 0, cc = markCol(cur), dots = document.createElement('div'); dots.className = 'bk-mcols';
+        dots.innerHTML = MCOL.map(function (c, i) { return '<button type="button" data-c="' + i + '" style="background:' + c + '"' + (onP && i === cc ? ' class="on"' : '') + ' aria-label="' + (i + 1) + '"></button>'; }).join('');
+        paneM.insertBefore(dots, bmk.nextSibling);
+        dots.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () {
+          var m = listJ('lt_book_marks');
+          if (m.indexOf(cur) < 0) { m.unshift(cur); store('lt_book_marks', JSON.stringify(m.slice(0, 50))); }
+          setMarkCol(cur, +b.dataset.c); ribbons(); fillPanes(); fillMenu();
+        }; });
+        // the starred verses, under the bookmarks: the verse's first words, its surah and number
+        var st = starList();
+        if (st.length) {
+          var sh = document.createElement('div'); sh.className = 'bk-mstars';
+          sh.innerHTML = '<h4>' + esc(S2.stars) + '</h4>' + st.map(function (x) {
+            var sa = x.id.split(':');
+            return '<div class="bk-msplace"><span class="bk-mstar" aria-hidden="true">★</span><button type="button" data-sa="' + x.id + '"><b class="bk-mstx" lang="ar" dir="rtl">…</b><small>' + esc(C.uiNames[sa[0] - 1]) + ' · ' + uiNum(sa[1]) + '</small></button>' +
+              '<button type="button" class="bk-msdel" data-ds="' + x.id + '" aria-label="' + esc(S2.del) + '">×</button></div>';
+          }).join('');
+          paneM.appendChild(sh);
+          sh.querySelectorAll('[data-sa]').forEach(function (b) {
+            var sa = b.dataset.sa.split(':').map(Number);
+            fetch('/data/text-simple/' + sa[0] + '.json').then(function (r) { return r.json(); }).then(function (t) {
+              var w = String(t[sa[1] - 1] || '').replace(/۞/g, '').trim().split(/\s+/); b.querySelector('.bk-mstx').textContent = w.slice(0, 6).join(' ') + (w.length > 6 ? ' …' : '');
+            }).catch(function () {});
+            b.onclick = function () {
+              var pg = 1; MAP.pages.forEach(function (r, i) { if (r[0] * 1000 + r[1] <= sa[0] * 1000 + sa[1]) pg = i + 1; });
+              shut(); show(pg, 0);
+            };
+          });
+          sh.querySelectorAll('[data-ds]').forEach(function (b) { b.onclick = function () { var sa = b.dataset.ds.split(':'); setStar(+sa[0], +sa[1], false); fillPanes(); }; });
+        }
+        paneM.querySelectorAll('[data-d]').forEach(function (b) { b.onclick = function () { store('lt_book_marks', JSON.stringify(listJ('lt_book_marks').filter(function (x) { return x !== +b.dataset.d; }))); ribbons(); fillPanes(); fillMenu(); }; });
         var on = marks.indexOf(cur) >= 0;
         bmk.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>' + esc(on ? S2.unmark : S2.mark) + '</span>';
         bmk.classList.toggle('on', on);
@@ -2672,7 +2752,7 @@
       bmk.onclick = function () {
         var m = listJ('lt_book_marks'), i = m.indexOf(cur);
         if (i >= 0) m.splice(i, 1); else m.unshift(cur);
-        store('lt_book_marks', JSON.stringify(m.slice(0, 50))); fillPanes(); fillMenu();
+        store('lt_book_marks', JSON.stringify(m.slice(0, 50))); ribbons(); fillPanes(); fillMenu();
       };
       srch.onclick = function () { shut(); var b = document.querySelector('.lt-sbtn'); if (b) b.click(); };
       var group = function (sec) { body = sec; var h = document.createElement('div'); h.className = 'bk-msgroup'; sec.appendChild(h); return h; };

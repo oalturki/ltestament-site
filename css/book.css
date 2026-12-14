@@ -4387,3 +4387,20 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-hdr:not(.bk-wide):is([data-frame
 }
 /* the marks on the band: only their own shape, no square of paper behind (the paper colours had one, Dec 14 2026) */
 html body[data-paper] .mm.mm-band.mm-band, html body .mm.mm-band.mm-band{ background:none !important; box-shadow:none !important; }
+
+/* coloured bookmarks and starred verses (the owner, Dec 14 2026) */
+.bk-rib{ position:absolute; z-index:6; pointer-events:none; clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%); box-shadow:inset 0 0 0 1px rgba(0,0,0,.15); background-image:linear-gradient(90deg,rgba(255,255,255,.18),rgba(255,255,255,0) 40%,rgba(0,0,0,.12)); }
+.bk-mpage .ae.bk-star{ position:relative; }
+.bk-mpage .ae.bk-star::after{ content:'★'; position:absolute; top:-.5em; left:50%; transform:translateX(-50%); font:700 .4em/1 -apple-system,"Segoe UI",sans-serif; color:#c9a227; text-shadow:0 0 2px #fff,0 0 2px #fff; pointer-events:none; }
+.bk-mcols{ display:flex; justify-content:center; gap:16px; margin:0 0 14px; }
+.bk-mcols button{ width:30px; height:30px; border-radius:50%; border:2px solid rgba(255,255,255,.7); cursor:pointer; padding:0; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.bk-mcols button.on{ outline:3px solid #c9a227; outline-offset:2px; }
+.bk-mdot{ flex:none; width:12px; height:12px; border-radius:50%; }
+.bk-mstars h4{ margin:18px 4px 4px; font-size:.95rem; color:#c9a227; }
+.bk-msside .bk-mstars h4{ color:#8a6a1f; }
+.bk-mstar{ flex:none; color:#c9a227; font-size:1rem; }
+.bk-mstx{ font-family:'KFGQPC Hafs','Amiri',serif; font-weight:400 !important; }
+.bk-wsstar.on span{ color:#c9a227; }
+.bk-msplace > button:not(.bk-msdel){ flex:1; display:grid; justify-items:start; gap:2px; padding:12px 4px; background:none; border:none; color:var(--parch); font:inherit; cursor:pointer; text-align:start; }
+.bk-msside .bk-msplace > button:not(.bk-msdel){ color:#1b2a3a; }
+.bk-mpage .ae.bk-star::after{ font-size:.5em; top:-.55em; }
