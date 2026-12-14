@@ -178,10 +178,44 @@
         x.direction = cur.rtlTr ? 'rtl' : 'ltr'; x.font = fT; x.fillStyle = '#4a4232'; y += 10;
         tL.forEach(function (l) { x.fillText(l, W / 2, y); y += 44; });
       }
-      if (st.link) { x.direction = 'rtl'; x.font = '28px -apple-system, "Segoe UI", sans-serif'; x.fillStyle = '#8a7a50'; x.fillText(T.site + ' · ltestament.com', W / 2, H - P + 20); }
+      if (st.link) { x.direction = st.urlOnly ? 'ltr' : 'rtl'; x.font = '28px -apple-system, "Segoe UI", sans-serif'; x.fillStyle = '#8a7a50'; x.fillText(st.urlOnly ? cur.url.replace(/^https:\/\//, '') : T.site + ' · ltestament.com', W / 2, H - P + 20); }
       return new Promise(function (res) { c.toBlob(res, 'image/png'); });
     });
   }
 
-  window.LtShare = { open: open };
+  /* quick copy from the search's results (the owner, Dec 14 2026): one verse, one tap — with vowels, without them, or
+     a picture in the Mushaf's script; the verse, its surah and number, and the link only when asked (the link alone,
+     without the Mushaf's name). prep() gathers it all when the menu opens, so the tap itself copies at once (Safari
+     lets a page write to the clipboard or share only straight from the tap). */
+  function quickPrep(o) {
+    var s = o.s, a = o.a, lang = L[o.lang] ? o.lang : 'en';
+    var base = lang === 'ar' ? '/book/' : '/' + lang + '/book/';
+    var ref = '[' + o.arName + ': ' + ar(a) + ']', out = { ready: false };
+    out.p = Promise.all([get('/data/text-simple/' + s + '.json'), get('/data/quran-pages.json'), uthmani(s, a, a)]).then(function (v) {
+      var t = v[0][a - 1] || '', p = 1;
+      v[1].pages.forEach(function (rr, i) { if (rr[0] * 1000 + rr[1] <= s * 1000 + a) p = i + 1; });
+      out.url = 'https://ltestament.com' + base + '#p=' + p + '&a=' + s + ':' + a;
+      out.iml = '﴿' + t + '﴾ ' + ref; out.bare = '﴿' + t.replace(VOW, '').replace(/\s{2,}/g, ' ').trim() + '﴾ ' + ref;
+      out.cur = { ayahs: [v[2][a] || t], trs: [], refTxt: ref, url: out.url };
+      out.ready = true; return out;
+    });
+    return out;
+  }
+  function copyText(txt) {
+    return new Promise(function (ok) {
+      var fb = function () { var ta = document.createElement('textarea'); ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) {} ta.remove(); ok(); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb();
+    });
+  }
+  function quickText(q, kind, link) { return q[kind] + (link ? '\n' + q.url : ''); }
+  function quickImg(q, link) {
+    return picture(q.cur, { sc: 'uth', link: link, urlOnly: true }, {}).then(function (blob) {
+      var f = new File([blob], 'ayah.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f] }).catch(function () {});
+      var u = URL.createObjectURL(blob), el = document.createElement('a'); el.href = u; el.download = 'ayah.png'; document.body.appendChild(el); el.click(); el.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+    });
+  }
+
+  window.LtShare = { open: open, prep: quickPrep, text: quickText, copy: copyText, img: quickImg };
 })();

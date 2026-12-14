@@ -156,7 +156,7 @@
       sheet.classList.remove('on'); document.querySelectorAll('.bk-wsel').forEach(function (e) { e.classList.remove('bk-wsel'); });
       var go = function () { window.LtShare.open({ s: s, a: a, lang: C.lang || 'ar', arName: C.arabicNames[s - 1], name: ((C.names && C.names[C.lang === 'ru' ? 'ru' : 'en']) || C.arabicNames)[s - 1] }); };
       if (window.LtShare) return go();
-      var sc = document.createElement('script'); sc.src = '/js/share-ayah.js?v=1'; sc.onload = go; document.head.appendChild(sc);
+      var sc = document.createElement('script'); sc.src = '/js/share-ayah.js?v=2'; sc.onload = go; document.head.appendChild(sc);
     };
     // colour Mushaf, the ayah's number: the ayah's words that carry tajweed rules, each with its rules
     if (C.__tjAyah && isEnd && document.body.classList.contains('bk-tajweed')) {
