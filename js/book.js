@@ -728,19 +728,17 @@
       ribPaint(el);
       box.classList.add('ready');
     }
-    /* a marked page: a ribbon in the bookmark's colour hanging from the top of the frame, as in a printed Mushaf
-       (the owner, Dec 14 2026) — on the ornate frames over the band away from the margin notes, else at the frame's edge */
+    /* a marked page: its number in the head on the bookmark's colour (the owner, Dec 15 2026: a ribbon on the frame's
+       band was hard to see, green on the green frame) — the page's own head, and the head bar's page above it */
     function ribPaint(el) {
-      var p = +el.dataset.pg, rb = el.querySelector('.bk-rib'), on = p && jl('lt_book_marks').indexOf(p) >= 0;
-      if (!on) { if (rb) rb.remove(); return; }
-      var box = el.querySelector('.bk-mushaf'); if (!box) return;
-      var fr = box.parentNode, dfr = root.getAttribute('data-frame'), orn = dfr === 'full' || dfr === 'sides';
-      if (!rb) { rb = document.createElement('i'); rb.className = 'bk-rib'; rb.setAttribute('aria-hidden', 'true'); el.appendChild(rb); }
-      rb.style.background = MCOL[markCol(p)];
-      var band = orn ? fr.offsetWidth * 0.045 : 12, w = Math.round(Math.max(10, band * 0.72)), side = el.classList.contains('pg-l') ? 'r' : 'l';
-      rb.style.width = w + 'px'; rb.style.height = Math.round(w * 3.6) + 'px';
-      rb.style.top = (fr.offsetTop + (orn ? box.offsetTop : 0)) + 'px';
-      rb.style.left = (side === 'l' ? fr.offsetLeft + band / 2 - w / 2 : fr.offsetLeft + fr.offsetWidth - band / 2 - w / 2) + 'px';
+      var p = +el.dataset.pg, on = p && jl('lt_book_marks').indexOf(p) >= 0, c = on ? MCOL[markCol(p)] : '';
+      el.querySelectorAll('.bk-mhead .hp').forEach(function (h) { h.classList.toggle('bk-mk', !!on); h.style.setProperty('--mk', c); });
+      // the head bar's number: set on the element itself (the bar's many frame rules would win over a class)
+      if (el === pgR) document.querySelectorAll('.bk-h2p .bk-h2pm span').forEach(function (n) {
+        [['background', c], ['color', on ? '#fff' : ''], ['-webkit-text-fill-color', on ? '#fff' : ''], ['border-radius', on ? '9px' : ''], ['padding', on ? '2px 7px 1px' : ''],
+         ['width', on ? 'auto' : ''], ['flex', on ? 'none' : ''], ['display', on ? 'inline-block' : ''], ['box-shadow', on ? '0 1px 2px rgba(0,0,0,.25)' : '']]
+          .forEach(function (kv) { if (kv[1]) n.style.setProperty(kv[0], kv[1], 'important'); else n.style.removeProperty(kv[0]); });
+      });
     }
     window.LtRibbons = function () { [pgR, pgL].forEach(function (e) { if (e && e.classList.contains('bk-mpage')) ribPaint(e); }); };
     // another device's bookmarks or stars arrived (js/sync.js)
@@ -2336,6 +2334,7 @@
             if (UNI) { cJz.firstChild.className = 'bk-h2jn bk-h2stk'; cJz.firstChild.setAttribute('data-l', tt('الجزء')); cJz.firstChild.innerHTML = '<span>' + uiNum(jz0) + '</span>'; } else { cJz.firstChild.className = ''; cJz.firstChild.textContent = 'Juz ' + uiNum(jz0); }
             cSu.firstChild.className = ''; cSu.firstChild.textContent = SNM[first - 1] || '';
           }
+          if (window.LtRibbons) window.LtRibbons();   // the page number on its bookmark's colour, kept on the new number
         };
         window.addEventListener('resize', function () { setTimeout(root.__placeHdr, 220); });
         // at once on opening (not only after the first page turn), and again as the fonts and the frame settle
