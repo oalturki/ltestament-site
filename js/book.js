@@ -4634,7 +4634,9 @@
       // all meaning: the curtain over the whole frame, its bar and first words below the head
       pgL.style.setProperty('padding-top', sp <= 0 ? Math.round(t0 - r.top + 16) + 'px' : '0px', 'important');
       pgL.style.position = 'absolute';
-      pgL.style.left = (r.left - bR.left) + 'px'; pgL.style.width = r.width + 'px';
+      // the curtain from the frame's one ornament band to the other (no paper showing at its sides)
+      var frE = box.parentNode, fR = frE.getBoundingClientRect(), cl = fR.left + frE.clientLeft - bR.left, cw = frE.clientWidth || r.width;
+      pgL.style.left = cl + 'px'; pgL.style.width = cw + 'px';
       pgL.style.top = y + 'px'; pgL.style.height = Math.max(0, ch) + 'px';
       // the curtain in the page's own colour (the first colour found behind the lines)
       for (var e = box, bg = ''; e && e !== document.documentElement; e = e.parentNode) { var c = getComputedStyle(e).backgroundColor; if (/^rgb\(/.test(c) || /^rgba\(.*,\s*1\)$/.test(c)) { bg = c; break; } }   // (an opaque colour only)
@@ -4643,7 +4645,11 @@
       // the first line below the head that rests over the frame's top
       box.style.paddingTop = book.classList.contains('bk-s100') ? '' : Math.max(0, Math.round(h2b - r.top + 4)) + 'px';
       splitBar.style.top = (Math.max(y, t0 - bR.top) - 14) + 'px';
-      splitBar.style.left = (r.left - bR.left) + 'px'; splitBar.style.width = r.width + 'px';
+      if (sp >= 100) {   // closed: its small tab just under the last line, clear of the bottom bar
+        var ls = box.querySelectorAll('.ml'), lst = ls[ls.length - 1];
+        if (lst) splitBar.style.top = Math.min(r.bottom - bR.top - 22, lst.getBoundingClientRect().bottom - bR.top - 6) + 'px';
+      }
+      splitBar.style.left = cl + 'px'; splitBar.style.width = cw + 'px';
     }
     // the bar between the halves: dragged, or its two arrows give the whole screen to the Mushaf or to the meaning
     // (pressed again, back to the halves); the share kept on the device

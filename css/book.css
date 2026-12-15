@@ -4468,3 +4468,8 @@ body.bk-night.bk-stack .bk-split i, body.bk-night.bk-stack .bk-split button{ bac
 /* (iOS layers pages with 3D transforms by depth, not by z-index: the curtain and its bar lifted above the page) */
 body.bk-stack .bk-split{ transform:translateZ(50px); }
 body.bk-stack .bk-book .bk-page.bk-ar{ z-index:0; }
+/* closed (the Mushaf alone): its opening tab in the frame's lower corner, clear of the bottom bar's own button in the middle */
+body.bk-stack .bk-book.bk-s100 .bk-split{ justify-content:flex-end; padding-inline:10px; box-sizing:border-box; }
+body.bk-stack .bk-book.bk-s100 .bk-split button[data-x="down"]{ display:none; }
+body.bk-stack .bk-book.bk-s100 .bk-split button[data-x="up"]{ margin-right:auto; margin-left:0; }
+body.bk-stack .bk-book.bk-s100 .bk-split button[data-x="up"]{ width:30px; height:20px; border-radius:10px; }
