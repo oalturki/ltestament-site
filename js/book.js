@@ -4592,24 +4592,53 @@
     // 'ayah': a pause after each ayah; 'seg': also within the ayah, at the Mushaf's pause marks (ۖ ۗ ۚ ۘ),
     // long stretches cut into parts of about four words (needs the word times of the reciter).
     var WAQF = /[\u06D6\u06D7\u06D8\u06DA]/;
+    /* the reciter's own pauses in a file (the owner's rule, Dec 15 2026: the app never cuts a recitation by itself — by
+       word counts, line lengths or word timings — only where the reciter stops): the file is decoded, its loudness
+       read in 20 ms frames, and every silence inside the recitation of at least a quarter of a second is a pause
+       [start, end] in ms. The cut is made in the middle of the silence, so no sound of a word is lost. */
+    var pzCache = {}, pzOrder = [];
+    function pausesOf(url) {
+      if (pzCache[url]) return pzCache[url];
+      var p = (window.fetch ? fetch(url) : Promise.reject()).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (buf) {
+        var Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!Ctx) throw 0;
+        if (!decoder) decoder = new Ctx(1, 1, 44100);
+        return new Promise(function (ok, bad) { var q2 = decoder.decodeAudioData(buf, ok, bad); if (q2 && q2.then) q2.then(ok, bad); });
+      }).then(function (ab) {
+        var sr = ab.sampleRate, d = ab.getChannelData(0), fr = Math.round(sr * 0.02), n = Math.floor(d.length / fr), env = new Float32Array(n), peak = 0;
+        for (var i = 0; i < n; i++) { var e = 0; for (var j = i * fr; j < (i + 1) * fr; j++) e += d[j] * d[j]; env[i] = Math.sqrt(e / fr); if (env[i] > peak) peak = env[i]; }
+        if (!peak) return [];
+        var srt = Array.prototype.slice.call(env).sort(function (x, y) { return x - y; }), floor = srt[Math.floor(n * 0.1)] || 0;
+        var quiet = Math.min(Math.max(floor * 2.5, peak * 0.03, 0.002), peak * 0.08), voice = peak * 0.2;
+        var first = 0; while (first < n && env[first] < voice) first++;
+        var last = n - 1; while (last > first && env[last] < quiet) last--;
+        var out = [];
+        for (var t = first; t <= last; t++) {
+          if (env[t] >= quiet) continue;
+          var u = t; while (u <= last && env[u] < quiet) u++;
+          if (u - t >= 13 && u <= last) out.push([t * 20, u * 20]);          // a quarter of a second or more
+          t = u;
+        }
+        return out;
+      });
+      p.catch(function () { delete pzCache[url]; });
+      pzCache[url] = p; pzOrder.push(url);
+      if (pzOrder.length > 40) delete pzCache[pzOrder.shift()];
+      return p;
+    }
+    // the playing file (the reciter's, or its «اختصار الوقفات» copy) — the pauses are those of what is heard
+    function nowSrc() { return audio.currentSrc || audio.getAttribute('src') || ''; }
     function talqMode() {
       var r = rec(), m = (typeof rep !== 'undefined' && rep && rep.talq) || 'off';
       if (m === 'off' || r.kind !== 'ayah' || r.then || r.meaningOnly) return 'off';
-      return m === 'seg' && !r.timed ? 'ayah' : m;
+      return m;                                          // phrases need no word times now: the reciter's pauses (Dec 15 2026)
     }
-    function talqSegs(s, a, words) {
-      var groups = [], g = [];
-      words.forEach(function (w, i) {
-        g.push(w);
-        if (WAQF.test(WTXT[s + ':' + a + ':' + w[0]] || '') && i < words.length - 1) { groups.push(g); g = []; }
-      });
-      if (g.length) groups.push(g);
-      var out = [];
-      groups.forEach(function (g2) {
-        var n = Math.ceil(g2.length / 4), size = Math.ceil(g2.length / n);
-        for (var k = 0; k < g2.length; k += size) out.push(g2.slice(k, k + size));
-      });
-      return out.map(function (x) { return { w0: x[0][0], w1: x[x.length - 1][0], t0: x[0][1] }; });
+    // the phrases to repeat: from one of the reciter's pauses to the next (a phrase under 1.5 s joins the next one;
+    // nothing is cut within the last second). Times in ms of the playing file; the words of each, for the highlight.
+    function talqSegs(pz, dur) {
+      var cuts = [], from = 0;
+      pz.forEach(function (x) { var m = (x[0] + x[1]) / 2; if (m - from >= 1500 && dur - m >= 1000) { cuts.push(m); from = m; } });
+      return cuts;
     }
     function talqWait(st, ms, w0, w1) {
       st.waiting = true;
@@ -4628,13 +4657,17 @@
       if (st.part && st.phase === 'ayah' && st.t1 && t >= st.t1 && !st.partDone) {      // the part's end
         st.partDone = true; audio.pause(); onEnded(); return;
       }
-      if (st.kind === 'ayah' && st.phase === 'ayah' && st.words && st.words.length && !st.waiting && talqMode() === 'seg') {
-        if (!st.segs) { st.segs = talqSegs(st.s, st.a, st.words); st.si = 0; }
-        var nx = st.segs[st.si + 1];
-        if (nx && t >= nx.t0 - 30) {
-          var sg = st.segs[st.si];
+      if (st.kind === 'ayah' && st.phase === 'ayah' && !st.waiting && talqMode() === 'seg') {
+        if (!st.segs && !st.segAsk) {
+          st.segAsk = true; var src0 = nowSrc();
+          pausesOf(src0).then(function (pz) { if (recState === st && nowSrc() === src0) { st.segs = talqSegs(pz, (audio.duration || 0) * 1000 || 1e9); st.si = 0; st.seg0 = st.t0 || 0; } }, function () {});
+        }
+        var nx = st.segs && st.segs[st.si];
+        if (nx && t >= nx) {
           audio.pause(); st.si++;
-          talqWait(st, nx.t0 - sg.t0, sg.w0, sg.w1).then(function (go) {
+          var sg0 = st.seg0 || 0; st.seg0 = nx;
+          var ww = (st.words || []).filter(function (x) { return x[1] >= sg0 - 200 && x[1] < nx; });
+          talqWait(st, nx - sg0, ww.length ? ww[0][0] : 0, ww.length ? ww[ww.length - 1][0] : 0).then(function (go) {
             st.waiting = false;
             if (go && audio.paused) { var pr = audio.play(); if (pr && pr.catch) pr.catch(function () {}); startTick(); }
           });
@@ -4852,12 +4885,24 @@
       if (q('surahSel')) q('surahSel').value = String(s); fitSel();
       var go2 = function () {
         if (!playing) return;
-        wordTimes(r, s, a).then(function (w) {
+        Promise.all([wordTimes(r, s, a), pausesOf(srcOf(r, s, a)).catch(function () { return []; })]).then(function (v) {
+          var w = v[0], pz = v[1];
           if (recState !== st || !playing) return;
           st.words = w;
           var a0 = w.filter(function (x) { return x[0] === part.w0; })[0], nx = w.filter(function (x) { return x[0] === part.w1 + 1; })[0];
-          st.t0 = a0 ? Math.max(0, a0[1] - 150) : 0;
-          st.t1 = nx ? nx[1] - 40 : 0;                     // 0: to the ayah's end
+          // the part's ends move to the reciter's nearest pause (the middle of it): the app never cuts the recitation
+          // itself (the owner's rule, Dec 15 2026). With no pause in the ayah, the part is the whole ayah.
+          var snap = function (b) {
+            if (!pz.length) return null;
+            var best = pz[0], bd = 1e9; pz.forEach(function (x) { var m = (x[0] + x[1]) / 2, dd = Math.abs(m - b); if (dd < bd) { bd = dd; best = x; } });
+            return (best[0] + best[1]) / 2;
+          };
+          var s0 = a0 && part.w0 > 1 ? snap(a0[1]) : 0, s1 = nx ? snap(nx[1]) : 0;
+          if (s0 === null || s1 === null) { s0 = 0; s1 = 0; }
+          if (s1 && s1 <= s0 + 300) {                      // two line-ends at the same pause: this part has nothing of its own
+            st.partDone = true; setTimeout(function () { if (recState === st) onEnded(); }, 0); return;
+          }
+          st.t0 = s0; st.t1 = s1;                          // t1 0: to the ayah's end
           setHl({ s: s, a: a, w: part.w0 });
           playSrc(srcOf(r, s, a));
           var seek = function () { if (recState === st) try { audio.currentTime = st.t0 / 1000; } catch (e) {} };
@@ -4891,8 +4936,9 @@
       if (st.kind === 'ayah' && st.phase === 'ayah' && !st.heard && !audio.muted && !st.part) { st.heard = true; rsAyah(st.s, st.a, 'listen'); }   // heard to its end
       if (st.kind === 'ayah' && !st.waited && !st.part && (st.phase === 'ayah' || st.phase === 'basmala') && talqMode() !== 'off') {
         st.waited = true;                                // the learner's turn: the last part (or the whole ayah)
-        var dur = (audio.duration || 0) * 1000, sg2 = st.phase === 'ayah' && st.segs && st.segs[st.si];
-        var from = sg2 ? sg2.t0 : 0, w0 = st.phase === 'ayah' ? (sg2 ? sg2.w0 : 1) : 0;
+        var dur = (audio.duration || 0) * 1000, from = st.phase === 'ayah' && st.segs ? (st.seg0 || 0) : 0;
+        var lastW = st.phase === 'ayah' && from && st.words ? st.words.filter(function (x) { return x[1] >= from - 200; })[0] : null;
+        var w0 = st.phase === 'ayah' ? (lastW ? lastW[0] : 1) : 0;
         var w1 = st.phase === 'ayah' ? (st.words && st.words.length ? st.words[st.words.length - 1][0] : 40) : 0;
         if (st.phase === 'basmala') root.querySelectorAll('.ml-b').forEach(function (e) { e.classList.add('ht'); });
         talqWait(st, Math.max(1500, dur - from), w0, w1).then(function (go) {
