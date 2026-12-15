@@ -4611,7 +4611,7 @@
        word counts, line lengths or word timings — only where the reciter stops): the file is decoded, its loudness
        read in 20 ms frames, and every silence inside the recitation of at least a quarter of a second is a pause
        [start, end] in ms. The cut is made in the middle of the silence, so no sound of a word is lost. */
-    var pzCache = {}, pzOrder = [];   // v2: the reciter's stops only
+    var pzCache = {}, pzOrder = [];   // v3
     function pausesOf(url) {
       if (pzCache[url]) return pzCache[url];
       var p = (window.fetch ? fetch(url) : Promise.reject()).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (buf) {
@@ -4623,21 +4623,24 @@
         var sr = ab.sampleRate, d = ab.getChannelData(0), fr = Math.round(sr * 0.02), n = Math.floor(d.length / fr), env = new Float32Array(n), peak = 0;
         for (var i = 0; i < n; i++) { var e = 0; for (var j = i * fr; j < (i + 1) * fr; j++) e += d[j] * d[j]; env[i] = Math.sqrt(e / fr); if (env[i] > peak) peak = env[i]; }
         if (!peak) return [];
+        // «quiet» from the file's own quiet frames: some recordings keep a hum or a hall's echo under the voice (المعيقلي:
+        // about a sixth of the loudest), so no fixed share of the loudest fits them all (the owner, Dec 15 2026)
         var srt = Array.prototype.slice.call(env).sort(function (x, y) { return x - y; }), floor = srt[Math.floor(n * 0.1)] || 0;
-        var quiet = Math.min(Math.max(floor * 2.5, peak * 0.03, 0.002), peak * 0.08), voice = peak * 0.2;
+        var quiet = Math.max(floor * 1.6, peak * 0.03, 0.002), voice = peak * 0.2;
         var first = 0; while (first < n && env[first] < voice) first++;
         var last = n - 1; while (last > first && env[last] < quiet) last--;
         var out = [];
         for (var t = first; t <= last; t++) {
           if (env[t] >= quiet) continue;
           var u = t; while (u <= last && env[u] < quiet) u++;
-          if (u - t >= 13 && u <= last) out.push([t * 20, u * 20]);          // a quarter of a second or more
+          if (u - t >= 10 && u <= last) out.push([t * 20, u * 20]);          // a fifth of a second or more
           t = u;
         }
         // the reciter's stops, not the short silences within a phrase (a sukun, a qalqala): half a second at least, and
         // not much shorter than his longest stop in this ayah (the owner found the quarter-second cuts did not follow
         // the reciter, Dec 15 2026)
-        var mx = out.reduce(function (m, x) { return Math.max(m, x[1] - x[0]); }, 0), lim = Math.max(480, mx * 0.45);
+        // (a quick reciter's stops are short — المعيقلي's about a third of a second — so the bar is his own longest)
+        var mx = out.reduce(function (m, x) { return Math.max(m, x[1] - x[0]); }, 0), lim = Math.max(240, mx * 0.45);
         return out.filter(function (x) { return x[1] - x[0] >= lim; });
       });
       p.catch(function () { delete pzCache[url]; });
