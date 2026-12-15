@@ -49,3 +49,8 @@ write('russian_aboadel', rows)
 
 idn = json.load(open(TR / 'indonesian_complex.json', encoding='utf-8'))
 write('indonesian_complex', [{'sura': r['sura'], 'aya': r['aya'], 'translation': r['translation'], 'footnotes': r['footnotes'] or None} for r in idn])
+
+# the Rowad Translation Center's French (Rachid Maach) and English, from the QuranEnc API — added Dec 15 2026
+for key in ('french_rashid', 'english_rwwad'):
+    rows = json.load(open(TR / (key + '.json'), encoding='utf-8'))
+    write(key, [{'sura': r['sura'], 'aya': r['aya'], 'translation': r['translation'], 'footnotes': r['footnotes'] or None} for r in rows])

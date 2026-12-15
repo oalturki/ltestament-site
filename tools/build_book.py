@@ -24,8 +24,13 @@ def qe(key, lang):
 TRANSLATIONS = [
     dict(key='english_saheeh', label='English — Saheeh International', lang='en', dir='ltr', font=SERIF, names='en', juz='Juz',
          credit='Saheeh International — Noor International Center · ' + qe('english_saheeh', 'en')),
+    # (Rowad Translation Center, Saudi, with the Rabwah office: added Dec 15 2026 with their meaning read aloud, QuranEnc audio)
+    dict(key='english_rwwad', label='English — Rowad Translation Center', lang='en', dir='ltr', font=SERIF, names='en', juz='Juz',
+         credit='Rowad Translation Center · ' + qe('english_rwwad', 'en')),
     dict(key='french_montada', label='Français — Dr Nabil Radwan', lang='fr', dir='ltr', font=SERIF, names='en', juz='Juz',
          credit='Dr Nabil Radwan — Centre Noor International · ' + qe('french_montada', 'fr')),
+    dict(key='french_rashid', label='Français — Rachid Maach', lang='fr', dir='ltr', font=SERIF, names='en', juz='Juz',
+         credit='Rachid Maach — Centre de traduction Rowad · ' + qe('french_rashid', 'fr')),
     dict(key='spanish_montada_latin', label='Español — Noor International', lang='es', dir='ltr', font=SERIF, names='en', juz='Yuz',
          credit='Versión latinoamericana — Centro Noor International · ' + qe('spanish_montada_latin', 'es')),
     dict(key='urdu_junagarhi', label='اردو — محمد جوناگڑھی', lang='ur', dir='rtl', font="'Noto Nastaliq Urdu',serif", fontUrl=NASTALIQ, names='ar', juz='پارہ',
@@ -59,23 +64,35 @@ RECITERS = [
     dict(id='hudhaifi', kind='surah', url='https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/{s}.mp3', timed=True, langs=None,
          times='https://www.mp3quran.net/api/v3/ayat_timing?surah={n}&read=74',
          label=dict(ar='علي الحذيفي', en='Ali al-Hudhaifi')),
-    # (needTrIn: also in the Arabic and Urdu Mushaf, offered there only while the English translation is beside the page)
-    # English pages: the same recitations, each ayah followed by its meaning read by Ibrahim Walk (Saheeh International,
-    # one file per ayah from everyayah.com) — recitation and meaning stay in step because both are ayah by ayah.
-    dict(id='abdulbasit-en', needTrIn=['ar', 'ur'], data='abdulbasit', kind='ayah', url='https://audio-cdn.tarteel.ai/quran/abdulBasitMurattal/{s}{a}.mp3', timed=True, langs=['en'],
-         then=WALK, label=dict(ar='عبد الباسط + المعنى بالإنجليزية', en='Abdul Basit + English meaning (Ibrahim Walk)')),
-    dict(id='minshawi-en', needTrIn=['ar', 'ur'], data='minshawi', kind='ayah', url='https://audio-cdn.tarteel.ai/quran/minshawyMurattal/{s}{a}.mp3', timed=True, langs=['en'],
-         then=WALK, label=dict(ar='المنشاوي + المعنى بالإنجليزية', en='al-Minshawi + English meaning (Ibrahim Walk)')),
-    # English pages: the meaning alone, read continuously (the English text is highlighted ayah by ayah).
-    dict(id='walk', needTrIn=['ar', 'ur'], kind='ayah', url=WALK, timed=False, langs=['en'], meaningOnly=True,  # trimLead=True would skip the reciter's tail at the start of some files; off: it can clip the first English word
-        
-         label=dict(ar='المعنى بالإنجليزية فقط (إبراهيم ووك)', en='English meaning only (Ibrahim Walk)')),
+    # Recitations followed by the meaning read aloud, ayah by ayah (recitation and meaning stay in step because both are
+    # one file per ayah). On every page, each offered only while its own translation is the one shown (needTr): the
+    # voice must read the very text on the page. Dec 15 2026: one structure for all pages; the owner approved the
+    # Rowad Translation Center's translations (Saudi, with the Rabwah office) with their QuranEnc audio.
+    #  - English, Saheeh International, read by Ibrahim Walk (everyayah.com)
+    #  - French, Rachid Maach (Rowad), QuranEnc audio
+    #  - English, Rowad Translation Center, QuranEnc audio
 ]
+MEANINGS = [
+    dict(tr='english_saheeh', sfx='en', url=WALK, solo='walk',
+         ar='بالإنجليزية', en='English meaning (Ibrahim Walk)', fr='sens en anglais (Ibrahim Walk)', solo_ar='المعنى بالإنجليزية فقط (إبراهيم ووك)', solo_en='English meaning only (Ibrahim Walk)', solo_fr='Sens en anglais seulement (Ibrahim Walk)'),
+    dict(tr='french_rashid', sfx='fr', url='https://d.quranenc.com/data/audio/french_rashid/{s}{a}.mp3', solo='rashid',
+         ar='بالفرنسية', en='French meaning (Rachid Maach)', fr='sens en français (Rachid Maach)', solo_ar='المعنى بالفرنسية فقط (رشيد معاش)', solo_en='French meaning only (Rachid Maach)', solo_fr='Sens en français seulement (Rachid Maach)'),
+    dict(tr='english_rwwad', sfx='rw', url='https://d.quranenc.com/data/audio/english_rwwad/{s}{a}.mp3', solo='rwwad',
+         ar='بالإنجليزية (رواد)', en='English meaning (Rowad)', fr='sens en anglais (Rowad)', solo_ar='المعنى بالإنجليزية فقط (رواد)', solo_en='English meaning only (Rowad)', solo_fr='Sens en anglais seulement (Rowad)'),
+]
+for m in MEANINGS:
+    for base, nm in (('abdulbasit', dict(ar='عبد الباسط', en='Abdul Basit')), ('minshawi', dict(ar='المنشاوي', en='al-Minshawi'))):
+        b = [r for r in RECITERS if r['id'] == base][0]
+        RECITERS.append(dict(id=base + '-' + m['sfx'], needTr=m['tr'], data=base, kind='ayah', url=b['url'], timed=True, langs=None, then=m['url'],
+                             label=dict(ar=nm['ar'] + ' + المعنى ' + m['ar'], en=nm['en'] + ' + ' + m['en'], fr=nm['en'] + ' + ' + m['fr'])))
+    # the meaning alone, read continuously (the text highlighted ayah by ayah); trimLead off: it can clip the first word
+    RECITERS.append(dict(id=m['solo'], needTr=m['tr'], kind='ayah', url=m['url'], timed=False, langs=None, meaningOnly=True,
+                         label=dict(ar=m['solo_ar'], en=m['solo_en'], fr=m['solo_fr'])))
 
 def reciters(lang):
     ln = 'ar' if lang in ('ar', 'ur') else 'en'
-    return [dict(id=r['id'], data=r.get('data', r['id']), kind=r['kind'], url=r['url'], timed=r['timed'], then=r.get('then'), meaningOnly=r.get('meaningOnly', False), trimLead=r.get('trimLead', False), times=r.get('times'), label=r['label'][ln], **({'needTr': 'english_saheeh'} if lang in r.get('needTrIn', []) else {}))
-            for r in RECITERS if r['langs'] is None or lang in r['langs'] or lang in r.get('needTrIn', [])]
+    return [dict(id=r['id'], data=r.get('data', r['id']), kind=r['kind'], url=r['url'], timed=r['timed'], then=r.get('then'), meaningOnly=r.get('meaningOnly', False), trimLead=r.get('trimLead', False), times=r.get('times'), label=r['label'].get(lang, r['label'][ln]), **({'needTr': r['needTr']} if r.get('needTr') else {}))
+            for r in RECITERS if r['langs'] is None or lang in r['langs']]
 
 UI_NAMES = {'ar': 'ar', 'ur': 'ar', 'en': 'en', 'fr': 'en', 'es': 'en', 'ru': 'ru'}
 # the index (surah list) shows the names only, transliterated, as QuranEnc.com and the KSU Mushaf do

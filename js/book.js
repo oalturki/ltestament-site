@@ -2031,6 +2031,9 @@
           if (tr0 && !tr0.tafsir && tr0.lang) {
             var LN = { ar: { en: 'الإنجليزية', fr: 'الفرنسية', es: 'الإسبانية', ru: 'الروسية', ur: 'الأردية', id: 'الإندونيسية' },
                        ur: { en: 'انگریزی', fr: 'فرانسیسی', es: 'ہسپانوی', ru: 'روسی', ur: 'اردو', id: 'انڈونیشی' } }[C.lang];
+            // a second translation in a language: its translator's name, short, for the narrow bar (the list gives it whole)
+            var WHO = { ar: { english_rwwad: 'رواد', french_rashid: 'رشيد معاش' }, ur: { english_rwwad: 'رواد', french_rashid: 'رشید معاش' } }[C.lang];
+            if (WHO && WHO[tr0.key]) return WHO[tr0.key];
             if (LN && LN[tr0.lang]) return LN[tr0.lang];
             if (tr0.label) return tr0.label.split(' — ')[0];
           }
