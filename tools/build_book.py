@@ -45,8 +45,8 @@ RECITERS = [
          label=dict(ar='عبد الباسط عبد الصمد', en='Abdul Basit Abdul Samad')),
     dict(id='minshawi', kind='ayah', url='https://audio-cdn.tarteel.ai/quran/minshawyMurattal/{s}{a}.mp3', timed=True, langs=None,
          label=dict(ar='محمد صديق المنشاوي', en='Muhammad Siddiq al-Minshawi')),
-    dict(id='maher', kind='ayah', url='https://audio-cdn.tarteel.ai/quran/maherAlMuaiqly/{s}{a}.mp3', timed=True, langs=None,
-         label=dict(ar='ماهر المعيقلي (بالوقفات)', en='Maher al-Muaiqly (with pauses)')),
+    # (Maher al-Muaiqly «بالوقفات», ayah by ayah, removed Dec 15 2026: a prayer recording — its stops follow the prayer,
+    # not a teaching pace; the owner wants only recordings made under review, as at the King Fahd Complex)
     # the mujawwad recording made at the King Fahd Complex: one file per surah, continuous; its ayah timings come
     # from the same provider (mp3quran.net, read 133), fetched by the book surah by surah
     dict(id='maher-mj', kind='surah', url='https://cdn.mp3quran.net/audio/maher-muaiqly/r3/{s}.mp3', timed=True, langs=None,
@@ -58,8 +58,6 @@ RECITERS = [
          then=WALK, label=dict(ar='عبد الباسط + المعنى بالإنجليزية', en='Abdul Basit + English meaning (Ibrahim Walk)')),
     dict(id='minshawi-en', data='minshawi', kind='ayah', url='https://audio-cdn.tarteel.ai/quran/minshawyMurattal/{s}{a}.mp3', timed=True, langs=['en'],
          then=WALK, label=dict(ar='المنشاوي + المعنى بالإنجليزية', en='al-Minshawi + English meaning (Ibrahim Walk)')),
-    dict(id='maher-en', data='maher', kind='ayah', url='https://audio-cdn.tarteel.ai/quran/maherAlMuaiqly/{s}{a}.mp3', timed=True, langs=['en'],
-         then=WALK, label=dict(ar='المعيقلي + المعنى بالإنجليزية', en='al-Muaiqly + English meaning (Ibrahim Walk)')),
     # English pages: the meaning alone, read continuously (the English text is highlighted ayah by ayah).
     dict(id='walk', kind='ayah', url=WALK, timed=False, langs=['en'], meaningOnly=True,  # trimLead=True would skip the reciter's tail at the start of some files; off: it can clip the first English word
         
