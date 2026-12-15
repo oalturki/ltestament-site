@@ -4674,12 +4674,28 @@
       if (!playing || !recState) return;
       var t = audio.currentTime * 1000, st = recState;
       if (st.part && st.phase === 'ayah' && st.t1 && t >= st.t1 && !st.partDone) {      // the part's end
-        st.partDone = true; audio.pause(); onEnded(); return;
+        st.partDone = true; audio.pause();
+        if (talqMode() !== 'off' && !st.waited) {            // the learner's turn for the part's last phrase (or the whole part)
+          st.waited = true;
+          var f0 = st.segs ? (st.seg0 || st.t0 || 0) : (st.t0 || 0);
+          var ws = (st.words || []).filter(function (x) { return x[1] >= f0 - 200 && x[1] < st.t1; });
+          talqWait(st, st.t1 - f0, ws.length ? ws[0][0] : 0, ws.length ? ws[ws.length - 1][0] : 0).then(function (go) { if (go) onEnded(); });
+          return;
+        }
+        onEnded(); return;
       }
       if (st.kind === 'ayah' && st.phase === 'ayah' && !st.waiting && talqMode() === 'seg') {
         if (!st.segs && !st.segAsk) {
           st.segAsk = true; var src0 = nowSrc();
-          pausesOf(src0).then(function (pz) { if (recState === st && nowSrc() === src0) { st.segs = talqSegs(pz, (audio.duration || 0) * 1000 || 1e9); st.si = 0; st.seg0 = st.t0 || 0; } }, function () {});
+          pausesOf(src0).then(function (pz) {
+            if (recState !== st || nowSrc() !== src0) return;
+            // a memorizing part plays only [t0, t1] of the file: its phrases are the stops inside it alone (the cuts
+            // before it made the reciter stop again and again at once, with no time to repeat — the owner, Dec 15 2026)
+            var a0 = st.t0 || 0, b0 = st.t1 || (audio.duration || 0) * 1000 || 1e9;
+            st.segs = talqSegs(pz.filter(function (x) { var m = (x[0] + x[1]) / 2; return m > a0 && m < b0; }).map(function (x) { return [x[0] - a0, x[1] - a0]; }), b0 - a0)
+              .map(function (m) { return m + a0; });
+            st.si = 0; st.seg0 = a0;
+          }, function () {});
         }
         var nx = st.segs && st.segs[st.si];
         if (nx && t >= nx) {
@@ -4953,7 +4969,7 @@
       var st = recState;
       if (st.partBas) return playPart(st.s, st.a, true, st.part);
       if (st.kind === 'ayah' && st.phase === 'ayah' && !st.heard && !audio.muted && !st.part) { st.heard = true; rsAyah(st.s, st.a, 'listen'); }   // heard to its end
-      if (st.kind === 'ayah' && !st.waited && !st.part && (st.phase === 'ayah' || st.phase === 'basmala') && talqMode() !== 'off') {
+      if (st.kind === 'ayah' && !st.waited && (!st.part || !st.t1) && (st.phase === 'ayah' || st.phase === 'basmala') && talqMode() !== 'off') {
         st.waited = true;                                // the learner's turn: the last part (or the whole ayah)
         var dur = (audio.duration || 0) * 1000, from = st.phase === 'ayah' && st.segs ? (st.seg0 || 0) : 0;
         var lastW = st.phase === 'ayah' && from && st.words ? st.words.filter(function (x) { return x[1] >= from - 200; })[0] : null;
