@@ -4611,7 +4611,7 @@
        word counts, line lengths or word timings — only where the reciter stops): the file is decoded, its loudness
        read in 20 ms frames, and every silence inside the recitation of at least a quarter of a second is a pause
        [start, end] in ms. The cut is made in the middle of the silence, so no sound of a word is lost. */
-    var pzCache = {}, pzOrder = [];
+    var pzCache = {}, pzOrder = [];   // v2: the reciter's stops only
     function pausesOf(url) {
       if (pzCache[url]) return pzCache[url];
       var p = (window.fetch ? fetch(url) : Promise.reject()).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (buf) {
@@ -4634,7 +4634,11 @@
           if (u - t >= 13 && u <= last) out.push([t * 20, u * 20]);          // a quarter of a second or more
           t = u;
         }
-        return out;
+        // the reciter's stops, not the short silences within a phrase (a sukun, a qalqala): half a second at least, and
+        // not much shorter than his longest stop in this ayah (the owner found the quarter-second cuts did not follow
+        // the reciter, Dec 15 2026)
+        var mx = out.reduce(function (m, x) { return Math.max(m, x[1] - x[0]); }, 0), lim = Math.max(480, mx * 0.45);
+        return out.filter(function (x) { return x[1] - x[0] >= lim; });
       });
       p.catch(function () { delete pzCache[url]; });
       pzCache[url] = p; pzOrder.push(url);
