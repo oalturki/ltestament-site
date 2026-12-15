@@ -3158,7 +3158,7 @@
       nt.innerHTML = PV.map(function (v, i) { return '<button type="button" data-v="' + v + '"><i class="bk-pcdot bk-pc-' + v + '"></i><span>' + esc(PCL[i + 1]) + '</span></button>'; }).join('');
       nt.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); ntSet(b.dataset.v); } });
       if (mqD) { if (mqD.addEventListener) mqD.addEventListener('change', ntApply); else if (mqD.addListener) mqD.addListener(ntApply); }
-      (function () { var pv = load('lt_paper'), nv = load('lt_night'); ntSet(PV.indexOf(pv) >= 0 ? pv : nv === 'night' ? 'night' : nv === 'auto' ? 'auto' : 'cream'); })();
+      (function () { var pv = load('lt_paper'), nv = load('lt_night'); ntSet(PV.indexOf(pv) >= 0 ? pv : nv === 'night' ? 'night' : nv === 'auto' ? 'auto' : 'blue'); })();   // no choice yet: light blue (the owner, Dec 15 2026)
       // the brightness (the owner, Dec 9 2026): the screen's own in the app (given back when the app is left); on the
       // web, where a page may not touch it, the page is dimmed
       var BRL = { ar: 'السطوع', ur: 'چمک', en: 'Brightness', fr: 'Luminosité', es: 'Brillo', ru: 'Яркость' }[C.lang] || 'Brightness';
