@@ -4629,7 +4629,8 @@
       if (!r.height) return;
       var h2 = document.querySelector('.bk-hdr2'), h2b = h2 && h2.getBoundingClientRect().height ? h2.getBoundingClientRect().bottom : 0;
       var t0 = Math.max(r.top, h2b + 16);   // the curtain's edge never under the head
-      var sp = book.classList.contains('bk-s100') ? 100 : splitGet(), y = sp <= 0 ? r.top - bR.top : t0 - bR.top + (r.bottom - t0) * sp / 100, ch = r.top - bR.top + r.height - y;
+      var sp0 = book.classList.contains('bk-s100') ? 100 : splitGet(), lim0 = sp0 > 0 && sp0 < 100 ? splitLimits() : null;
+      var sp = lim0 ? Math.max(lim0[0], Math.min(lim0[1], sp0)) : sp0, y = sp <= 0 ? r.top - bR.top : t0 - bR.top + (r.bottom - t0) * sp / 100, ch = r.top - bR.top + r.height - y;
       // all meaning: the curtain over the whole frame, its bar and first words below the head
       pgL.style.setProperty('padding-top', sp <= 0 ? Math.round(t0 - r.top + 16) + 'px' : '0px', 'important');
       pgL.style.position = 'absolute';
@@ -4664,7 +4665,8 @@
         var drag = null;
         var move = function (y) {
           var bx = curtBox(), r = (bx || book).getBoundingClientRect(); if (!r.height) return;
-          var n = Math.max(0, Math.min(100, (y - r.top) / r.height * 100));
+          var h2 = document.querySelector('.bk-hdr2'), h2b = h2 && h2.getBoundingClientRect().height ? h2.getBoundingClientRect().bottom : 0, t0 = Math.max(r.top, h2b + 16);
+          var lim = splitLimits(), n = Math.max(lim[0], Math.min(lim[1], (y - t0) / (r.bottom - t0) * 100));
           splitPut(n, false);
         };
         splitBar.addEventListener('touchstart', function (e) { if (e.target.closest('button')) return; drag = 1; }, { passive: true });
@@ -4693,9 +4695,22 @@
       if (splitBar.parentNode !== book) book.appendChild(splitBar);
       if (book.style.getPropertyValue('--split') === '') splitPut(v, false);
     }
+    // how far the curtain may go: down, no lower than the Mushaf's last line (no empty paper between them); up, the
+    // Mushaf keeps two lines in view; and the meaning keeps a few lines above the bottom bar (the owner, Dec 15 2026)
+    function splitLimits() {
+      var box = curtBox(); if (!box) return [20, 80];
+      var r = box.getBoundingClientRect(), h2 = document.querySelector('.bk-hdr2'), h2b = h2 && h2.getBoundingClientRect().height ? h2.getBoundingClientRect().bottom : 0;
+      var t0 = Math.max(r.top, h2b + 16), span = r.bottom - t0; if (span < 50) return [20, 80];
+      var ls = box.querySelectorAll('.ml'), last = ls[ls.length - 1], lh = parseFloat(box.style.getPropertyValue('--lh')) || 30;
+      var linesBottom = last ? last.getBoundingClientRect().bottom + box.scrollTop + 6 : r.bottom;   // (as if not scrolled)
+      var hi = Math.min((linesBottom - t0) / span * 100, (span - 110) / span * 100);
+      var lo = Math.min(hi - 5, Math.max(6, (lh * 2.2) / span * 100));
+      return [Math.max(0, lo), Math.max(10, Math.min(100, hi))];
+    }
     function splitGet() { return parseFloat(book.style.getPropertyValue('--split')) || 0; }
     function splitPut(n, done) {
-      if (done) n = n < 12 ? 0 : n > 88 ? 100 : Math.round(n);   // near an edge: that half gives way altogether
+      // (no snapping shut near an edge: only the arrows give one half the whole frame)
+      if (done && n > 0 && n < 100) { var lim = splitLimits(); n = Math.round(Math.max(lim[0], Math.min(lim[1], n))); }
       book.style.setProperty('--split', n + '%');
       var was100 = book.classList.contains('bk-s100');
       book.classList.toggle('bk-s0', n <= 0); book.classList.toggle('bk-s100', n >= 100);
