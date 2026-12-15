@@ -2817,7 +2817,7 @@
         var RS = window.ReadStats; if (!RS) return;
         RS.sum().then(function (sm) { rsBox.innerHTML = RS.html(sm, C.lang); RS.wire(rsBox); });
       };
-      var open = function () { goSec(null); fillPanes(); fillMenu(); ov.classList.add('on'); }, shut = function () { ov.classList.remove('on'); };
+      var open = function () { goSec(null); fillPanes(); fillMenu(); if (root.__verFill) root.__verFill(); ov.classList.add('on'); }, shut = function () { ov.classList.remove('on'); };
       window.LtOpenSec = function (k) { open(); goSec(k); };
       moreBtn.onclick = open;
       // larger screens: a gear in the top bar opens the same drawer
@@ -3268,6 +3268,21 @@
       var okb = document.createElement('button'); okb.type = 'button'; okb.className = 'bk-msok'; okb.textContent = L.done;
       okb.onclick = function () { shut(); };
       sbody.appendChild(okb);
+      /* the version at the foot of the menu, for the admin (the owner, Dec 15 2026): the one running on this phone — read
+         when the Mushaf opened — and, if a newer one has been published since, that one too, with what to do */
+      var verRow = document.createElement('div'); verRow.className = 'bk-verfoot'; verRow.hidden = true; sbody.appendChild(verRow);
+      var verNum = function (v) { v = String(v || '?'); return C.lang === 'ar' || C.lang === 'ur' ? v.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }).replace('.', '٫') : v; };
+      var verNow = fetch('/js/version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { return String(j.v || ''); }).catch(function () { return ''; });
+      var verAdmin = false;
+      root.__verFill = function (adm) {
+        if (adm) verAdmin = true;
+        if (!verAdmin) return;
+        Promise.all([verNow, fetch('/js/version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { return String(j.v || ''); }).catch(function () { return ''; })]).then(function (v) {
+          var run = v[0], pub = v[1];
+          verRow.innerHTML = 'إصدار الموقع: <b>' + esc(verNum(run)) + '</b>' + (pub && run && parseFloat(pub) > parseFloat(run) ? ' <span>(يتوفر ' + esc(verNum(pub)) + ': أغلق التطبيق وافتحه.)</span>' : '');
+          verRow.hidden = false;
+        });
+      };
       if (q('play')) moves.push([q('play'), playSlot]);
       if (root.__repPanel) moves.push([root.__repPanel, repSlot]); else repSlot.remove();
       // page arrows: beside the page slider, so they never cover the last line
@@ -5982,17 +5997,8 @@
                 ksel.onchange = function () { try { localStorage.setItem('lt_tsm_keep', ksel.value); } catch (e) {} toast(ksel.value === '1' ? 'يُحفظ صوت صفحات التسميع للتطوير، من الجلسة القادمة.' : 'لا يُحفظ صوت التسميع.'); };
                 kr.appendChild(kl); kr.appendChild(ksel); rs.appendChild(kr);
               }
-              // the site's version, for the admin alone (the owner, Dec 5 2026): raised by one hundredth with each update
-              // (.github/workflows/site-version.yml), so he sees on his phone whether the newest one has reached it
-              if (rs && !rs.querySelector('.bk-ver')) {
-                var vr = document.createElement('div'); vr.className = 'bk-msrow bk-ver';
-                var vl = document.createElement('span'); vl.textContent = 'إصدار الموقع:';
-                var vv = document.createElement('b'); vv.textContent = '…';
-                vr.appendChild(vl); vr.appendChild(vv); rs.appendChild(vr);
-                fetch('/js/version.json', { cache: 'no-store' }).then(function (r) { return r.json(); })
-                  .then(function (j) { vv.textContent = String(j.v || '?').replace(/[0-9]/g, function (d) { return C.lang === 'ar' || C.lang === 'ur' ? '٠١٢٣٤٥٦٧٨٩'[d] : d; }).replace('.', C.lang === 'ar' || C.lang === 'ur' ? '٫' : '.'); })
-                  .catch(function () { vv.textContent = '?'; });
-              }
+              // the site's version, for the admin alone (the owner, Dec 5 2026): now at the foot of the menu (Dec 15 2026)
+              if (root.__verFill) root.__verFill(true);
               return c.from('mq_settings').select('levels').eq('id', 1).maybeSingle().then(function (r) { mq.over = (r.data && r.data.levels) || {}; });
             });
           }).catch(function () { mq.asked = false; });

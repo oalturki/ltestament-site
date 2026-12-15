@@ -4425,3 +4425,6 @@ html body[data-paper] .mm.mm-band.mm-band, html body .mm.mm-band.mm-band{ backgr
 body.bk-night .bk-gpcols, body.bk-night .bk-aemenu{ background:#1a2230; color:#e8e0cc; }
 /* a marked page: its number on the bookmark's colour (Dec 15 2026) */
 .bk-mhead .hp.bk-mk{ background:var(--mk); color:#fff !important; border-radius:9px; padding:2px 7px 1px; box-shadow:0 1px 2px rgba(0,0,0,.25); -webkit-text-fill-color:#fff; }
+/* the version at the foot of the menu (admin, Dec 15 2026) */
+.bk-verfoot{ text-align:center; font-size:.85rem; opacity:.75; margin:10px 0 calc(6px + env(safe-area-inset-bottom,0px)); }
+.bk-verfoot span{ display:block; color:#c9a227; opacity:1; margin-top:2px; }
