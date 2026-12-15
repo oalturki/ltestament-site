@@ -260,6 +260,16 @@
      (none: the first colour); a starred verse: lt_book_stars [{id: 's:a', t, off?}] — a removed one kept as off, so
      another device's copy does not bring it back (js/sync.js joins the lists by id, the later t winning). */
   var MCOL = ['#b8322a', '#d58a1c', '#2f8a4e', '#2c68b0', '#7a4a9e'];
+  /* a playing log (the owner, Dec 15 2026): the last 60 steps of the recitation — what played, what moved the page, what
+     failed — kept on the phone, so that a fault seen once can be read afterwards («نسخ سجل التشغيل», the admin's) */
+  var PLOG = [];
+  try { PLOG = JSON.parse(localStorage.getItem('lt_plog') || '[]') || []; } catch (e) {}
+  function plog(t) {
+    var d = new Date(), hh = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2);
+    PLOG.push(hh + ' ' + t); if (PLOG.length > 60) PLOG = PLOG.slice(-60);
+    try { localStorage.setItem('lt_plog', JSON.stringify(PLOG)); } catch (e) {}
+  }
+  window.addEventListener('error', function (e) { plog('error: ' + (e.message || '') + ' @' + (e.lineno || '')); });
   function jl(k) { try { return JSON.parse(load(k) || '[]') || []; } catch (e) { return []; } }
   function markCol(p) { var r = jl('lt_book_mcol').filter(function (x) { return x.id === p; })[0]; return r ? r.c : 0; }
   function setMarkCol(p, c) { var l = jl('lt_book_mcol').filter(function (x) { return x.id !== p; }); l.unshift({ id: p, c: c, t: Date.now() }); store('lt_book_mcol', JSON.stringify(l.slice(0, 80))); }
@@ -1117,6 +1127,7 @@
       });
     }
     function show(p, dir, auto, back) {
+      if (playing) plog('page ' + p + (auto ? ' (follow)' : '') + (back ? ' (back)' : ''));
       if (typeof tjCard !== 'undefined' && tjCard) tjCard.classList.remove('on');
       if (window.__ltZoomReset) window.__ltZoomReset();
       p = norm(p);
@@ -3280,6 +3291,13 @@
         Promise.all([verNow, fetch('/js/version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { return String(j.v || ''); }).catch(function () { return ''; })]).then(function (v) {
           var run = v[0], pub = v[1];
           verRow.innerHTML = 'إصدار الموقع: <b>' + esc(verNum(run)) + '</b>' + (pub && run && parseFloat(pub) > parseFloat(run) ? ' <span>(يتوفر ' + esc(verNum(pub)) + ': أغلق التطبيق وافتحه.)</span>' : '');
+          var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'bk-plogcp'; cp.textContent = 'نسخ سجل التشغيل';
+          cp.onclick = function () {
+            var txt = 'إصدار ' + run + '\n' + PLOG.join('\n');
+            var done = function () { cp.textContent = 'نُسخ'; setTimeout(function () { cp.textContent = 'نسخ سجل التشغيل'; }, 1500); };
+            if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, done); else done();
+          };
+          verRow.appendChild(cp);
           verRow.hidden = false;
         });
       };
@@ -4868,6 +4886,8 @@
     var warmAu = null;
     function warmAudio(url) { try { if (warmAu && warmAu.src === url) return; warmAu = new Audio(); warmAu.preload = 'auto'; warmAu.muted = true; warmAu.src = url; warmAu.load(); } catch (e) {} }
     function playAyah(s, a, skipBasmala, part) {
+      plog('play ' + s + ':' + a + (part ? ' part ' + part.w0 + '-' + part.w1 + (part.t0 != null ? ' @' + Math.round(part.t0) + '-' + Math.round(part.t1 || 0) : '') : '') + ' · ' + (rec().id || '') +
+        (repRun && repRun.list ? ' · step ' + repRun.i + '/' + repRun.list.length : '') + ' · mode ' + (rep.mode || ''));
       var r = rec();
       if (r.kind !== 'ayah') return playSurah(s, a);     // a continuous reciter: his surah file from that ayah
       if (part && r.timed) return playPart(s, a, skipBasmala, part);
@@ -5186,10 +5206,11 @@
       if (!audio) {
         audio = new Audio(); audio.preload = 'auto';
         audio.addEventListener('ended', onEnded);
-        audio.addEventListener('error', function () { if (playing) { stopAudio(); } });
+        audio.addEventListener('error', function () { plog('audio error: ' + (audio.currentSrc || '').split('/').pop()); if (playing) { stopAudio(); } });
       }
       playing = true; setPlayUI();
       var r = rec(), first = MAP.pages[cur - 1];
+      plog('start · page ' + cur + ' · ' + (r.id || '') + ' · mode ' + (rep.mode || '') + (rep.surah ? ' · surah ' + rep.surah : '') + (rep.hz ? ' · ' + rep.hz.a1 + '-' + rep.hz.a2 : ''));
       // meaning only: on a phone showing one page, show the meaning page (the English text is what is being read)
       if (r.meaningOnly && narrow() && book.dataset.show !== 'tr') { var tb = root.querySelector('.bk-tab[data-show="tr"]'); if (tb) tb.click(); }
       // resume where it paused if that ayah is still on screen; otherwise start at the top of the page
@@ -5210,6 +5231,7 @@
       lastRec = r.id;
     }
     function stopAudio() {
+      if (playing) plog("stop");
       if (!playing) return;
       playing = false;
       talqDone();
@@ -5529,7 +5551,9 @@
       var hk = (rec().id || '') + '|' + rep.surah + ':' + rep.hz.a1 + '-' + rep.hz.a2;
       if (unitCache[hk + ':done']) { if (then) then(); return; }
       hifzUnits(rep.surah, rep.hz.a1, rep.hz.a2).then(function (u) { unitCache[hk + ':done'] = u; }, function () { unitCache[hk + ':done'] = []; })
-        .then(function () { repRun = null; if (then) then(); });
+        // worked out while the recitation already plays (another reciter chosen mid-way): the plan in hand is kept to
+        // its end — a fresh plan now would start the passage over (the owner saw a jump, Dec 15 2026)
+        .then(function () { if (!(playing && repRun && repRun.list)) repRun = null; plog('units ready'); if (then) then(); });
     }
     function byLine() { var r = rec(); return rep.hz && rep.hz.unit !== 'ayah' && r.kind === 'ayah' && r.timed && !r.meaningOnly && !r.then; }
     // a khatma's wird played (the owner, Dec 11 2026): only its pages not read yet, ayah by ayah, then it stops

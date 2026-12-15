@@ -4428,3 +4428,4 @@ body.bk-night .bk-gpcols, body.bk-night .bk-aemenu{ background:#1a2230; color:#e
 /* the version at the foot of the menu (admin, Dec 15 2026) */
 .bk-verfoot{ text-align:center; font-size:.85rem; opacity:.75; margin:10px 0 calc(6px + env(safe-area-inset-bottom,0px)); }
 .bk-verfoot span{ display:block; color:#c9a227; opacity:1; margin-top:2px; }
+.bk-plogcp{ display:block; margin:6px auto 0; font:inherit; font-size:.8rem; background:none; border:1px solid rgba(160,120,40,.5); border-radius:12px; padding:3px 12px; color:inherit; cursor:pointer; }
