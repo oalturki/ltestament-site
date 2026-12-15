@@ -4498,3 +4498,8 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 body.bk-night .bk-ghcard .gh-m{ color:#e8e2d0; }
 /* on trial: for the admin alone until the owner approves it */
 body:not(.bk-adm) .bk-trial{ display:none !important; }
+/* a switch in the bottom popup's list (غريب القرآن) */
+.pc-sw{ display:inline-block; width:38px; height:22px; border-radius:11px; background:#cfc6b0; position:relative; vertical-align:middle; transition:background .2s; font-style:normal; }
+.pc-sw::after{ content:''; position:absolute; top:3px; right:3px; width:16px; height:16px; border-radius:50%; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.25); transition:right .2s; }
+.pc-sw.on{ background:#2f8a4e; }
+.pc-sw.on::after{ right:19px; }

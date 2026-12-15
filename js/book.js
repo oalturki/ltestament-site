@@ -3534,6 +3534,8 @@
         }
         if (UNI) vRow = '';                // the Mushaf has its own button at the right now
         var setRows = rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) + (clk && !UNI ? rw('t', MO[3], esc(clk.textContent), false) : '');
+        // غريب القرآن, switched on and off here too (the owner, Dec 16 2026): beside the reciter, Arabic pages
+        if (C.lang === 'ar') setRows += rw('g', 'غريب القرآن', '<i class="pc-sw' + (rep && rep.gharib ? ' on' : '') + '"></i>', true);
         if (UNI && root.__kindRows) {
           if (pcMenu.parentNode !== document.body) document.body.appendChild(pcMenu);
           pcMenu.classList.add('bk-kcas'); pcMenu.__wire = null;
@@ -3549,6 +3551,13 @@
         var wire = function () { pcMenu.querySelectorAll('.pc-mi[data-k]').forEach(function (b) {
           b.onclick = function (e2) {
             e2.stopPropagation(); var k = b.getAttribute('data-k');
+            if (k === 'g') {                      // a switch: the list stays open
+              rep.gharib = !rep.gharib; if (!embed) store('lt_rec_rep', JSON.stringify(rep));
+              var sw = b.querySelector('.pc-sw'); if (sw) sw.classList.toggle('on', !!rep.gharib);
+              var gb = document.querySelector('.bk-rset [data-r="gharib"]'); if (gb) gb.checked = !!rep.gharib;
+              if (root.__ghReset) root.__ghReset(!rep.gharib);
+              return;
+            }
             if (k === 's' && pcMenu.__colWide) {    // the listening options in the columns, not a sheet over the page
               var pn = document.querySelector('.bk-rset'); if (!pn) { menuShut(); return $p('.pc-set').click(); }
               var rs2 = repSel(); if (rs2 && curMode() === 'hifz' && rs2.value !== 'hifz') { rs2.value = 'hifz'; rs2.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -4560,6 +4569,7 @@
     // غريب القرآن while it is recited: when the reciter reaches a word «السراج» explains, a card beside it shows its meaning
     // (the book's lines «head: meaning» per ayah; a head of several words shown at its first word, once per ayah)
     var ghCard = null, ghOff = false, ghT = null, ghSeen = {};
+    root.__ghReset = function (hide) { ghOff = false; if (hide && ghCard) ghCard.classList.remove('on'); };
     function ghShow(h) {
       if (ghOff || embed) return;
       var loc = h.s + ':' + h.a + ':' + h.w, w = lenAr(WTXT[loc] || '');
