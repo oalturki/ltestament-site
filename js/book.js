@@ -4628,7 +4628,7 @@
       var bR = book.getBoundingClientRect(), r = box.getBoundingClientRect();
       if (!r.height) return;
       var h2 = document.querySelector('.bk-hdr2'), h2b = h2 && h2.getBoundingClientRect().height ? h2.getBoundingClientRect().bottom : 0;
-      var t0 = Math.max(r.top, h2b + 16);   // the curtain's edge never under the head
+      var t0 = Math.max(r.top, h2b + 22);   // the curtain's edge never under the head
       var sp0 = book.classList.contains('bk-s100') ? 100 : splitGet(), lim0 = sp0 > 0 && sp0 < 100 ? splitLimits() : null;
       var sp = lim0 ? Math.max(lim0[0], Math.min(lim0[1], sp0)) : sp0, y = sp <= 0 ? r.top - bR.top : t0 - bR.top + (r.bottom - t0) * sp / 100, ch = r.top - bR.top + r.height - y;
       // all meaning: the curtain over the whole frame, its bar and first words below the head
@@ -4644,11 +4644,10 @@
       box.style.paddingBottom = Math.max(0, ch) + 'px';   // the last lines can be scrolled up above the curtain
       // the first line below the head that rests over the frame's top
       box.style.paddingTop = book.classList.contains('bk-s100') ? '' : Math.max(0, Math.round(h2b - r.top + 4)) + 'px';
-      splitBar.style.top = (Math.max(y, t0 - bR.top) - 14) + 'px';
-      if (sp >= 100) {   // closed: its small tab just under the last line, clear of the bottom bar
-        var ls = box.querySelectorAll('.ml'), lst = ls[ls.length - 1];
-        if (lst) splitBar.style.top = Math.min(r.bottom - bR.top - 22, lst.getBoundingClientRect().bottom - bR.top - 6) + 'px';
-      }
+      // the band (40px, its ornament in the middle, the page's colour above and below it: a margin to either text)
+      splitBar.style.top = (Math.max(y, t0 - bR.top) - 20) + 'px';
+      if (sp >= 100) splitBar.style.top = (r.bottom - bR.top + 24 - 20) + 'px';   // the Mushaf alone: the band in the room kept for it under the lines
+      splitBar.style.setProperty('background', bg || '#fff');
       splitBar.style.left = cl + 'px'; splitBar.style.width = cw + 'px';
     }
     // the bar between the halves: dragged, or its two arrows give the whole screen to the Mushaf or to the meaning
@@ -4659,28 +4658,34 @@
       if (!splitBar) {
         splitBar = document.createElement('div'); splitBar.className = 'bk-split';
         var ic = function (d) { return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
-        splitBar.innerHTML = '<button type="button" data-x="up">' + ic('M6 15l6-6 6 6') + '</button><i></i><button type="button" data-x="down">' + ic('M6 9l6 6 6-6') + '</button>';
+        // one round handle in the middle of the band, with its arrows up and down: held and moved, the curtain follows;
+        // past the highest place the meaning takes the frame (the band stays under the head), past the lowest the Mushaf
+        // does (the band stays above the bottom bar); a tap there brings the curtain back between them (the owner, Dec 15)
+        splitBar.innerHTML = '<button type="button" class="bk-sph"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 9.5l5-5 5 5M7 14.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
         ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'click'].forEach(function (ev) { splitBar.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: ev !== 'touchmove' }); });
-        splitBar.addEventListener('click', function (e) {
-          var b = e.target.closest('button'); if (!b) return;
-          var c = splitGet(), last = parseFloat(load('lt_split_mid')) || 55;
-          // up: the meaning grows (the Mushaf's share falls); down: the Mushaf grows
-          var n = b.dataset.x === 'up' ? (c >= 100 ? last : 0) : (c <= 0 ? last : 100);
-          splitPut(n, true);
-        });
         var drag = null;
         var move = function (y) {
           var bx = curtBox(), r = (bx || book).getBoundingClientRect(); if (!r.height) return;
-          var h2 = document.querySelector('.bk-hdr2'), h2b = h2 && h2.getBoundingClientRect().height ? h2.getBoundingClientRect().bottom : 0, t0 = Math.max(r.top, h2b + 16);
-          var lim = splitLimits(), n = Math.max(lim[0], Math.min(lim[1], (y - t0) / (r.bottom - t0) * 100));
-          splitPut(n, false);
+          var h2 = document.querySelector('.bk-hdr2'), h2b = h2 && h2.getBoundingClientRect().height ? h2.getBoundingClientRect().bottom : 0, t0 = Math.max(r.top, h2b + 22);
+          var bot = book.classList.contains('bk-s100') ? r.bottom + 54 : r.bottom;
+          var raw = (y - t0) / (bot - t0) * 100, lim = splitLimits();
+          if (Math.abs(y - drag.y0) > 6) drag.moved = true;
+          if (!drag.moved) return;
+          splitPut(raw < lim[0] - 6 ? 0 : raw > lim[1] + 6 ? 100 : Math.max(lim[0], Math.min(lim[1], raw)), false);
         };
-        splitBar.addEventListener('touchstart', function (e) { if (e.target.closest('button')) return; drag = 1; }, { passive: true });
+        var end = function () {
+          if (!drag) return;
+          var c = splitGet();
+          if (!drag.moved) { if (c <= 0 || c >= 100) splitPut(parseFloat(load('lt_split_mid')) || 55, true); }
+          else splitPut(c, true);
+          drag = null;
+        };
+        splitBar.addEventListener('touchstart', function (e) { drag = { y0: e.touches[0].clientY, moved: false }; }, { passive: true });
         splitBar.addEventListener('touchmove', function (e) { if (!drag) return; e.preventDefault(); move(e.touches[0].clientY); }, { passive: false });
-        splitBar.addEventListener('touchend', function () { if (!drag) return; drag = null; splitPut(splitGet(), true); });
+        splitBar.addEventListener('touchend', end);
         splitBar.addEventListener('pointerdown', function (e) {
-          if (e.pointerType === 'touch' || e.target.closest('button')) return; drag = 1;
-          var mv = function (ev) { move(ev.clientY); }, up = function () { drag = null; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); splitPut(splitGet(), true); };
+          if (e.pointerType === 'touch') return; drag = { y0: e.clientY, moved: false };
+          var mv = function (ev) { move(ev.clientY); }, up = function () { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); end(); };
           window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
         });
         // a tap on an ayah in one half brings the other half to it, marked for a moment
@@ -4706,11 +4711,11 @@
     function splitLimits() {
       var box = curtBox(); if (!box) return [20, 80];
       var r = box.getBoundingClientRect(), h2 = document.querySelector('.bk-hdr2'), h2b = h2 && h2.getBoundingClientRect().height ? h2.getBoundingClientRect().bottom : 0;
-      var t0 = Math.max(r.top, h2b + 16), span = r.bottom - t0; if (span < 50) return [20, 80];
+      var t0 = Math.max(r.top, h2b + 22), span = r.bottom - t0; if (span < 50) return [20, 80];
       var ls = box.querySelectorAll('.ml'), last = ls[ls.length - 1], lh = parseFloat(box.style.getPropertyValue('--lh')) || 30;
-      var linesBottom = last ? last.getBoundingClientRect().bottom + box.scrollTop + 6 : r.bottom;   // (as if not scrolled)
+      var linesBottom = last ? last.getBoundingClientRect().bottom + box.scrollTop + 26 : r.bottom;   // (as if not scrolled)
       var hi = Math.min((linesBottom - t0) / span * 100, (span - 110) / span * 100);
-      var lo = Math.min(hi - 5, Math.max(6, (lh * 2.2) / span * 100));
+      var lo = Math.min(hi - 5, Math.max(6, (lh * 2.2 + 26) / span * 100));
       return [Math.max(0, lo), Math.max(10, Math.min(100, hi))];
     }
     function splitGet() { return parseFloat(book.style.getPropertyValue('--split')) || 0; }

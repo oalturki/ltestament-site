@@ -4473,3 +4473,11 @@ body.bk-stack .bk-book.bk-s100 .bk-split{ justify-content:flex-end; padding-inli
 body.bk-stack .bk-book.bk-s100 .bk-split button[data-x="down"]{ display:none; }
 body.bk-stack .bk-book.bk-s100 .bk-split button[data-x="up"]{ margin-right:auto; margin-left:0; }
 body.bk-stack .bk-book.bk-s100 .bk-split button[data-x="up"]{ width:30px; height:20px; border-radius:10px; }
+/* the band with one round handle (Dec 15 2026): 40px — the ornament in its middle, the page's colour above and below as
+   a margin to either text; it stays in view at the top (the meaning alone) and at the bottom (the Mushaf alone) */
+body.bk-stack .bk-split{ height:40px; gap:0; justify-content:center !important; padding:0 !important; }
+body.bk-stack .bk-book.bk-s100 .bk-split::before{ display:block; }
+body.bk-stack .bk-split .bk-sph{ width:38px; height:38px; border-radius:50%; border:1.5px solid #b8913a; background:#fbf7ec; color:#1b2a5a;
+  display:flex; align-items:center; justify-content:center; padding:0; margin:0 !important; box-shadow:0 1px 4px rgba(0,0,0,.22); cursor:grab; touch-action:none; }
+body.bk-night.bk-stack .bk-split .bk-sph{ background:#2a261d; color:#e8d9a8; }
+body.bk-stack .bk-book.bk-s100 .bk-page.bk-ar .bk-mushaf{ margin-bottom:54px; }
