@@ -1600,7 +1600,7 @@
       SIL.pace = 'hadr';
       // two paces: hadr — an even pace by each word's length (most review briskly, not holding every madd as the
       // reciter does); or the reciter's own timing
-      var silBtn = document.createElement('button'); silBtn.type = 'button'; silBtn.className = 'bk-msil'; silBtn.setAttribute('aria-label', SL[2]);
+      var silBtn = document.createElement('button'); silBtn.type = 'button'; silBtn.className = 'bk-msil bk-pm'; silBtn.setAttribute('aria-label', SL[2]);
       var silSpd = document.createElement('button'); silSpd.type = 'button'; silSpd.className = 'bk-mspd'; silSpd.title = SL[4];
       // back and forward, by a word and by a verse: a slip — go back and recite it again hidden; a word not
       // remembered — go forward and see it
@@ -1617,7 +1617,7 @@
       silSk('bk-msk-wf', 1, 'w', '<path d="M9 6l6 6-6 6"/>');
       silSk('bk-msk-af', 1, 'a', '<path d="M6 6l7 6-7 6M13 6l7 6-7 6"/>');
       nav.appendChild(silSpd);
-      var silIcon = function () { silBtn.innerHTML = svg(SIL.on ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l12 7-12 7z" fill="currentColor"/>'); silBtn.setAttribute('aria-label', SIL.on ? SL[3] : SL[2]); };
+      var silIcon = function () { silBtn.classList.toggle('pc-on', !!SIL.on); silBtn.innerHTML = svg(SIL.on ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5l12 7-12 7z" fill="currentColor"/>'); silBtn.setAttribute('aria-label', SIL.on ? SL[3] : SL[2]); };
       var isHadr = function () { return SIL.pace === 'hadr' && !SIL.sound; };   // the reciter's sound goes at his own timing
       var spdTxt = function (v) { return uiNum(String(v)).replace('.', C.lang === 'ar' ? '٫' : '.') + '×'; };
       var silSpdShow = function () { silSpd.innerHTML = '<b>' + spdTxt(SIL.speed) + '</b><small>' + esc(SL[4]) + '</small>'; };
@@ -3488,6 +3488,7 @@
         } pcEye.innerHTML = eyeBtn.innerHTML; pcEye.hidden = curMode() !== 'hifz';
         $p('.pc-pp').innerHTML = playing ? ic('<path d="M7 4h4v16H7zM13 4h4v16h-4z"/>', true) : ic('<path d="M7 4l13 8-13 8z"/>', true);
         $p('.pc-pp').setAttribute('aria-label', playing ? U.pause : U.listen);
+        $p('.pc-pp').classList.toggle('pc-on', !!playing);   // (the ornate bar shows the play or the pause medallion by this)
         $p('.pc-spd').textContent = ((rep && rep.speed) || 1) + '×';     // Latin digits: «١×» reads like «ا×»
         var st0 = recState; $p('.pc-rp').disabled = !(st0 && st0.kind === 'ayah' && st0.words && st0.words.length > 1);
         // the ayah's progress: its own file, or its stretch of the surah's file
@@ -3835,7 +3836,7 @@
         // a tap on the mark opens the list of modes, coming up from it: the mark tells, too, that the modes are here
         stB.onclick = function (e) { e.stopPropagation(); if (root.__openViews) root.__openViews(stB); };
         var ppB = $p('.pc-pp'), ppW = document.createElement('span');
-        ppW.className = 'pc-ppw'; ppB.parentNode.insertBefore(ppW, ppB); ppW.appendChild(ppB);
+        ppW.className = 'pc-ppw bk-pm'; ppB.parentNode.insertBefore(ppW, ppB); ppW.appendChild(ppB);
         // the speed at one end of the controls, the time read at the other (the owner, Dec 7 2026): out of the list
         // and off the play button, where «وقت القراءة» said little
         var ctlB = $p('.pc-ctl'), spdB = $p('.pc-spd');

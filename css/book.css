@@ -4481,3 +4481,13 @@ body.bk-stack .bk-split .bk-sph{ width:38px; height:38px; border-radius:50%; bor
   display:flex; align-items:center; justify-content:center; padding:0; margin:0 !important; box-shadow:0 1px 4px rgba(0,0,0,.22); cursor:grab; touch-action:none; }
 body.bk-night.bk-stack .bk-split .bk-sph{ background:#2a261d; color:#e8d9a8; }
 body.bk-stack .bk-book.bk-s100 .bk-page.bk-ar .bk-mushaf{ margin-bottom:54px; }
+/* the play medallion (the owner's design, Dec 15 2026): a gold disc in a navy ring of stars, its play or pause drawn in it,
+   laid over the bar's own medallion; the button's icon kept, unseen, for its size and its touch */
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-ppw, nav.bk-mnav > .bk-msil).bk-pm{ position:relative; overflow:visible !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-ppw, nav.bk-mnav > .bk-msil).bk-pm::before{
+  content:''; position:absolute; left:50%; top:50%; width:var(--pmD, 48px); height:var(--pmD, 48px); transform:translate(-50%, -50%); pointer-events:none; z-index:1;
+  background:url('/img/play-med-play.png') center / 100% 100% no-repeat; border-radius:50%; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-ppw:has(.pc-on), nav.bk-mnav > .bk-msil.pc-on).bk-pm::before{ background-image:url('/img/play-med-pause.png'); }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-ppw.bk-pm .pc-pp, nav.bk-mnav > .bk-msil.bk-pm) svg{ opacity:0 !important; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .pc-ppw.bk-pm .pc-pp{ position:relative; z-index:2; }
+html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-ppw.bk-pm .pc-pp, .pc-ppw.bk-pm, nav.bk-mnav > .bk-msil.bk-pm).bk-pm, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .pc-ppw.bk-pm .pc-pp.pc-pp.pc-pp{ background:none !important; box-shadow:none !important; border:0 !important; }
