@@ -8,6 +8,7 @@ QuranEnc only as a fallback. Each file: [{"sura": s, "aya": a, "translation": ".
 
 Sources (tools/data/tr/):
   english_saheeh, french_montada, spanish_montada_latin, urdu_junagarhi — QuranEnc CSV downloads (with footnotes)
+  indonesian_complex — the King Fahd Complex's Indonesian translation, from the QuranEnc API (indonesian_complex.json)
   russian_aboadel — QUL's copy (translation 446) + the 48 ayahs where QuranEnc differs (russian_aboadel_from_quranenc.json)
 Update: download the CSV again from QuranEnc, then run  python3 tools/build_translations.py
 """
@@ -45,3 +46,6 @@ for k, v in ru.items():
     s, a = map(int, k.split(':'))
     rows.append({'sura': s, 'aya': a, 'translation': fix.get(k, v['t']), 'footnotes': None})
 write('russian_aboadel', rows)
+
+idn = json.load(open(TR / 'indonesian_complex.json', encoding='utf-8'))
+write('indonesian_complex', [{'sura': r['sura'], 'aya': r['aya'], 'translation': r['translation'], 'footnotes': r['footnotes'] or None} for r in idn])

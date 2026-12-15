@@ -32,6 +32,9 @@ TRANSLATIONS = [
          credit='محمد جوناگڑھی (مجمع الملک فہد) · ' + qe('urdu_junagarhi', 'ur')),
     dict(key='russian_aboadel', label='Русский — Абу Адель', lang='ru', dir='ltr', font=SERIF, names='ru', juz='Джуз',
          credit='Абу Адель · ' + qe('russian_aboadel', 'ru')),
+    # added Dec 15 2026 (the owner: the Complex's, not the ministry's)
+    dict(key='indonesian_complex', label='Bahasa Indonesia — Kompleks Raja Fahd', lang='id', dir='ltr', font=SERIF, names='en', juz='Juz',
+         credit='Kompleks Raja Fahd untuk Percetakan Al-Qur’an · ' + qe('indonesian_complex', 'id')),
 ]
 DEFAULT_TR = {'ar': 'english_saheeh', 'en': 'english_saheeh', 'fr': 'french_montada', 'es': 'spanish_montada_latin',
               'ur': 'urdu_junagarhi', 'ru': 'russian_aboadel'}

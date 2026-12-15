@@ -2029,8 +2029,8 @@
           // a translation: its language, not its book's name (الإسبانية، not «Noor International»)
           var tr0 = C.translations.filter(function (x) { return x.key === v; })[0];
           if (tr0 && !tr0.tafsir && tr0.lang) {
-            var LN = { ar: { en: 'الإنجليزية', fr: 'الفرنسية', es: 'الإسبانية', ru: 'الروسية', ur: 'الأردية' },
-                       ur: { en: 'انگریزی', fr: 'فرانسیسی', es: 'ہسپانوی', ru: 'روسی', ur: 'اردو' } }[C.lang];
+            var LN = { ar: { en: 'الإنجليزية', fr: 'الفرنسية', es: 'الإسبانية', ru: 'الروسية', ur: 'الأردية', id: 'الإندونيسية' },
+                       ur: { en: 'انگریزی', fr: 'فرانسیسی', es: 'ہسپانوی', ru: 'روسی', ur: 'اردو', id: 'انڈونیشی' } }[C.lang];
             if (LN && LN[tr0.lang]) return LN[tr0.lang];
             if (tr0.label) return tr0.label.split(' — ')[0];
           }
