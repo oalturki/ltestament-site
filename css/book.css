@@ -4457,3 +4457,11 @@ body.bk-night .bk-split i{ background:rgba(255,255,255,.3); }
 body.bk-night .bk-split button{ background:rgba(40,36,28,.92); color:#e8e2d0; border-color:rgba(255,255,255,.2); }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob.bk-stack.bk-stack.bk-stack.bk-stack.bk-stack .bk-page.bk-trpage > .bk-content{ background:none !important; border-width:0 !important; margin:0 !important; padding:14px 12px 10px !important; }
 body.bk-stack .bk-book:not(.bk-s100) .bk-page.bk-ar .bk-mushaf{ justify-content:flex-start !important; }
+/* the curtain's head: a band of the frame's own ornament across it (the side strip turned), the handles on it */
+body.bk-stack .bk-split{ height:30px; }
+body.bk-stack .bk-split::before{ content:''; position:absolute; left:0; right:0; top:50%; height:18px; transform:translateY(-50%);
+  background:url('/img/pf-band-h.png') center / auto 100% repeat-x; box-shadow:0 2px 5px rgba(27,42,58,.18); z-index:-1; }
+body.bk-stack .bk-book.bk-s100 .bk-split::before{ display:none; }
+body.bk-stack .bk-split i{ width:40px; height:8px; border-radius:4px; background:#fbf7ec; border:1px solid #b8913a; box-shadow:0 1px 2px rgba(0,0,0,.2); }
+body.bk-stack .bk-split button{ width:36px; height:26px; border:1.5px solid #b8913a; border-radius:13px; background:#fbf7ec; color:#1b2a5a; }
+body.bk-night.bk-stack .bk-split i, body.bk-night.bk-stack .bk-split button{ background:#2a261d; color:#e8d9a8; }
