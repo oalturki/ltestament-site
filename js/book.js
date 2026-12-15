@@ -4933,6 +4933,7 @@
             return (best[0] + best[1]) / 2;
           };
           var s0 = a0 && part.w0 > 1 ? snap(a0[1]) : 0, s1 = nx ? snap(nx[1]) : 0;
+          if (part.t0 != null) { s0 = part.t0; s1 = part.t1 || 0; }      // the part was cut at the reciter's stops
           if (s0 === null || s1 === null) { s0 = 0; s1 = 0; }
           if (s1 && s1 <= s0 + 300) {                      // two line-ends at the same pause: this part has nothing of its own
             st.partDone = true; setTimeout(function () { if (recState === st) onEnded(); }, 0); return;
@@ -5190,7 +5191,7 @@
       if (recState && lastRec === r.id && visible().indexOf(pageOf(recState.s, recState.a)) >= 0 && audio.currentTime > 0 && !audio.ended) {
         audio.play(); startTick(); return;
       }
-      if (rep.mode === 'hifz' && rep.hz && byLine() && !unitCache[rep.surah + ':' + rep.hz.a1 + '-' + rep.hz.a2 + ':done']) {
+      if (rep.mode === 'hifz' && rep.hz && byLine() && !unitCache[(rec().id || '') + '|' + rep.surah + ':' + rep.hz.a1 + '-' + rep.hz.a2 + ':done']) {
         recState = null;                                  // the parts are worked out first (the pages' lines), then a fresh start
         prepUnits(function () { if (playing) { recState = null; startAudio(); } });
         return;
@@ -5446,8 +5447,24 @@
     // to the part beside it, and each cut moved to a pause mark (ۖ ۗ ۚ ۘ) when one is within three words of it.
     // -> [[s, a, w0, w1], ...] (w0/w1 0: the whole ayah). Needs a reciter with word timings.
     var unitCache = {};
+    function stopParts(s, a) {
+      var r = rec();
+      return Promise.all([wordTimes(r, s, a), pausesOf(srcOf(r, s, a))]).then(function (v) {
+        var w = v[0], pz = v[1];
+        if (!w.length || !pz.length) return [[s, a, 0, 0]];
+        var end = w[w.length - 1][2] || w[w.length - 1][1], cuts = talqSegs(pz, end);
+        if (!cuts.length) return [[s, a, 0, 0]];
+        var edges = [0].concat(cuts).concat([0]), parts = [];
+        for (var i = 0; i + 1 < edges.length; i++) {
+          var t0 = edges[i], t1 = edges[i + 1];
+          var ws = w.filter(function (x) { return x[1] >= t0 - 240 && (!t1 || x[1] < t1 - 240); });
+          if (ws.length) parts.push([s, a, ws[0][0], ws[ws.length - 1][0], t0, t1]);
+        }
+        return parts.length > 1 ? parts : [[s, a, 0, 0]];
+      }, function () { return [[s, a, 0, 0]]; });
+    }
     function hifzUnits(s, a1, a2) {
-      var key = s + ':' + a1 + '-' + a2;
+      var key = (rec().id || '') + '|' + s + ':' + a1 + '-' + a2;
       if (unitCache[key]) return unitCache[key];
       var pgs = [], p0 = pageOf(s, a1), p1 = pageOf(s, a2);
       for (var p = p0; p <= p1; p++) pgs.push(p);
@@ -5490,9 +5507,12 @@
             parts.splice(lo2, 2, [parts[lo2][0], parts[lo2 + 1][1], 0]);
             m = -1;
           }
-          parts.forEach(function (x) { out.push([s, a, x[0], x[1]]); });
+          // the owner's rule (Dec 15 2026): the recitation is cut only where the reciter stops — so a long ayah's parts
+          // are its stretches between his stops (the lines above only decide that it is long enough to be cut), each
+          // with its times in his file; no stop in it: the whole ayah
+          out.push(stopParts(s, a));
         }
-        return out;
+        return Promise.all(out).then(function (o) { return [].concat.apply([], o); });
       });
       unitCache[key].catch(function () { delete unitCache[key]; });
       return unitCache[key];
@@ -5501,7 +5521,7 @@
     // worked out ahead, as soon as the passage is chosen, so the first start already has them
     function prepUnits(then) {
       if (!rep || rep.mode !== 'hifz' || !rep.hz || !byLine()) { if (then) then(); return; }
-      var hk = rep.surah + ':' + rep.hz.a1 + '-' + rep.hz.a2;
+      var hk = (rec().id || '') + '|' + rep.surah + ':' + rep.hz.a1 + '-' + rep.hz.a2;
       if (unitCache[hk + ':done']) { if (then) then(); return; }
       hifzUnits(rep.surah, rep.hz.a1, rep.hz.a2).then(function (u) { unitCache[hk + ':done'] = u; }, function () { unitCache[hk + ':done'] = []; })
         .then(function () { repRun = null; if (then) then(); });
@@ -5521,10 +5541,10 @@
         var h = rep.hz, s0 = rep.surah, L2 = [], i, k;
         var bas = function (a) { return a === 1 && s0 !== 1 && s0 !== 9; };
         // the parts to learn: the ayahs, or (by the line) the ayahs cut into parts of about a line
-        var hk2 = s0 + ':' + h.a1 + '-' + h.a2, U = (byLine() && unitCache[hk2 + ':done']) || [];
+        var hk2 = (rec().id || '') + '|' + s0 + ':' + h.a1 + '-' + h.a2, U = (byLine() && unitCache[hk2 + ':done']) || [];
         if (byLine() && !unitCache[hk2 + ':done']) prepUnits();
         if (!U.length) for (i = h.a1; i <= h.a2; i++) U.push([s0, i, 0, 0]);
-        var it = function (u, first) { return [u[0], u[1], first && bas(u[1]) && (u[2] <= 1), u[2] ? { w0: u[2], w1: u[3] } : null]; };
+        var it = function (u, first) { return [u[0], u[1], first && bas(u[1]) && (u[2] <= 1), u[2] ? { w0: u[2], w1: u[3], t0: u[4], t1: u[5] } : null]; };
         for (i = 0; i < U.length; i++) {
           var xi = (h.xs && h.xs[U[i][1]]) || h.x || 1;
           for (k = 0; k < xi; k++) L2.push(it(U[i], L2.length === 0));
