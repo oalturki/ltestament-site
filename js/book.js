@@ -4659,13 +4659,13 @@
       pz.forEach(function (x) { var m = (x[0] + x[1]) / 2; if (m - from >= 1500 && dur - m >= 1000) { cuts.push(m); from = m; } });
       return cuts;
     }
-    // the learner's turn: as long as the reciter took, a tenth more and a second (it was held to 12 s at most, far too
-    // short for a long phrase of a slow reciter — the owner, Dec 15 2026)
+    // the learner's turn: about as long as the reciter took, a little less (a learner does not draw out the madd as he
+    // does) — it was held to 12 s at most, far too short for a long phrase of a slow reciter (the owner, Dec 15 2026)
     function talqWait(st, ms, w0, w1) {
       st.waiting = true;
       root.classList.add('bk-talqw');
       if (w0) for (var w = w0; w <= w1; w++) root.querySelectorAll('[data-l="' + st.s + ':' + st.a + ':' + w + '"]').forEach(function (e) { e.classList.add('ht'); });
-      return new Promise(function (res) { setTimeout(function () { talqDone(); res(playing && recState === st); }, Math.max(1500, Math.min(90000, ms * 1.1 + 1000))); });
+      return new Promise(function (res) { setTimeout(function () { talqDone(); res(playing && recState === st); }, Math.max(1500, Math.min(90000, ms * 0.9 + 600))); });
     }
     function talqDone() {
       root.classList.remove('bk-talqw');
