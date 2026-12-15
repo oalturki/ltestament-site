@@ -3534,8 +3534,6 @@
         }
         if (UNI) vRow = '';                // the Mushaf has its own button at the right now
         var setRows = rw('r', MO[1], esc(recShort(r)) + ' <i>▾</i>', true) + (clk && !UNI ? rw('t', MO[3], esc(clk.textContent), false) : '');
-        // غريب القرآن, switched on and off here too (the owner, Dec 16 2026): beside the reciter, Arabic pages
-        if (C.lang === 'ar') setRows += rw('g', 'غريب القرآن', '<i class="pc-sw' + (rep && rep.gharib ? ' on' : '') + '"></i>', true);
         if (UNI && root.__kindRows) {
           if (pcMenu.parentNode !== document.body) document.body.appendChild(pcMenu);
           pcMenu.classList.add('bk-kcas'); pcMenu.__wire = null;
@@ -3882,6 +3880,8 @@
           // what each mode has: reading and memorizing all three; silent recitation its pace and reciter; reciting the time alone
           var mt = document.body.classList.contains('bk-mt') && !qSil();
           qp.querySelector('.q-rc').hidden = mt; qp.querySelector('.q-sp').hidden = mt;
+          var gh = qp.querySelector('.q-gh');
+          if (gh) { gh.hidden = mt || qSil(); gh.querySelector('.pc-sw').classList.toggle('on', !!(rep && rep.gharib)); }
           var sb = document.querySelector('.bk-mnav .bk-msnd'), qs = qp.querySelector('.q-snd');
           qs.hidden = !(qSil() && sb);
           if (!qs.hidden) {
@@ -3893,9 +3893,18 @@
         qp.innerHTML = '<div class="q-tm"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><b></b><small>' + esc(({ ar: 'الوقت', ur: 'وقت', en: 'Time', fr: 'Temps', es: 'Tiempo', ru: 'Время' })[C.lang] || 'Time') + '</small></div>' +
           '<button type="button" class="q-rc"><small>' + esc(MO[1]) + '</small><b></b></button>' +
           '<button type="button" class="q-sp"><small>' + esc(PL[4]) + '</small><b></b></button>' +
+          // غريب القرآن, a switch under the speed (the owner, Dec 16 2026): Arabic pages
+          (C.lang === 'ar' ? '<button type="button" class="q-gh"><small>غريب القرآن</small><i class="pc-sw"></i></button>' : '') +
           // silent recitation: the reciter's sound, on or off (the owner, Dec 11 2026: out of the bar, into the box)
           '<button type="button" class="q-snd" hidden><small></small><i></i></button>';
         setInterval(qpFill, 1000);
+        if (qp.querySelector('.q-gh')) qp.querySelector('.q-gh').onclick = function (e) {
+          e.stopPropagation();
+          rep.gharib = !rep.gharib; if (!embed) store('lt_rec_rep', JSON.stringify(rep));
+          var gb = document.querySelector('.bk-rset [data-r="gharib"]'); if (gb) gb.checked = !!rep.gharib;
+          if (root.__ghReset) root.__ghReset(!rep.gharib);
+          qpFill();
+        };
         qp.querySelector('.q-snd').onclick = function (e) {
           e.stopPropagation(); var sb = document.querySelector('.bk-mnav .bk-msnd'); if (sb) sb.click(); setTimeout(qpFill, 60);
         };
