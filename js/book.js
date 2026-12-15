@@ -4290,7 +4290,7 @@
               book.dataset.show = 'ar';
               root.querySelectorAll('.bk-tab[data-show]').forEach(function (b) { b.classList.toggle('on', b.dataset.show === 'ar'); });
             }
-            if (mushaf) { applyFrame(); show(cur, 0, true); ts.value = viewVal(); tabLabel(); return; }
+            if (mushaf) { applyFrame(); show(cur, 0, true); ts.value = viewVal(); tabLabel(); if (root.__recSync) root.__recSync(); return; }
           }
           trKey = ts.value;
           if (!embed) store('lt_book_tr', trKey);
@@ -4307,6 +4307,7 @@
           }
           show(cur, 0, true);
           tabLabel();
+          if (root.__recSync) root.__recSync();
         };
         // the second tab names what it shows: the tafsir or the translation
         var tabLabel = function () {
@@ -4456,6 +4457,23 @@
     var recPages = {}, recSurahs = {};
     var keyFirst = [], keyLast = [];
     function rec() { return RECS.filter(function (r) { return r.id === recId; })[0] || RECS[0]; }
+    // a recitation followed by its meaning read aloud (r.needTr): offered in the Arabic Mushaf only while that
+    // translation is the one shown beside the page (the owner, Dec 15 2026); otherwise its reciter alone
+    function recOk(r) { return !r.needTr || (!mushaf && trKey === r.needTr); }
+    function recSync() {
+      var sel = q('reciter'); if (!sel) return;
+      [].forEach.call(sel.options, function (o) { var r = RECS.filter(function (x) { return x.id === o.value; })[0], ok = !r || recOk(r); o.hidden = !ok; o.disabled = !ok; });
+      var want = RECS.filter(function (x) { return x.id === load('lt_book_rec'); })[0], r = rec();
+      // the reader's own choice, when it can be offered again (the English meaning chosen once more)
+      if (want && want.id !== recId && recOk(want) && !playing) { recId = want.id; sel.value = recId; recState = null; return; }
+      if (r && !recOk(r)) {
+        var base = RECS.filter(function (x) { return x.id === r.data && recOk(x); })[0] || RECS.filter(recOk)[0];
+        var was = playing; if (was) stopAudio();
+        recId = base.id; sel.value = recId; recState = null; setHl(null);
+        if (was) startAudio();
+      }
+    }
+    root.__recSync = recSync;
     function pad(n) { return ('00' + n).slice(-3); }
     function srcOf(r, s, a) { return r.url.replace('{s}', pad(s)).replace('{a}', pad(a || 1)); }
     function buildIndex() {
@@ -5394,6 +5412,7 @@
       };
       b.onclick = function () { if (playing) stopAudio(); else startAudio(); };
       setupRepeat(sel);
+      recSync();
     }
     // rep: mode 'cont' (read on) | 'page' (the page(s) shown when play starts) | 'custom' (from / to);
     // ayah = times each ayah is recited, range = times the passage is recited (0 = without stopping)

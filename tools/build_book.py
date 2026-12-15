@@ -56,22 +56,23 @@ RECITERS = [
     dict(id='hudhaifi', kind='surah', url='https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/{s}.mp3', timed=True, langs=None,
          times='https://www.mp3quran.net/api/v3/ayat_timing?surah={n}&read=74',
          label=dict(ar='علي الحذيفي', en='Ali al-Hudhaifi')),
+    # (needTrIn: also in the Arabic and Urdu Mushaf, offered there only while the English translation is beside the page)
     # English pages: the same recitations, each ayah followed by its meaning read by Ibrahim Walk (Saheeh International,
     # one file per ayah from everyayah.com) — recitation and meaning stay in step because both are ayah by ayah.
-    dict(id='abdulbasit-en', data='abdulbasit', kind='ayah', url='https://audio-cdn.tarteel.ai/quran/abdulBasitMurattal/{s}{a}.mp3', timed=True, langs=['en'],
+    dict(id='abdulbasit-en', needTrIn=['ar', 'ur'], data='abdulbasit', kind='ayah', url='https://audio-cdn.tarteel.ai/quran/abdulBasitMurattal/{s}{a}.mp3', timed=True, langs=['en'],
          then=WALK, label=dict(ar='عبد الباسط + المعنى بالإنجليزية', en='Abdul Basit + English meaning (Ibrahim Walk)')),
-    dict(id='minshawi-en', data='minshawi', kind='ayah', url='https://audio-cdn.tarteel.ai/quran/minshawyMurattal/{s}{a}.mp3', timed=True, langs=['en'],
+    dict(id='minshawi-en', needTrIn=['ar', 'ur'], data='minshawi', kind='ayah', url='https://audio-cdn.tarteel.ai/quran/minshawyMurattal/{s}{a}.mp3', timed=True, langs=['en'],
          then=WALK, label=dict(ar='المنشاوي + المعنى بالإنجليزية', en='al-Minshawi + English meaning (Ibrahim Walk)')),
     # English pages: the meaning alone, read continuously (the English text is highlighted ayah by ayah).
-    dict(id='walk', kind='ayah', url=WALK, timed=False, langs=['en'], meaningOnly=True,  # trimLead=True would skip the reciter's tail at the start of some files; off: it can clip the first English word
+    dict(id='walk', needTrIn=['ar', 'ur'], kind='ayah', url=WALK, timed=False, langs=['en'], meaningOnly=True,  # trimLead=True would skip the reciter's tail at the start of some files; off: it can clip the first English word
         
          label=dict(ar='المعنى بالإنجليزية فقط (إبراهيم ووك)', en='English meaning only (Ibrahim Walk)')),
 ]
 
 def reciters(lang):
     ln = 'ar' if lang in ('ar', 'ur') else 'en'
-    return [dict(id=r['id'], data=r.get('data', r['id']), kind=r['kind'], url=r['url'], timed=r['timed'], then=r.get('then'), meaningOnly=r.get('meaningOnly', False), trimLead=r.get('trimLead', False), times=r.get('times'), label=r['label'][ln])
-            for r in RECITERS if r['langs'] is None or lang in r['langs']]
+    return [dict(id=r['id'], data=r.get('data', r['id']), kind=r['kind'], url=r['url'], timed=r['timed'], then=r.get('then'), meaningOnly=r.get('meaningOnly', False), trimLead=r.get('trimLead', False), times=r.get('times'), label=r['label'][ln], **({'needTr': 'english_saheeh'} if lang in r.get('needTrIn', []) else {}))
+            for r in RECITERS if r['langs'] is None or lang in r['langs'] or lang in r.get('needTrIn', [])]
 
 UI_NAMES = {'ar': 'ar', 'ur': 'ar', 'en': 'en', 'fr': 'en', 'es': 'en', 'ru': 'ru'}
 # the index (surah list) shows the names only, transliterated, as QuranEnc.com and the KSU Mushaf do
