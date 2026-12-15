@@ -5225,13 +5225,13 @@
                   fr: 'Ce récitateur est continu : la sourate est lue d’un trait depuis le verset choisi, sans répétition, ni souffle, ni pauses raccourcies. Pour ces options, choisissez un récitateur verset par verset.',
                   es: 'Este recitador es continuo: la sura suena de corrido desde la aleya elegida, sin repetición, apuntador ni pausas más cortas. Para ello, elija un recitador aleya por aleya.',
                   ru: 'Этот чтец читает непрерывно: сура звучит целиком с выбранного аята, без повторов, подсказки и сокращения пауз. Для них выберите чтеца по аятам.' }[C.lang] || '';
-      var HU = ({ ar: ['وحدة الحفظ', 'السطر (للآيات الطويلة)', 'الآية كاملة', 'الآية التي تزيد على سطر ونصف تُقسَّم مقاطع بطول السطر تقريبًا، تُكرَّر ويُربط بعضها ببعض؛ وما دونها يبقى آية كاملة.'],
-                  ur: ['حفظ کی اکائی', 'سطر (لمبی آیات کے لیے)', 'پوری آیت', 'ڈیڑھ سطر سے لمبی آیت تقریباً ایک ایک سطر کے حصوں میں بٹ جاتی ہے؛ چھوٹی آیت پوری رہتی ہے۔'],
-                  en: ['Unit to learn', 'The line (for long verses)', 'The whole verse', 'A verse longer than about a line and a half is cut into parts of about a line, repeated and linked; shorter verses stay whole.'],
-                  fr: ['Unité à apprendre', 'La ligne (versets longs)', 'Le verset entier', 'Un verset de plus d’une ligne et demie est découpé en parties d’environ une ligne ; les plus courts restent entiers.'],
-                  es: ['Unidad', 'La línea (versículos largos)', 'El versículo entero', 'Un versículo de más de línea y media se divide en partes de una línea aprox.; los más cortos quedan enteros.'],
-                  ru: ['Единица заучивания', 'Строка (для длинных аятов)', 'Аят целиком', 'Аят длиннее полутора строк делится на части примерно по строке; короткие остаются целыми.'] })[C.lang] || null;
-      if (!HU) HU = ['Unit to learn', 'The line (for long verses)', 'The whole verse', 'A verse longer than about a line and a half is cut into parts of about a line.'];
+      var HU = ({ ar: ['وحدة الحفظ', 'السطر (للآيات الطويلة)', 'الآية كاملة', 'الآية التي تزيد على سطر ونصف تُقسَّم مقاطع عند وقفات القارئ، تُكرَّر ويُربط بعضها ببعض؛ وما دونها يبقى آية كاملة.'],
+                  ur: ['حفظ کی اکائی', 'سطر (لمبی آیات کے لیے)', 'پوری آیت', 'ڈیڑھ سطر سے لمبی آیت قاری کے وقفوں پر حصوں میں بٹ جاتی ہے؛ چھوٹی آیت پوری رہتی ہے۔'],
+                  en: ['Unit to learn', 'The line (for long verses)', 'The whole verse', 'A verse longer than about a line and a half is cut into parts at the reciter’s pauses, repeated and linked; shorter verses stay whole.'],
+                  fr: ['Unité à apprendre', 'La ligne (versets longs)', 'Le verset entier', 'Un verset de plus d’une ligne et demie est découpé en parties aux pauses du récitateur ; les plus courts restent entiers.'],
+                  es: ['Unidad', 'La línea (versículos largos)', 'El versículo entero', 'Un versículo de más de línea y media se divide en partes en las pausas del recitador; los más cortos quedan enteros.'],
+                  ru: ['Единица заучивания', 'Строка (для длинных аятов)', 'Аят целиком', 'Аят длиннее полутора строк делится на части по паузам чтеца; короткие остаются целыми.'] })[C.lang] || null;
+      if (!HU) HU = ['Unit to learn', 'The line (for long verses)', 'The whole verse', 'A verse longer than about a line and a half is cut into parts at the reciter’s pauses.'];
       panel.innerHTML = '<h3>' + esc(R.title) + '</h3><p class="bk-rnote bk-rcont">' + esc(CNT) + '</p>' +
         '<section class="bk-rsec"><h4>' + esc(RS[0]) + '</h4>' +
         '<label class="bk-rrow"><span>' + esc(R.range) + '</span><select class="bk-ctl" data-r="mode"><option value="cont">' + esc(R.cont) + '</option>' +
