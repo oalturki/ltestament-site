@@ -636,7 +636,7 @@
       box.style.fontSize = '1px'; box.style.removeProperty('--mw');
       // one page across a phone held wide: the width sets the letters, and the page grows down (it scrolls)
       var oneW = isOneW(), curt = oneW && document.body.classList.contains('bk-stack');
-      box.style.height = oneW ? '4000px' : '';
+      box.style.height = oneW ? '4000px' : ''; box.style.flexShrink = oneW ? '0' : '';   // (measured tall: a frame of fixed size must not squeeze it)
       var cs = getComputedStyle(fr);
       var H = box.clientHeight, W = Math.min(box.clientWidth, fr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
           lh = H / (open ? 12 : 15), F0 = 20;
@@ -657,11 +657,12 @@
         lh = Math.min(fs * 1.85, H / nL);
         box.style.setProperty('--lh', lh + 'px');
       }
-      fs = Math.min(fs, lh / 1.55);
+      if (!curt) fs = Math.min(fs, lh / 1.55);   // (the curtain's page: the width alone sets the letters)
       if (oneW) {
         // the lines as close as on any page: their height from the letters, the box as tall as its lines
         if (!open) { lh = fs * 1.62; box.style.setProperty('--lh', lh + 'px'); }
         // (with the meaning below it, upright: the frame keeps the page's size and the lines scroll inside it)
+        if (curt) box.style.flexShrink = '';
         box.style.height = curt ? '' : Math.ceil(lh * (open ? (box.children.length || 9) : 15) + 2) + 'px';
       }
       box.style.fontSize = fs + 'px';
@@ -4619,7 +4620,7 @@
     // place the curtain (the meaning) over the frame's lower part, and the bar on its top edge
     function curtain() {
       if (!curtOn()) {
-        if (pgL.style.position) { ['position', 'left', 'top', 'width', 'height', 'background', 'paddingTop'].forEach(function (k) { pgL.style[k] = ''; }); }
+        if (pgL.style.position) { ['position', 'left', 'top', 'width', 'height', 'background', 'padding-top', 'opacity'].forEach(function (k) { pgL.style.removeProperty(k); }); }
         var b0 = curtBox(); if (b0) { b0.style.paddingBottom = ''; b0.style.paddingTop = ''; }
         return;
       }
@@ -4635,8 +4636,8 @@
       pgL.style.left = (r.left - bR.left) + 'px'; pgL.style.width = r.width + 'px';
       pgL.style.top = y + 'px'; pgL.style.height = Math.max(0, ch) + 'px';
       // the curtain in the page's own colour (the first colour found behind the lines)
-      for (var e = box, bg = ''; e && e !== document.documentElement; e = e.parentNode) { var c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/rgba\(0, 0, 0, 0\)/.test(c)) { bg = c; break; } }
-      pgL.style.background = bg || '#fff';
+      for (var e = box, bg = ''; e && e !== document.documentElement; e = e.parentNode) { var c = getComputedStyle(e).backgroundColor; if (/^rgb\(/.test(c) || /^rgba\(.*,\s*1\)$/.test(c)) { bg = c; break; } }   // (an opaque colour only)
+      pgL.style.setProperty('background', bg || '#fff', 'important'); pgL.style.setProperty('opacity', '1', 'important');
       box.style.paddingBottom = Math.max(0, ch) + 'px';   // the last lines can be scrolled up above the curtain
       // the first line below the head that rests over the frame's top
       box.style.paddingTop = book.classList.contains('bk-s100') ? '' : Math.max(0, Math.round(h2b - r.top + 4)) + 'px';

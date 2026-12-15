@@ -4437,7 +4437,7 @@ body.bk-night .bk-gpcols, body.bk-night .bk-aemenu{ background:#1a2230; color:#e
 body.bk-stack .bk-tabs{ display:none !important; }
 body.bk-stack .bk-book[data-show] .bk-ar, body.bk-stack .bk-book[data-show] .bk-tr{ display:flex; }
 body.bk-stack .bk-book .bk-page.bk-tr{ z-index:5; margin:0 !important; padding:0 !important; border-radius:0 !important; box-shadow:0 -3px 8px rgba(27,42,58,.12) !important;
-  border:0 !important; flex-direction:column; transform:none !important; }
+  border:0 !important; flex-direction:column; transform:translateZ(40px) !important; }
 body.bk-stack .bk-book .bk-page.bk-tr::before, body.bk-stack .bk-book .bk-page.bk-tr::after{ display:none !important; }
 body.bk-stack .bk-trpage .bk-head, body.bk-stack .bk-trpage .bk-foot{ display:none !important; }
 body.bk-stack .bk-trpage .bk-content{ flex:1 1 0; min-height:0; overflow-y:auto !important; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
@@ -4465,3 +4465,6 @@ body.bk-stack .bk-book.bk-s100 .bk-split::before{ display:none; }
 body.bk-stack .bk-split i{ width:40px; height:8px; border-radius:4px; background:#fbf7ec; border:1px solid #b8913a; box-shadow:0 1px 2px rgba(0,0,0,.2); }
 body.bk-stack .bk-split button{ width:36px; height:26px; border:1.5px solid #b8913a; border-radius:13px; background:#fbf7ec; color:#1b2a5a; }
 body.bk-night.bk-stack .bk-split i, body.bk-night.bk-stack .bk-split button{ background:#2a261d; color:#e8d9a8; }
+/* (iOS layers pages with 3D transforms by depth, not by z-index: the curtain and its bar lifted above the page) */
+body.bk-stack .bk-split{ transform:translateZ(50px); }
+body.bk-stack .bk-book .bk-page.bk-ar{ z-index:0; }
