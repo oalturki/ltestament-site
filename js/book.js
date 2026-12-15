@@ -635,7 +635,7 @@
       // which would make the text sized for more room than the frame really has (words then get cut off).
       box.style.fontSize = '1px'; box.style.removeProperty('--mw');
       // one page across a phone held wide: the width sets the letters, and the page grows down (it scrolls)
-      var oneW = isOneW();
+      var oneW = isOneW(), curt = oneW && document.body.classList.contains('bk-stack');
       box.style.height = oneW ? '4000px' : '';
       var cs = getComputedStyle(fr);
       var H = box.clientHeight, W = Math.min(box.clientWidth, fr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
@@ -661,14 +661,15 @@
       if (oneW) {
         // the lines as close as on any page: their height from the letters, the box as tall as its lines
         if (!open) { lh = fs * 1.62; box.style.setProperty('--lh', lh + 'px'); }
-        box.style.height = Math.ceil(lh * (open ? (box.children.length || 9) : 15) + 2) + 'px';
+        // (with the meaning below it, upright: the frame keeps the page's size and the lines scroll inside it)
+        box.style.height = curt ? '' : Math.ceil(lh * (open ? (box.children.length || 9) : 15) + 2) + 'px';
       }
       box.style.fontSize = fs + 'px';
       var lineW = Math.min(W, maxW * fs / F0 / (open ? 1 : 0.99));
       if (!open) box.style.setProperty('--mw', lineW + 'px');
       // a guard: the fifteen lines must lie wholly inside the box — none cut at the top or bottom, none wider than
       // it — whatever the screen, browser or font did; if not, a size a little smaller, until they do
-      for (var g = 0; g < 12 && (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1); g++) {
+      for (var g = 0; g < 12 && !curt && (box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1); g++) {
         fs *= 0.97; box.style.fontSize = fs + 'px';
         lineW = Math.min(W, maxW * fs / F0 / (open ? 1 : 0.99));
         if (!open) box.style.setProperty('--mw', lineW + 'px');
@@ -801,7 +802,7 @@
       else { pgL.innerHTML = ''; pgL.classList.remove('bk-arpage', 'bk-trpage', 'bk-mpage', 'pg-r', 'pg-l'); }
       applyHl();
       applyFrame();
-      if (isOneW()) { pgR.scrollTop = 0; pgL.scrollTop = 0; var bc = pgL.querySelector('.bk-content'); if (bc) bc.scrollTop = 0; }   // a new page: from its top
+      if (isOneW()) { pgR.scrollTop = 0; pgL.scrollTop = 0; var bc = pgL.querySelector('.bk-content'); if (bc) bc.scrollTop = 0; var bm = pgR.querySelector('.bk-mushaf'); if (bm) bm.scrollTop = 0; }   // a new page: from its top
     }
 
     // Shrink the text until the page fits; if it still does not fit at the minimum size, let it scroll.
@@ -836,6 +837,7 @@
           else fit(el, tr().lang === 'ur' ? trMax + 1 : trMax, 11);
         }
       });
+      curtain();
       // iPad/computer: the meaning's frame lines up with the Mushaf frame facing it — same top, same bottom, same width
       // (the two heads are set in different fonts, so their heights are matched here, not guessed)
       if (wideNow()) {
@@ -2308,7 +2310,6 @@
           if (!on || !MAP) return;
           var W = window.innerWidth, hd = null;
           root.querySelectorAll('.bk-mpage .bk-mhead').forEach(function (h) { var r = h.getBoundingClientRect(); if (r.width && r.left > -5 && r.right < W + 5) hd = h; });
-          if (document.body.classList.contains('bk-stack')) hd = null;   // the two halves (upright, with the meaning): the head above both, at the top
           if (hd) {                                        // over the head's room, as wide as the frame below it
             var r = hd.getBoundingClientRect(), pgE = hd.parentNode, fr3 = pgE.querySelector('.bk-mframe');
             // the ornate design's bands follow the frame below them, wherever the page puts it (the owner, Dec 13 2026)
@@ -4600,13 +4601,47 @@
         clearTimeout(tjT); tjT = setTimeout(function () { if (tjCard) tjCard.classList.remove('on'); }, 4000);
       });
     }
-    // the upright phone's two halves: scroll one to an element, in view at a third of its height
+    // the upright phone with the meaning: the Mushaf's lines scroll inside its frame, the meaning a curtain over the
+    // frame's lower part (the owner, Dec 15 2026: «الإطار ثابت للصفحة… مثل الستارة ترتفع وتنخفض»)
+    function curtOn() { return document.body.classList.contains('bk-stack'); }
+    function curtBox() { return pgR.querySelector('.bk-mushaf'); }
+    // scroll one half to an element, in view at a third of what shows of it
     function stackTo(page, el) {
       if (!el) return;
-      var sc = page === pgL ? (page.querySelector('.bk-content') || page) : page;
-      var pr = sc.getBoundingClientRect(), r = el.getBoundingClientRect();
-      if (!pr.height || (r.top >= pr.top + 8 && r.bottom <= pr.bottom - 8)) return;
-      sc.scrollTo({ top: Math.max(0, sc.scrollTop + r.top - pr.top - pr.height / 3), behavior: 'smooth' });
+      var sc = page === pgL ? (page.querySelector('.bk-content') || page) : curtBox();
+      if (!sc) return;
+      var pr = sc.getBoundingClientRect(), top = pr.top, bot = pr.bottom;
+      if (page === pgR && splitBar && !book.classList.contains('bk-s100')) bot = Math.min(bot, splitBar.getBoundingClientRect().top + 14);
+      var r = el.getBoundingClientRect();
+      if (bot - top < 20 || (r.top >= top + 8 && r.bottom <= bot - 8)) return;
+      sc.scrollTo({ top: Math.max(0, sc.scrollTop + r.top - top - (bot - top) / 3), behavior: 'smooth' });
+    }
+    // place the curtain (the meaning) over the frame's lower part, and the bar on its top edge
+    function curtain() {
+      if (!curtOn()) {
+        if (pgL.style.position) { ['position', 'left', 'top', 'width', 'height', 'background', 'paddingTop'].forEach(function (k) { pgL.style[k] = ''; }); }
+        var b0 = curtBox(); if (b0) { b0.style.paddingBottom = ''; b0.style.paddingTop = ''; }
+        return;
+      }
+      var box = curtBox(); if (!box || !splitBar) return;
+      var bR = book.getBoundingClientRect(), r = box.getBoundingClientRect();
+      if (!r.height) return;
+      var h2 = document.querySelector('.bk-hdr2'), h2b = h2 && h2.getBoundingClientRect().height ? h2.getBoundingClientRect().bottom : 0;
+      var t0 = Math.max(r.top, h2b + 16);   // the curtain's edge never under the head
+      var sp = book.classList.contains('bk-s100') ? 100 : splitGet(), y = sp <= 0 ? r.top - bR.top : t0 - bR.top + (r.bottom - t0) * sp / 100, ch = r.top - bR.top + r.height - y;
+      // all meaning: the curtain over the whole frame, its bar and first words below the head
+      pgL.style.setProperty('padding-top', sp <= 0 ? Math.round(t0 - r.top + 16) + 'px' : '0px', 'important');
+      pgL.style.position = 'absolute';
+      pgL.style.left = (r.left - bR.left) + 'px'; pgL.style.width = r.width + 'px';
+      pgL.style.top = y + 'px'; pgL.style.height = Math.max(0, ch) + 'px';
+      // the curtain in the page's own colour (the first colour found behind the lines)
+      for (var e = box, bg = ''; e && e !== document.documentElement; e = e.parentNode) { var c = getComputedStyle(e).backgroundColor; if (c && c !== 'transparent' && !/rgba\(0, 0, 0, 0\)/.test(c)) { bg = c; break; } }
+      pgL.style.background = bg || '#fff';
+      box.style.paddingBottom = Math.max(0, ch) + 'px';   // the last lines can be scrolled up above the curtain
+      // the first line below the head that rests over the frame's top
+      box.style.paddingTop = book.classList.contains('bk-s100') ? '' : Math.max(0, Math.round(h2b - r.top + 4)) + 'px';
+      splitBar.style.top = (Math.max(y, t0 - bR.top) - 14) + 'px';
+      splitBar.style.left = (r.left - bR.left) + 'px'; splitBar.style.width = r.width + 'px';
     }
     // the bar between the halves: dragged, or its two arrows give the whole screen to the Mushaf or to the meaning
     // (pressed again, back to the halves); the share kept on the device
@@ -4627,7 +4662,7 @@
         });
         var drag = null;
         var move = function (y) {
-          var r = book.getBoundingClientRect(); if (!r.height) return;
+          var bx = curtBox(), r = (bx || book).getBoundingClientRect(); if (!r.height) return;
           var n = Math.max(0, Math.min(100, (y - r.top) / r.height * 100));
           splitPut(n, false);
         };
@@ -4654,7 +4689,7 @@
           setTimeout(function () { Array.prototype.forEach.call(all, function (x) { x.classList.remove('bk-vflash'); }); }, 1600);
         });
       }
-      if (splitBar.parentNode !== book || splitBar.nextSibling !== pgL) book.insertBefore(splitBar, pgL);
+      if (splitBar.parentNode !== book) book.appendChild(splitBar);
       if (book.style.getPropertyValue('--split') === '') splitPut(v, false);
     }
     function splitGet() { return parseFloat(book.style.getPropertyValue('--split')) || 0; }
@@ -4664,7 +4699,7 @@
       var was100 = book.classList.contains('bk-s100');
       book.classList.toggle('bk-s0', n <= 0); book.classList.toggle('bk-s100', n >= 100);
       // the Mushaf alone: the whole page fitted as usual (not scrolled); back to the halves: scrolled again
-      if (was100 !== book.classList.contains('bk-s100')) requestAnimationFrame(fitAll);
+      if (was100 !== book.classList.contains('bk-s100')) requestAnimationFrame(fitAll); else curtain();
       if (done) { store('lt_split', String(n)); if (n > 0 && n < 100) store('lt_split_mid', String(n)); }
     }
     function applyHl() {
@@ -4674,14 +4709,15 @@
       root.querySelectorAll('[data-l^="' + hl.s + ':' + hl.a + ':"], [data-v="' + hl.s + ':' + hl.a + '"]').forEach(function (e) { e.classList.add('ha'); });
       if (hl.w) root.querySelectorAll('[data-l="' + hl.s + ':' + hl.a + ':' + hl.w + '"]').forEach(function (e) { e.classList.add('hl', 'rv'); });
       // one page in large letters (a phone on its side): the page follows the recitation down
-      if (isOneW()) {
+      if (curtOn()) {
+        stackTo(pgR, pgR.querySelector('.hl') || pgR.querySelector('.ha'));
+        stackTo(pgL, pgL.querySelector('.v.ha'));
+      } else if (isOneW()) {
         var at = pgR.querySelector('.hl') || pgR.querySelector('.ha');
         if (at) {
           var pr = pgR.getBoundingClientRect(), ar = at.getBoundingClientRect();
           if (ar.top < pr.top + 50 || ar.bottom > pr.bottom - 60) pgR.scrollTo({ top: Math.max(0, pgR.scrollTop + ar.top - pr.top - pr.height / 3), behavior: 'smooth' });
         }
-        // …and the meaning below follows to the same ayah
-        if (document.body.classList.contains('bk-stack')) stackTo(pgL, pgL.querySelector('.v.ha'));
       }
     }
     function setPlayUI() {
