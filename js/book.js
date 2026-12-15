@@ -5488,6 +5488,7 @@
                   fr: ['Pauses raccourcies', 'Raccourcit les silences entre et dans les versets'], es: ['Pausas más cortas', 'Acorta los silencios entre y dentro de las aleyas'],
                   ru: ['Короче паузы', 'Сокращает паузы между аятами и внутри них'], ur: ['مختصر وقفے', 'آیات کے درمیان اور اندر خاموشی کم کرتا ہے'] }[C.lang] || ['Shorter pauses', ''];
       // the meaning of the Quran's rare words while it is recited (the owner, Dec 15 2026), from «السراج»: Arabic pages
+      // (approved by the owner, Dec 16 2026)
       var GHL = { ar: ['غريب القرآن', 'يُظهر معنى الكلمة الغريبة عند تلاوتها، من «السراج في بيان غريب القرآن»'] }[C.lang];
       var TRY = { ar: ['▶ تشغيل بهذه الإعدادات', '■ إيقاف'], ur: ['▶ ان ترتیبات سے چلائیں', '■ روکیں'], en: ['▶ Play with these settings', '■ Stop'],
                   fr: ['▶ Lire avec ces réglages', '■ Arrêter'], es: ['▶ Reproducir con estos ajustes', '■ Detener'], ru: ['▶ Воспроизвести', '■ Стоп'] }[C.lang] || ['▶ Play', '■ Stop'];
@@ -5534,7 +5535,7 @@
         '<section class="bk-rsec"><label class="bk-rrow"><span>' + esc(RS[2]) + '</span><select class="bk-ctl bk-rspsel" aria-label="' + esc(RS[2]) + '">' +
         speeds.map(function (v) { return '<option value="' + v + '">' + (C.lang === 'ar' ? arNum(String(v)).replace('.', '٫') : String(v)) + '×</option>'; }).join('') + '</select></label>' +
         '<label class="bk-rrow bk-rsq"><span>' + esc(SQL[0]) + '<small>' + esc(SQL[1]) + '</small></span><input type="checkbox" class="bk-ctl" data-r="squeeze"></label>' +
-        (GHL ? '<label class="bk-rrow bk-rsq bk-trial"><span>' + esc(GHL[0]) + '<small>' + esc(GHL[1]) + '</small></span><input type="checkbox" class="bk-ctl" data-r="gharib"></label>' : '') + '</section>' +
+        (GHL ? '<label class="bk-rrow bk-rsq"><span>' + esc(GHL[0]) + '<small>' + esc(GHL[1]) + '</small></span><input type="checkbox" class="bk-ctl" data-r="gharib"></label>' : '') + '</section>' +
         '<button type="button" class="bk-rplay"></button>';
       var f = function (k) { return panel.querySelector('[data-r="' + k + '"]'); };
       var tryB = panel.querySelector('.bk-rplay'); tryB.dataset.play = esc(TRY[0]); tryB.dataset.stop = esc(TRY[1]); tryB.innerHTML = playing ? tryB.dataset.stop : tryB.dataset.play;
