@@ -22,7 +22,7 @@
   if (!T) return;
   var RTL = LANG === 'ar' || LANG === 'ur';
   // the translation of the page's language — the same one the book shows (QuranEnc)
-  var TRKEY = { en: 'english_saheeh', fr: 'french_montada', es: 'spanish_montada_latin', ur: 'urdu_junagarhi', ru: 'russian_aboadel' }[LANG];
+  var TRKEY = { en: 'english_saheeh', fr: 'french_rashid', es: 'spanish_montada_latin', ur: 'urdu_junagarhi', ru: 'russian_aboadel' }[LANG];
   var mode = TRKEY ? 'tr' : 'ar';
   var BOOK = LANG === 'ar' ? '/book/' : '/' + LANG + '/book/';
   var NAMES_LANG = (LANG === 'ar' || LANG === 'ur') ? 'ar' : (LANG === 'ru' ? 'ru' : 'en');

@@ -64,3 +64,6 @@ for key in ('english_saheeh', 'french_montada', 'spanish_montada_latin', 'urdu_j
 ru = json.load(open(TR / 'russian_aboadel_qul.json', encoding='utf-8'))
 fix = json.load(open(TR / 'russian_aboadel_from_quranenc.json', encoding='utf-8'))
 save('russian_aboadel', [fix.get(f"{s}:{a}", ru[f"{s}:{a}"]['t']) for s, n in enumerate(counts, 1) for a in range(1, n + 1)])
+# French search follows the French default, Rachid Maach (Rowad, with its meaning read aloud) — Dec 15 2026
+fr2 = json.load(open(TR / 'french_rashid.json', encoding='utf-8'))
+save('french_rashid', [r['translation'] for r in fr2])

@@ -20,7 +20,7 @@
     ur: { t: 'آیات کاپی اور شیئر کریں', from: 'آیت سے', to: 'آیت تک', sc: 'رسم الخط', uth: 'عثمانی (مصحف)', iml: 'املائی، اعراب کے ساتھ', bare: 'املائی، بغیر اعراب',
           ref: 'سورت اور آیت نمبر', tr: 'ترجمہ', link: 'مصحف کا لنک', copy: 'کاپی', share: 'شیئر', img: 'تصویر', ok: 'آیات کاپی ہو گئیں', site: 'قرآنِ مجید — آخری عہد نامہ' }
   };
-  var TR = { en: 'english_saheeh', fr: 'french_montada', es: 'spanish_montada_latin', ru: 'russian_aboadel', ur: 'urdu_junagarhi' };
+  var TR = { en: 'english_saheeh', fr: 'french_rashid', es: 'spanish_montada_latin', ru: 'russian_aboadel', ur: 'urdu_junagarhi' };
   var MAX = 40;                                       // verses in one share
   var cache = {};
   function get(u) { if (!cache[u]) { cache[u] = fetch(u).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); cache[u].catch(function () { delete cache[u]; }); } return cache[u]; }

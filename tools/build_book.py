@@ -41,7 +41,8 @@ TRANSLATIONS = [
     dict(key='indonesian_complex', label='Bahasa Indonesia — Kompleks Raja Fahd', lang='id', dir='ltr', font=SERIF, names='en', juz='Juz',
          credit='Kompleks Raja Fahd untuk Percetakan Al-Qur’an · ' + qe('indonesian_complex', 'id')),
 ]
-DEFAULT_TR = {'ar': 'english_saheeh', 'en': 'english_saheeh', 'fr': 'french_montada', 'es': 'spanish_montada_latin',
+# the default in each language: a translation with its meaning read aloud, where there is one (the owner, Dec 15 2026)
+DEFAULT_TR = {'ar': 'english_saheeh', 'en': 'english_saheeh', 'fr': 'french_rashid', 'es': 'spanish_montada_latin',
               'ur': 'urdu_junagarhi', 'ru': 'russian_aboadel'}
 # Recitations for the book's audio player (timings built by tools/build_recitations.py; audio streams from these URLs).
 # kind 'ayah'  : one file per ayah ({s}{a} = 3-digit surah + 3-digit ayah), word timings in /data/rec/<id>/p<N>.json
