@@ -4491,3 +4491,10 @@ html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-ppw.bk-pm .pc-pp, nav.bk-mnav > .bk-msil.bk-pm) svg{ opacity:0 !important; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .pc-ppw.bk-pm .pc-pp{ position:relative; z-index:2; }
 html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) :is(.pc-ppw.bk-pm .pc-pp, .pc-ppw.bk-pm, nav.bk-mnav > .bk-msil.bk-pm).bk-pm, html.bk-uni.bk-uni body.bk-mob.bk-mob.bk-mob:not(.bk-wide):is([data-frame="full"], [data-frame="sides"]) .pc-ppw.bk-pm .pc-pp.pc-pp.pc-pp{ background:none !important; box-shadow:none !important; border:0 !important; }
+/* غريب القرآن while it is recited: the word and its meaning from «السراج» */
+.bk-ghcard{ max-width:min(calc(100vw - 16px), 380px); align-items:flex-start; }
+.bk-ghcard .tj-w{ color:#8a2b1f; }
+.bk-ghcard .gh-m{ flex:1; min-width:0; font-family:'Amiri', 'Noto Naskh Arabic', serif; font-size:1.02rem; line-height:1.7; color:#1b2a3a; direction:rtl; text-align:start; padding-top:4px; }
+body.bk-night .bk-ghcard .gh-m{ color:#e8e2d0; }
+/* on trial: for the admin alone until the owner approves it */
+body:not(.bk-adm) .bk-trial{ display:none !important; }

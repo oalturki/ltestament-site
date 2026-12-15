@@ -4555,6 +4555,54 @@
       hl = h; applyHl();
       msMeta();
       if (h && h.w && document.body.classList.contains('bk-tajweed') && mushaf) tjShow(h);
+      if (h && h.w && rep && rep.gharib && C.lang === 'ar') ghShow(h);
+    }
+    // غريب القرآن while it is recited: when the reciter reaches a word «السراج» explains, a card beside it shows its meaning
+    // (the book's lines «head: meaning» per ayah; a head of several words shown at its first word, once per ayah)
+    var ghCard = null, ghOff = false, ghT = null, ghSeen = {};
+    function ghShow(h) {
+      if (ghOff || embed) return;
+      var loc = h.s + ':' + h.a + ':' + h.w, w = lenAr(WTXT[loc] || '');
+      if (!w) return;
+      getAya('arabic_seraj', h.s, h.a).then(function (d) {
+        if ((!playing && !hlFollow) || !hl || hl.w !== h.w || hl.a !== h.a || hl.s !== h.s) return;
+        var hit = null;
+        String(d.translation || '').split(/\n+/).forEach(function (l) {
+          if (hit) return;
+          var i = l.indexOf(':'); if (i <= 0) return;
+          var head = l.slice(0, i).trim(), hw = lenAr(head).split(/\s+/).filter(Boolean);
+          if (!hw.length) return;
+          var first = hw[0];
+          // the word itself, or with a joined و / ف / ب / ل / ك before it
+          var same = first === w || (w.length > 2 && first.length > 2 && (w === first.replace(/^[وفبلك]/, '') || first === w.replace(/^[وفبلك]/, '')));
+          if (same) hit = [head, l.slice(i + 1).trim()];
+        });
+        if (!hit) return;
+        var key = h.s + ':' + h.a + ':' + hit[0];
+        if (ghSeen[key] && Date.now() - ghSeen[key] < 4000) return;   // (a repeated ayah shows it again; not twice in a breath)
+        ghSeen[key] = Date.now();
+        if (!ghCard) {
+          ghCard = document.createElement('div'); ghCard.className = 'bk-tjcard bk-ghcard'; ghCard.setAttribute('aria-live', 'polite');
+          document.body.appendChild(ghCard);
+          ghCard.addEventListener('click', function (e) { if (e.target.closest('.tj-x')) { ghOff = true; ghCard.classList.remove('on'); } });
+        }
+        ghCard.innerHTML = '<span class="tj-w" lang="ar" translate="no">' + esc(hit[0]) + '</span><span class="gh-m">' + esc(hit[1]) + '</span>' +
+          '<button type="button" class="tj-x" aria-label="×">×</button>';
+        // beside the word, as the tajweed card; on the other side of it when that card shows too
+        var we = null;
+        root.querySelectorAll('.bk-mpage [data-l="' + loc + '"]').forEach(function (e) { var r0 = e.getBoundingClientRect(); if (r0.width && r0.left > -5 && r0.right < window.innerWidth + 5) we = e; });
+        ghCard.style.visibility = 'hidden'; ghCard.classList.add('on');
+        var cw = ghCard.offsetWidth, ch = ghCard.offsetHeight, W = window.innerWidth, H = window.innerHeight;
+        if (we) {
+          var r = we.getBoundingClientRect(), mid = r.top + r.height / 2, below = mid < H / 2;
+          if (tjCard && tjCard.classList.contains('on')) below = !below;
+          var top = below ? r.bottom + 6 : r.top - ch - 6;
+          ghCard.style.top = Math.round(Math.max(6, Math.min(H - ch - 6, top))) + 'px';
+          ghCard.style.left = Math.round(Math.max(8, Math.min(W - cw - 8, r.left + r.width / 2 - cw / 2))) + 'px';
+        } else { ghCard.style.top = '10px'; ghCard.style.left = Math.round((W - cw) / 2) + 'px'; }
+        ghCard.style.visibility = '';
+        clearTimeout(ghT); ghT = setTimeout(function () { if (ghCard) ghCard.classList.remove('on'); }, Math.max(4000, Math.min(9000, hit[1].length * 90)));
+      }, function () {});
     }
     // Learning tajweed with the colour Mushaf: the rules of each word (data/tajweed/p<N>.json, read from the colours
     // of the Complex's font by tools/build_tajweed_rules.py). While the reciter reads, a card shows the word he is on
@@ -5439,6 +5487,8 @@
       var SQL = { ar: ['اختصار الوقفات', 'يقصّر السكتات بين الآيات وداخلها، لتقرب التلاوة من الحدر'], en: ['Shorter pauses', 'Shortens the silences between and within the ayahs, nearer to a quick recitation'],
                   fr: ['Pauses raccourcies', 'Raccourcit les silences entre et dans les versets'], es: ['Pausas más cortas', 'Acorta los silencios entre y dentro de las aleyas'],
                   ru: ['Короче паузы', 'Сокращает паузы между аятами и внутри них'], ur: ['مختصر وقفے', 'آیات کے درمیان اور اندر خاموشی کم کرتا ہے'] }[C.lang] || ['Shorter pauses', ''];
+      // the meaning of the Quran's rare words while it is recited (the owner, Dec 15 2026), from «السراج»: Arabic pages
+      var GHL = { ar: ['غريب القرآن', 'يُظهر معنى الكلمة الغريبة عند تلاوتها، من «السراج في بيان غريب القرآن»'] }[C.lang];
       var TRY = { ar: ['▶ تشغيل بهذه الإعدادات', '■ إيقاف'], ur: ['▶ ان ترتیبات سے چلائیں', '■ روکیں'], en: ['▶ Play with these settings', '■ Stop'],
                   fr: ['▶ Lire avec ces réglages', '■ Arrêter'], es: ['▶ Reproducir con estos ajustes', '■ Detener'], ru: ['▶ Воспроизвести', '■ Стоп'] }[C.lang] || ['▶ Play', '■ Stop'];
       var panel = document.createElement('div'); panel.className = 'bk-rset'; panel.setAttribute('aria-label', R.title);
@@ -5483,7 +5533,8 @@
         // the speed a list, not a row of buttons, beside «اختصار الوقفات» (the owner, Dec 7 2026: less empty room)
         '<section class="bk-rsec"><label class="bk-rrow"><span>' + esc(RS[2]) + '</span><select class="bk-ctl bk-rspsel" aria-label="' + esc(RS[2]) + '">' +
         speeds.map(function (v) { return '<option value="' + v + '">' + (C.lang === 'ar' ? arNum(String(v)).replace('.', '٫') : String(v)) + '×</option>'; }).join('') + '</select></label>' +
-        '<label class="bk-rrow bk-rsq"><span>' + esc(SQL[0]) + '<small>' + esc(SQL[1]) + '</small></span><input type="checkbox" class="bk-ctl" data-r="squeeze"></label></section>' +
+        '<label class="bk-rrow bk-rsq"><span>' + esc(SQL[0]) + '<small>' + esc(SQL[1]) + '</small></span><input type="checkbox" class="bk-ctl" data-r="squeeze"></label>' +
+        (GHL ? '<label class="bk-rrow bk-rsq bk-trial"><span>' + esc(GHL[0]) + '<small>' + esc(GHL[1]) + '</small></span><input type="checkbox" class="bk-ctl" data-r="gharib"></label>' : '') + '</section>' +
         '<button type="button" class="bk-rplay"></button>';
       var f = function (k) { return panel.querySelector('[data-r="' + k + '"]'); };
       var tryB = panel.querySelector('.bk-rplay'); tryB.dataset.play = esc(TRY[0]); tryB.dataset.stop = esc(TRY[1]); tryB.innerHTML = playing ? tryB.dataset.stop : tryB.dataset.play;
@@ -5498,7 +5549,7 @@
         var nv0 = function (sN) { return MAP ? MAP.verses[(sN || 1) - 1] : 286; };
         ayaOpts(f('froma'), nv0(rep.from[0])); ayaOpts(f('toa'), nv0(rep.to[0]));
         ayaOpts(f('ha1'), nv0(rep.surah)); ayaOpts(f('ha2'), nv0(rep.surah));
-        f('squeeze').checked = !!rep.squeeze;
+        f('squeeze').checked = !!rep.squeeze; if (f('gharib')) f('gharib').checked = !!rep.gharib;
         panel.classList.toggle('cont-rec', rec().kind !== 'ayah');
         f('talq').value = rep.talq || 'off'; panel.classList.toggle('talq', !!rep.talq && rep.talq !== 'off');
         f('mode').value = rep.mode; f('ayah').value = String(rep.ayah); f('range').value = String(rep.range);
@@ -5544,7 +5595,7 @@
         }
         var cl = function (s, a) { s = Math.max(1, Math.min(114, +s || 1)); a = Math.max(1, Math.min(MAP ? MAP.verses[s - 1] : 286, +a || 1)); return [s, a]; };
         var was = rep.mode;
-        rep.talq = f('talq').value; rep.squeeze = f('squeeze').checked;
+        rep.talq = f('talq').value; rep.squeeze = f('squeeze').checked; if (f('gharib')) rep.gharib = f('gharib').checked;
         rep.mode = f('mode').value; rep.ayah = +f('ayah').value; rep.range = +f('range').value;
         if (rep.mode === 'surah' || rep.mode === 'hifz') {
           var oldS = rep.surah;
@@ -6198,7 +6249,7 @@
             if (!c) { mq.asked = false; return; }
             return c.rpc('is_admin').then(function (a) {
               if (!a.data) return;
-              mq.on = true;
+              mq.on = true; document.body.classList.add('bk-adm');   // (what is still on trial shows to the admin alone)
               if (root.__modeSync) root.__modeSync();     // the head's label: «حدر» when that is his kind (known only now)
               // the capture, chosen where he recites (the owner, Dec 2 2026): it was only on /record/eval/, kept per browser —
               // the installed app never saw it. In the recitation settings, for the admin alone
