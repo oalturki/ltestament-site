@@ -52,6 +52,10 @@ RECITERS = [
     dict(id='maher-mj', kind='surah', url='https://cdn.mp3quran.net/audio/maher-muaiqly/r3/{s}.mp3', timed=True, langs=None,
          times='https://www.mp3quran.net/api/v3/ayat_timing?surah={n}&read=133',
          label=dict(ar='ماهر المعيقلي (نسخة المجمع)', en='Maher al-Muaiqly (King Fahd Complex)')),
+    # Ali al-Hudhaifi, Hafs (mp3quran read 74): one file per surah, ayah timings from the same provider — added Dec 15 2026
+    dict(id='hudhaifi', kind='surah', url='https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/{s}.mp3', timed=True, langs=None,
+         times='https://www.mp3quran.net/api/v3/ayat_timing?surah={n}&read=74',
+         label=dict(ar='علي الحذيفي', en='Ali al-Hudhaifi')),
     # English pages: the same recitations, each ayah followed by its meaning read by Ibrahim Walk (Saheeh International,
     # one file per ayah from everyayah.com) — recitation and meaning stay in step because both are ayah by ayah.
     dict(id='abdulbasit-en', data='abdulbasit', kind='ayah', url='https://audio-cdn.tarteel.ai/quran/abdulBasitMurattal/{s}{a}.mp3', timed=True, langs=['en'],

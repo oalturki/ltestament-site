@@ -3445,9 +3445,9 @@
       var $p = function (c) { return pc.querySelector(c); };
       var mmss = function (t) { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); };
       // the reciter by his family name in the bar and the «more» list (the full names stay in the reciters' list)
-      var RSH = { ar: { abdulbasit: 'عبد الباسط', minshawi: 'المنشاوي', maher: 'المعيقلي (بالوقفات)', 'maher-mj': 'المعيقلي (المجمع)',
+      var RSH = { ar: { abdulbasit: 'عبد الباسط', minshawi: 'المنشاوي', maher: 'المعيقلي (بالوقفات)', 'maher-mj': 'المعيقلي (المجمع)', hudhaifi: 'الحذيفي',
                         'abdulbasit-en': 'عبد الباسط + الإنجليزية', 'minshawi-en': 'المنشاوي + الإنجليزية', 'maher-en': 'المعيقلي + الإنجليزية' },
-                  en: { abdulbasit: 'Abdul Basit', minshawi: 'al-Minshawi', maher: 'al-Muaiqly (pauses)', 'maher-mj': 'al-Muaiqly (Complex)',
+                  en: { abdulbasit: 'Abdul Basit', minshawi: 'al-Minshawi', maher: 'al-Muaiqly (pauses)', 'maher-mj': 'al-Muaiqly (Complex)', hudhaifi: 'al-Hudhaifi',
                         'abdulbasit-en': 'Abdul Basit + English', 'minshawi-en': 'al-Minshawi + English', 'maher-en': 'al-Muaiqly + English' } };
       var recShort = function (r) { var m = RSH[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']; return r ? (m[r.id] || r.label) : ''; };
       var pFill = function () {
