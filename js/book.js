@@ -522,6 +522,11 @@
     // Nov 28 2026: «البعض يفضل خط كبير لصفحة واحدة») — his choice in the settings, lt_book_one
     var ONE_MQ = '(orientation:landscape) and (max-height:500px)';
     function oneLand() { return mushaf && load('lt_book_one') === '1' && window.matchMedia(ONE_MQ).matches; }
+    // a phone held upright with a tafsir or translation chosen: the Mushaf page above (as wide as the screen, scrolled)
+    // and the meaning below, each scrolled on its own, a bar between them to drag or to give either the whole screen
+    // (the owner, Dec 15 2026) — the page itself unchanged, only scrolled, as the one page in large letters
+    function stackNow() { return !mushaf && !embed && narrow() && window.matchMedia('(orientation:portrait)').matches; }
+    function isOneW() { var c = document.body.classList; return c.contains('bk-one') || c.contains('bk-pairsc') || (c.contains('bk-stack') && !book.classList.contains('bk-s100')); }
     function step() { return mushaf && !narrow() && !oneLand() ? 2 : 1; }
     function norm(p) { p = Math.max(1, Math.min(TOTAL, p | 0)); return step() === 2 && p % 2 === 0 ? p - 1 : p; }
 
@@ -630,7 +635,7 @@
       // which would make the text sized for more room than the frame really has (words then get cut off).
       box.style.fontSize = '1px'; box.style.removeProperty('--mw');
       // one page across a phone held wide: the width sets the letters, and the page grows down (it scrolls)
-      var oneW = document.body.classList.contains('bk-one') || document.body.classList.contains('bk-pairsc');
+      var oneW = isOneW();
       box.style.height = oneW ? '4000px' : '';
       var cs = getComputedStyle(fr);
       var H = box.clientHeight, W = Math.min(box.clientWidth, fr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
@@ -796,7 +801,7 @@
       else { pgL.innerHTML = ''; pgL.classList.remove('bk-arpage', 'bk-trpage', 'bk-mpage', 'pg-r', 'pg-l'); }
       applyHl();
       applyFrame();
-      if (document.body.classList.contains('bk-one') || document.body.classList.contains('bk-pairsc')) { pgR.scrollTop = 0; pgL.scrollTop = 0; }   // a new page: from its top
+      if (isOneW()) { pgR.scrollTop = 0; pgL.scrollTop = 0; var bc = pgL.querySelector('.bk-content'); if (bc) bc.scrollTop = 0; }   // a new page: from its top
     }
 
     // Shrink the text until the page fits; if it still does not fit at the minimum size, let it scroll.
@@ -819,6 +824,7 @@
       // the page beside its tafsir or translation, a phone on its side: the Mushaf page as wide as its half and
       // scrolled, as the one page in large letters — the two halves even (the owner, Nov 29: «توازن الصفحات»)
       document.body.classList.toggle('bk-pairsc', !mushaf && optTr && window.matchMedia(TWO).matches && window.matchMedia(ONE_MQ).matches);
+      var stk = stackNow(); document.body.classList.toggle('bk-stack', stk); if (stk) splitSetup();
       book.style.maxWidth = '';          // full width again (e.g. after switching from the Mushaf to the Mushaf with the meaning)
       var h = pgR.clientHeight || pgL.clientHeight || 600;
       var trMax = Math.max(14, Math.min(19, h / 34));
@@ -826,7 +832,7 @@
         if (el.classList.contains('bk-mpage')) fitMushaf(el);
         else if (el.classList.contains('bk-trpage')) {
           // beside the large Mushaf page (a phone on its side): letters as easy to read as the page's, scrolled
-          if (document.body.classList.contains('bk-pairsc')) { var tz = tr().lang === 'ar' ? 18 : tr().lang === 'ur' ? 19 : 17; fit(el, tz, tz); }
+          if (document.body.classList.contains('bk-pairsc') || document.body.classList.contains('bk-stack')) { var tz = tr().lang === 'ar' ? 18 : tr().lang === 'ur' ? 19 : 17; fit(el, tz, tz); }
           else fit(el, tr().lang === 'ur' ? trMax + 1 : trMax, 11);
         }
       });
@@ -2302,6 +2308,7 @@
           if (!on || !MAP) return;
           var W = window.innerWidth, hd = null;
           root.querySelectorAll('.bk-mpage .bk-mhead').forEach(function (h) { var r = h.getBoundingClientRect(); if (r.width && r.left > -5 && r.right < W + 5) hd = h; });
+          if (document.body.classList.contains('bk-stack')) hd = null;   // the two halves (upright, with the meaning): the head above both, at the top
           if (hd) {                                        // over the head's room, as wide as the frame below it
             var r = hd.getBoundingClientRect(), pgE = hd.parentNode, fr3 = pgE.querySelector('.bk-mframe');
             // the ornate design's bands follow the frame below them, wherever the page puts it (the owner, Dec 13 2026)
@@ -4593,6 +4600,73 @@
         clearTimeout(tjT); tjT = setTimeout(function () { if (tjCard) tjCard.classList.remove('on'); }, 4000);
       });
     }
+    // the upright phone's two halves: scroll one to an element, in view at a third of its height
+    function stackTo(page, el) {
+      if (!el) return;
+      var sc = page === pgL ? (page.querySelector('.bk-content') || page) : page;
+      var pr = sc.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (!pr.height || (r.top >= pr.top + 8 && r.bottom <= pr.bottom - 8)) return;
+      sc.scrollTo({ top: Math.max(0, sc.scrollTop + r.top - pr.top - pr.height / 3), behavior: 'smooth' });
+    }
+    // the bar between the halves: dragged, or its two arrows give the whole screen to the Mushaf or to the meaning
+    // (pressed again, back to the halves); the share kept on the device
+    var splitBar = null;
+    function splitSetup() {
+      var v = parseFloat(load('lt_split')); if (!(v >= 0 && v <= 100)) v = 55;
+      if (!splitBar) {
+        splitBar = document.createElement('div'); splitBar.className = 'bk-split';
+        var ic = function (d) { return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="' + d + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; };
+        splitBar.innerHTML = '<button type="button" data-x="up">' + ic('M6 15l6-6 6 6') + '</button><i></i><button type="button" data-x="down">' + ic('M6 9l6 6 6-6') + '</button>';
+        ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'click'].forEach(function (ev) { splitBar.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: ev !== 'touchmove' }); });
+        splitBar.addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          var c = splitGet(), last = parseFloat(load('lt_split_mid')) || 55;
+          // up: the meaning grows (the Mushaf's share falls); down: the Mushaf grows
+          var n = b.dataset.x === 'up' ? (c >= 100 ? last : 0) : (c <= 0 ? last : 100);
+          splitPut(n, true);
+        });
+        var drag = null;
+        var move = function (y) {
+          var r = book.getBoundingClientRect(); if (!r.height) return;
+          var n = Math.max(0, Math.min(100, (y - r.top) / r.height * 100));
+          splitPut(n, false);
+        };
+        splitBar.addEventListener('touchstart', function (e) { if (e.target.closest('button')) return; drag = 1; }, { passive: true });
+        splitBar.addEventListener('touchmove', function (e) { if (!drag) return; e.preventDefault(); move(e.touches[0].clientY); }, { passive: false });
+        splitBar.addEventListener('touchend', function () { if (!drag) return; drag = null; splitPut(splitGet(), true); });
+        splitBar.addEventListener('pointerdown', function (e) {
+          if (e.pointerType === 'touch' || e.target.closest('button')) return; drag = 1;
+          var mv = function (ev) { move(ev.clientY); }, up = function () { drag = null; window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); splitPut(splitGet(), true); };
+          window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+        });
+        // a tap on an ayah in one half brings the other half to it, marked for a moment
+        book.addEventListener('click', function (e) {
+          if (!document.body.classList.contains('bk-stack') || book.classList.contains('bk-s0') || book.classList.contains('bk-s100')) return;
+          var w = e.target.closest && e.target.closest('[data-l], .v[data-v]'); if (!w) return;
+          var inAr = pgR.contains(w), k = inAr ? (w.getAttribute('data-l') || '').split(':').slice(0, 2).join(':') : w.getAttribute('data-v');
+          if (!/^\d+:\d+$/.test(k)) return;
+          var t = inAr ? pgL.querySelector('.v[data-v="' + k + '"]') : pgR.querySelector('[data-l^="' + k + ':"]');
+          if (!t) return;
+          stackTo(inAr ? pgL : pgR, t);
+          var all = inAr ? [t] : pgR.querySelectorAll('[data-l^="' + k + ':"]');
+          root.querySelectorAll('.bk-vflash').forEach(function (x) { x.classList.remove('bk-vflash'); });
+          Array.prototype.forEach.call(all, function (x) { x.classList.add('bk-vflash'); });
+          setTimeout(function () { Array.prototype.forEach.call(all, function (x) { x.classList.remove('bk-vflash'); }); }, 1600);
+        });
+      }
+      if (splitBar.parentNode !== book || splitBar.nextSibling !== pgL) book.insertBefore(splitBar, pgL);
+      if (book.style.getPropertyValue('--split') === '') splitPut(v, false);
+    }
+    function splitGet() { return parseFloat(book.style.getPropertyValue('--split')) || 0; }
+    function splitPut(n, done) {
+      if (done) n = n < 12 ? 0 : n > 88 ? 100 : Math.round(n);   // near an edge: that half gives way altogether
+      book.style.setProperty('--split', n + '%');
+      var was100 = book.classList.contains('bk-s100');
+      book.classList.toggle('bk-s0', n <= 0); book.classList.toggle('bk-s100', n >= 100);
+      // the Mushaf alone: the whole page fitted as usual (not scrolled); back to the halves: scrolled again
+      if (was100 !== book.classList.contains('bk-s100')) requestAnimationFrame(fitAll);
+      if (done) { store('lt_split', String(n)); if (n > 0 && n < 100) store('lt_split_mid', String(n)); }
+    }
     function applyHl() {
       root.querySelectorAll('.ha, .hl').forEach(function (e) { e.classList.remove('ha', 'hl'); });
       if (!hl) return;
@@ -4600,12 +4674,14 @@
       root.querySelectorAll('[data-l^="' + hl.s + ':' + hl.a + ':"], [data-v="' + hl.s + ':' + hl.a + '"]').forEach(function (e) { e.classList.add('ha'); });
       if (hl.w) root.querySelectorAll('[data-l="' + hl.s + ':' + hl.a + ':' + hl.w + '"]').forEach(function (e) { e.classList.add('hl', 'rv'); });
       // one page in large letters (a phone on its side): the page follows the recitation down
-      if (document.body.classList.contains('bk-one') || document.body.classList.contains('bk-pairsc')) {
+      if (isOneW()) {
         var at = pgR.querySelector('.hl') || pgR.querySelector('.ha');
         if (at) {
           var pr = pgR.getBoundingClientRect(), ar = at.getBoundingClientRect();
           if (ar.top < pr.top + 50 || ar.bottom > pr.bottom - 60) pgR.scrollTo({ top: Math.max(0, pgR.scrollTop + ar.top - pr.top - pr.height / 3), behavior: 'smooth' });
         }
+        // …and the meaning below follows to the same ayah
+        if (document.body.classList.contains('bk-stack')) stackTo(pgL, pgL.querySelector('.v.ha'));
       }
     }
     function setPlayUI() {

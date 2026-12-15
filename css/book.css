@@ -4429,3 +4429,32 @@ body.bk-night .bk-gpcols, body.bk-night .bk-aemenu{ background:#1a2230; color:#e
 .bk-verfoot{ text-align:center; font-size:.85rem; opacity:.75; margin:10px 0 calc(6px + env(safe-area-inset-bottom,0px)); }
 .bk-verfoot span{ display:block; color:#c9a227; opacity:1; margin-top:2px; }
 .bk-plogcp{ display:block; margin:6px auto 0; font:inherit; font-size:.8rem; background:none; border:1px solid rgba(160,120,40,.5); border-radius:12px; padding:3px 12px; color:inherit; cursor:pointer; }
+
+/* a phone held upright with a tafsir or translation: the Mushaf page above, scrolled, the meaning below, scrolled on
+   its own; a bar between them, dragged or with its arrows giving either half the whole screen (js/book.js splitSetup) */
+.bk-split{ display:none; }
+body.bk-stack .bk-book{ flex-direction:column !important; --split:55%; }
+body.bk-stack .bk-book[data-show] .bk-ar, body.bk-stack .bk-book[data-show] .bk-tr{ display:flex; }
+body.bk-stack .bk-book .bk-page.bk-ar{ flex:0 0 calc(var(--split) - 14px) !important; max-height:none; min-height:0; overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain; justify-content:flex-start; border-radius:8px !important; }
+body.bk-stack .bk-book:not(.bk-s100) .bk-page.bk-ar .bk-mframe, body.bk-stack .bk-book:not(.bk-s100) .bk-page.bk-ar .bk-mushaf{ flex:none; }
+body.bk-stack .bk-book .bk-page.bk-tr{ flex:1 1 0 !important; min-height:0; border-radius:8px !important; }
+body.bk-stack .bk-trpage .bk-content{ padding:4px 16px 8px !important; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; }
+body.bk-stack .bk-trpage .bk-head{ padding-inline:16px; }
+body.bk-stack .bk-tabs{ display:none !important; }
+body.bk-stack .bk-split{ display:flex; flex:0 0 28px; align-items:center; justify-content:center; gap:18px; touch-action:none; cursor:row-resize;
+  -webkit-user-select:none; user-select:none; }
+.bk-split i{ width:44px; height:5px; border-radius:3px; background:rgba(27,42,58,.28); }
+.bk-split button{ width:34px; height:24px; display:flex; align-items:center; justify-content:center; border:1px solid rgba(27,42,58,.18);
+  border-radius:12px; background:rgba(255,255,255,.75); color:#1b2a3a; padding:0; cursor:pointer; }
+body.bk-stack .bk-book.bk-s0 .bk-page.bk-ar{ display:none !important; }
+body.bk-stack .bk-book.bk-s100 .bk-page.bk-tr{ display:none !important; }
+body.bk-stack .bk-book.bk-s100 .bk-page.bk-ar{ flex:1 1 0 !important; }
+body.bk-stack .bk-book.bk-s100 .bk-split button[data-x="down"], body.bk-stack .bk-book.bk-s0 .bk-split button[data-x="up"]{ visibility:hidden; }
+.bk-vflash{ background:rgba(212,160,23,.28) !important; border-radius:4px; transition:background .4s; }
+body.bk-night .bk-split i{ background:rgba(255,255,255,.3); }
+body.bk-night .bk-split button{ background:rgba(255,255,255,.08); color:#e8e2d0; border-color:rgba(255,255,255,.2); }
+body.bk-stack.bk-hdr .bk-stage{ padding-top:calc(env(safe-area-inset-top) + 58px) !important; }
+body.bk-stack .bk-trpage .bk-head{ display:none !important; }
+body.bk-stack .bk-book.bk-s100 .bk-split{ order:-1; }
+body.bk-stack .bk-book.bk-s100 .bk-page.bk-ar{ overflow:hidden; }
