@@ -4560,3 +4560,22 @@ html body:not(.bk-night) .bk-rincol .bk-rsec{ margin:0 !important; border-radius
 html body:not(.bk-night) .bk-rincol .bk-rsec + .bk-rsec{ border-top:1px solid #e6e1d6 !important; }
 html body:not(.bk-night) .bk-rincol .bk-rsec:first-of-type{ border-radius:14px 14px 0 0 !important; }
 html body:not(.bk-night) .bk-rincol .bk-rsec:last-of-type{ border-radius:0 0 14px 14px !important; margin-bottom:10px !important; }
+/* compact and stepwise (the owner's models, Dec 16 2026): rows with a small icon instead of big tiles, small quiet
+   titles, the frame's teal as the accent, about a third of the screen */
+html body:not(.bk-night) .bk-kcas:not(.bk-vcas) .bk-kc1{ flex:0 0 118px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol{ max-height:40vh !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol > .bk-khd, html body:not(.bk-night) .bk-kcas .bk-kc1 > .bk-khd{ color:#7b776d !important; font-size:.78rem !important; font-weight:600 !important; margin:0 0 4px !important; text-align:start !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile{ flex-direction:row !important; justify-content:flex-start !important; gap:8px !important; margin-top:2px !important; padding:9px 8px !important;
+  border:0 !important; border-radius:10px !important; background:none !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile .bk-mic{ width:19px !important; height:19px !important; padding:0 !important; color:#2f6f69 !important; background:none !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile span{ font-size:.9rem !important; font-weight:600 !important; color:#222 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.open, html body:not(.bk-night) .bk-kcas .bk-kcol:not(:has(.bk-ktile.open)) .bk-kci.bk-ktile.on{ background:#e3efeb !important; border:0 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.open span, html body:not(.bk-night) .bk-kcas .bk-kcol:not(:has(.bk-ktile.open)) .bk-kci.bk-ktile.on span{ color:#1f5f5b !important; font-weight:700 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol:has(.bk-ktile.open) .bk-kci.bk-ktile.on:not(.open){ border:0 !important; box-shadow:inset -3px 0 0 #9cc5bb !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.open::after, html body:not(.bk-night) .bk-kcas .bk-kcol:not(:has(.bk-ktile.open)) .bk-kci.bk-ktile.on::after{ content:'‹'; margin-inline-start:auto; color:#1f5f5b; font-weight:700; }
+html body:not(.bk-night) .bk-rincol .bk-rrow{ min-height:42px; }
+html body:not(.bk-night) .bk-rincol .bk-rplay{ background:#1f5f5b !important; padding:11px !important; border-radius:12px !important; }
+html body:not(.bk-night) .bk-rincol input[type=checkbox].bk-ctl:checked{ background:#2f7f76; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile:nth-of-type(n){ background:none !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile:nth-of-type(n) .bk-mic{ color:#2f6f69 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.open:nth-of-type(n), html body:not(.bk-night) .bk-kcas .bk-kcol:not(:has(.bk-ktile.open)) .bk-kci.bk-ktile.on:nth-of-type(n){ background:#e3efeb !important; }
