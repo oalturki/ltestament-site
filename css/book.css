@@ -4553,3 +4553,20 @@ html body:not(.bk-night) .bk-rincol .bk-rsq small{ font-family:'Amiri',serif; fo
 html body:not(.bk-night) .bk-rincol .bk-rplay{ background:none !important; border-radius:0 !important; border-style:solid !important; border-width:0 40px !important; border-color:transparent !important;
   border-image:url('/img/ui-btn.png?v=1') 0 100 0 102 fill / 0 40px stretch !important; height:48px; padding:0 !important; color:#f3e6c4 !important; font-family:'Amiri',serif !important; font-size:1.05rem !important; font-weight:700 !important; box-shadow:none !important; }
 html body:not(.bk-night) .bk-kcas .bk-knotch{ background:#fbf8ef; border-color:#c9a75a; }
+/* one panel, as in the design (Dec 16 2026): the columns inside one illuminated sheet, the crest across its top,
+   a band between the columns; no floating cards, no notches, no chevrons */
+html body:not(.bk-night) .bk-kcas:not([hidden]){ align-items:stretch !important; gap:0 !important; background:#fbf8ef url('/img/ui-crest.png?v=1') repeat-x top/auto 22px !important; border:1px solid #c9a75a !important; border-radius:8px !important;
+  box-shadow:0 -4px 18px rgba(40,30,10,.22) !important; padding:24px 4px 6px !important; pointer-events:auto !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol{ background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; margin:0 !important; max-height:60vh; }
+html body:not(.bk-night) .bk-kcas .bk-kcol::before{ display:none !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol + .bk-kcol{ border-inline-start:0 !important; background:url('/img/ui-vband.png?v=1') repeat-y left top/9px auto !important; padding-left:14px !important; }
+html body:not(.bk-night) .bk-kcas.bk-vcas .bk-kcol + .bk-kcol{ background-position:right top !important; padding-left:5px !important; padding-right:14px !important; }
+html body:not(.bk-night) .bk-kcas .bk-knotch{ display:none !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile i.bk-kch{ display:none !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile{ padding:6px 4px 5px !important; margin-top:7px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.on, html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.open{ border-width:11px !important; border-image-width:11px !important; padding:2px 2px 1px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol > .bk-khd{ margin-bottom:4px !important; }
+html body:not(.bk-night) .bk-rincol .bk-rplay{ box-sizing:border-box; width:100% !important; margin:8px 0 2px !important; }
+html body:not(.bk-night) .bk-rincol .bk-rrow{ min-height:42px; }
+html body:not(.bk-night) .bk-kcas:not(.bk-vcas) .bk-kc1{ flex:0 0 92px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kc1 > .bk-khd{ font-size:.86rem !important; border-width:0 10px !important; border-image-width:0 10px !important; }
