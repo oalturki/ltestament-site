@@ -4590,3 +4590,5 @@ html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi{ border-radius:0; }
 html body:not(.bk-night) .bk-kcas .bk-kcol > .pc-mi:first-of-type{ border-radius:12px 12px 0 0 !important; }
 html body:not(.bk-night) .bk-kcas .bk-kcol > .pc-mi:last-child{ border-radius:0 0 12px 12px !important; }
 html body:not(.bk-night) .bk-kcas .bk-kcol > .pc-mi:first-of-type:last-child{ border-radius:12px !important; }
+/* the last column takes the room (a notch element after it kept :last-child from matching) */
+html body:not(.bk-night) .bk-kcas .bk-kcol:not(:has(~ .bk-kcol)){ flex:1 1 auto !important; min-width:0; }
