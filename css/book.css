@@ -4508,3 +4508,8 @@ body:not(.bk-adm) .bk-trial{ display:none !important; }
 /* reading's own settings (Dec 16 2026): «المقدار» and the repetitions only */
 .bk-rset.m-read .bk-rsec > h4, .bk-rset.m-read .bk-rrow:has([data-r="talq"]), .bk-rset.m-read .bk-rtalq,
 .bk-rset.m-read .bk-rrow:has(.bk-rspsel), .bk-rset.m-read .bk-rrow:has([data-r="gharib"]){ display:none !important; }
+/* clearer text in the settings columns (the owner, Dec 16 2026): black and heavier */
+html body .bk-rincol .bk-rrow > span, html body .bk-rincol .bk-rhxh{ color:#000 !important; font-weight:600 !important; opacity:1 !important; }
+html body .bk-rincol .bk-ctl:not([type=checkbox]){ color:#000 !important; -webkit-text-fill-color:#000 !important; font-weight:600 !important; }
+html body .bk-rincol .bk-rsq small, html body .bk-rincol .bk-rnote{ color:#3a3326 !important; font-weight:500 !important; }
+html body .bk-kcas .pc-mi span, html body .bk-kcas .pc-mi b{ color:#000 !important; font-weight:600 !important; }
