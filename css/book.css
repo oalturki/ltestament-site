@@ -4570,3 +4570,15 @@ html body:not(.bk-night) .bk-rincol .bk-rplay{ box-sizing:border-box; width:100%
 html body:not(.bk-night) .bk-rincol .bk-rrow{ min-height:42px; }
 html body:not(.bk-night) .bk-kcas:not(.bk-vcas) .bk-kc1{ flex:0 0 92px !important; }
 html body:not(.bk-night) .bk-kcas .bk-kc1 > .bk-khd{ font-size:.86rem !important; border-width:0 10px !important; border-image-width:0 10px !important; }
+/* the owner, Dec 16 2026: titles a plain colored band (an outlined ribbon), not a made-up cartouche; the sheet
+   no taller than about half the screen; the gilding only on the tile that is open — the current one, when another
+   is open, keeps a thin gold line */
+html body:not(.bk-night) .bk-kcas .bk-kcol > .bk-khd, html body:not(.bk-night) .bk-kcas .bk-kc1 > .bk-khd{ border:0 !important; border-image:none !important; height:auto !important;
+  background:#1d3557 !important; color:#f6ecd2 !important; padding:7px 6px !important; margin:0 0 8px !important;
+  box-shadow:inset 0 0 0 2px #1d3557, inset 0 0 0 3px #d4b46a !important; border-radius:2px !important; font-size:.95rem !important; letter-spacing:0; }
+html body:not(.bk-night) .bk-kcas .bk-kcol{ max-height:46vh !important; overflow:auto !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol:has(.bk-ktile.open) .bk-kci.bk-ktile.on:not(.open){ border-width:7px !important; border-image:url('/img/ui-tun.png?v=1') 22 / 7px stretch !important;
+  background:#fdfbf4 !important; box-shadow:inset 0 0 0 2px #c9a65c !important; padding:6px 4px 5px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kc3 .bk-kci span{ font-size:.86rem !important; line-height:1.45 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile{ margin-top:5px !important; gap:1px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile .bk-mic{ width:18px !important; height:18px !important; padding:5px; }
