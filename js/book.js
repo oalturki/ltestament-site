@@ -3297,12 +3297,18 @@
       var verNum = function (v) { v = String(v || '?'); return C.lang === 'ar' || C.lang === 'ur' ? v.replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }).replace('.', '٫') : v; };
       var verNow = fetch('/js/version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { return String(j.v || ''); }).catch(function () { return ''; });
       var verAdmin = false;
+      // shown to everyone (the owner, Dec 16 2026: support needs to know if a phone is up to date); the copy of the play log stays the admin's
+      var VERL = ({ ar: ['إصدار الموقع: ', 'يتوفر ', ': أغلق التطبيق وافتحه.'], ur: ['ویب سائٹ کا ورژن: ', 'دستیاب ہے ', ': ایپ بند کر کے دوبارہ کھولیں۔'],
+                    en: ['Site version: ', '', ' is available: close the app and open it again.'], fr: ['Version du site : ', 'La ', ' est disponible : fermez l’application puis rouvrez-la.'],
+                    es: ['Versión del sitio: ', 'Disponible la ', ': cierra la app y ábrela de nuevo.'], ru: ['Версия сайта: ', 'Доступна ', ': закройте приложение и откройте снова.'] })[C.lang] || null;
+      if (!VERL) VERL = ['Site version: ', '', ' is available: close the app and open it again.'];
       root.__verFill = function (adm) {
         if (adm) verAdmin = true;
-        if (!verAdmin) return;
         Promise.all([verNow, fetch('/js/version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) { return String(j.v || ''); }).catch(function () { return ''; })]).then(function (v) {
           var run = v[0], pub = v[1];
-          verRow.innerHTML = 'إصدار الموقع: <b>' + esc(verNum(run)) + '</b>' + (pub && run && parseFloat(pub) > parseFloat(run) ? ' <span>(يتوفر ' + esc(verNum(pub)) + ': أغلق التطبيق وافتحه.)</span>' : '');
+          verRow.innerHTML = esc(VERL[0]) + '<b>' + esc(verNum(run)) + '</b>' + (pub && run && parseFloat(pub) > parseFloat(run) ? ' <span>(' + esc(VERL[1]) + esc(verNum(pub)) + esc(VERL[2]) + ')</span>' : '');
+          verRow.hidden = !run;
+          if (!verAdmin) return;
           var cp = document.createElement('button'); cp.type = 'button'; cp.className = 'bk-plogcp'; cp.textContent = 'نسخ سجل التشغيل';
           cp.onclick = function () {
             var txt = 'إصدار ' + run + '\n' + PLOG.join('\n');
