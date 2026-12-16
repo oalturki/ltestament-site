@@ -4579,3 +4579,14 @@ html body:not(.bk-night) .bk-rincol input[type=checkbox].bk-ctl:checked{ backgro
 html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile:nth-of-type(n){ background:none !important; }
 html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile:nth-of-type(n) .bk-mic{ color:#2f6f69 !important; }
 html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.open:nth-of-type(n), html body:not(.bk-night) .bk-kcas .bk-kcol:not(:has(.bk-ktile.open)) .bk-kci.bk-ktile.on:nth-of-type(n){ background:#e3efeb !important; }
+/* the owner's screenshots (6.12): the Mushafs list's first column cut its names; the current row, when another is
+   open, wore a half border; the tests' column was a squeezed grey box */
+html body:not(.bk-night) .bk-kcas.bk-vcas .bk-kc1{ flex:0 0 122px !important; min-width:122px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile span{ white-space:nowrap !important; overflow:visible !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol:has(.bk-ktile.open) .bk-kci.bk-ktile.on:not(.open){ box-shadow:none !important; background:none !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol:has(.bk-ktile.open) .bk-kci.bk-ktile.on:not(.open) span{ color:#1f5f5b !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol:last-child{ flex:1 1 auto !important; min-width:0; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi{ border-radius:0; }
+html body:not(.bk-night) .bk-kcas .bk-kcol > .pc-mi:first-of-type{ border-radius:12px 12px 0 0 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol > .pc-mi:last-child{ border-radius:0 0 12px 12px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol > .pc-mi:first-of-type:last-child{ border-radius:12px !important; }
