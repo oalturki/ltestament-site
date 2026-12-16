@@ -4572,7 +4572,6 @@ html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile span{ font-size:.9re
 html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.open, html body:not(.bk-night) .bk-kcas .bk-kcol:not(:has(.bk-ktile.open)) .bk-kci.bk-ktile.on{ background:#e3efeb !important; border:0 !important; }
 html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.open span, html body:not(.bk-night) .bk-kcas .bk-kcol:not(:has(.bk-ktile.open)) .bk-kci.bk-ktile.on span{ color:#1f5f5b !important; font-weight:700 !important; }
 html body:not(.bk-night) .bk-kcas .bk-kcol:has(.bk-ktile.open) .bk-kci.bk-ktile.on:not(.open){ border:0 !important; box-shadow:inset -3px 0 0 #9cc5bb !important; }
-html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.open::after, html body:not(.bk-night) .bk-kcas .bk-kcol:not(:has(.bk-ktile.open)) .bk-kci.bk-ktile.on::after{ content:'‹'; margin-inline-start:auto; color:#1f5f5b; font-weight:700; }
 html body:not(.bk-night) .bk-rincol .bk-rrow{ min-height:42px; }
 html body:not(.bk-night) .bk-rincol .bk-rplay{ background:#1f5f5b !important; padding:11px !important; border-radius:12px !important; }
 html body:not(.bk-night) .bk-rincol input[type=checkbox].bk-ctl:checked{ background:#2f7f76; }
@@ -4585,10 +4584,24 @@ html body:not(.bk-night) .bk-kcas.bk-vcas .bk-kc1{ flex:0 0 122px !important; mi
 html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile span{ white-space:nowrap !important; overflow:visible !important; }
 html body:not(.bk-night) .bk-kcas .bk-kcol:has(.bk-ktile.open) .bk-kci.bk-ktile.on:not(.open){ box-shadow:none !important; background:none !important; }
 html body:not(.bk-night) .bk-kcas .bk-kcol:has(.bk-ktile.open) .bk-kci.bk-ktile.on:not(.open) span{ color:#1f5f5b !important; }
-html body:not(.bk-night) .bk-kcas .bk-kcol:last-child{ flex:1 1 auto !important; min-width:0; }
 html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi{ border-radius:0; }
 html body:not(.bk-night) .bk-kcas .bk-kcol > .pc-mi:first-of-type{ border-radius:12px 12px 0 0 !important; }
 html body:not(.bk-night) .bk-kcas .bk-kcol > .pc-mi:last-child{ border-radius:0 0 12px 12px !important; }
 html body:not(.bk-night) .bk-kcas .bk-kcol > .pc-mi:first-of-type:last-child{ border-radius:12px !important; }
 /* the last column takes the room (a notch element after it kept :last-child from matching) */
-html body:not(.bk-night) .bk-kcas .bk-kcol:not(:has(~ .bk-kcol)){ flex:1 1 auto !important; min-width:0; }
+
+/* measured widths (the owner, Dec 16 2026: «عرضها محسوب ومنسقة وغير متداخلة»): the sheet as wide as its columns,
+   beside the button that opened it; each column a set width */
+@media (orientation:portrait), (min-height:501px){
+  html body:not(.bk-night) .bk-kcas:not([hidden]):not(.bk-vcas){ right:auto !important; width:auto !important; max-width:calc(100vw - 16px) !important; }
+  html body:not(.bk-night) .bk-kcas.bk-vcas:not([hidden]){ left:auto !important; width:auto !important; max-width:calc(100vw - 16px) !important; }
+}
+html body:not(.bk-night) .bk-kcas .bk-kcol.bk-kc1{ flex:0 0 132px !important; width:132px !important; min-width:0 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol.bk-kc2{ flex:0 0 172px !important; width:172px !important; min-width:0 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol.bk-kc3{ flex:0 0 172px !important; width:172px !important; min-width:0 !important; }
+html body:not(.bk-night) .bk-kcas.bk-vcas .bk-kcol.bk-kc2, html body:not(.bk-night) .bk-kcas.bk-vcas .bk-kcol.bk-kc3{ flex-basis:min(230px, calc(100vw - 172px)) !important; width:min(230px, calc(100vw - 172px)) !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol.bk-kwide{ flex:0 0 min(290px, calc(100vw - 172px)) !important; width:min(290px, calc(100vw - 172px)) !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi, html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci{ min-width:0; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi span, html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi b{ white-space:normal !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi{ padding:9px 10px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol{ padding:0 6px 4px !important; }
