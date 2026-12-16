@@ -4505,3 +4505,6 @@ body:not(.bk-adm) .bk-trial{ display:none !important; }
 .pc-sw.on::after{ right:19px; }
 .pc-qp .q-gh[hidden]{ display:none !important; }
 .pc-qp .q-gh .pc-sw{ margin-top:3px; transform:scale(.9); }
+/* reading's own settings (Dec 16 2026): «المقدار» and the repetitions only */
+.bk-rset.m-read .bk-rsec > h4, .bk-rset.m-read .bk-rrow:has([data-r="talq"]), .bk-rset.m-read .bk-rtalq,
+.bk-rset.m-read .bk-rrow:has(.bk-rspsel), .bk-rset.m-read .bk-rrow:has([data-r="gharib"]){ display:none !important; }
