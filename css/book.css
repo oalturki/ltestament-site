@@ -4513,3 +4513,43 @@ html body .bk-rincol .bk-rrow > span, html body .bk-rincol .bk-rhxh{ color:#000 
 html body .bk-rincol .bk-ctl:not([type=checkbox]){ color:#000 !important; -webkit-text-fill-color:#000 !important; font-weight:600 !important; }
 html body .bk-rincol .bk-rsq small, html body .bk-rincol .bk-rnote{ color:#3a3326 !important; font-weight:500 !important; }
 html body .bk-kcas .pc-mi span, html body .bk-kcas .pc-mi b{ color:#000 !important; font-weight:600 !important; }
+
+/* ===== the menus' own look (the owner's design, Dec 16 2026): an illuminated manuscript, not a generic app —
+   cartouche titles, the frame's bands between rows, gold-edged plaques for the values, an engraved switch,
+   a lapis band for the main button; Naskh letters (Amiri), black and heavy ===== */
+html body:not(.bk-night) .bk-kcas .bk-kcol{ background:#fbf8ef; border:1px solid #c9a75a; border-radius:6px; box-shadow:0 -3px 14px rgba(40,30,10,.18);
+  font-family:'Amiri','Noto Naskh Arabic',serif; color:#000; padding-top:0 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol::before{ content:''; display:block; height:20px; margin:0 -6px 4px; background:url('/img/ui-crest.png?v=1') repeat-x center/auto 20px; }
+html body:not(.bk-night) .bk-kcas .bk-kcol > .bk-khd{ background:none !important; border-radius:0 !important; margin:0 0 6px !important; padding:0 !important; height:40px; display:flex; align-items:center; justify-content:center;
+  border-style:solid; border-width:0 46px; border-image:url('/img/ui-hdr.png?v=1') 0 152 0 160 fill / 0 46px stretch; color:#000 !important; font-family:'Amiri',serif; font-size:1rem !important; font-weight:700 !important; white-space:nowrap; }
+html body:not(.bk-night) .bk-kcas .bk-kc1 > .bk-khd{ border-width:0 13px !important; border-image-width:0 13px !important; font-size:.9rem !important; height:34px; }
+/* the tiles: a teal double frame; the chosen one gilded with corner illumination */
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile{ border-radius:0 !important; box-shadow:none !important; background:#fdfbf4 !important; border-style:solid !important; border-width:7px !important;
+  border-image:url('/img/ui-tun.png?v=1') 22 / 7px stretch; color:#000 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.on, html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile.open{ border-width:16px !important;
+  border-image:url('/img/ui-tsel.png?v=2') 70 / 16px stretch; background:linear-gradient(135deg,#d8bd7a,#e9d6a0 45%,#c9a65c) !important; padding:2px 6px 1px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile span{ font-family:'Amiri',serif; font-weight:700; font-size:.95rem !important; color:#000; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile .bk-mic{ color:#e9d6a0; padding:6px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 1l5.6 5.6h7.8v7.8L39 20l-5.6 5.6v7.8h-7.8L20 39l-5.6-5.6H6.6v-7.8L1 20l5.6-5.6V6.6h7.8z' fill='%23182654' stroke='%23c9a65c' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat; box-sizing:content-box; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .bk-kci.bk-ktile i.bk-kch{ color:#7a5a14; }
+/* rows: the frame's band between them, no grey lines */
+html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi, html body:not(.bk-night) .bk-kcas .bk-kc3 .bk-kci:not(.bk-ktile){ border-top:0 !important;
+  background:url('/img/ui-sep.png?v=1') no-repeat top center/100% 7px !important; padding-top:12px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi:first-of-type, html body:not(.bk-night) .bk-kcas .bk-kc3 .bk-khd + .bk-kci{ background:none !important; padding-top:8px !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi.open, html body:not(.bk-night) .bk-kcas .bk-kc3 .bk-kci.on{ box-shadow:inset -3px 0 0 #b08a2a; background-color:#f3ead0 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi span, html body:not(.bk-night) .bk-kcas .bk-kc3 .bk-kci span{ font-family:'Amiri',serif; font-weight:700 !important; font-size:.95rem !important; color:#000 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi b{ font-family:'Amiri',serif; color:#5a4210 !important; font-size:.88rem !important; }
+/* the settings panel in its column */
+html body:not(.bk-night) .bk-rincol .bk-rsec{ background:none !important; border:0 !important; padding:0 !important; }
+html body:not(.bk-night) .bk-rincol .bk-rrow{ border:0 !important; background:url('/img/ui-sep.png?v=1') no-repeat top center/100% 7px !important; padding-top:10px !important; min-height:44px; }
+html body:not(.bk-night) .bk-rincol .bk-rsec:first-of-type .bk-rrow:first-of-type{ background:none !important; }
+html body:not(.bk-night) .bk-rincol .bk-rrow > span{ font-family:'Amiri',serif !important; font-size:1rem !important; font-weight:700 !important; color:#000 !important; }
+html body:not(.bk-night) .bk-rincol .bk-ctl:not([type=checkbox]){ -webkit-appearance:none; appearance:none; background:none !important; border-radius:0 !important; border-style:solid !important; border-width:0 13px !important;
+  border-color:transparent !important; border-image:url('/img/ui-val.png?v=1') 0 38 0 38 fill / 0 13px stretch !important; height:34px !important; min-height:34px !important; padding:0 4px !important;
+  font-family:'Amiri',serif !important; font-size:.95rem !important; font-weight:700 !important; color:#000 !important; -webkit-text-fill-color:#000 !important; text-align:center; text-align-last:center; }
+html body:not(.bk-night) .bk-rincol input[type=checkbox].bk-ctl{ -webkit-appearance:none; appearance:none; width:54px; height:32px; flex:0 0 54px; margin:0; border:0; border-radius:16px; cursor:pointer;
+  background:url('/img/ui-tog.png?v=1') center/contain no-repeat; transform:scaleX(-1); filter:grayscale(.9) brightness(1.15); opacity:.55; }
+html body:not(.bk-night) .bk-rincol input[type=checkbox].bk-ctl:checked{ transform:none; filter:none; opacity:1; }
+html body:not(.bk-night) .bk-rincol .bk-rsq small{ font-family:'Amiri',serif; font-size:.8rem !important; color:#3a3326 !important; }
+html body:not(.bk-night) .bk-rincol .bk-rplay{ background:none !important; border-radius:0 !important; border-style:solid !important; border-width:0 40px !important; border-color:transparent !important;
+  border-image:url('/img/ui-btn.png?v=1') 0 100 0 102 fill / 0 40px stretch !important; height:48px; padding:0 !important; color:#f3e6c4 !important; font-family:'Amiri',serif !important; font-size:1.05rem !important; font-weight:700 !important; box-shadow:none !important; }
+html body:not(.bk-night) .bk-kcas .bk-knotch{ background:#fbf8ef; border-color:#c9a75a; }
