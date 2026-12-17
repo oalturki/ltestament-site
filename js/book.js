@@ -2697,7 +2697,7 @@
           var paMount = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); if (window.LtPrayerAlarm.mountS) window.LtPrayerAlarm.mountS(siSec); } };
           if (window.LtPrayerAlarm) paMount();
           else if (document.querySelector('script[src^="/js/prayer-alarm.js"]')) { var pw = setInterval(function () { if (window.LtPrayerAlarm) { clearInterval(pw); paMount(); } }, 200); }
-          else { var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=68'; paJs.onload = paMount; document.head.appendChild(paJs); }
+          else { var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=69'; paJs.onload = paMount; document.head.appendChild(paJs); }
         }
         // القبلة — every language of the Mushaf; the widget's «القبلة» opens it (js/qibla.js); it reads the phone's compass
         IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
@@ -3946,7 +3946,7 @@
             if (!on) return;
             var go = function () { load(); tick = setInterval(function () { if (new Date().toDateString() !== day) load(); else draw(); }, 1000); };
             if (window.LtPrayerAlarm) go();
-            else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=68'; sj.onload = go; document.head.appendChild(sj); }
+            else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=69'; sj.onload = go; document.head.appendChild(sj); }
           };
           pill.onclick = function () { try { localStorage.setItem('lt_ptime', '0'); } catch (x) {} root.__ptime(); };
           root.__ptime();

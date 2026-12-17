@@ -589,24 +589,26 @@
   // the shortcut's setup, in the owner's own words (Dec 9 2026): in «الإعدادات العامة», and in the window that asks
   // for it when the silencing is turned on before the shortcut has ever run
   var SETUP_INTRO = 'نظام الجوال لا يسمح للتطبيق بتصميته مباشرة، أي باختيار أوضاع التصميت آليًا (وهي الأوضاع التي لا صوت فيها يزعج المصلين: مثل وضع الصامت، أو عدم الإزعاج، أو وضع الطيران). ولتفعيل هذه الأوضاع وضبطها آليًا مع أوقات الصلاة المتغيرة يلزم القيام بإعداد سريع لمرة واحدة في جوالك، ليقوم التطبيق بعدها بتنفيذ التصميت في كل صلاة آليًا.';
-  // the steps in two parts (the owner, Dec 13 2026): adding the shortcut, then checking it works by a trial of each mode
-  var SETUP_ADD = [
-    'اضغط الزر أدناه لفتح تطبيق «الاختصارات».',
-    'ستجد اختصارًا بعنوان «تصميت الجوال».',
-    'اضغط «إضافة اختصار» في أسفل الصفحة، ولا تغيّر فيه شيئًا.'
+  // the steps as the owner's son wrote them after it worked for him (the owner, Dec 17 2026): the shortcut comes with
+  // its automation switched off (Apple's rule for shared shortcuts), so it is switched on by hand, once
+  var SETUP_1 = [
+    'اضغط «إضافة الاختصار «تصميت الجوال»» هنا، فينتقل بك إلى تطبيق الاختصارات.',
+    'اضغط «إضافة اختصار» في الأسفل.'
   ];
-  var SETUP_CHECK = [
-    'اضغط أحد الأزرار أدناه: الصامت، أو عدم الإزعاج، أو الطيران.',
-    'إن سألك الجوال عن السماح لـ«تصميت الجوال»، فاختر «السماح دائمًا».',
-    'تأكد أن الجوال تحوّل إلى الوضع المختار، ثم عاد إلى وضعه بعد نصف دقيقة.',
-    'كرّر ذلك مع الوضعين الآخرين.'
+  var SETUP_2 = [
+    'في تطبيق الاختصارات (Shortcuts)، اضغط على اختصار «تصميت الجوال» لفتحه.',
+    'اضغط السهم الأزرق الصغير في الدائرة، بجانب عبارة «عندما أتلقى إشعارًا من مصحف العهد» (When I receive a notification from).',
+    'فعّل الخيار الأول، ليعمل الاختصار تلقائيًا.'
   ];
-  var olOf = function (a) { return '<ol class="pa-setup">' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>'; };
+  var SETUP_3 = [
+    'عد إلى هنا وجرّب أحد الأوضاع في الأسفل (الصامت، عدم الإزعاج، الطيران)، فيعمل ٣٠ ثانية ثم يعود الجوال كما كان. وإن سألك الجوال عن السماح، فاختر «السماح دائمًا».'
+  ];
+  var olOf = function (a, st) { return '<ol class="pa-setup"' + (st ? ' start="' + st + '"' : '') + '>' + a.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>'; };
   var setupBody = function (pop) {
-    return '<p class="pa-hint">' + SETUP_INTRO + '</p><p class="pa-sth">خطوات إعداد الجوال:</p>' +
-      '<p class="pa-sst">أولًا: إضافة الاختصار:</p>' + olOf(SETUP_ADD) +
+    return '<p class="pa-hint">' + SETUP_INTRO + '</p><p class="pa-sth">تفعيل تصميت الجوال عند الصلاة (مرة واحدة فقط):</p>' +
+      olOf(SETUP_1) +
       '<button type="button" class="pa-btn" data-a="scadd">إضافة الاختصار «تصميت الجوال»</button>' +
-      '<p class="pa-sst">ثانيًا: التحقق من نجاح التفعيل:</p>' + olOf(SETUP_CHECK) + tryHtml() +
+      olOf(SETUP_2, 3) + olOf(SETUP_3, 6) + tryHtml() +
       (pop ? '<p class="pa-hint">(بعد ذلك تضبط التصميت لكل صلاة، أو لأوقات خاصة.)</p>' : '');
   };
   // the silencing's one-time setup (the shortcut), in «الإعدادات العامة»
