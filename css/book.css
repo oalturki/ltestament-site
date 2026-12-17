@@ -4651,3 +4651,5 @@ body.bk-night .bk-ptbig{ filter:brightness(.9); }
 .bk-ptbig{ cursor:default !important; }
 .bk-ptbig .bk-ptx{ position:absolute; bottom:72px; left:50%; transform:translateX(-50%); padding:8px 30px; border-radius:999px; border:0; background:#1f5f5b; color:#fff; font:700 1rem 'Tajawal',sans-serif; cursor:pointer; }
 body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
+.bk-ptbig em{ font:600 clamp(1rem, 4.8vw, 1.6rem) 'Tajawal',sans-serif; font-style:normal; color:#8a8476; font-variant-numeric:tabular-nums; }
+.bk-ptbig em:empty{ display:none; }

@@ -3952,6 +3952,8 @@
               var dt = next ? new Date(next.at) : null, hh = dt ? dt.getHours() % 12 || 12 : 0;
               big.querySelector('span').textContent = lbl; big.querySelector('b').textContent = num;
               big.querySelector('i').textContent = dt ? next.name + ' ' + hh + ':' + two(dt.getMinutes()) : '';
+              // and, while the big count is the time past, what is left to the coming one, small (the owner, Dec 17 2026)
+              big.querySelector('em').textContent = past && next ? 'بقي ' + A(dur(next.at - now)) : '';
             }
             // on the line under the top bar, wherever the phone puts it
             // above the surah's name, in the strip over the frame, so the page does not move (the owner, Dec 17 2026)
@@ -3971,7 +3973,7 @@
             else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=72'; sj.onload = go; document.head.appendChild(sj); }
           };
           // a touch shows it large, filling the screen (the owner, Dec 17 2026); a touch on that closes it
-          var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b><i></i>' +
+          var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b><i></i><em></em>' +
             // «حجب الإشعارات» (the owner, Dec 17 2026): Do Not Disturb from opening till closing, or an hour after the
             // adhan shown; remembered; only where the silencing shortcut has run
             '<label class="bk-ptdnd" hidden><span>حجب الإشعارات</span><input type="checkbox"></label>' +
