@@ -529,7 +529,7 @@
       var ic = inCal(), row = function (v, t, d, on) { return '<button type="button" class="tk-wh' + (on ? ' on' : '') + '" data-where="' + v + '"><span class="tk-rd"></span><span><b>' + t + '</b><small>' + d + '</small></span></button>'; };
       el.innerHTML = '<div class="tk-top"><button type="button" class="tk-wback">رجوع</button><b>مكان الحفظ</b><span></span></div>' +
         row('local', 'على الجوال', '(لا يحتاج إذنًا، ويُحفظ في هذا الجهاز وحده.)', !ic) +
-        row('cal', 'في تقويم الجوال', '(في تقويم خاص وقائمة تذكيرات خاصة باسم «' + esc(CAL_NAME) + '»، يحفظهما iCloud ويزامنهما بين أجهزتك. لا يقرأ التطبيق تقاويمك الأخرى.)', ic);
+        row('cal', 'في تقويم الجوال', '(تُحفظ بيانات المواعيد والمهام في تقويم خاص باسم التطبيق على جوالك وفي آي كلاود الخاص بك، والتطبيق لا يقرأ تقاويمك الأخرى، ولا يرسل مواعيدك إلى أي جهة، ولا يطّلع عليها أحد غيرك.)', ic);
     }
     function pickWhere(v) {
       var ic = inCal();
