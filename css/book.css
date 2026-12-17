@@ -4700,3 +4700,11 @@ body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .tk-ch input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
 .tk-del{ margin-top:18px; border:none; background:none; color:#b3412e; font:inherit; font-size:.92rem; padding:6px 0; cursor:pointer; }
 .bk-mscard[data-tab="tasks"]{ background:#fbf9f4 !important; border:.5px solid rgba(0,0,0,.08) !important; }
+/* the large clock's «تصميت الجوال:» (Dec 17 2026) */
+.bk-ptbig .bk-ptsil{ position:absolute; bottom:124px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; direction:rtl;
+  font:700 1rem 'Tajawal',sans-serif; color:#1f5f5b; white-space:nowrap; }
+.bk-ptbig .bk-ptsil[hidden]{ display:none !important; }
+.bk-ptbig .bk-ptsil > div{ display:flex; gap:4px; padding:4px; border-radius:999px; background:rgba(255,255,255,.85); border:1px solid #d9c690; }
+.bk-ptbig .bk-ptsil button{ border:none; background:none; border-radius:999px; padding:8px 13px; font:700 .95rem 'Tajawal',sans-serif; color:#1f5f5b; cursor:pointer; }
+.bk-ptbig .bk-ptsil button.on{ background:#1f5f5b; color:#fff; }
+.bk-ptbig .bk-ptsil > span{ font:700 1rem 'Tajawal',sans-serif !important; color:#1f5f5b !important; margin:0 !important; }

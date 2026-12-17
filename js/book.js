@@ -3996,9 +3996,12 @@
           };
           // a touch shows it large, filling the screen (the owner, Dec 17 2026); a touch on that closes it
           var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b><i></i><em></em>' +
-            // «حجب الإشعارات» (the owner, Dec 17 2026): Do Not Disturb from opening till closing, or an hour after the
-            // adhan shown; remembered; only where the silencing shortcut has run
-            '<label class="bk-ptdnd" hidden><span>حجب الإشعارات</span><input type="checkbox"></label>' +
+            // «تصميت الجوال:» (the owner, Dec 17 2026, in place of «حجب الإشعارات»): none, silent, Do Not Disturb or
+            // airplane, from opening till closing, or an hour after the adhan shown; remembered; only where the
+            // silencing shortcut has run
+            '<div class="bk-ptsil" hidden><span>تصميت الجوال:</span><div>' +
+              [['none', 'بدون'], ['silent', 'الصامت'], ['dnd', 'عدم الإزعاج'], ['air', 'الطيران']].map(function (x) { return '<button type="button" data-k="' + x[0] + '">' + x[1] + '</button>'; }).join('') +
+            '</div></div>' +
             // a touch on the screen does not close it — only this button (the owner, Dec 17 2026: it may be touched by mistake)
             '<button type="button" class="bk-ptx">إغلاق</button>';
           document.body.appendChild(big);
@@ -4010,8 +4013,9 @@
             if (on && 'wakeLock' in navigator && !bigLock) navigator.wakeLock.request('screen').then(function (l) { bigLock = l; }).catch(function () {});
             if (!on) { if (bigLock) { try { bigLock.release(); } catch (x) {} bigLock = null; } if (root.__wake) root.__wake(); }
           };
-          var dl = big.querySelector('.bk-ptdnd'), dc = dl.querySelector('input'), dndOn = false;
-          dl.onclick = function (e) { e.stopPropagation(); };
+          var dl = big.querySelector('.bk-ptsil'), silNow = 'none';
+          var silPick = function () { var v = null; try { v = localStorage.getItem('lt_ptsil'); if (v == null && localStorage.getItem('lt_ptdnd') === '1') v = 'dnd'; } catch (x) {} return v || 'none'; };
+          var silMark = function (k) { [].slice.call(dl.querySelectorAll('button')).forEach(function (b) { b.classList.toggle('on', b.dataset.k === k); }); };
           var dndEnd = function () {   // an hour after the adhan on the screen (the coming one, or the one just past)
             var now = Date.now(), last = null, next = null;
             (list || []).forEach(function (x) { if (x.at <= now) last = x; else if (!next) next = x; });
@@ -4021,17 +4025,31 @@
             if (tgt + 3600000 <= now + 60000) { var nn = null; (list || []).forEach(function (x) { if (!nn && x.at > now) nn = x; }); if (nn) tgt = nn.at; }
             return tgt + 3600000;
           };
-          var dndSet = function (on) {
-            if (!window.LtPrayerAlarm || !window.LtPrayerAlarm.dnd) return;
-            if (on) { dndOn = true; window.LtPrayerAlarm.dnd(dndEnd()).catch(function () {}); }
-            else if (dndOn) { dndOn = false; (window.LtPrayerAlarm.dndOff ? window.LtPrayerAlarm.dndOff() : window.LtPrayerAlarm.dnd(Date.now() + 1000)).catch(function () {}); }
+          // the mode now on is ended, then the one chosen begun (silent and airplane: on now, off at the end — or at
+          // once when he closes the clock or picks another)
+          var silSet = function (k) {
+            var P = window.LtPrayerAlarm; if (!P || !P.dnd) return;
+            var nat2 = function (o) { return window.Capacitor && window.Capacitor.nativePromise ? window.Capacitor.nativePromise('PrayerAlarm', 'silenceTest', o).catch(function () {}) : null; };
+            if (silNow === k) return;
+            var prev = silNow;
+            if (silNow === 'dnd') (P.dndOff ? P.dndOff() : P.dnd(Date.now() + 1000)).catch(function () {});
+            else if (silNow === 'silent' || silNow === 'air') nat2({ kind: silNow, seconds: 2 });
+            silNow = k;
+            var sec = Math.max(60, Math.round((dndEnd() - Date.now()) / 1000));
+            if (k === 'dnd') P.dnd(dndEnd()).catch(function () {});
+            else if (k === 'silent' || k === 'air') setTimeout(function () { nat2({ kind: k, seconds: sec }); }, prev === 'silent' || prev === 'air' ? 2500 : 0);
           };
-          dc.onchange = function () { try { localStorage.setItem('lt_ptdnd', dc.checked ? '1' : '0'); } catch (x) {} dndSet(dc.checked); };
-          big.querySelector('.bk-ptx').onclick = function (e) { e.stopPropagation(); big.hidden = true; bigOn = null; awake(false); dndSet(false); };
+          dl.onclick = function (e) {
+            e.stopPropagation();
+            var b = e.target.closest('button'); if (!b) return;
+            try { localStorage.setItem('lt_ptsil', b.dataset.k); } catch (x) {}
+            silMark(b.dataset.k); silSet(b.dataset.k);
+          };
+          big.querySelector('.bk-ptx').onclick = function (e) { e.stopPropagation(); big.hidden = true; bigOn = null; awake(false); silSet('none'); };
           pill.onclick = function () {
             bigOn = null; big.hidden = false; draw(); awake(true);
-            dc.checked = localStorage.getItem('lt_ptdnd') === '1';
-            if (window.LtPrayerAlarm && window.LtPrayerAlarm.scSeen) window.LtPrayerAlarm.scSeen().then(function (v) { dl.hidden = !v; if (v && dc.checked) dndSet(true); });
+            var k0 = silPick(); silMark(k0);
+            if (window.LtPrayerAlarm && window.LtPrayerAlarm.scSeen) window.LtPrayerAlarm.scSeen().then(function (v) { dl.hidden = !v; if (v && k0 !== 'none') silSet(k0); });
           };
           root.__ptime();
         })();
