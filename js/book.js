@@ -3948,9 +3948,10 @@
             pill.textContent = lbl ? lbl + ' ' + num : '';
             pill.hidden = !pill.textContent;
             if (big && !big.hidden) {
-              var at = past ? last.at : next ? next.at : 0, dt = new Date(at), hh = dt.getHours() % 12 || 12;
+              // under the count, the coming one by its name and time: «العصر 3:10» once the Dhuhr has come (the owner, Dec 17 2026)
+              var dt = next ? new Date(next.at) : null, hh = dt ? dt.getHours() % 12 || 12 : 0;
               big.querySelector('span').textContent = lbl; big.querySelector('b').textContent = num;
-              big.querySelector('i').textContent = at ? 'الأذان ' + hh + ':' + two(dt.getMinutes()) : '';
+              big.querySelector('i').textContent = dt ? next.name + ' ' + hh + ':' + two(dt.getMinutes()) : '';
             }
             // on the line under the top bar, wherever the phone puts it
             // above the surah's name, in the strip over the frame, so the page does not move (the owner, Dec 17 2026)
