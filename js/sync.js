@@ -6,13 +6,14 @@
    first sign-in it becomes his profile's, and is merged with what the account already holds.
    Table profile_data (supabase/migrations/profile_data.sql), one row per profile and kind.
 
-   (Plans, js/plans.js, are kept the same way: lt_plans; and «مصاحفي», js/mushafs.js: lt_mushafs.)
+   (Plans, js/plans.js, are kept the same way: lt_plans; «مصاحفي», js/mushafs.js: lt_mushafs; and «مواعيدي ومهامي»,
+   js/tasks.js: lt_tasks.)
    LtSync.touch(kind)   the data of this kind changed here: send it to the account (a moment later)
    LtSync.pull()        bring this profile's data from the account
    LtSync.switched()    the profile in use changed (event lt-profile): swap the device's copies, then pull */
 (function () {
   if (window.LtSync) return;
-  var KINDS = { reminders: 'lt_reminders', marks: 'lt_book_marks', plans: 'lt_plans', mushafs: 'lt_mushafs', mcol: 'lt_book_mcol', stars: 'lt_book_stars' };
+  var KINDS = { reminders: 'lt_reminders', marks: 'lt_book_marks', plans: 'lt_plans', mushafs: 'lt_mushafs', mcol: 'lt_book_mcol', stars: 'lt_book_stars', tasks: 'lt_tasks' };
   // kept on this device only, but each profile has its own: his recent places and the page he was on
   // and his own settings: how the Mushaf looks and sounds is each reader's (frame, weight, night, meanings, reciter,
   // the memorizing and reciting choices, the language)

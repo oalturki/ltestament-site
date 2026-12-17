@@ -4653,3 +4653,50 @@ body.bk-night .bk-ptbig{ filter:brightness(.9); }
 body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .bk-ptbig em{ font:600 clamp(1rem, 4.8vw, 1.6rem) 'Tajawal',sans-serif; font-style:normal; color:#8a8476; font-variant-numeric:tabular-nums; }
 .bk-ptbig em:empty{ display:none; }
+
+/* «مواعيدي ومهامي» (js/tasks.js, Dec 17 2026) */
+.tk-root{ direction:rtl; text-align:right; padding:2px 2px 6px; color:#2a2a26; }
+.tk-seg{ display:flex; gap:4px; padding:3px; border-radius:12px; background:#efeae0; margin:2px 0 8px; }
+.tk-seg button{ flex:1; border:none; background:none; border-radius:10px; padding:9px 4px; font:inherit; font-size:.95rem; color:#5d584c; cursor:pointer; }
+.tk-seg button.on{ background:#fff; color:#1f5f5b; font-weight:700; box-shadow:0 0 0 .5px rgba(0,0,0,.08); }
+.tk-sec{ display:flex; align-items:center; justify-content:space-between; width:100%; font-size:.8rem; color:#7a7466; margin:14px 0 2px; padding:0; border:none; background:none; font-family:inherit; text-align:right; }
+.tk-dn svg{ width:16px; height:16px; stroke:#7a7466; fill:none; stroke-width:2; transition:transform .2s; }
+.tk-dn.open svg{ transform:rotate(180deg); }
+.tk-row{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:.5px solid rgba(0,0,0,.09); cursor:pointer; }
+.tk-row.past, .tk-row.done{ opacity:.5; }
+.tk-row.done b{ text-decoration:line-through; }
+.tk-tm{ flex:none; min-width:60px; font-size:.85rem; font-weight:700; color:#1f5f5b; line-height:1.3; }
+.tk-tm em{ display:block; font-style:normal; font-weight:400; font-size:.75rem; color:#7a7466; }
+.tk-ck{ flex:none; width:20px; height:20px; border:1.6px solid #2f7f76; border-radius:50%; position:relative; }
+.tk-ck.on{ background:#2f7f76; }
+.tk-ck.on::after{ content:''; position:absolute; left:6px; top:2.5px; width:5px; height:10px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+.tk-tx{ flex:1; min-width:0; }
+.tk-tx b{ display:block; font-weight:500; font-size:.98rem; }
+.tk-tx small, .tk-dl{ display:block; font-size:.78rem; color:#7a7466; margin-top:1px; }
+.tk-dl.late{ color:#b3412e; }
+.tk-ic{ flex:none; width:18px; height:18px; stroke:#2f7f76; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.tk-add{ display:flex; gap:8px; align-items:center; margin-top:14px; }
+.tk-q{ flex:1; min-width:0; border:.5px solid rgba(0,0,0,.25); border-radius:22px; padding:10px 14px; font:inherit; font-size:16px; background:#fff; direction:rtl; }
+.tk-plus{ flex:none; width:42px; height:42px; border-radius:50%; border:none; background:#1f5f5b; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.tk-plus svg{ width:20px; height:20px; stroke:#fff; stroke-width:2.2; fill:none; stroke-linecap:round; }
+.tk-sync{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:16px; font-size:.85rem; color:#5d584c; cursor:pointer; }
+.tk-sync input{ position:absolute; opacity:0; pointer-events:none; }
+.tk-sync i{ flex:none; width:42px; height:24px; border-radius:12px; background:#d6d1c4; position:relative; transition:background .2s; }
+.tk-sync i::after{ content:''; position:absolute; top:2px; right:2px; width:20px; height:20px; border-radius:50%; background:#fff; transition:right .2s; }
+.tk-sync input:checked + i{ background:#2f7f76; }
+.tk-sync input:checked + i::after{ right:20px; }
+.tk-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.tk-top b{ font-size:1rem; }
+.tk-top button{ border:none; background:none; font:inherit; font-size:.95rem; color:#7a7466; padding:6px 2px; cursor:pointer; }
+.tk-top .tk-save{ color:#1f5f5b; font-weight:700; }
+.tk-ti{ width:100%; box-sizing:border-box; border:none; border-bottom:1px solid rgba(0,0,0,.25); background:none; padding:10px 2px; font:inherit; font-size:17px; direction:rtl; outline:none; }
+.tk-ti.bad{ border-bottom-color:#b3412e; }
+.tk-lb{ font-size:.82rem; color:#7a7466; margin:14px 0 4px; }
+.tk-lb.bad{ color:#b3412e; }
+.tk-lb2{ font-size:.82rem; color:#7a7466; margin:0 6px 0 2px; }
+.tk-chs{ display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:4px 0; }
+.tk-ch{ position:relative; overflow:hidden; border:.5px solid rgba(0,0,0,.28); background:#fff; border-radius:18px; padding:6px 12px; font:inherit; font-size:.88rem; color:#2a2a26; cursor:pointer; }
+.tk-ch.on{ background:#1f5f5b; border-color:#1f5f5b; color:#fff; }
+.tk-ch input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
+.tk-del{ margin-top:18px; border:none; background:none; color:#b3412e; font:inherit; font-size:.92rem; padding:6px 0; cursor:pointer; }
+.bk-mscard[data-tab="tasks"]{ background:#fbf9f4 !important; border:.5px solid rgba(0,0,0,.08) !important; }

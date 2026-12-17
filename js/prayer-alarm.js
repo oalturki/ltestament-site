@@ -177,7 +177,14 @@
   function plan(A, c, days) {
     var bells = [], notes = [], sil = [], iv = [], now = Date.now(), d0 = new Date(), KH = prayKh(); d0.setHours(12, 0, 0, 0);
     for (var i = 0; i < days; i++) {
-      var day = new Date(d0.getTime() + i * 864e5), t = times(A, c, day), fri = day.getDay() === 5;
+      var day = new Date(d0.getTime() + i * 864e5), t = c.lat != null ? times(A, c, day) : null, fri = day.getDay() === 5;
+      // «مواعيدي ومهامي» (js/tasks.js, the owner Dec 17 2026): each reminder of the day's appointments and tasks
+      if (window.LtTasks) window.LtTasks.due(day, t).forEach(function (r) {
+        if (r.at <= now + 30000) return;
+        if (r.bell) bells.push({ at: r.at, title: r.title, group: 'tk-' + r.id + '-' + r.at, prayer: r.title, stop: 'إيقاف', again: c.again || 5, second: 'again', until: r.at, sound: '' });
+        else notes.push({ at: r.at, title: r.title, body: '', sound: true });
+      });
+      if (!t) continue;                                               // no place: the prayers' own reminders wait for one
       // the silencing has its own page and switch (the owner, Dec 13 2026): it works with the prayer alarm off too
       RR.forEach(function (x) {
         var k = x[0];
@@ -274,17 +281,23 @@
     if (window.Khatma && window.Khatma.pwird) return Promise.resolve();
     return new Promise(function (ok) { var s = document.createElement('script'); s.src = '/js/khatma.js?v=46'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
   }
-  var khTried = false;
+  var khTried = false, tkTried = false;
+  function tkLoad() {
+    return new Promise(function (ok) { var s = document.createElement('script'); s.src = '/js/tasks.js?v=1'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+  }
+  // whether «مواعيدي ومهامي» has a reminder (read before js/tasks.js is loaded)
+  var tkRem = function () { try { return /"rk":"(note|bell)"/.test((localStorage.getItem('lt_tasks') || '') + (localStorage.getItem('lt_tasks_dev') || '')); } catch (e) { return false; } };
   function apply() {
     // the prayers' khatmas: js/khatma.js first (once), then on as before
     if (!(window.Khatma && window.Khatma.pwird) && !khTried) { khTried = true; return khLoad().then(apply); }
-    var c = cfg();
+    if (!window.LtTasks && !tkTried) { tkTried = true; return tkLoad().then(apply); }
+    var c = cfg(), anyT = !!(window.LtTasks && window.LtTasks.anyRem());
     var anyX = XR.some(function (x) { return c.x && c.x[x[0]] && c.x[x[0]].on; }) || prayKh().length > 0;
-    if ((!c.on && !anyX && !(c.sil && c.sil.on)) || c.lat == null) return Promise.all([nat('cancelAll').catch(function () {}), nat('scheduleNotes', { notes: [] }).catch(function () {}), nat('setSilence', { events: [] }).catch(function () {})]);
+    if ((!c.on && !anyX && !(c.sil && c.sil.on) && !anyT) || (c.lat == null && !anyT)) return Promise.all([nat('cancelAll').catch(function () {}), nat('scheduleNotes', { notes: [] }).catch(function () {}), nat('setSilence', { events: [] }).catch(function () {})]);
     if (applying) return applying;
     applying = adhan().then(function (A) {
       var pb = plan(A, c, DAYS), nd = noteDays(c), lim = Date.now() + nd * 864e5;
-      var pn = plan(A, c, nd), notes = pn.notes.filter(function (n) { return n.at < lim; }), sil = pn.sil.filter(function (n) { return n.at < lim; });
+      var pn = plan(A, c, nd), notes = pn.notes.filter(function (n) { return n.at < lim; }).sort(function (a, b) { return a.at - b.at; }).slice(0, NOTE_CAP), sil = pn.sil.filter(function (n) { return n.at < lim; });
       return Promise.all([nat('schedule', { alarms: pb.bells }), nat('scheduleNotes', { notes: notes, again: c.again || 5 }), nat('setSilence', { events: sil }).catch(function () { return {}; })])
         .then(function (r) { return { bells: r[0] && r[0].scheduled, notes: r[1] && r[1].scheduled, errors: ((r[0] && r[0].errors) || 0) + ((r[1] && r[1].errors) || 0), noteDays: nd }; });
     }).then(function (r) { try { localStorage.setItem('lt_palarm_at', String(Date.now())); } catch (e) {} applying = null; return r; },
@@ -929,9 +942,9 @@
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
     var last = +(localStorage.getItem('lt_palarm_at') || 0);
-    if ((cfg().on || cfg().sil.on) && Date.now() - last > 6 * 3600e3) apply().catch(function () {});
+    if ((cfg().on || cfg().sil.on || tkRem()) && Date.now() - last > 6 * 3600e3) apply().catch(function () {});
   });
-  setTimeout(function () { if ((cfg().on || cfg().sil.on) && window.Capacitor) apply().catch(function () {}); }, 4000);
+  setTimeout(function () { if ((cfg().on || cfg().sil.on || tkRem()) && window.Capacitor) apply().catch(function () {}); }, 4000);
 
   // the trials for the site's team (the owner, Dec 9 2026): in «لوحة التحكم» opened inside the app, not for users
   function testBell() {
@@ -985,5 +998,5 @@
   // its end, by its own signal (Dec 17 2026): «إطفاء عدم الإزعاج» for a shortcut that has that branch; an older app
   // build reads it as Do Not Disturb for the minute given, as before
   function dndOff() { return nat('silenceTest', { kind: 'dndOff', seconds: 60 }); }
-  window.LtPrayerAlarm = { around: around, scSeen: scSeen, dnd: dnd, dndOff: dndOff, arN: arN, mount: mount, mountX: mountX, mountS: mountS, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
+  window.LtPrayerAlarm = { auth: authAll, around: around, scSeen: scSeen, dnd: dnd, dndOff: dndOff, arN: arN, mount: mount, mountX: mountX, mountS: mountS, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
 })();

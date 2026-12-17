@@ -1,0 +1,357 @@
+/* «مواعيدي ومهامي» (the owner, Dec 17 2026): two lists in one tab of the menu (☰) — appointments, each on a day and
+   at a time (a clock time, or after a prayer), and tasks, with a day or none, ticked off when done. Each may have a
+   reminder (a notification or a bell, as the prayers' own) and may repeat.
+
+   Kept in lt_tasks, which js/sync.js sends to the account (one list for every device he signs in on), or, with the
+   switch «المزامنة مع أجهزتي الأخرى» off, in lt_tasks_dev on this device alone. A deleted item stays a while as
+   {id, del: 1, t} so another device's copy does not bring it back.
+
+   An item: {id, k: 'ap'|'tk', ti, d: 'YYYY-MM-DD'|'', tm: 'HH:MM'|'', pr: prayer|'', rk: 'none'|'note'|'bell',
+             rb: minutes before (0 = at the time), rp: ''|'d'|'w'|'m'|'y', done: ms|0, t, c}
+
+   LtTasks.ui(el)        the tab's page
+   LtTasks.due(day, t)   the reminders of the events on that day (t: the day's prayer times, or null), for
+                         js/prayer-alarm.js, which schedules them with the prayers' own
+   LtTasks.anyRem()      whether any item has a reminder */
+(function () {
+  if (window.LtTasks) return;
+  var WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  var WD1 = ['أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت'];
+  var PRK = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  var PRN = { fajr: 'الفجر', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+  // for the order of the day's list only (the reminders take the true times from js/prayer-alarm.js)
+  var APPROX = { fajr: '05:00', dhuhr: '12:00', asr: '15:15', maghrib: '17:45', isha: '19:15' };
+  var AFTER = 20;            // «بعد المغرب»: the prayer over, this many minutes after its adhan
+  var TASK_HOUR = 8;         // a task's reminder: on its day, at this hour
+  var RB = [[5, '5 دقائق'], [10, '10 دقائق'], [15, '15 دقيقة'], [60, 'ساعة'], [1440, 'يوم']];
+  var RP = [['', 'لا يتكرر'], ['d', 'يوميًا'], ['w', 'أسبوعيًا'], ['m', 'شهريًا'], ['y', 'سنويًا']];
+
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var put = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var syncOn = function () { return get('lt_tasks_sync') !== '0'; };
+  var key = function () { return syncOn() ? 'lt_tasks' : 'lt_tasks_dev'; };
+  function all() { try { var l = JSON.parse(get(key()) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  var tA = null;
+  function changed() {
+    try { window.dispatchEvent(new CustomEvent('lt-tasks')); } catch (e) {}
+    clearTimeout(tA);
+    tA = setTimeout(function () { if (window.Capacitor && window.LtPrayerAlarm && window.LtPrayerAlarm.apply) window.LtPrayerAlarm.apply().catch(function () {}); }, 1500);
+  }
+  function keep(l) { put(key(), JSON.stringify(l)); if (syncOn() && window.LtSync) window.LtSync.touch('tasks'); changed(); }
+  function live() { return all().filter(function (x) { return x && !x.del; }); }
+  function uid() { return crypto.randomUUID ? crypto.randomUUID() : 't' + Date.now() + Math.random().toString(16).slice(2); }
+  function save(it) {
+    var l = all(), i = -1; it.t = Date.now(); if (!it.c) it.c = it.t; if (!it.id) it.id = uid();
+    l.forEach(function (x, j) { if (x.id === it.id) i = j; });
+    if (i >= 0) l[i] = it; else l.push(it);
+    keep(l); return it;
+  }
+  function remove(id) { keep(all().map(function (x) { return x.id === id ? { id: id, del: 1, t: Date.now() } : x; })); }
+  // what is long gone: deletions after a month, tasks done after a week, appointments past (not repeating) after a month
+  function purge() {
+    var now = Date.now(), l = all(), n = l.length;
+    l = l.filter(function (x) {
+      if (x.del) return now - (x.t || 0) < 30 * 864e5;
+      if (x.k === 'tk' && x.done) return now - x.done < 7 * 864e5;
+      if (x.k === 'ap' && !x.rp && x.d) return now - moment(x, x.d, null) < 30 * 864e5;
+      return true;
+    });
+    if (l.length !== n) put(key(), JSON.stringify(l));
+  }
+
+  // the days
+  var p2 = function (n) { return ('0' + n).slice(-2); };
+  var ymd = function (d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+  var dOf = function (s) { var a = s.split('-'); return new Date(+a[0], +a[1] - 1, +a[2], 12); };
+  var today = function () { return ymd(new Date()); };
+  var plus = function (s, n) { var d = dOf(s); d.setDate(d.getDate() + n); return ymd(d); };
+  function addRep(s, rp) {
+    var d = dOf(s), day = d.getDate();
+    if (rp === 'd') d.setDate(day + 1);
+    else if (rp === 'w') d.setDate(day + 7);
+    else if (rp === 'm' || rp === 'y') {
+      d.setDate(1); if (rp === 'm') d.setMonth(d.getMonth() + 1); else d.setFullYear(d.getFullYear() + 1);
+      var last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(day, last));
+    } else return null;
+    return ymd(d);
+  }
+  // whether a repeating item falls on a day
+  function onDay(it, s) {
+    if (!it.d) return false;
+    if (it.d === s) return true;
+    if (!it.rp || s < it.d) return false;
+    var a = dOf(it.d), b = dOf(s);
+    if (it.rp === 'd') return true;
+    if (it.rp === 'w') return a.getDay() === b.getDay();
+    var last = new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate(), want = Math.min(a.getDate(), last);
+    if (it.rp === 'm') return b.getDate() === want;
+    if (it.rp === 'y') return b.getMonth() === a.getMonth() && b.getDate() === want;
+    return false;
+  }
+  // an appointment's moment on a day: its clock time, or its prayer (the true time when given) and a little after
+  function moment(it, s, t) {
+    var d = dOf(s);
+    if (it.pr) {
+      if (t && t[it.pr]) return t[it.pr].getTime() + AFTER * 60000;
+      var a = APPROX[it.pr].split(':'); d.setHours(+a[0], +a[1], 0, 0); return d.getTime() + AFTER * 60000;
+    }
+    var b = (it.tm || '00:00').split(':'); d.setHours(+b[0], +b[1], 0, 0); return d.getTime();
+  }
+  // the day an appointment is next on (a repeating one: the first not yet an hour past)
+  function nextDay(it) {
+    var s = it.d, now = Date.now(), n = 0;
+    if (!it.rp) return s;
+    while (moment(it, s, null) + 3600e3 < now && n++ < 4000) s = addRep(s, it.rp);
+    return s;
+  }
+
+  // the words
+  function hm12(tm) {
+    var a = tm.split(':'), h = +a[0], ap = h < 12 ? 'ص' : 'م';
+    h = h % 12 || 12; return h + ':' + a[1] + ' ' + ap;
+  }
+  var dm = function (s) { var d = dOf(s); return d.getDate() + '/' + (d.getMonth() + 1); };
+  var prName = function (it, s) { return it.pr === 'dhuhr' && s && dOf(s).getDay() === 5 ? 'الجمعة' : PRN[it.pr]; };
+  function timeWord(it, s) { return it.pr ? 'بعد ' + prName(it, s) : it.tm ? hm12(it.tm) : ''; }
+  function dayWord(s) {
+    var t0 = today();
+    if (s === t0) return 'اليوم';
+    if (s === plus(t0, 1)) return 'غدًا';
+    return WD[dOf(s).getDay()] + ' ' + dm(s);
+  }
+  function repWord(it) {
+    if (!it.rp) return '';
+    if (it.rp === 'w' && it.d) return 'كل ' + WD1[dOf(it.d).getDay()];
+    return { d: 'كل يوم', w: 'كل أسبوع', m: 'كل شهر', y: 'كل سنة' }[it.rp];
+  }
+  function remWord(it) {
+    if (!it.rk || it.rk === 'none') return '';
+    var w = it.rk === 'bell' ? 'منبّه' : 'إشعار';
+    if (it.k === 'tk') return w;
+    if (!it.rb) return w + ' عند الموعد';
+    var r = RB.filter(function (x) { return x[0] === it.rb; })[0];
+    return w + ' قبل ' + (r ? r[1] : it.rb + ' دقيقة');
+  }
+
+  // the reminders of the events on a day, for js/prayer-alarm.js
+  function due(day, t) {
+    var s = ymd(day), out = [];
+    live().forEach(function (it) {
+      if (!it.rk || it.rk === 'none') return;
+      if (it.k === 'ap') {
+        if (!onDay(it, s) || (it.pr && !t)) return;
+        out.push({ id: it.id, at: moment(it, s, t) - (it.rb || 0) * 60000, title: it.ti, bell: it.rk === 'bell' });
+      } else if (it.d === s && !it.done) {
+        var d = dOf(s); d.setHours(TASK_HOUR, 0, 0, 0);
+        out.push({ id: it.id, at: d.getTime(), title: it.ti, bell: it.rk === 'bell' });
+      }
+    });
+    return out;
+  }
+  function anyRem() { return live().some(function (it) { return it.rk && it.rk !== 'none' && !(it.k === 'tk' && it.done); }); }
+
+  // the line typed at the foot: «زيارة خالد الخميس بعد المغرب», «الطبيب غدًا 5 العصر»
+  var DIG = '٠١٢٣٤٥٦٧٨٩';
+  function parse(raw) {
+    var s = raw.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[٠-٩]/g, function (c) { return DIG.indexOf(c); }).replace(/\s+/g, ' ').trim();
+    var n = s.replace(/[أإآ]/g, 'ا').replace(/ة(?=\s|$)/g, 'ه');      // one length: the cuts are made in s by n's places
+    var cut = [], r = { d: '', tm: '', pr: '' }, m, t0 = today();
+    var take = function (re) { var x = re.exec(n); if (x) { var a = x.index + (x[1] ? x[1].length : 0); cut.push([a, x.index + x[0].length]); } return x; };
+    if (take(/(^|\s)(بعد غد|بعد بكره|بعد بكرا)(?=\s|$)/)) r.d = plus(t0, 2);
+    else if (take(/(^|\s)(غدا|بكره|بكرا)(?=\s|$)/)) r.d = plus(t0, 1);
+    else if (take(/(^|\s)اليوم(?=\s|$)/)) r.d = t0;
+    // after a prayer: «بعد المغرب», «بعد صلاه العصر», «بعد الجمعه»
+    if ((m = take(/(^|\s)بعد (صلاه )?(ال)?(فجر|ظهر|عصر|مغرب|عشاء|جمعه)(?=\s|$)/))) {
+      var w = m[4]; r.pr = { فجر: 'fajr', ظهر: 'dhuhr', عصر: 'asr', مغرب: 'maghrib', عشاء: 'isha', جمعه: 'dhuhr' }[w];
+      if (w === 'جمعه' && !r.d) { var f = new Date(); f.setDate(f.getDate() + ((5 - f.getDay() + 7) % 7 || 7)); r.d = ymd(f); }
+    }
+    if (!r.d && (m = take(/(^|\s)(يوم )?(ال)?(احد|اثنين|ثلاثاء|اربعاء|خميس|جمعه|سبت)(?=\s|$)/))) {
+      var wi = ['احد', 'اثنين', 'ثلاثاء', 'اربعاء', 'خميس', 'جمعه', 'سبت'].indexOf(m[4]), g = new Date();
+      g.setDate(g.getDate() + ((wi - g.getDay() + 7) % 7 || 7)); r.d = ymd(g);
+    }
+    if (!r.d && (m = take(/(^|\s)(\d{1,2})\/(\d{1,2})(\/(\d{2,4}))?(?=\s|$)/))) {
+      var y = m[5] ? (+m[5] < 100 ? 2000 + +m[5] : +m[5]) : new Date().getFullYear(), dd = new Date(y, +m[3] - 1, +m[2], 12);
+      if (!m[5] && ymd(dd) < t0) dd.setFullYear(y + 1);
+      r.d = ymd(dd);
+    }
+    // a clock time: «الساعه 5», «5:30», «5 العصر», «9 م» (a bare number is the title's)
+    var tmM = null;
+    if (!r.pr && (tmM = m = take(/(^|\s)(الساعه )?(\d{1,2})(:(\d{2}))?( (ص|م|صباحا|مساء|الصبح|الفجر|الظهر|العصر|المغرب|العشاء|الليل|بالليل))?(?=\s|$)/)) && (m[2] || m[4] || m[6])) {
+      var h = +m[3], mi = m[5] ? +m[5] : 0, sf = m[7] || '';
+      if (/^(ص|صباحا|الصبح|الفجر)$/.test(sf)) { if (h === 12) h = 0; }
+      else if (sf) { if (h < 12 && !(sf === 'الظهر' && h >= 10)) h += 12; }
+      else if (h >= 1 && h <= 7) h += 12;
+      if (h < 24 && mi < 60) r.tm = p2(h) + ':' + p2(mi);
+    } else if (tmM) cut.pop();
+    // a prayer's name alone, as a time: «الخميس العصر»
+    if (!r.pr && !r.tm && (m = take(/(^|\s)(ال)?(فجر|ظهر|عصر|مغرب|عشاء)(?=\s|$)/))) r.pr = { فجر: 'fajr', ظهر: 'dhuhr', عصر: 'asr', مغرب: 'maghrib', عشاء: 'isha' }[m[3]];
+    cut.sort(function (a, b) { return b[0] - a[0]; }).forEach(function (c) { s = s.slice(0, c[0]) + ' ' + s.slice(c[1]); });
+    var ti = s.replace(/\s+/g, ' ').trim().replace(/(^|\s)(في|يوم|الساعة|الساعه)$/, '').replace(/^(في|يوم) /, '').trim();
+    r.ti = ti || raw.trim();
+    if (r.tm || r.pr) {
+      if (!r.d) { r.d = t0; if (moment(r, r.d, null) < Date.now()) r.d = plus(t0, 1); }
+      r.k = 'ap';
+    } else r.k = 'tk';
+    return r;
+  }
+
+  var hasPlace = function () { try { var c = JSON.parse(get('lt_palarm') || '{}'); return c.lat != null; } catch (e) { return false; } };
+
+  // the page
+  function ui(el) {
+    purge();
+    var seg = get('lt_tasks_seg') === 'tk' ? 'tk' : 'ap', doneOpen = false, f = null, bad = {};
+    el.classList.add('tk-root');
+    var chip = function (g, v, label, on, extra) { return '<button type="button" class="tk-ch' + (on ? ' on' : '') + '" data-g="' + g + '" data-v="' + esc(v) + '">' + esc(label) + (extra || '') + '</button>'; };
+    var row = function (it, s, past) {
+      var sub = [it.k === 'tk' && it.d ? '' : repWord(it), remWord(it)].filter(Boolean).join(' · ');
+      var lead = it.k === 'ap' ? '<span class="tk-tm">' + esc(s === null ? '' : timeWord(it, s)) + '</span>'
+        : '<span class="tk-ck' + (it.done ? ' on' : '') + '" data-ck="' + it.id + '"></span>';
+      var dl = '';
+      if (it.k === 'tk' && it.d) dl = '<span class="tk-dl' + (it.d < today() && !it.done ? ' late' : '') + '">' + esc(dayWord(it.d)) + (it.rp ? ' · ' + esc(repWord(it)) : '') + '</span>';
+      var ic = it.rk === 'bell' ? '<svg class="tk-ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 10v3l2 2M5 4L3 6M19 4l2 2"/></svg>'
+        : it.rk === 'note' ? '<svg class="tk-ic" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/></svg>' : '';
+      return '<div class="tk-row' + (past ? ' past' : '') + (it.done ? ' done' : '') + '" data-id="' + it.id + '">' + lead +
+        '<div class="tk-tx"><b>' + esc(it.ti) + '</b>' + (dl ? dl : '') + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>' + ic + '</div>';
+    };
+    function list() {
+      var L = live(), h = '';
+      var nA = L.filter(function (x) { return x.k === 'ap'; }).length, nT = L.filter(function (x) { return x.k === 'tk' && !x.done; }).length;
+      h += '<div class="tk-seg"><button type="button" data-seg="ap"' + (seg === 'ap' ? ' class="on"' : '') + '>المواعيد' + (nA ? ' (' + nA + ')' : '') + '</button>' +
+           '<button type="button" data-seg="tk"' + (seg === 'tk' ? ' class="on"' : '') + '>المهام' + (nT ? ' (' + nT + ')' : '') + '</button></div>';
+      if (seg === 'ap') {
+        var t0 = today(), t1 = plus(t0, 1), now = Date.now(), G = { a: [], b: [], c: [] };
+        L.filter(function (x) { return x.k === 'ap' && x.d; }).forEach(function (it) {
+          var s = nextDay(it), mo = moment(it, s, null);
+          if (!it.rp && mo + 3600e3 < now) return;              // over
+          (s === t0 ? G.a : s === t1 ? G.b : G.c).push({ it: it, s: s, mo: mo });
+        });
+        var srt = function (a, b) { return a.mo - b.mo; };
+        if (G.a.length) h += '<div class="tk-sec">اليوم · ' + WD[dOf(t0).getDay()] + '</div>' + G.a.sort(srt).map(function (x) { return row(x.it, x.s, x.mo < now); }).join('');
+        if (G.b.length) h += '<div class="tk-sec">غدًا · ' + WD[dOf(t1).getDay()] + '</div>' + G.b.sort(srt).map(function (x) { return row(x.it, x.s); }).join('');
+        if (G.c.length) h += '<div class="tk-sec">القادم</div>' + G.c.sort(srt).map(function (x) {
+          return row(x.it, x.s).replace('<span class="tk-tm">', '<span class="tk-tm"><em>' + esc(WD[dOf(x.s).getDay()] + ' ' + dm(x.s)) + '</em>');
+        }).join('');
+      } else {
+        var T = L.filter(function (x) { return x.k === 'tk'; }), withD = T.filter(function (x) { return !x.done && x.d; }), noD = T.filter(function (x) { return !x.done && !x.d; }), dn = T.filter(function (x) { return x.done; });
+        if (withD.length) h += '<div class="tk-sec">لها تاريخ</div>' + withD.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.c - b.c; }).map(function (x) { return row(x); }).join('');
+        if (noD.length) h += '<div class="tk-sec">بلا تاريخ</div>' + noD.sort(function (a, b) { return a.c - b.c; }).map(function (x) { return row(x); }).join('');
+        if (dn.length) {
+          h += '<button type="button" class="tk-sec tk-dn' + (doneOpen ? ' open' : '') + '">المنجز (' + dn.length + ')<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>';
+          if (doneOpen) h += dn.sort(function (a, b) { return b.done - a.done; }).map(function (x) { return row(x); }).join('');
+        }
+      }
+      h += '<div class="tk-add"><input type="text" class="tk-q" placeholder="أضف مهمة أو موعدًا…" enterkeyhint="done"><button type="button" class="tk-plus" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>';
+      h += '<label class="tk-sync"><span>المزامنة مع أجهزتي الأخرى</span><input type="checkbox" class="tk-syn"' + (syncOn() ? ' checked' : '') + '><i></i></label>';
+      el.innerHTML = h;
+    }
+    function quick() {
+      var q = el.querySelector('.tk-q'), v = q.value.trim();
+      if (!v) { edit(null); return; }
+      var r = parse(v), it = { k: r.k, ti: r.ti, d: r.d || '', tm: r.tm || '', pr: r.pr || '', rk: r.k === 'ap' ? 'note' : 'none', rb: 15, rp: '', done: 0 };
+      save(it); seg = it.k; put('lt_tasks_seg', seg); list();
+    }
+    function edit(it) {
+      f = it ? JSON.parse(JSON.stringify(it)) : { k: seg, ti: '', d: '', tm: '', pr: '', rk: seg === 'ap' ? 'note' : 'none', rb: 15, rp: '', done: 0 };
+      bad = {}; form();
+      var ti = el.querySelector('.tk-ti'); if (ti && !it) setTimeout(function () { ti.focus(); }, 50);
+    }
+    function form() {
+      var t0 = today(), h = '', ap = f.k === 'ap', days = [[t0, 'اليوم'], [plus(t0, 1), 'غدًا']];
+      for (var i = 2; i < 7; i++) days.push([plus(t0, i), WD[dOf(plus(t0, i)).getDay()]]);
+      var inDays = days.some(function (x) { return x[0] === f.d; });
+      h += '<div class="tk-top"><button type="button" class="tk-cancel">إلغاء</button><b>' + (f.id ? 'تعديل' : 'إضافة') + '</b><button type="button" class="tk-save">حفظ</button></div>';
+      h += '<div class="tk-seg">' + '<button type="button" data-k="ap"' + (ap ? ' class="on"' : '') + '>موعد</button><button type="button" data-k="tk"' + (!ap ? ' class="on"' : '') + '>مهمة</button></div>';
+      h += '<input type="text" class="tk-ti' + (bad.ti ? ' bad' : '') + '" value="' + esc(f.ti) + '" placeholder="' + (ap ? 'زيارة خالد' : 'ترتيب المكتبة') + '">';
+      h += '<div class="tk-lb' + (bad.d ? ' bad' : '') + '">اليوم:</div><div class="tk-chs">' + days.map(function (x) { return chip('d', x[0], x[1], f.d === x[0]); }).join('') +
+        '<label class="tk-ch' + (f.d && !inDays ? ' on' : '') + '">' + (f.d && !inDays ? esc(dm(f.d)) : 'تاريخ…') + '<input type="date" class="tk-date" value="' + esc(f.d) + '"></label>' +
+        (!ap ? chip('d', '', 'بلا تاريخ', !f.d) : '') + '</div>';
+      if (ap) {
+        var pl = hasPlace() || f.pr;
+        h += '<div class="tk-lb' + (bad.t ? ' bad' : '') + '">الوقت:</div><div class="tk-chs"><label class="tk-ch' + (f.tm ? ' on' : '') + '">' + (f.tm ? esc(hm12(f.tm)) : 'ساعة…') + '<input type="time" class="tk-time" value="' + esc(f.tm) + '"></label>' +
+          (pl ? chip('pm', '1', 'بعد صلاة', !!f.pr || f.prOpen) : '') + '</div>';
+        if (pl && (f.pr || f.prOpen)) h += '<div class="tk-chs">' + PRK.map(function (k) { return chip('pr', k, prName({ pr: k }, f.d), f.pr === k); }).join('') + '</div>';
+      }
+      if (ap || f.d) {
+        h += '<div class="tk-lb">التذكير:</div><div class="tk-chs">' + chip('rk', 'none', 'بدون', f.rk === 'none') + chip('rk', 'note', 'إشعار', f.rk === 'note') + chip('rk', 'bell', 'منبّه', f.rk === 'bell') + '</div>';
+        if (ap && f.rk !== 'none') h += '<div class="tk-chs">' + chip('rb', '0', 'عند الموعد', !f.rb) + '<span class="tk-lb2">قبل:</span>' + RB.map(function (x) { return chip('rb', x[0], x[1], f.rb === x[0]); }).join('') + '</div>';
+        h += '<div class="tk-lb">التكرار:</div><div class="tk-chs">' + RP.map(function (x) { return chip('rp', x[0], x[1], (f.rp || '') === x[0]); }).join('') + '</div>';
+      }
+      if (f.id) h += '<button type="button" class="tk-del">حذف</button>';
+      el.innerHTML = h;
+    }
+    function commit() {
+      var ti = el.querySelector('.tk-ti'); if (ti) f.ti = ti.value.trim();
+      bad = {};
+      if (!f.ti) bad.ti = 1;
+      if (f.k === 'ap') { if (!f.d) bad.d = 1; if (!f.tm && !f.pr) bad.t = 1; }
+      if (bad.ti || bad.d || bad.t) { form(); return; }
+      delete f.prOpen;
+      if (f.k === 'tk') { f.tm = ''; f.pr = ''; f.rb = 0; if (!f.d) { f.rk = 'none'; f.rp = ''; } }
+      else if (f.pr) f.tm = '';
+      var need = f.rk && f.rk !== 'none';
+      save(f); seg = f.k; put('lt_tasks_seg', seg); f = null; list();
+      // the permission to remind, asked once, as the prayers' reminders ask it
+      if (need && window.LtPrayerAlarm && window.LtPrayerAlarm.auth) window.LtPrayerAlarm.auth().catch(function () {});
+    }
+    function tick(id) {
+      var it = live().filter(function (x) { return x.id === id; })[0]; if (!it) return;
+      if (it.done) it.done = 0;
+      else if (it.rp && it.d) { var s = addRep(it.d, it.rp), n = 0; while (s < today() && n++ < 4000) s = addRep(s, it.rp); it.d = s; }
+      else it.done = Date.now();
+      save(it); list();
+    }
+    el.onclick = function (e) {
+      var b = e.target.closest('button, .tk-ck, .tk-row, label');
+      if (!b || !el.contains(b)) return;
+      if (f) {
+        var ti = el.querySelector('.tk-ti'); if (ti) f.ti = ti.value;
+        if (b.classList.contains('tk-cancel')) { f = null; list(); return; }
+        if (b.classList.contains('tk-save')) { commit(); return; }
+        if (b.classList.contains('tk-del')) {
+          var go = function () { remove(f.id); f = null; list(); };
+          if (window.LtAsk) window.LtAsk.confirm('حذف «' + f.ti + '»؟', { danger: true }).then(function (ok) { if (ok) go(); }); else go();
+          return;
+        }
+        if (b.dataset.k) { f.k = b.dataset.k; if (f.k === 'ap' && f.rk === 'none' && !f.id) f.rk = 'note'; form(); return; }
+        var g = b.dataset.g, v = b.dataset.v;
+        if (!g) return;
+        if (g === 'd') f.d = v;
+        else if (g === 'pm') { if (f.pr || f.prOpen) { f.pr = ''; f.prOpen = false; } else { f.prOpen = true; f.tm = ''; } }
+        else if (g === 'pr') { f.pr = v; f.tm = ''; }
+        else if (g === 'rk') f.rk = v;
+        else if (g === 'rb') f.rb = +v;
+        else if (g === 'rp') { f.rp = v; if (v && !f.d) f.d = today(); }
+        form(); return;
+      }
+      if (b.dataset.seg) { seg = b.dataset.seg; put('lt_tasks_seg', seg); list(); return; }
+      if (b.classList.contains('tk-ck')) { tick(b.dataset.ck); return; }
+      if (b.classList.contains('tk-dn')) { doneOpen = !doneOpen; list(); return; }
+      if (b.classList.contains('tk-plus')) { quick(); return; }
+      if (b.classList.contains('tk-row')) { var it = live().filter(function (x) { return x.id === b.dataset.id; })[0]; if (it) edit(it); }
+    };
+    el.onchange = function (e) {
+      var t = e.target;
+      if (f && t.classList.contains('tk-date')) { if (t.value) f.d = t.value; form(); }
+      else if (f && t.classList.contains('tk-time')) { if (t.value) { f.tm = t.value; f.pr = ''; f.prOpen = false; } form(); }
+      else if (t.classList.contains('tk-syn')) setSync(t.checked);
+    };
+    el.onkeydown = function (e) { if (e.key === 'Enter' && e.target.classList.contains('tk-q')) { e.preventDefault(); quick(); } };
+    window.addEventListener('lt-sync', function () { if (!f && el.isConnected) list(); });
+    list();
+  }
+  // the switch: on, this device's own list joins the account's; off, the list stays on this device alone
+  function setSync(on) {
+    var dev = []; try { dev = JSON.parse(get('lt_tasks_dev') || '[]') || []; } catch (e) {}
+    var acc = []; try { acc = JSON.parse(get('lt_tasks') || '[]') || []; } catch (e) {}
+    if (on) {
+      var by = {}; acc.concat(dev).forEach(function (x) { if (!by[x.id] || (x.t || 0) > (by[x.id].t || 0)) by[x.id] = x; });
+      put('lt_tasks', JSON.stringify(Object.keys(by).map(function (k) { return by[k]; }))); put('lt_tasks_dev', null);
+      put('lt_tasks_sync', '1'); if (window.LtSync) window.LtSync.touch('tasks');
+    } else { put('lt_tasks_dev', JSON.stringify(acc)); put('lt_tasks_sync', '0'); }
+    changed();
+  }
+
+  window.LtTasks = { ui: ui, due: due, anyRem: anyRem, parse: parse, list: live };
+})();
