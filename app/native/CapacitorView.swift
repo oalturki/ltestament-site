@@ -102,15 +102,42 @@ enum PAStore {
         return silEvents().filter { abs((($0["at"] as? Double) ?? 0) - now) <= 180000 }
             .min { abs((($0["at"] as? Double) ?? 0) - now) < abs((($1["at"] as? Double) ?? 0) - now) }
     }
+    // the signals answered in their order (build 40, the owner's phone Dec 17 2026): the shortcut runs once for each
+    // signal, and asks «what now?»; the nearest by time gave two runs a moment apart the same answer (Do Not Disturb
+    // off, then the airplane mode on: one was lost). Now each run is given the oldest not answered yet — within three
+    // minutes back and a few seconds ahead — and it is marked answered; nothing waiting: nothing to do
+    static let lastKey = "lt_sil_last"
+    static func silTake() -> [String: Any]? {
+        let now = Date().timeIntervalSince1970 * 1000
+        var a = silEvents(), best = -1
+        for (i, e) in a.enumerated() {
+            let at = (e["at"] as? Double) ?? 0
+            if (e["done"] as? Bool) == true || at > now + 5000 || at < now - 180000 { continue }
+            if best < 0 || at < ((a[best]["at"] as? Double) ?? 0) { best = i }
+        }
+        if best < 0 { return nil }
+        a[best]["done"] = true
+        setSilEvents(a)
+        var e = a[best]; e["answered"] = now
+        UserDefaults.standard.set(e, forKey: lastKey)
+        return e
+    }
+    // the one just answered (the shortcut asks its end right after)
+    static func silLast() -> [String: Any]? {
+        guard let e = UserDefaults.standard.dictionary(forKey: lastKey), let t = e["answered"] as? Double,
+              Date().timeIntervalSince1970 * 1000 - t < 180000 else { return nil }
+        return e
+    }
     // the signal Shortcuts listens for: a notification from the app (silent, but for the end of the airplane mode)
     static func signal(_ action: String, at: Double?, until: Double, manual: Bool = false) {
         let ct = UNMutableNotificationContent()
         let f = DateFormatter(); f.locale = Locale(identifier: "ar"); f.dateFormat = "h:mm"
         let u = f.string(from: Date(timeIntervalSince1970: until / 1000))
+        let open = until <= Date().timeIntervalSince1970 * 1000 + 2000   // on with no end of its own (the large clock's)
         switch action {
-        case "airOn": ct.title = "وضع الطيران حتى " + u
+        case "airOn": ct.title = open ? "وضع الطيران" : "وضع الطيران حتى " + u
         case "airOff": ct.title = "انتهى وضع الطيران"
-        case "silOn": ct.title = "الصامت حتى " + u
+        case "silOn": ct.title = open ? "الصامت" : "الصامت حتى " + u
         case "silOff": ct.title = "انتهى الصامت"
         // Do Not Disturb with no end of its own, and its end (the owner, Dec 17 2026: a signal to turn it on, another to
         // turn it off — as the airplane and the silent modes have)
@@ -299,12 +326,13 @@ struct PASilenceActionIntent: AppIntent {
     static let description = IntentDescription("من مصحف العهد: ماذا يُفعل بالجوال الآن — تصميت، أو تشغيل عدم الإزعاج أو إطفاؤه، أو تشغيل وضع الطيران أو الصامت، أو إطفاؤهما، أو لا شيء.")
     static let openAppWhenRun: Bool = false
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
-        let a = (PAStore.silNow()?["action"] as? String) ?? ""
+        let e0 = PAStore.silTake()
+        let a = (e0?["action"] as? String) ?? ""
         // the shortcut is there and runs: the app stops asking for it (the owner, Dec 9 2026)
         UserDefaults.standard.set(Date().timeIntervalSince1970 * 1000, forKey: "lt_sc_seen")
         if a == "airOff" || a == "silOff" { PAStore.endAnswered() }
         // it turned the airplane mode or the silent mode on: now, and only now, the end has a backup
-        if a == "airOn" || a == "silOn", let e = PAStore.silNow(), let u = e["until"] as? Double, u > Date().timeIntervalSince1970 * 1000 {
+        if a == "airOn" || a == "silOn", let e = e0, let u = e["until"] as? Double, u > Date().timeIntervalSince1970 * 1000 {
             PAStore.backup(a == "airOn" ? "airOff" : "silOff", at: u, manual: (e["manual"] as? Bool) ?? false)
         }
         // every answer the shortcut may meet, made now so a later shortcut needs no new build (the owner, Dec 17 2026):
@@ -322,7 +350,7 @@ struct PASilenceUntilIntent: AppIntent {
     static let description = IntentDescription("من مصحف العهد: الوقت الذي يعود فيه الجوال إلى وضعه.")
     static let openAppWhenRun: Bool = false
     func perform() async throws -> some IntentResult & ReturnsValue<Date> {
-        let u = (PAStore.silNow()?["until"] as? Double) ?? (Date().timeIntervalSince1970 + 25 * 60) * 1000
+        let u = ((PAStore.silLast() ?? PAStore.silNow())?["until"] as? Double) ?? (Date().timeIntervalSince1970 + 25 * 60) * 1000
         return .result(value: Date(timeIntervalSince1970: u / 1000))
     }
 }
@@ -416,6 +444,7 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "dhikrStop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "carSync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "carHeard", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "silVer", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "calStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "calRequest", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "calList", returnType: CAPPluginReturnPromise),
@@ -427,6 +456,8 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     // «مواعيدي ومهامي» in the phone's own Calendar and Reminders (the owner, Dec 17 2026), when the reader chooses it:
     // a calendar and a reminders list of the app's own (named by the page), the only place they are kept — read from
     // there each time, written there; the reader's other calendars are never read
+    // the silencing's signals in a queue, and each mode's on and off a signal of its own (build 40)
+    @objc func silVer(_ call: CAPPluginCall) { call.resolve(["v": 2]) }
     @objc func calStatus(_ call: CAPPluginCall) {
         call.resolve(["ev": LTCal.authName(.event), "rem": LTCal.authName(.reminder)])
     }
@@ -790,8 +821,8 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         let secs = call.getInt("seconds").map { Double($0) } ?? Double(call.getInt("minutes") ?? 2) * 60
         let until = now + secs * 1000
         let k = call.getString("kind") ?? "dnd"
-        // a single signal, now: Do Not Disturb on (no end) or off — for the large clock's «حجب الإشعارات»
-        if k == "dndOn" || k == "dndOff" {
+        // a single signal, now: a mode on (no end of its own) or off — for the large clock's «تصميت الجوال:»
+        if k == "dndOn" || k == "dndOff" || k == "silOn" || k == "silOff" || k == "airOn" || k == "airOff" {
             PAStore.addSilEvent(["at": now, "action": k, "until": now, "manual": true])
             PAStore.signal(k, at: nil, until: now, manual: true)
             call.resolve(); return

@@ -4049,13 +4049,16 @@
           // the mode on and the start of the one chosen go twenty seconds apart, or both runs hear the same answer and
           // one is lost (the owner's phone, Dec 17 2026: Do Not Disturb and the airplane mode stayed on). Silent and
           // airplane have no end of their own here: sent again for fifteen seconds, they end then.
-          var silTok = 0;
+          var silTok = 0, silV2 = false;
+          // build 40 on: the signals in a queue, each mode's off a signal of its own — so at once, no waiting
+          if (window.Capacitor && window.Capacitor.nativePromise) window.Capacitor.nativePromise('PrayerAlarm', 'silVer', {}).then(function (r) { silV2 = !!(r && r.v >= 2); }, function () {});
           var silSet = function (k) {
             var P = window.LtPrayerAlarm; if (!P || !P.dnd) return;
             var nat2 = function (o) { return window.Capacitor && window.Capacitor.nativePromise ? window.Capacitor.nativePromise('PrayerAlarm', 'silenceTest', o).catch(function () {}) : null; };
             if (silNow === k) return;
-            var prev = silNow, tok = ++silTok;
-            if (prev === 'dnd') (P.dndOff ? P.dndOff() : P.dnd(Date.now() + 1000)).catch(function () {});
+            var prev = silNow, tok = ++silTok, OFF = { dnd: 'dndOff', silent: 'silOff', air: 'airOff' };
+            if (silV2) { if (OFF[prev]) nat2({ kind: OFF[prev] }); }
+            else if (prev === 'dnd') (P.dndOff ? P.dndOff() : P.dnd(Date.now() + 1000)).catch(function () {});
             else if (prev === 'silent' || prev === 'air') nat2({ kind: prev, seconds: 15 });
             silNow = k;
             if (k === 'none') return;
@@ -4064,7 +4067,7 @@
               var sec = Math.max(60, Math.round((dndEnd() - Date.now()) / 1000));
               if (k === 'dnd') P.dnd(dndEnd()).catch(function () {});
               else nat2({ kind: k, seconds: sec });
-            }, prev === 'none' ? 0 : 20000);
+            }, prev === 'none' || silV2 ? (silV2 && prev !== 'none' ? 300 : 0) : 20000);
           };
           dl.onclick = function (e) {
             e.stopPropagation();
