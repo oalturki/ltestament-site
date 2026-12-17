@@ -4637,3 +4637,7 @@ body.bk-night .bk-ptbig i{ color:#b5ab90; }
 .bk-ptbig{ inset:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 6px) !important; background:#fbf9f2 !important;
   border-style:solid; border-width:118px; border-image:url('/img/ptime-frame.jpg?v=1') 480 fill / 118px stretch; box-shadow:0 0 0 100vmax rgba(251,249,242,.97); }
 body.bk-night .bk-ptbig{ filter:brightness(.9); }
+.bk-ptbig{ border:0 !important; border-image:none !important; }
+.bk-ptbig::before{ content:''; position:absolute; inset:0; pointer-events:none; border-style:solid; border-width:118px; border-image:url('/img/ptime-frame.jpg?v=1') 480 fill / 118px stretch; z-index:-1; }
+.bk-ptbig{ isolation:isolate; }
+.bk-ptbig span{ white-space:nowrap; }
