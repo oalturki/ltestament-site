@@ -547,7 +547,7 @@
   }
 
   // تصميت الجوال: the settings, and the one-time steps in the Shortcuts app
-  var SC_URL = 'https://www.icloud.com/shortcuts/d8c9e80ed79b43d1877f47c0a5626c88';
+  var SC_URL = 'https://www.icloud.com/shortcuts/44cd8fe88a3745d2a2f27e44e2b8e3b4';
   var SKB = { silent: 'صامت', dnd: 'بلا إزعاج', air: 'طيران' };
   var silStart = function (r) {
     if (!r.on) return 'لا تصميت';
