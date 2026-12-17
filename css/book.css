@@ -4607,7 +4607,7 @@ html body:not(.bk-night) .bk-kcas .bk-kcol .pc-mi{ padding:9px 10px !important; 
 html body:not(.bk-night) .bk-kcas .bk-kcol{ padding:0 6px 4px !important; }
 /* the adhan's time, floating under the top bar (Dec 17 2026) */
 .bk-ptime{ position:fixed; z-index:60; top:calc(env(safe-area-inset-top) + 41px); left:50%; transform:translateX(-50%); padding:0 10px; line-height:1.45; border-radius:999px; border:1px solid #d9c690;
-  background:rgba(251,249,244,.94); color:#1f5f5b; font:700 .78rem 'Tajawal',sans-serif; box-shadow:0 2px 8px rgba(0,0,0,.12); direction:rtl; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  background:rgba(251,249,244,.94); color:#1f5f5b; font:700 .92rem 'Tajawal',sans-serif; box-shadow:0 2px 8px rgba(0,0,0,.12); direction:rtl; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .bk-ptime[hidden]{ display:none !important; }
 body.bk-night .bk-ptime{ background:rgba(30,30,30,.92); color:#e6d8ae; border-color:#5a4d2a; }
 .pc-qp .q-pt[hidden]{ display:none !important; } .pc-qp .q-pt .pc-sw{ margin-top:3px; transform:scale(.9); }
