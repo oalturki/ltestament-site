@@ -4624,3 +4624,10 @@ html body:not(.bk-night) .bk-kcas .bk-kcol + .bk-kcol, html body:not(.bk-night) 
 html body:not(.bk-night) .bk-kcas:not([hidden]){ gap:16px !important; }
 body.bk-night .bk-kcas .bk-klink path, body.bk-night .bk-kcas .bk-klink circle{ stroke:#c9b27a; fill:#c9b27a; }
 body.bk-night .bk-kcas .bk-klink path{ fill:none; }
+/* the adhan's time, large (Dec 17 2026): a touch on the small one opens it */
+.bk-ptbig{ position:fixed; inset:0; z-index:9000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+  background:rgba(251,249,244,.97); color:#1f5f5b; direction:rtl; cursor:pointer; }
+.bk-ptbig[hidden]{ display:none !important; }
+.bk-ptbig span{ font:700 clamp(1.6rem, 8vw, 3rem) 'Tajawal',sans-serif; }
+.bk-ptbig b{ font:800 clamp(4.5rem, 26vw, 11rem) 'Tajawal',sans-serif; font-variant-numeric:tabular-nums; direction:ltr; letter-spacing:.02em; line-height:1; }
+body.bk-night .bk-ptbig{ background:rgba(16,16,16,.97); color:#e6d8ae; }

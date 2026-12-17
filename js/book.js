@@ -3932,7 +3932,7 @@
         (function () {
           var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'bk-ptime'; pill.hidden = true;
           document.body.appendChild(pill);
-          var list = null, day = '', tick = null, AFTER = 30 * 60000;
+          var list = null, day = '', tick = null, AFTER = 30 * 60000, big = null;
           var two = function (n) { return String(n).padStart(2, '0'); };
           var dur = function (ms) { var t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sc = t % 60; return (h ? h + ':' + two(m) : m) + ':' + two(sc); };
           var draw = function () {
@@ -3940,8 +3940,11 @@
             var now = Date.now(), last = null, next = null;
             list.forEach(function (x) { if (x.at <= now) last = x; else if (!next) next = x; });
             var A = function (t) { return String(t); };   // the clock in Western digits (the owner, Dec 17 2026)
-            pill.textContent = last && now - last.at < AFTER ? 'مضى على ' + last.name + ' ' + A(dur(now - last.at)) : next ? next.name + ' بعد ' + A(dur(next.at - now)) : '';
+            var lbl = last && now - last.at < AFTER ? 'مضى على ' + last.name : next ? next.name + ' بعد' : '';
+            var num = last && now - last.at < AFTER ? A(dur(now - last.at)) : next ? A(dur(next.at - now)) : '';
+            pill.textContent = lbl ? lbl + ' ' + num : '';
             pill.hidden = !pill.textContent;
+            if (big && !big.hidden) { big.querySelector('span').textContent = lbl; big.querySelector('b').textContent = num; }
             // on the line under the top bar, wherever the phone puts it
             // above the surah's name, in the strip over the frame, so the page does not move (the owner, Dec 17 2026)
             var hb = document.querySelector('.bk-hdr2'); if (hb) { var r = hb.getBoundingClientRect(); if (r.height) { var ft = r.top + 2;   // the outer frame's top edge, measured on the owner's phone
@@ -3953,13 +3956,17 @@
           };
           root.__ptime = function () {
             var on = localStorage.getItem('lt_ptime') === '1';
-            clearInterval(tick); tick = null; pill.hidden = true;
+            clearInterval(tick); tick = null; pill.hidden = true; if (big) big.hidden = true;
             if (!on) return;
             var go = function () { load(); tick = setInterval(function () { if (new Date().toDateString() !== day) load(); else draw(); }, 1000); };
             if (window.LtPrayerAlarm) go();
             else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=69'; sj.onload = go; document.head.appendChild(sj); }
           };
-          pill.onclick = function () { try { localStorage.setItem('lt_ptime', '0'); } catch (x) {} root.__ptime(); };
+          // a touch shows it large, filling the screen (the owner, Dec 17 2026); a touch on that closes it
+          var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b>';
+          document.body.appendChild(big);
+          big.onclick = function () { big.hidden = true; };
+          pill.onclick = function () { big.hidden = false; draw(); };
           root.__ptime();
         })();
         if (qp.querySelector('.q-gh')) qp.querySelector('.q-gh').onclick = function (e) {
