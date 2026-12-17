@@ -3928,11 +3928,12 @@
             if (!list || !window.LtPrayerAlarm) return;
             var now = Date.now(), last = null, next = null;
             list.forEach(function (x) { if (x.at <= now) last = x; else if (!next) next = x; });
-            var A = window.LtPrayerAlarm.arN;
+            var A = function (t) { return String(t).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
             pill.textContent = last && now - last.at < AFTER ? 'مضى على ' + last.name + ' ' + A(dur(now - last.at)) : next ? next.name + ' بعد ' + A(dur(next.at - now)) : '';
             pill.hidden = !pill.textContent;
             // on the line under the top bar, wherever the phone puts it
-            var hb = document.querySelector('.bk-hdr2'); if (hb) { var r = hb.getBoundingClientRect(); if (r.height) pill.style.top = Math.round(r.bottom - 9) + 'px'; }
+            // above the surah's name, in the strip over the frame, so the page does not move (the owner, Dec 17 2026)
+            var hb = document.querySelector('.bk-hdr2'); if (hb) { var r = hb.getBoundingClientRect(); if (r.height) pill.style.top = Math.max(0, Math.round(r.top - pill.offsetHeight - 11)) + 'px'; }
           };
           var load = function () {
             var d = new Date().toDateString(); if (list && day === d) return draw();
