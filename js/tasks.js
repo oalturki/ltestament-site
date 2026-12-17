@@ -218,8 +218,13 @@
     function list() {
       var L = live(), h = '';
       var nA = L.filter(function (x) { return x.k === 'ap'; }).length, nT = L.filter(function (x) { return x.k === 'tk' && !x.done; }).length;
-      h += '<div class="tk-seg"><button type="button" data-seg="ap"' + (seg === 'ap' ? ' class="on"' : '') + '>المواعيد' + (nA ? ' (' + nA + ')' : '') + '</button>' +
-           '<button type="button" data-seg="tk"' + (seg === 'tk' ? ' class="on"' : '') + '>المهام' + (nT ? ' (' + nT + ')' : '') + '</button></div>';
+      // one bar at the top (the owner, Dec 17 2026): the syncing at its right, the two lists, the adding at its left
+      var so = syncOn();
+      h += '<div class="tk-bar"><button type="button" class="tk-syncb' + (so ? ' on' : '') + '" aria-label="المزامنة مع أجهزتي الأخرى" title="المزامنة مع أجهزتي الأخرى">' +
+           '<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5z"/>' + (so ? '<path d="M9.5 13.5l2 2 3.5-3.5"/>' : '<path d="M4 4l16 16"/>') + '</svg></button>' +
+           '<div class="tk-seg"><button type="button" data-seg="ap"' + (seg === 'ap' ? ' class="on"' : '') + '>المواعيد' + (nA ? ' (' + nA + ')' : '') + '</button>' +
+           '<button type="button" data-seg="tk"' + (seg === 'tk' ? ' class="on"' : '') + '>المهام' + (nT ? ' (' + nT + ')' : '') + '</button></div>' +
+           '<button type="button" class="tk-plus" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>';
       if (seg === 'ap') {
         var t0 = today(), t1 = plus(t0, 1), now = Date.now(), G = { a: [], b: [], c: [], p: [] };
         L.filter(function (x) { return x.k === 'ap' && x.d; }).forEach(function (it) {
@@ -248,8 +253,7 @@
           if (doneOpen) h += dn.sort(function (a, b) { return b.done - a.done; }).map(function (x) { return row(x); }).join('');
         }
       }
-      h += '<div class="tk-add"><input type="text" class="tk-q" placeholder="أضف مهمة أو موعدًا…" enterkeyhint="done"><button type="button" class="tk-plus" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>';
-      h += '<label class="tk-sync"><span>المزامنة مع أجهزتي الأخرى</span><input type="checkbox" class="tk-syn"' + (syncOn() ? ' checked' : '') + '><i></i></label>';
+
       el.innerHTML = h;
     }
     function quick() {
@@ -390,7 +394,8 @@
       if (b.classList.contains('tk-ck')) { tick(b.dataset.ck); return; }
       if (b.classList.contains('tk-dn')) { doneOpen = !doneOpen; list(); return; }
       if (b.classList.contains('tk-pa')) { pastOpen = !pastOpen; list(); return; }
-      if (b.classList.contains('tk-plus')) { quick(); return; }
+      if (b.classList.contains('tk-plus')) { edit(null); return; }
+      if (b.classList.contains('tk-syncb')) { setSync(!syncOn()); list(); return; }
       if (b.classList.contains('tk-row')) { var it = live().filter(function (x) { return x.id === b.dataset.id; })[0]; if (it) edit(it); }
     };
     el.onchange = function (e) {

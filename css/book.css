@@ -4737,3 +4737,12 @@ body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .bk-mslg{ padding:6px 9px; }
 .bk-msshare{ width:36px; height:36px; flex:none; }
 .bk-mslg{ flex:none; }
+/* «مواعيدي ومهامي»: one bar — syncing, the two lists, adding (Dec 17 2026) */
+.tk-bar{ display:flex; align-items:center; gap:8px; margin:2px 0 8px; }
+.tk-bar .tk-seg{ flex:1; margin:0; min-width:0; }
+.tk-bar .tk-seg button{ font-size:.9rem; padding:9px 2px; white-space:nowrap; }
+.tk-bar .tk-plus{ width:40px; height:40px; }
+.tk-syncb{ flex:none; width:40px; height:40px; border-radius:50%; border:1px solid #d6d1c4; background:#fff; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; }
+.tk-syncb svg{ width:22px; height:22px; fill:none; stroke:#9a9484; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.tk-syncb.on{ border-color:#2f7f76; background:#e6f1ef; }
+.tk-syncb.on svg{ stroke:#1f5f5b; }
