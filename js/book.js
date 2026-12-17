@@ -3974,7 +3974,9 @@
           var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b><i></i>' +
             // «حجب الإشعارات» (the owner, Dec 17 2026): Do Not Disturb from opening till closing, or an hour after the
             // adhan shown; remembered; only where the silencing shortcut has run
-            '<label class="bk-ptdnd" hidden><span>حجب الإشعارات</span><input type="checkbox"></label>';
+            '<label class="bk-ptdnd" hidden><span>حجب الإشعارات</span><input type="checkbox"></label>' +
+            // a touch on the screen does not close it — only this button (the owner, Dec 17 2026: it may be touched by mistake)
+            '<button type="button" class="bk-ptx">إغلاق</button>';
           document.body.appendChild(big);
           // the screen stays lit while it is shown (the owner, Dec 17 2026: one praying the sunnah before the Jumu'ah
           // watches it), whatever «إبقاء الشاشة مضاءة» says; on closing, that choice again
@@ -3998,7 +4000,7 @@
             else if (dndOn) { dndOn = false; window.LtPrayerAlarm.dnd(Date.now() + 1000).catch(function () {}); }
           };
           dc.onchange = function () { try { localStorage.setItem('lt_ptdnd', dc.checked ? '1' : '0'); } catch (x) {} dndSet(dc.checked); };
-          big.onclick = function () { big.hidden = true; awake(false); dndSet(false); };
+          big.querySelector('.bk-ptx').onclick = function (e) { e.stopPropagation(); big.hidden = true; awake(false); dndSet(false); };
           pill.onclick = function () {
             big.hidden = false; draw(); awake(true);
             dc.checked = localStorage.getItem('lt_ptdnd') === '1';
