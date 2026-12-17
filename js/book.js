@@ -3928,7 +3928,7 @@
             if (!list || !window.LtPrayerAlarm) return;
             var now = Date.now(), last = null, next = null;
             list.forEach(function (x) { if (x.at <= now) last = x; else if (!next) next = x; });
-            var A = function (t) { return String(t).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
+            var A = function (t) { return String(t); };   // the clock in Western digits (the owner, Dec 17 2026)
             pill.textContent = last && now - last.at < AFTER ? 'مضى على ' + last.name + ' ' + A(dur(now - last.at)) : next ? next.name + ' بعد ' + A(dur(next.at - now)) : '';
             pill.hidden = !pill.textContent;
             // on the line under the top bar, wherever the phone puts it
