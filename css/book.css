@@ -4660,8 +4660,8 @@ body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .tk-seg button{ flex:1; border:none; background:none; border-radius:10px; padding:9px 4px; font:inherit; font-size:.95rem; color:#5d584c; cursor:pointer; }
 .tk-seg button.on{ background:#fff; color:#1f5f5b; font-weight:700; box-shadow:0 0 0 .5px rgba(0,0,0,.08); }
 .tk-sec{ display:flex; align-items:center; justify-content:space-between; width:100%; font-size:.8rem; color:#7a7466; margin:14px 0 2px; padding:0; border:none; background:none; font-family:inherit; text-align:right; }
-.tk-dn svg{ width:16px; height:16px; stroke:#7a7466; fill:none; stroke-width:2; transition:transform .2s; }
-.tk-dn.open svg{ transform:rotate(180deg); }
+.tk-dn svg, .tk-pa svg{ width:16px; height:16px; stroke:#7a7466; fill:none; stroke-width:2; transition:transform .2s; }
+.tk-dn.open svg, .tk-pa.open svg{ transform:rotate(180deg); }
 .tk-row{ display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:.5px solid rgba(0,0,0,.09); cursor:pointer; }
 .tk-row.past, .tk-row.done{ opacity:.5; }
 .tk-row.done b{ text-decoration:line-through; }
