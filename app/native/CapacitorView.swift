@@ -111,6 +111,10 @@ enum PAStore {
         case "airOff": ct.title = "انتهى وضع الطيران"
         case "silOn": ct.title = "الصامت حتى " + u
         case "silOff": ct.title = "انتهى الصامت"
+        // Do Not Disturb with no end of its own, and its end (the owner, Dec 17 2026: a signal to turn it on, another to
+        // turn it off — as the airplane and the silent modes have)
+        case "dndOn": ct.title = "عدم الإزعاج"
+        case "dndOff": ct.title = "انتهى عدم الإزعاج"
         default: ct.title = "تصميت الجوال حتى " + u
         }
         var trig: UNNotificationTrigger? = nil
@@ -291,7 +295,7 @@ struct PASilenceButtonIntent: LiveActivityIntent {
 // for the user's shortcut (Shortcuts app): what to do now, and until when — the app decides, the shortcut acts
 struct PASilenceActionIntent: AppIntent {
     static let title: LocalizedStringResource = "إجراء التصميت الآن"
-    static let description = IntentDescription("من مصحف العهد: ماذا يُفعل بالجوال الآن — تصميت، أو تشغيل وضع الطيران أو الصامت، أو إطفاؤهما، أو لا شيء.")
+    static let description = IntentDescription("من مصحف العهد: ماذا يُفعل بالجوال الآن — تصميت، أو تشغيل عدم الإزعاج أو إطفاؤه، أو تشغيل وضع الطيران أو الصامت، أو إطفاؤهما، أو لا شيء.")
     static let openAppWhenRun: Bool = false
     func perform() async throws -> some IntentResult & ReturnsValue<String> {
         let a = (PAStore.silNow()?["action"] as? String) ?? ""
@@ -302,7 +306,12 @@ struct PASilenceActionIntent: AppIntent {
         if a == "airOn" || a == "silOn", let e = PAStore.silNow(), let u = e["until"] as? Double, u > Date().timeIntervalSince1970 * 1000 {
             PAStore.backup(a == "airOn" ? "airOff" : "silOff", at: u, manual: (e["manual"] as? Bool) ?? false)
         }
-        let r = a == "dnd" ? "تصميت" : a == "airOn" ? "تشغيل وضع الطيران" : a == "airOff" ? "إطفاء وضع الطيران" : a == "silOn" ? "تشغيل الصامت" : a == "silOff" ? "إطفاء الصامت" : "لا شيء"
+        // every answer the shortcut may meet, made now so a later shortcut needs no new build (the owner, Dec 17 2026):
+        // Do Not Disturb till a time («تصميت»), on with no end, off; the airplane mode and the silent mode, on and off
+        let names: [String: String] = ["dnd": "تصميت", "dndOn": "تشغيل عدم الإزعاج", "dndOff": "إطفاء عدم الإزعاج",
+                                       "airOn": "تشغيل وضع الطيران", "airOff": "إطفاء وضع الطيران",
+                                       "silOn": "تشغيل الصامت", "silOff": "إطفاء الصامت"]
+        let r = names[a] ?? "لا شيء"
         return .result(value: r)
     }
 }
@@ -746,6 +755,12 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         let secs = call.getInt("seconds").map { Double($0) } ?? Double(call.getInt("minutes") ?? 2) * 60
         let until = now + secs * 1000
         let k = call.getString("kind") ?? "dnd"
+        // a single signal, now: Do Not Disturb on (no end) or off — for the large clock's «حجب الإشعارات»
+        if k == "dndOn" || k == "dndOff" {
+            PAStore.addSilEvent(["at": now, "action": k, "until": now, "manual": true])
+            PAStore.signal(k, at: nil, until: now, manual: true)
+            call.resolve(); return
+        }
         if k == "air" || k == "silent" {
             let on = k == "air" ? "airOn" : "silOn", off = k == "air" ? "airOff" : "silOff"
             PAStore.addSilEvent(["at": now, "action": on, "until": until, "manual": true])
