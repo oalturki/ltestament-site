@@ -237,7 +237,7 @@
     var addM = function (k) { var x = dOf(t0); x.setMonth(x.getMonth() + k); return ymd(x); };
     if ((m = take(/(^|\s)بعد (\d{1,2}) (ايام|يوم|يوما)(?=\s|$)/))) r.d = plus(t0, +m[2]);
     else if (take(/(^|\s)بعد يومين(?=\s|$)/)) r.d = plus(t0, 2);
-    else if (take(/(^|\s)بعد اسبوعين(?=\s|$)/)) r.d = plus(t0, 14);
+    else if (take(/(^|\s)(بعد اسبوعين|الاسبوع بعد (القادم|الجاي|الياي|المقبل))(?=\s|$)/)) r.d = plus(t0, 14);
     else if (take(/(^|\s)(بعد اسبوع|الاسبوع (القادم|الجاي|الياي|المقبل))(?=\s|$)/)) r.d = plus(t0, 7);
     else if (take(/(^|\s)(بعد شهر|الشهر (القادم|الجاي|الياي|المقبل))(?=\s|$)/)) r.d = addM(1);
     else if (take(/(^|\s)(بعد غد|بعد بكره|بعد بكرا)(?=\s|$)/)) r.d = plus(t0, 2);
@@ -365,7 +365,7 @@
       var ti = el.querySelector('.tk-ti'); if (ti && !it) setTimeout(function () { ti.focus(); }, 50);
     }
     // the form in drop-down lists, one under another (the owner, Dec 17 2026: «قوائم منسدلة… بحيث ما تكون متناثرة»):
-    // the kind; the week — «أسبوع قادم» is today and the six days after it, «أسبوع لاحق» the seven after those; its
+    // the kind; the week — «أسبوع قادم» is today and the six days after it, «الأسبوع بعد القادم» the seven after those (the owner, Dec 17 2026: «أسبوع لاحق» may not be understood); its
     // day; the hour and morning or evening (or after a prayer); the reminder and when; the repeating
     var opt = function (v, label, on) { return '<option value="' + esc(v) + '"' + (on ? ' selected' : '') + '>' + esc(label) + '</option>'; };
     var line = function (label, inner, isBad) { return '<div class="tk-line"><span class="tk-lb' + (isBad ? ' bad' : '') + '">' + label + '</span><div class="tk-sels">' + inner + '</div></div>'; };
@@ -382,7 +382,7 @@
       // what it is about, under its kind (the owner, Dec 17 2026: «نكتب ايش الموضوع»)
       h += line('النوع:', sel('k', opt('ap', 'موعد', ap) + opt('tk', 'مهمة', !ap)));
       h += line('الموضوع:', '<input type="text" class="tk-ti' + (bad.ti ? ' bad' : '') + '" value="' + esc(f.ti) + '" placeholder="' + (ap ? 'موعد المستشفى' : 'ترتيب المكتبة') + '">', bad.ti);
-      h += line('الأسبوع:', sel('wk', opt('0', 'أسبوع قادم', wk === '0') + opt('1', 'أسبوع لاحق', wk === '1') + opt('x', 'تاريخ آخر…', wk === 'x') + (!ap ? opt('n', 'بلا تاريخ', wk === 'n') : '')), bad.d);
+      h += line('الأسبوع:', sel('wk', opt('0', 'أسبوع قادم', wk === '0') + opt('1', 'الأسبوع بعد القادم', wk === '1') + opt('x', 'تاريخ آخر…', wk === 'x') + (!ap ? opt('n', 'بلا تاريخ', wk === 'n') : '')), bad.d);
       if (wk === '0' || wk === '1') {
         var o = '', b0 = wk === '0' ? 0 : 7;
         if (!f.d || gap(f.d) < b0 || gap(f.d) > b0 + 6) o += opt('', '—', true);
