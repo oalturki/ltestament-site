@@ -3758,10 +3758,18 @@
             var B = box.getBoundingClientRect(), R = row.getBoundingClientRect(), h = c.getBoundingClientRect().height;
             // each column stands on the same floor, its own height (the owner, Dec 17 2026): the first stays put above
             // its button, the next rises beside it — no lifting to the row that opened it
-            var C = c.getBoundingClientRect(), n = c.__notch || document.createElement('div');
-            n.className = 'bk-knotch'; c.__notch = n;
-            n.style.left = Math.round(C.left - B.left - 7) + 'px';
-            n.style.top = Math.round(Math.min(Math.max(R.top + R.height / 2, C.top + 14), C.bottom - 14) - B.top - 7) + 'px';
+            // a line joins the chosen row to the column it opened (the owner, Dec 17 2026): from the row's edge, across
+            // the gap, to the column's edge at the nearest height it has
+            var C = c.getBoundingClientRect(), n = c.__notch;
+            if (!n) { n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('class', 'bk-klink'); c.__notch = n; }
+            var right = C.left >= R.right - 2, x1 = right ? R.right : R.left, x2 = right ? C.left : C.right;
+            var y1 = R.top + R.height / 2, y2 = Math.min(Math.max(y1, C.top + 22), C.bottom - 22);
+            var L = Math.min(x1, x2) - 4, T = Math.min(y1, y2) - 4, W = Math.abs(x2 - x1) + 8, H = Math.abs(y2 - y1) + 8;
+            n.setAttribute('width', W); n.setAttribute('height', H); n.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+            n.style.left = Math.round(L - B.left) + 'px'; n.style.top = Math.round(T - B.top) + 'px';
+            var ax = x1 - L, ay = y1 - T, bx = x2 - L, by = y2 - T, mx = (ax + bx) / 2;
+            n.innerHTML = '<path d="M' + ax + ' ' + ay + ' C' + mx + ' ' + ay + ' ' + mx + ' ' + by + ' ' + bx + ' ' + by + '" fill="none" stroke="#2f7f76" stroke-width="2.2" stroke-linecap="round"/>' +
+              '<circle cx="' + ax + '" cy="' + ay + '" r="3.2" fill="#2f7f76"/><circle cx="' + bx + '" cy="' + by + '" r="3.2" fill="#2f7f76"/>';
             box.appendChild(n); c.classList.add('bk-katt');
           });
         };

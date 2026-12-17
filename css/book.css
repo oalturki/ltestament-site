@@ -4619,3 +4619,8 @@ html body:not(.bk-night) .bk-kcas .bk-kcol{ pointer-events:auto; background:#fbf
   padding:12px 8px 8px !important; margin-bottom:0 !important; border:0 !important; }
 html body:not(.bk-night) .bk-kcas .bk-kcol + .bk-kcol, html body:not(.bk-night) .bk-kcas.bk-vcas .bk-kcol + .bk-kcol{ border:0 !important; }
 .bk-knoanim, .bk-knoanim *{ animation:none !important; transition:none !important; }
+/* the line from the chosen row to its column (Dec 17 2026) */
+.bk-kcas .bk-klink{ position:absolute; pointer-events:none; overflow:visible; z-index:3; }
+html body:not(.bk-night) .bk-kcas:not([hidden]){ gap:16px !important; }
+body.bk-night .bk-kcas .bk-klink path, body.bk-night .bk-kcas .bk-klink circle{ stroke:#c9b27a; fill:#c9b27a; }
+body.bk-night .bk-kcas .bk-klink path{ fill:none; }
