@@ -2459,6 +2459,7 @@
         // «العرض»: the page behind is left clear, so its colour and brightness are seen while they are set
         ov.classList.toggle('bk-msview', k === 'view');
         menu.hidden = !!k; quick.hidden = !!k; backB.hidden = !k;
+        head2.querySelectorAll('.bk-mslg, .bk-msshare').forEach(function (e) { e.hidden = !!k; });
         // the tour and the font's credit: at the end of the settings list only, not under each page
         sbody.querySelectorAll('.bk-mstour, .bk-msfoot, .bk-lgrow, .bk-mstabs').forEach(function (e) { e.hidden = !!k; });
         headT.textContent = k ? secs[k].dataset.title : L.settings;
@@ -2574,7 +2575,17 @@
         b.onclick = function () { var x = lgList.querySelectorAll('.bk-lg')[LANGS.map(function (y) { return y[0]; }).indexOf(g[0])]; if (x) x.click(); };
         lgRow.appendChild(b);
       });
-      sbody.insertBefore(lgRow, sbody.firstChild);
+      // the language now a small button in the head, by the close (the owner, Dec 17 2026: set once, it took a whole
+      // row): a globe — known in every language — and the language in use, in its own name; a touch opens the phone's
+      // own list of the six, each in its own name
+      var LGN = { ar: 'العربية', en: 'English', fr: 'Français', es: 'Español', ru: 'Русский', ur: 'اردو' };
+      var lgB = document.createElement('label'); lgB.className = 'bk-mslg';
+      lgB.innerHTML = svg(IC.lang) + '<span>' + esc((LGR.filter(function (g) { return g[0] === C.lang; })[0] || [0, C.lang])[1]) + '</span><select aria-label="Language">' +
+        LGR.map(function (g) { return '<option value="' + g[0] + '"' + (g[0] === C.lang ? ' selected' : '') + '>' + esc(LGN[g[0]]) + '</option>'; }).join('') + '</select>';
+      lgB.querySelector('select').onchange = function () {
+        var v = this.value, x = lgList.querySelectorAll('.bk-lg')[LANGS.map(function (y) { return y[0]; }).indexOf(v)]; if (x) x.click();
+      };
+      head2.insertBefore(lgB, head2.querySelector('.bk-msx'));
       // keep the screen on while the Mushaf is open (Screen Wake Lock), as Mushaf apps do; a switch to turn it off
       var WKL = { ar: ['إبقاء الشاشة مضاءة', 'لا تنطفئ الشاشة ما دام المصحف مفتوحًا'], ur: ['اسکرین روشن رکھیں', 'مصحف کھلا رہے تو اسکرین بند نہیں ہوگی'],
                   en: ['Keep the screen on', 'The screen stays on while the Mushaf is open'], fr: ['Garder l’écran allumé', 'L’écran reste allumé tant que le Mushaf est ouvert'],
@@ -2843,7 +2854,8 @@
         var RS = window.ReadStats; if (!RS) return;
         RS.sum().then(function (sm) { rsBox.innerHTML = RS.html(sm, C.lang); RS.wire(rsBox); });
       };
-      var open = function () { goSec(null); fillPanes(); fillMenu(); if (root.__verFill) root.__verFill(); ov.classList.add('on'); }, shut = function () { ov.classList.remove('on'); };
+      // opened at its top each time (the owner, Dec 17 2026: it came back where it had been scrolled to)
+      var open = function () { goSec(null); fillPanes(); fillMenu(); if (root.__verFill) root.__verFill(); sbody.scrollTop = 0; var shx = ov.querySelector('.bk-msheet'); if (shx) shx.scrollTop = 0; ov.classList.add('on'); }, shut = function () { ov.classList.remove('on'); };
       window.LtOpenSec = function (k) { open(); goSec(k); };
       moreBtn.onclick = open;
       // larger screens: a gear in the top bar opens the same drawer
@@ -3248,7 +3260,10 @@
         if (navigator.clipboard) navigator.clipboard.writeText(url).then(copied, function () { LtAsk.copy(document.title, url); });
         else LtAsk.copy(document.title, url);
       };
-      var qrow = sbody.querySelector('.bk-msquick'); (qrow || sbody).appendChild(shb);   // beside «bookmark» and «search», at the top
+      // sharing: a small button at the head's other side (the owner, Dec 17 2026: needed now and then, it took a whole row)
+      shb.className = 'bk-msshare'; shb.setAttribute('aria-label', SHL[0]);
+      shb.innerHTML = svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>');
+      head2.insertBefore(shb, headT);
       var trb = document.createElement('button'); trb.type = 'button'; trb.className = 'bk-mstour';
       trb.textContent = '';
       trb.onclick = function () { shut(); if (root.__tour) setTimeout(root.__tour, 350); };

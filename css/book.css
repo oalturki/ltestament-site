@@ -4723,3 +4723,17 @@ body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .tk-sels .tk-ti{ flex:1; min-width:0; border:.5px solid rgba(0,0,0,.28); border-radius:10px; background:#fff; padding:9px 12px; font-size:16px; }
 .tk-sels .tk-ti.bad{ border-color:#b3412e; }
 .tk-line .tk-lb{ width:62px; }
+/* the settings' head: share at one side, the language and the close at the other (Dec 17 2026) */
+.bk-msside .bk-mshead{ gap:8px; }
+.bk-msside .bk-mshead h2{ flex:1; }
+.bk-mslg{ position:relative; display:flex; align-items:center; gap:5px; padding:6px 10px; border:1px solid #e2d3a4; border-radius:999px; background:#fffdf7; color:#3d2f0c; font-size:.85rem; font-weight:700; cursor:pointer; white-space:nowrap; }
+.bk-mslg[hidden], .bk-msshare[hidden]{ display:none !important; }
+.bk-mslg svg{ width:18px; height:18px; stroke:#2f6b45; fill:none; stroke-width:1.8; }
+.bk-mslg select{ position:absolute; inset:0; width:100%; height:100%; opacity:0; font-size:16px; cursor:pointer; }
+.bk-msshare{ display:flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%; border:1px solid #e2d3a4; background:#fffdf7; cursor:pointer; padding:0; }
+.bk-msshare svg{ width:20px; height:20px; stroke:#2f6b45; fill:none; stroke-width:1.8; }
+.bk-msside .bk-mshead h2{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:1.1rem; min-width:0; }
+.bk-msquick:empty{ display:none !important; }
+.bk-mslg{ padding:6px 9px; }
+.bk-msshare{ width:36px; height:36px; flex:none; }
+.bk-mslg{ flex:none; }
