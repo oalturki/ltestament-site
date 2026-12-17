@@ -3972,8 +3972,16 @@
           // a touch shows it large, filling the screen (the owner, Dec 17 2026); a touch on that closes it
           var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b><i></i>';
           document.body.appendChild(big);
-          big.onclick = function () { big.hidden = true; };
-          pill.onclick = function () { big.hidden = false; draw(); };
+          // the screen stays lit while it is shown (the owner, Dec 17 2026: one praying the sunnah before the Jumu'ah
+          // watches it), whatever «إبقاء الشاشة مضاءة» says; on closing, that choice again
+          var bigLock = null;
+          var awake = function (on) {
+            if (window.Capacitor && window.Capacitor.nativePromise) window.Capacitor.nativePromise('PrayerAlarm', 'keepAwake', { on: on }).catch(function () {});
+            if (on && 'wakeLock' in navigator && !bigLock) navigator.wakeLock.request('screen').then(function (l) { bigLock = l; }).catch(function () {});
+            if (!on) { if (bigLock) { try { bigLock.release(); } catch (x) {} bigLock = null; } if (root.__wake) root.__wake(); }
+          };
+          big.onclick = function () { big.hidden = true; awake(false); };
+          pill.onclick = function () { big.hidden = false; draw(); awake(true); };
           root.__ptime();
         })();
         if (qp.querySelector('.q-gh')) qp.querySelector('.q-gh').onclick = function (e) {
