@@ -2694,9 +2694,10 @@
           };
           if (/[?&]dz=1/.test(location.search)) dzMake();
           else if (window.Capacitor && window.Capacitor.nativePromise) window.Capacitor.nativePromise('PrayerAlarm', 'dhikrStop', {}).then(dzMake, function () {});
-          var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=67';
-          paJs.onload = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); if (window.LtPrayerAlarm.mountS) window.LtPrayerAlarm.mountS(siSec); } };
-          document.head.appendChild(paJs);
+          var paMount = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); if (window.LtPrayerAlarm.mountS) window.LtPrayerAlarm.mountS(siSec); } };
+          if (window.LtPrayerAlarm) paMount();
+          else if (document.querySelector('script[src^="/js/prayer-alarm.js"]')) { var pw = setInterval(function () { if (window.LtPrayerAlarm) { clearInterval(pw); paMount(); } }, 200); }
+          else { var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=68'; paJs.onload = paMount; document.head.appendChild(paJs); }
         }
         // القبلة — every language of the Mushaf; the widget's «القبلة» opens it (js/qibla.js); it reads the phone's compass
         IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
@@ -3888,6 +3889,7 @@
           // what each mode has: reading and memorizing all three; silent recitation its pace and reciter; reciting the time alone
           var mt = document.body.classList.contains('bk-mt') && !qSil();
           qp.querySelector('.q-rc').hidden = mt; qp.querySelector('.q-sp').hidden = mt;
+          var pt = qp.querySelector('.q-pt'); if (pt) pt.querySelector('.pc-sw').classList.toggle('on', localStorage.getItem('lt_ptime') === '1');
           var gh = qp.querySelector('.q-gh');
           if (gh) { gh.hidden = mt || qSil(); gh.querySelector('.pc-sw').classList.toggle('on', !!(rep && rep.gharib)); }
           var sb = document.querySelector('.bk-mnav .bk-msnd'), qs = qp.querySelector('.q-snd');
@@ -3903,9 +3905,50 @@
           '<button type="button" class="q-sp"><small>' + esc(PL[4]) + '</small><b></b></button>' +
           // غريب القرآن, a switch under the speed (the owner, Dec 16 2026): Arabic pages
           (C.lang === 'ar' ? '<button type="button" class="q-gh"><small>غريب القرآن</small><i class="pc-sw"></i></button>' : '') +
+          // the adhan's time, floating on the page (the owner, Dec 17 2026): for one praying at night or waiting in the mosque
+          (C.lang === 'ar' && window.Capacitor ? '<button type="button" class="q-pt"><small>وقت الأذان</small><i class="pc-sw"></i></button>' : '') +
           // silent recitation: the reciter's sound, on or off (the owner, Dec 11 2026: out of the bar, into the box)
           '<button type="button" class="q-snd" hidden><small></small><i></i></button>';
         setInterval(qpFill, 1000);
+        if (qp.querySelector('.q-pt')) qp.querySelector('.q-pt').onclick = function (e) {
+          e.stopPropagation();
+          try { localStorage.setItem('lt_ptime', localStorage.getItem('lt_ptime') === '1' ? '0' : '1'); } catch (x) {}
+          if (root.__ptime) root.__ptime();
+          qpFill();
+        };
+        // the floating clock: «الفجر بعد ١:٢٣:٠٥» before the adhan, «مضى على الفجر ٠٥:١٢» for half an hour after it;
+        // a touch hides it (its switch is in the box)
+        (function () {
+          var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'bk-ptime'; pill.hidden = true;
+          document.body.appendChild(pill);
+          var list = null, day = '', tick = null, AFTER = 30 * 60000;
+          var two = function (n) { return String(n).padStart(2, '0'); };
+          var dur = function (ms) { var t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sc = t % 60; return (h ? h + ':' + two(m) : m) + ':' + two(sc); };
+          var draw = function () {
+            if (!list || !window.LtPrayerAlarm) return;
+            var now = Date.now(), last = null, next = null;
+            list.forEach(function (x) { if (x.at <= now) last = x; else if (!next) next = x; });
+            var A = window.LtPrayerAlarm.arN;
+            pill.textContent = last && now - last.at < AFTER ? 'مضى على ' + last.name + ' ' + A(dur(now - last.at)) : next ? next.name + ' بعد ' + A(dur(next.at - now)) : '';
+            pill.hidden = !pill.textContent;
+            // on the line under the top bar, wherever the phone puts it
+            var hb = document.querySelector('.bk-hdr2'); if (hb) { var r = hb.getBoundingClientRect(); if (r.height) pill.style.top = Math.round(r.bottom - 9) + 'px'; }
+          };
+          var load = function () {
+            var d = new Date().toDateString(); if (list && day === d) return draw();
+            window.LtPrayerAlarm.around().then(function (l) { list = l; day = d; if (!l) pill.hidden = true; draw(); }, function () {});
+          };
+          root.__ptime = function () {
+            var on = localStorage.getItem('lt_ptime') === '1';
+            clearInterval(tick); tick = null; pill.hidden = true;
+            if (!on) return;
+            var go = function () { load(); tick = setInterval(function () { if (new Date().toDateString() !== day) load(); else draw(); }, 1000); };
+            if (window.LtPrayerAlarm) go();
+            else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=68'; sj.onload = go; document.head.appendChild(sj); }
+          };
+          pill.onclick = function () { try { localStorage.setItem('lt_ptime', '0'); } catch (x) {} root.__ptime(); };
+          root.__ptime();
+        })();
         if (qp.querySelector('.q-gh')) qp.querySelector('.q-gh').onclick = function (e) {
           e.stopPropagation();
           rep.gharib = !rep.gharib; if (!embed) store('lt_rec_rep', JSON.stringify(rep));

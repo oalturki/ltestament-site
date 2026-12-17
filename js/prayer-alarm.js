@@ -962,5 +962,18 @@
   }
   var khT = null;
   window.addEventListener('lt-khatma', function () { if (!window.Capacitor) return; clearTimeout(khT); khT = setTimeout(function () { apply(); }, 4000); });
-  window.LtPrayerAlarm = { mount: mount, mountX: mountX, mountS: mountS, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
+  // the prayers around now, for the floating clock on the Mushaf page (the owner, Dec 17 2026): yesterday's, today's
+  // and tomorrow's adhans in order; Friday's noon is the Jumu'ah; nothing without a place
+  function around() {
+    var c = cfg(); if (c.lat == null) return Promise.resolve(null);
+    return adhan().then(function (A) {
+      var out = [], d0 = new Date(); d0.setHours(12, 0, 0, 0);
+      [-1, 0, 1].forEach(function (i) {
+        var day = new Date(d0.getTime() + i * 864e5), t = times(A, c, day), fri = day.getDay() === 5;
+        PR.slice(0, 5).forEach(function (x) { out.push({ name: fri && x[0] === 'dhuhr' ? 'الجمعة' : x[1], at: t[x[0]].getTime() }); });
+      });
+      return out.sort(function (a, b) { return a.at - b.at; });
+    });
+  }
+  window.LtPrayerAlarm = { around: around, arN: arN, mount: mount, mountX: mountX, mountS: mountS, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
 })();
