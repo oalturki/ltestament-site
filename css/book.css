@@ -4641,3 +4641,10 @@ body.bk-night .bk-ptbig{ filter:brightness(.9); }
 .bk-ptbig::before{ content:''; position:absolute; inset:0; pointer-events:none; border-style:solid; border-width:118px; border-image:url('/img/ptime-frame.jpg?v=1') 480 fill / 118px stretch; z-index:-1; }
 .bk-ptbig{ isolation:isolate; }
 .bk-ptbig span{ white-space:nowrap; }
+.bk-ptbig .bk-ptdnd{ position:absolute; bottom:132px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; padding:8px 16px; border-radius:999px;
+  background:rgba(255,255,255,.8); border:1px solid #d9c690; font:700 1rem 'Tajawal',sans-serif; color:#1f5f5b; white-space:nowrap; cursor:default; }
+.bk-ptbig .bk-ptdnd[hidden]{ display:none !important; }
+.bk-ptbig .bk-ptdnd span{ font:inherit !important; }
+.bk-ptbig .bk-ptdnd input{ -webkit-appearance:none; appearance:none; position:relative; width:46px; height:28px; border-radius:14px; background:#d5d0c5; margin:0; cursor:pointer; transition:background .2s; }
+.bk-ptbig .bk-ptdnd input::after{ content:''; position:absolute; top:3px; right:3px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:right .2s; }
+.bk-ptbig .bk-ptdnd input:checked{ background:#2f7f76; } .bk-ptbig .bk-ptdnd input:checked::after{ right:21px; }

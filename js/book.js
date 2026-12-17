@@ -2692,7 +2692,7 @@
           var paMount = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); if (window.LtPrayerAlarm.mountS) window.LtPrayerAlarm.mountS(siSec); } };
           if (window.LtPrayerAlarm) paMount();
           else if (document.querySelector('script[src^="/js/prayer-alarm.js"]')) { var pw = setInterval(function () { if (window.LtPrayerAlarm) { clearInterval(pw); paMount(); } }, 200); }
-          else { var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=71'; paJs.onload = paMount; document.head.appendChild(paJs); }
+          else { var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=72'; paJs.onload = paMount; document.head.appendChild(paJs); }
         }
         // القبلة — every language of the Mushaf; the widget's «القبلة» opens it (js/qibla.js); it reads the phone's compass
         IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
@@ -3968,10 +3968,13 @@
             if (!on) return;
             var go = function () { load(); tick = setInterval(function () { if (new Date().toDateString() !== day) load(); else draw(); }, 1000); };
             if (window.LtPrayerAlarm) go();
-            else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=71'; sj.onload = go; document.head.appendChild(sj); }
+            else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=72'; sj.onload = go; document.head.appendChild(sj); }
           };
           // a touch shows it large, filling the screen (the owner, Dec 17 2026); a touch on that closes it
-          var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b><i></i>';
+          var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b><i></i>' +
+            // «حجب الإشعارات» (the owner, Dec 17 2026): Do Not Disturb from opening till closing, or an hour after the
+            // adhan shown; remembered; only where the silencing shortcut has run
+            '<label class="bk-ptdnd" hidden><span>حجب الإشعارات</span><input type="checkbox"></label>';
           document.body.appendChild(big);
           // the screen stays lit while it is shown (the owner, Dec 17 2026: one praying the sunnah before the Jumu'ah
           // watches it), whatever «إبقاء الشاشة مضاءة» says; on closing, that choice again
@@ -3981,8 +3984,26 @@
             if (on && 'wakeLock' in navigator && !bigLock) navigator.wakeLock.request('screen').then(function (l) { bigLock = l; }).catch(function () {});
             if (!on) { if (bigLock) { try { bigLock.release(); } catch (x) {} bigLock = null; } if (root.__wake) root.__wake(); }
           };
-          big.onclick = function () { big.hidden = true; awake(false); };
-          pill.onclick = function () { big.hidden = false; draw(); awake(true); };
+          var dl = big.querySelector('.bk-ptdnd'), dc = dl.querySelector('input'), dndOn = false;
+          dl.onclick = function (e) { e.stopPropagation(); };
+          var dndEnd = function () {   // an hour after the adhan on the screen (the coming one, or the one just past)
+            var now = Date.now(), last = null, next = null;
+            (list || []).forEach(function (x) { if (x.at <= now) last = x; else if (!next) next = x; });
+            var tgt = big.querySelector('span').textContent.indexOf('مضى') === 0 && last ? last.at : next ? next.at : now;
+            return tgt + 3600000;
+          };
+          var dndSet = function (on) {
+            if (!window.LtPrayerAlarm || !window.LtPrayerAlarm.dnd) return;
+            if (on) { dndOn = true; window.LtPrayerAlarm.dnd(dndEnd()).catch(function () {}); }
+            else if (dndOn) { dndOn = false; window.LtPrayerAlarm.dnd(Date.now() + 1000).catch(function () {}); }
+          };
+          dc.onchange = function () { try { localStorage.setItem('lt_ptdnd', dc.checked ? '1' : '0'); } catch (x) {} dndSet(dc.checked); };
+          big.onclick = function () { big.hidden = true; awake(false); dndSet(false); };
+          pill.onclick = function () {
+            big.hidden = false; draw(); awake(true);
+            dc.checked = localStorage.getItem('lt_ptdnd') === '1';
+            if (window.LtPrayerAlarm && window.LtPrayerAlarm.scSeen) window.LtPrayerAlarm.scSeen().then(function (v) { dl.hidden = !v; if (v && dc.checked) dndSet(true); });
+          };
           root.__ptime();
         })();
         if (qp.querySelector('.q-gh')) qp.querySelector('.q-gh').onclick = function (e) {

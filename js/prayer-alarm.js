@@ -978,5 +978,7 @@
       return out.sort(function (a, b) { return a.at - b.at; });
     });
   }
-  window.LtPrayerAlarm = { around: around, arN: arN, mount: mount, mountX: mountX, mountS: mountS, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
+  // Do Not Disturb for the large clock (the owner, Dec 17 2026): on till the given time; «off» by a second's end
+  function dnd(untilMs) { var sec = Math.max(1, Math.round((untilMs - Date.now()) / 1000)); return nat('silenceTest', { kind: 'dnd', seconds: sec }); }
+  window.LtPrayerAlarm = { around: around, scSeen: scSeen, dnd: dnd, arN: arN, mount: mount, mountX: mountX, mountS: mountS, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
 })();
