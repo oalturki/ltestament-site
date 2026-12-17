@@ -4631,3 +4631,5 @@ body.bk-night .bk-kcas .bk-klink path{ fill:none; }
 .bk-ptbig span{ font:700 clamp(1.6rem, 8vw, 3rem) 'Tajawal',sans-serif; }
 .bk-ptbig b{ font:800 clamp(4.5rem, 26vw, 11rem) 'Tajawal',sans-serif; font-variant-numeric:tabular-nums; direction:ltr; letter-spacing:.02em; line-height:1; }
 body.bk-night .bk-ptbig{ background:rgba(16,16,16,.97); color:#e6d8ae; }
+.bk-ptbig i{ font:600 clamp(1.3rem, 6.5vw, 2.4rem) 'Tajawal',sans-serif; font-style:normal; color:#6b665c; margin-top:6px; font-variant-numeric:tabular-nums; }
+body.bk-night .bk-ptbig i{ color:#b5ab90; }

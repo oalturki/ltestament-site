@@ -3944,7 +3944,11 @@
             var num = last && now - last.at < AFTER ? A(dur(now - last.at)) : next ? A(dur(next.at - now)) : '';
             pill.textContent = lbl ? lbl + ' ' + num : '';
             pill.hidden = !pill.textContent;
-            if (big && !big.hidden) { big.querySelector('span').textContent = lbl; big.querySelector('b').textContent = num; }
+            if (big && !big.hidden) {
+              var at = last && now - last.at < AFTER ? last.at : next ? next.at : 0, dt = new Date(at), hh = dt.getHours() % 12 || 12;
+              big.querySelector('span').textContent = lbl; big.querySelector('b').textContent = num;
+              big.querySelector('i').textContent = at ? 'الأذان ' + hh + ':' + two(dt.getMinutes()) : '';
+            }
             // on the line under the top bar, wherever the phone puts it
             // above the surah's name, in the strip over the frame, so the page does not move (the owner, Dec 17 2026)
             var hb = document.querySelector('.bk-hdr2'); if (hb) { var r = hb.getBoundingClientRect(); if (r.height) { var ft = r.top + 2;   // the outer frame's top edge, measured on the owner's phone
@@ -3963,7 +3967,7 @@
             else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=69'; sj.onload = go; document.head.appendChild(sj); }
           };
           // a touch shows it large, filling the screen (the owner, Dec 17 2026); a touch on that closes it
-          var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b>';
+          var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b><i></i>';
           document.body.appendChild(big);
           big.onclick = function () { big.hidden = true; };
           pill.onclick = function () { big.hidden = false; draw(); };
