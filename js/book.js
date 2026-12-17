@@ -2692,7 +2692,7 @@
           var paMount = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); if (window.LtPrayerAlarm.mountS) window.LtPrayerAlarm.mountS(siSec); } };
           if (window.LtPrayerAlarm) paMount();
           else if (document.querySelector('script[src^="/js/prayer-alarm.js"]')) { var pw = setInterval(function () { if (window.LtPrayerAlarm) { clearInterval(pw); paMount(); } }, 200); }
-          else { var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=77'; paJs.onload = paMount; document.head.appendChild(paJs); }
+          else { var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=78'; paJs.onload = paMount; document.head.appendChild(paJs); }
         }
         // القبلة — every language of the Mushaf; the widget's «القبلة» opens it (js/qibla.js); it reads the phone's compass
         IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
@@ -2707,7 +2707,7 @@
       if (C.lang === 'ar' && (window.Capacitor || /[?&]tabs=1/.test(location.search))) {
         newCard(null); card.dataset.tab = 'tasks';
         var tkBox = document.createElement('div'); card.appendChild(tkBox);
-        ltLoad(['/js/sync.js', '/js/tasks.js?v=2'], function () { if (window.LtTasks) window.LtTasks.ui(tkBox); });
+        ltLoad(['/js/sync.js', '/js/tasks.js?v=3'], function () { if (window.LtTasks) window.LtTasks.ui(tkBox); });
       }
       // the user guide: a page per service, folded (data/guide/<lang>.html, built by tools/build_guide.py; Arabic so far)
       var GDL = { ar: ['المساعدة', 'دليل الاستخدام'] }[C.lang];
@@ -3995,7 +3995,7 @@
             if (!on) return;
             var go = function () { load(); tick = setInterval(function () { if (new Date().toDateString() !== day) load(); else draw(); }, 1000); };
             if (window.LtPrayerAlarm) go();
-            else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=77'; sj.onload = go; document.head.appendChild(sj); }
+            else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=78'; sj.onload = go; document.head.appendChild(sj); }
           };
           // a touch shows it large, filling the screen (the owner, Dec 17 2026); a touch on that closes it
           var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b><i></i><em></em>' +

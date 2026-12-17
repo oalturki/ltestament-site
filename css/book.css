@@ -4708,3 +4708,18 @@ body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .bk-ptbig .bk-ptsil button{ border:none; background:none; border-radius:999px; padding:8px 13px; font:700 .95rem 'Tajawal',sans-serif; color:#1f5f5b; cursor:pointer; }
 .bk-ptbig .bk-ptsil button.on{ background:#1f5f5b; color:#fff; }
 .bk-ptbig .bk-ptsil > span{ font:700 1rem 'Tajawal',sans-serif !important; color:#1f5f5b !important; margin:0 !important; }
+/* «مواعيدي ومهامي»: the form in drop-down lists (Dec 17 2026) */
+.tk-line{ display:flex; align-items:center; gap:10px; margin-top:10px; }
+.tk-line .tk-lb{ flex:none; width:64px; margin:0; }
+.tk-sels{ flex:1; display:flex; gap:8px; min-width:0; }
+.tk-sel{ flex:1; min-width:0; position:relative; -webkit-appearance:none; appearance:none; border:.5px solid rgba(0,0,0,.28); border-radius:10px; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f5f5b' stroke-width='2'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat left 8px center / 16px;
+  padding:9px 12px 9px 28px; font:inherit; font-size:16px; color:#2a2a26; direction:rtl; text-align:right; cursor:pointer; overflow:hidden; }
+.tk-fake{ display:block; }
+.tk-fake input{ position:absolute; inset:0; width:100%; height:100%; opacity:0; }
+.tk-line .tk-lb{ width:56px; }
+.tk-sels{ gap:6px; }
+.tk-sel{ padding:9px 8px 9px 22px; background-position:left 5px center; background-size:14px; }
+.tk-sel[data-f="rk"], .tk-sel[data-f="ampm"]{ flex:0 0 84px; }
+.tk-sels .tk-ti{ flex:1; min-width:0; border:.5px solid rgba(0,0,0,.28); border-radius:10px; background:#fff; padding:9px 12px; font-size:16px; }
+.tk-sels .tk-ti.bad{ border-color:#b3412e; }
+.tk-line .tk-lb{ width:62px; }
