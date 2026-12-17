@@ -972,7 +972,7 @@
       var out = [], d0 = new Date(); d0.setHours(12, 0, 0, 0);
       [-1, 0, 1].forEach(function (i) {
         var day = new Date(d0.getTime() + i * 864e5), t = times(A, c, day), fri = day.getDay() === 5;
-        PR.slice(0, 5).forEach(function (x) { out.push({ name: fri && x[0] === 'dhuhr' ? 'الجمعة' : x[1], at: t[x[0]].getTime() }); });
+        PR.slice(0, 5).forEach(function (x) { out.push({ k: x[0], name: fri && x[0] === 'dhuhr' ? 'الجمعة' : x[1], at: t[x[0]].getTime(), sr: x[0] === 'fajr' && t.sunrise ? t.sunrise.getTime() : 0 }); });
       });
       return out.sort(function (a, b) { return a.at - b.at; });
     });

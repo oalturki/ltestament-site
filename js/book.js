@@ -2692,7 +2692,7 @@
           var paMount = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); if (window.LtPrayerAlarm.mountS) window.LtPrayerAlarm.mountS(siSec); } };
           if (window.LtPrayerAlarm) paMount();
           else if (document.querySelector('script[src^="/js/prayer-alarm.js"]')) { var pw = setInterval(function () { if (window.LtPrayerAlarm) { clearInterval(pw); paMount(); } }, 200); }
-          else { var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=69'; paJs.onload = paMount; document.head.appendChild(paJs); }
+          else { var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=70'; paJs.onload = paMount; document.head.appendChild(paJs); }
         }
         // القبلة — every language of the Mushaf; the widget's «القبلة» opens it (js/qibla.js); it reads the phone's compass
         IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
@@ -3940,12 +3940,15 @@
             var now = Date.now(), last = null, next = null;
             list.forEach(function (x) { if (x.at <= now) last = x; else if (!next) next = x; });
             var A = function (t) { return String(t); };   // the clock in Western digits (the owner, Dec 17 2026)
-            var lbl = last && now - last.at < AFTER ? 'مضى على ' + last.name : next ? next.name + ' بعد' : '';
-            var num = last && now - last.at < AFTER ? A(dur(now - last.at)) : next ? A(dur(next.at - now)) : '';
+            // «مضى على» until half the time to the next prayer; after the Fajr, until an hour past sunrise — then the
+            // next prayer's count (the owner, Dec 17 2026)
+            var sw = last && next ? (last.sr ? last.sr + 3600000 : last.at + (next.at - last.at) / 2) : 0, past = !!last && now < sw;
+            var lbl = past ? 'مضى على ' + last.name : next ? next.name + ' بعد' : '';
+            var num = past ? A(dur(now - last.at)) : next ? A(dur(next.at - now)) : '';
             pill.textContent = lbl ? lbl + ' ' + num : '';
             pill.hidden = !pill.textContent;
             if (big && !big.hidden) {
-              var at = last && now - last.at < AFTER ? last.at : next ? next.at : 0, dt = new Date(at), hh = dt.getHours() % 12 || 12;
+              var at = past ? last.at : next ? next.at : 0, dt = new Date(at), hh = dt.getHours() % 12 || 12;
               big.querySelector('span').textContent = lbl; big.querySelector('b').textContent = num;
               big.querySelector('i').textContent = at ? 'الأذان ' + hh + ':' + two(dt.getMinutes()) : '';
             }
@@ -3964,7 +3967,7 @@
             if (!on) return;
             var go = function () { load(); tick = setInterval(function () { if (new Date().toDateString() !== day) load(); else draw(); }, 1000); };
             if (window.LtPrayerAlarm) go();
-            else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=69'; sj.onload = go; document.head.appendChild(sj); }
+            else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=70'; sj.onload = go; document.head.appendChild(sj); }
           };
           // a touch shows it large, filling the screen (the owner, Dec 17 2026); a touch on that closes it
           var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b><i></i>';
