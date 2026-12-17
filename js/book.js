@@ -3978,9 +3978,12 @@
             var hb = document.querySelector('.bk-hdr2');
             // the clock belongs to the Mushaf page: hidden when anything covers the page's top bar — the settings, a
             // window, a list (the owner, Dec 17 2026)
-            if (hb && !pill.hidden) { var rr = hb.getBoundingClientRect(), at2 = rr.height ? document.elementFromPoint(rr.left + rr.width / 2, rr.top + rr.height / 2) : null; if (!at2 || !hb.contains(at2)) pill.hidden = true; }
-            if (hb) { var r = hb.getBoundingClientRect(); if (r.height) { var ft = r.top + 2;   // the outer frame's top edge, measured on the owner's phone
-              pill.style.top = Math.max(0, Math.round(ft - pill.offsetHeight + 1)) + 'px'; } }   // its foot on the outer frame (the owner, Dec 17 2026)
+            // placed first, while it shows: hidden, it has no height, and was put over the bar — where it then hid itself
+            // for good (the owner's phone, Dec 17 2026: the clock on, but not on the page till the app was opened again)
+            if (hb && !pill.hidden) { var r = hb.getBoundingClientRect(); if (r.height) { var ft = r.top + 2;   // the outer frame's top edge, measured on the owner's phone
+              pill.style.top = Math.max(0, Math.round(ft - (pill.offsetHeight || 26) + 1)) + 'px'; } }   // its foot on the outer frame (the owner, Dec 17 2026)
+            if (hb && !pill.hidden) { var rr = hb.getBoundingClientRect(), at2 = rr.height ? document.elementFromPoint(rr.left + rr.width / 2, rr.top + rr.height / 2) : null;
+              if (!at2 || (!hb.contains(at2) && at2 !== pill && !pill.contains(at2))) pill.hidden = true; }
           };
           var load = function () {
             var d = new Date().toDateString(); if (list && day === d) return draw();
@@ -4027,17 +4030,26 @@
           };
           // the mode now on is ended, then the one chosen begun (silent and airplane: on now, off at the end — or at
           // once when he closes the clock or picks another)
+          // the shortcut asks the app «what now?» and is told the signal nearest that moment (build 39): so the end of
+          // the mode on and the start of the one chosen go twenty seconds apart, or both runs hear the same answer and
+          // one is lost (the owner's phone, Dec 17 2026: Do Not Disturb and the airplane mode stayed on). Silent and
+          // airplane have no end of their own here: sent again for fifteen seconds, they end then.
+          var silTok = 0;
           var silSet = function (k) {
             var P = window.LtPrayerAlarm; if (!P || !P.dnd) return;
             var nat2 = function (o) { return window.Capacitor && window.Capacitor.nativePromise ? window.Capacitor.nativePromise('PrayerAlarm', 'silenceTest', o).catch(function () {}) : null; };
             if (silNow === k) return;
-            var prev = silNow;
-            if (silNow === 'dnd') (P.dndOff ? P.dndOff() : P.dnd(Date.now() + 1000)).catch(function () {});
-            else if (silNow === 'silent' || silNow === 'air') nat2({ kind: silNow, seconds: 2 });
+            var prev = silNow, tok = ++silTok;
+            if (prev === 'dnd') (P.dndOff ? P.dndOff() : P.dnd(Date.now() + 1000)).catch(function () {});
+            else if (prev === 'silent' || prev === 'air') nat2({ kind: prev, seconds: 15 });
             silNow = k;
-            var sec = Math.max(60, Math.round((dndEnd() - Date.now()) / 1000));
-            if (k === 'dnd') P.dnd(dndEnd()).catch(function () {});
-            else if (k === 'silent' || k === 'air') setTimeout(function () { nat2({ kind: k, seconds: sec }); }, prev === 'silent' || prev === 'air' ? 2500 : 0);
+            if (k === 'none') return;
+            setTimeout(function () {
+              if (tok !== silTok) return;
+              var sec = Math.max(60, Math.round((dndEnd() - Date.now()) / 1000));
+              if (k === 'dnd') P.dnd(dndEnd()).catch(function () {});
+              else nat2({ kind: k, seconds: sec });
+            }, prev === 'none' ? 0 : 20000);
           };
           dl.onclick = function (e) {
             e.stopPropagation();
