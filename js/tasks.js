@@ -400,6 +400,17 @@
     };
     el.onchange = function (e) {
       var t = e.target;
+      // a line typed in «الموضوع:» (the owner, Dec 17 2026): its day and time, where they are understood, fill the
+      // lists under it, and the words left are the subject — seen, and set right, before «حفظ»
+      if (f && t.classList.contains('tk-ti')) {
+        var r = parse(t.value || '');
+        if (r.d || r.tm || r.pr) {
+          f.ti = r.ti; if (r.d) f.d = r.d; f.wk = null;
+          if (r.tm || r.pr) { f.k = 'ap'; f.tm = r.tm || ''; f.pr = r.pr || ''; if (f.rk === 'none' && !f.id) f.rk = 'note'; }
+          form();
+        } else f.ti = t.value;
+        return;
+      }
       if (f && t.classList.contains('tk-sel') && t.dataset.f) { var ti0 = el.querySelector('.tk-ti'); if (ti0) f.ti = ti0.value; pick(t.dataset.f, t.value); }
       else if (f && t.classList.contains('tk-date')) { if (t.value) { f.d = t.value; f.wk = null; } form(); }
       else if (f && t.classList.contains('tk-rt')) { if (t.value) f.rt = t.value; form(); }
