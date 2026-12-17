@@ -2137,13 +2137,8 @@
               }
               d.querySelectorAll('.bk-vlist > button').forEach(function (b) { b.__home = b.parentNode; vc2.appendChild(b); });
               requestAnimationFrame(function () {
-                var B = cas.getBoundingClientRect(), R = t.getBoundingClientRect(), h = vc2.getBoundingClientRect().height;
-                var top = Math.max(B.top, Math.min(R.top - 6, B.bottom - h));
-                vc2.style.marginBottom = Math.max(0, Math.round(B.bottom - (top + h))) + 'px';
-                var Cr = vc2.getBoundingClientRect(); vn = document.createElement('div'); vn.className = 'bk-knotch bk-knotchr';
-                vn.style.left = Math.round(Cr.right - B.left - 7) + 'px';
-                vn.style.top = Math.round(Math.min(Math.max(R.top + R.height / 2, Cr.top + 14), Cr.bottom - 14) - B.top - 7) + 'px';
-                cas.appendChild(vn);
+                // the same line as the modes' menu, from the chosen group to its list (the owner, Dec 17 2026)
+                vn = root.__klink(cas, t, vc2); if (vn) cas.appendChild(vn);
               });
             };
             ov4.querySelectorAll('.bk-vgrp').forEach(function (d, gi) {
@@ -3726,6 +3721,21 @@
       // the modes in columns (the owner, Dec 7 2026): the four stacked one above the other; a tap on one shows its
       // choices in a column beside it, and a choice that has its own (the reciter, «تسميع»'s kinds) a third beside that.
       // A mode not in use is switched to at once, and the columns open again from the new bar with its choices.
+      // a line from a chosen row to the column it opened (the owner, Dec 17 2026): from the row's edge, across the gap,
+      // to the column's edge at the nearest height it has; for both menus
+      root.__klink = function (box, row, c, n) {
+        var B = box.getBoundingClientRect(), R = row.getBoundingClientRect(), C = c.getBoundingClientRect();
+        if (!n) { n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('class', 'bk-klink'); }
+        var right = C.left >= R.right - 2, x1 = right ? R.right : R.left, x2 = right ? C.left : C.right;
+        var y1 = R.top + R.height / 2, y2 = Math.min(Math.max(y1, C.top + 22), C.bottom - 22);
+        var L = Math.min(x1, x2) - 4, T = Math.min(y1, y2) - 4, W = Math.abs(x2 - x1) + 8, H = Math.abs(y2 - y1) + 8;
+        n.setAttribute('width', W); n.setAttribute('height', H); n.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        n.style.left = Math.round(L - B.left) + 'px'; n.style.top = Math.round(T - B.top) + 'px';
+        var ax = x1 - L, ay = y1 - T, bx = x2 - L, by = y2 - T, mx = (ax + bx) / 2;
+        n.innerHTML = '<path d="M' + ax + ' ' + ay + ' C' + mx + ' ' + ay + ' ' + mx + ' ' + by + ' ' + bx + ' ' + by + '" fill="none" stroke="#2f7f76" stroke-width="2.2" stroke-linecap="round"/>' +
+          '<circle cx="' + ax + '" cy="' + ay + '" r="3.2" fill="#2f7f76"/><circle cx="' + bx + '" cy="' + by + '" r="3.2" fill="#2f7f76"/>';
+        return n;
+      };
       root.__kindRows = function (box, done, setFor, anchor) {
         var cur = root.__curKind ? root.__curKind() : 'read';
         setTimeout(function () { root.__kindOpenOn = null; }, 0);
@@ -3760,16 +3770,7 @@
             // its button, the next rises beside it — no lifting to the row that opened it
             // a line joins the chosen row to the column it opened (the owner, Dec 17 2026): from the row's edge, across
             // the gap, to the column's edge at the nearest height it has
-            var C = c.getBoundingClientRect(), n = c.__notch;
-            if (!n) { n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('class', 'bk-klink'); c.__notch = n; }
-            var right = C.left >= R.right - 2, x1 = right ? R.right : R.left, x2 = right ? C.left : C.right;
-            var y1 = R.top + R.height / 2, y2 = Math.min(Math.max(y1, C.top + 22), C.bottom - 22);
-            var L = Math.min(x1, x2) - 4, T = Math.min(y1, y2) - 4, W = Math.abs(x2 - x1) + 8, H = Math.abs(y2 - y1) + 8;
-            n.setAttribute('width', W); n.setAttribute('height', H); n.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
-            n.style.left = Math.round(L - B.left) + 'px'; n.style.top = Math.round(T - B.top) + 'px';
-            var ax = x1 - L, ay = y1 - T, bx = x2 - L, by = y2 - T, mx = (ax + bx) / 2;
-            n.innerHTML = '<path d="M' + ax + ' ' + ay + ' C' + mx + ' ' + ay + ' ' + mx + ' ' + by + ' ' + bx + ' ' + by + '" fill="none" stroke="#2f7f76" stroke-width="2.2" stroke-linecap="round"/>' +
-              '<circle cx="' + ax + '" cy="' + ay + '" r="3.2" fill="#2f7f76"/><circle cx="' + bx + '" cy="' + by + '" r="3.2" fill="#2f7f76"/>';
+            var n = root.__klink(box, row, c, c.__notch); c.__notch = n;
             box.appendChild(n); c.classList.add('bk-katt');
           });
         };
