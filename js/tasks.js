@@ -158,7 +158,15 @@
     var n = s.replace(/[أإآ]/g, 'ا').replace(/ة(?=\s|$)/g, 'ه');      // one length: the cuts are made in s by n's places
     var cut = [], r = { d: '', tm: '', pr: '' }, m, t0 = today();
     var take = function (re) { var x = re.exec(n); if (x) { var a = x.index + (x[1] ? x[1].length : 0); cut.push([a, x.index + x[0].length]); } return x; };
-    if (take(/(^|\s)(بعد غد|بعد بكره|بعد بكرا)(?=\s|$)/)) r.d = plus(t0, 2);
+    // the words of days and spans (the owner, Dec 17 2026): «بعد يومين», «بعد ٣ أيام», «بعد أسبوع», «الأسبوع القادم»,
+    // «الشهر الجاي», «بعد شهر»
+    var addM = function (k) { var x = dOf(t0); x.setMonth(x.getMonth() + k); return ymd(x); };
+    if ((m = take(/(^|\s)بعد (\d{1,2}) (ايام|يوم|يوما)(?=\s|$)/))) r.d = plus(t0, +m[2]);
+    else if (take(/(^|\s)بعد يومين(?=\s|$)/)) r.d = plus(t0, 2);
+    else if (take(/(^|\s)بعد اسبوعين(?=\s|$)/)) r.d = plus(t0, 14);
+    else if (take(/(^|\s)(بعد اسبوع|الاسبوع (القادم|الجاي|الياي|المقبل))(?=\s|$)/)) r.d = plus(t0, 7);
+    else if (take(/(^|\s)(بعد شهر|الشهر (القادم|الجاي|الياي|المقبل))(?=\s|$)/)) r.d = addM(1);
+    else if (take(/(^|\s)(بعد غد|بعد بكره|بعد بكرا)(?=\s|$)/)) r.d = plus(t0, 2);
     else if (take(/(^|\s)(غدا|بكره|بكرا)(?=\s|$)/)) r.d = plus(t0, 1);
     else if (take(/(^|\s)اليوم(?=\s|$)/)) r.d = t0;
     // after a prayer: «بعد المغرب», «بعد صلاه العصر», «بعد الجمعه»
@@ -166,7 +174,7 @@
       var w = m[4]; r.pr = { فجر: 'fajr', ظهر: 'dhuhr', عصر: 'asr', مغرب: 'maghrib', عشاء: 'isha', جمعه: 'dhuhr' }[w];
       if (w === 'جمعه' && !r.d) { var f = new Date(); f.setDate(f.getDate() + ((5 - f.getDay() + 7) % 7 || 7)); r.d = ymd(f); }
     }
-    if (!r.d && (m = take(/(^|\s)(يوم )?(ال)?(احد|اثنين|ثلاثاء|اربعاء|خميس|جمعه|سبت)(?=\s|$)/))) {
+    if (!r.d && (m = take(/(^|\s)(يوم )?(ال)?(احد|اثنين|ثلاثاء|اربعاء|خميس|جمعه|سبت)( (القادم|الجاي|الياي|المقبل))?(?=\s|$)/))) {
       var wi = ['احد', 'اثنين', 'ثلاثاء', 'اربعاء', 'خميس', 'جمعه', 'سبت'].indexOf(m[4]), g = new Date();
       g.setDate(g.getDate() + ((wi - g.getDay() + 7) % 7 || 7)); r.d = ymd(g);
     }
@@ -175,13 +183,25 @@
       if (!m[5] && ymd(dd) < t0) dd.setFullYear(y + 1);
       r.d = ymd(dd);
     }
+    // the hour in words after «الساعة»: «الساعة خمس ونص»
+    var NW = { 'واحده': 1, 'وحده': 1, 'ثنتين': 2, 'اثنين': 2, 'ثلاث': 3, 'اربع': 4, 'خمس': 5, 'ست': 6, 'سبع': 7, 'ثمان': 8, 'ثمانيه': 8, 'تسع': 9, 'عشر': 10, 'احدعش': 11, 'حدعش': 11, 'اثنعش': 12, 'ثنعش': 12 };
+    n = n.replace(/(الساعه )(واحده|وحده|ثنتين|اثنين|ثلاث|اربع|خمس|ست|سبع|ثمانيه|ثمان|تسع|عشر|احدعش|حدعش|اثنعش|ثنعش)( (ونص|وربع|الا ربع|وثلث))?(?=\s|$)/, function (all, a, w, x, q) {
+      var hh = NW[w], mi = q === 'ونص' ? 30 : q === 'وربع' ? 15 : q === 'وثلث' ? 20 : q === 'الا ربع' ? 45 : 0; if (q === 'الا ربع') hh = hh === 1 ? 12 : hh - 1;
+      if (hh >= 1 && hh <= 7) hh += 12;
+      r.tm = p2(hh) + ':' + p2(mi); r.amb = true;
+      var off = arguments[arguments.length - 2]; cut.push([off, off + all.length]);
+      return all.replace(/./g, ' ');
+    });
+    if (r.tm && r.amb && (!r.d || r.d === t0)) { var nw0 = new Date(), q0 = r.tm.split(':'); if (+q0[0] < 12 && +q0[0] * 60 + +q0[1] <= nw0.getHours() * 60 + nw0.getMinutes()) r.tm = p2(+q0[0] + 12) + ':' + q0[1]; }
     // a clock time: «الساعه 5», «5:30», «5 العصر», «9 م» (a bare number is the title's)
     var tmM = null;
-    if (!r.pr && (tmM = m = take(/(^|\s)(الساعه )?(\d{1,2})(:(\d{2}))?( (ص|م|صباحا|مساء|الصبح|الفجر|الظهر|العصر|المغرب|العشاء|الليل|بالليل))?(?=\s|$)/)) && (m[2] || m[4] || m[6])) {
+    if (!r.pr && !r.tm && (tmM = m = take(/(^|\s)(الساعه )?(\d{1,2})(:(\d{2}))?( (ص|م|صباحا|مساء|الصبح|الفجر|الظهر|العصر|المغرب|العشاء|الليل|بالليل))?(?=\s|$)/)) && (m[2] || m[4] || m[6])) {
       var h = +m[3], mi = m[5] ? +m[5] : 0, sf = m[7] || '';
       if (/^(ص|صباحا|الصبح|الفجر)$/.test(sf)) { if (h === 12) h = 0; }
       else if (sf) { if (h < 12 && !(sf === 'الظهر' && h >= 10)) h += 12; }
       else { if (h >= 1 && h <= 7) h += 12; if (h !== 12 && h !== 0) r.amb = true; }   // «5» alone: morning or evening — he sees it before it is kept
+      // an hour said without morning or evening, on today, already past: the evening's (Dec 17 2026: «اليوم 10:00» at 7 pm)
+      if (r.amb && h < 12 && (!r.d || r.d === t0)) { var nw = new Date(); if (h * 60 + mi <= nw.getHours() * 60 + nw.getMinutes()) h += 12; }
       if (h < 24 && mi < 60) r.tm = p2(h) + ':' + p2(mi);
     } else if (tmM) cut.pop();
     // a prayer's name alone, as a time: «الخميس العصر»
@@ -348,6 +368,14 @@
     }
     function commit() {
       var ti = el.querySelector('.tk-ti'); if (ti) f.ti = ti.value.trim();
+      // the line typed, read at «حفظ» too (the owner's phone, Dec 17 2026: the button was pressed with the keyboard up,
+      // and the line was never read): what it says fills what is still empty
+      var r = parse(f.ti || '');
+      if (r.d || r.tm || r.pr) {
+        f.ti = r.ti;
+        if (r.tm || r.pr) { if (!f.tm && !f.pr) { f.k = 'ap'; f.tm = r.tm || ''; f.pr = r.pr || ''; } }
+        if (r.d && !f.d) f.d = r.d;
+      }
       bad = {};
       if (!f.ti) bad.ti = 1;
       if (f.k === 'ap') { if (!f.d) bad.d = 1; if (!f.tm && !f.pr) bad.t = 1; }
