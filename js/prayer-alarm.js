@@ -979,6 +979,8 @@
     });
   }
   // Do Not Disturb for the large clock (the owner, Dec 17 2026): on till the given time; «off» by a second's end
-  function dnd(untilMs) { var sec = Math.max(1, Math.round((untilMs - Date.now()) / 1000)); return nat('silenceTest', { kind: 'dnd', seconds: sec }); }
+  // never less than a minute: a time already gone when the shortcut reaches it fails it («فشل التحكم التلقائي», the
+  // owner's phone, Dec 17 2026) — so closing ends it a minute later
+  function dnd(untilMs) { var sec = Math.max(60, Math.round((untilMs - Date.now()) / 1000)); return nat('silenceTest', { kind: 'dnd', seconds: sec }); }
   window.LtPrayerAlarm = { around: around, scSeen: scSeen, dnd: dnd, arN: arN, mount: mount, mountX: mountX, mountS: mountS, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
 })();
