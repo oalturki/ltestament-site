@@ -4611,3 +4611,11 @@ html body:not(.bk-night) .bk-kcas .bk-kcol{ padding:0 6px 4px !important; }
 .bk-ptime[hidden]{ display:none !important; }
 body.bk-night .bk-ptime{ background:rgba(30,30,30,.92); color:#e6d8ae; border-color:#5a4d2a; }
 .pc-qp .q-pt[hidden]{ display:none !important; } .pc-qp .q-pt .pc-sw{ margin-top:3px; transform:scale(.9); }
+/* each column its own card on one floor (the owner, Dec 17 2026): the first fixed above its button, the next rising
+   beside it at its own height — the sheet no longer grows and shrinks as a whole */
+html body:not(.bk-night) .bk-kcas:not([hidden]){ background:none !important; box-shadow:none !important; border:0 !important; padding:0 !important; gap:8px !important; align-items:flex-end !important; pointer-events:none !important; }
+html body:not(.bk-night) .bk-kcas:not([hidden])::before{ display:none !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol{ pointer-events:auto; background:#fbf9f4 !important; border-radius:18px !important; box-shadow:0 -4px 20px rgba(30,30,40,.18) !important;
+  padding:12px 8px 8px !important; margin-bottom:0 !important; border:0 !important; }
+html body:not(.bk-night) .bk-kcas .bk-kcol + .bk-kcol, html body:not(.bk-night) .bk-kcas.bk-vcas .bk-kcol + .bk-kcol{ border:0 !important; }
+.bk-knoanim, .bk-knoanim *{ animation:none !important; transition:none !important; }

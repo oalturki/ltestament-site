@@ -3732,6 +3732,7 @@
         var TABN = { read: MD[0], hifz: MD[1], tasmee: MD[2], exam: 'اختبارات' };
         if (box.__unmount) { box.__unmount(); box.__unmount = null; }
         box.innerHTML = ''; box.classList.add('bk-kcas'); box.__col3 = null;
+        box.classList.toggle('bk-knoanim', !!root.__kindNoAnim); root.__kindNoAnim = false;
         if (anchor) {
           var ar = anchor.getBoundingClientRect();
           box.style.setProperty('bottom', Math.round(window.innerHeight - ar.top + 8) + 'px', 'important');
@@ -3755,8 +3756,8 @@
           requestAnimationFrame(function () {
             if (!c.parentNode) return;
             var B = box.getBoundingClientRect(), R = row.getBoundingClientRect(), h = c.getBoundingClientRect().height;
-            var top = Math.max(B.top, Math.min(R.top - 6, B.bottom - h));
-            c.style.marginBottom = Math.max(0, Math.round(B.bottom - (top + h))) + 'px';
+            // each column stands on the same floor, its own height (the owner, Dec 17 2026): the first stays put above
+            // its button, the next rises beside it — no lifting to the row that opened it
             var C = c.getBoundingClientRect(), n = c.__notch || document.createElement('div');
             n.className = 'bk-knotch'; c.__notch = n;
             n.style.left = Math.round(C.left - B.left - 7) + 'px';
@@ -3780,7 +3781,8 @@
           c3 = col('bk-kc3 bk-kwide'); head(c3, title); mount(c3); box.__unmount = unmount;
           if (tile) attach(c3, tile);
         };
-        var go = function (k) { if (done) done(); if (root.__pickKind) root.__pickKind(k); if (k !== 'exam') setTimeout(function () { var b = document.querySelector(document.body.classList.contains('bk-dock') ? '.pc-more' : '.bk-mkind'); if (b) b.click(); }, 320); };
+        // switching modes keeps the menu where it is (the owner, Dec 17 2026): it opens again at once, without its entrance
+        var go = function (k) { if (done) done(); if (root.__pickKind) root.__pickKind(k); if (k !== 'exam') { root.__kindNoAnim = true; setTimeout(function () { var b = document.querySelector(document.body.classList.contains('bk-dock') ? '.pc-more' : '.bk-mkind'); if (b) b.click(); }, 30); } };
         var setRows = function (c, k) {
           var st = setFor ? setFor(k) : null;
           if (typeof st === 'function') { st(c); return; }
