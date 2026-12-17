@@ -29,27 +29,49 @@
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var put = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var syncOn = function () { return get('lt_tasks_sync') !== '0'; };
-  var key = function () { return syncOn() ? 'lt_tasks' : 'lt_tasks_dev'; };
-  function all() { try { var l = JSON.parse(get(key()) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  // where they are kept (the owner, Dec 17 2026: nothing of them in our database): «على الجوال» — this device alone,
+  // lt_tasks — or, chosen by the reader in the app, «في تقويم الجوال»: the phone's Calendar and Reminders, in a
+  // calendar and a list of the app's own, the only place they are then kept (lt_tasks_cal is the last read of them, for
+  // the list and the bells; lt_tasks_meta what the calendar has no field for: after which prayer, which reminder)
+  var CAL_NAME = 'مصحف العهد';       // the calendar's name, till the app's name is settled (the owner, Dec 17 2026)
+  var key = function () { return 'lt_tasks'; };
+  // the switch of the first days (sync to the account) is gone: a list kept apart by it comes back to the device's
+  (function () {
+    var dv = get('lt_tasks_dev'); if (!dv) return;
+    try { var a = JSON.parse(get('lt_tasks') || '[]'), b = JSON.parse(dv) || [], by = {}; a.concat(b).forEach(function (x) { if (!by[x.id] || (x.t || 0) > (by[x.id].t || 0)) by[x.id] = x; });
+      put('lt_tasks', JSON.stringify(Object.keys(by).map(function (k) { return by[k]; }))); } catch (e) {}
+    put('lt_tasks_dev', null); put('lt_tasks_sync', null);
+  })();
+  var nat = function (m, o) { var C = window.Capacitor; return C && C.nativePromise ? C.nativePromise('PrayerAlarm', m, o || {}) : Promise.reject(new Error('no app')); };
+  var calOk = false;                 // this app build has the calendar (asked once below)
+  var inCal = function () { return calOk && get('lt_tasks_mode') === 'cal'; };
+  var jget = function (k, d) { try { var v = JSON.parse(get(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } };
+  function all() {
+    if (inCal()) return jget('lt_tasks_cal', []);
+    var l = jget(key(), []); return Array.isArray(l) ? l : [];
+  }
   var tA = null;
   function changed() {
     try { window.dispatchEvent(new CustomEvent('lt-tasks')); } catch (e) {}
     clearTimeout(tA);
     tA = setTimeout(function () { if (window.Capacitor && window.LtPrayerAlarm && window.LtPrayerAlarm.apply) window.LtPrayerAlarm.apply().catch(function () {}); }, 1500);
   }
-  function keep(l) { put(key(), JSON.stringify(l)); if (syncOn() && window.LtSync) window.LtSync.touch('tasks'); changed(); }
+  function keep(l) { put(key(), JSON.stringify(l)); changed(); }
   function live() { return all().filter(function (x) { return x && !x.del; }); }
   function uid() { return crypto.randomUUID ? crypto.randomUUID() : 't' + Date.now() + Math.random().toString(16).slice(2); }
   function save(it) {
+    if (inCal()) return calSave(it);
     var l = all(), i = -1; it.t = Date.now(); if (!it.c) it.c = it.t; if (!it.id) it.id = uid();
     l.forEach(function (x, j) { if (x.id === it.id) i = j; });
     if (i >= 0) l[i] = it; else l.push(it);
     keep(l); return it;
   }
-  function remove(id) { keep(all().map(function (x) { return x.id === id ? { id: id, del: 1, t: Date.now() } : x; })); }
+  function remove(id) {
+    if (inCal()) { put('lt_tasks_cal', JSON.stringify(all().filter(function (x) { return x.id !== id; }))); var m = jget('lt_tasks_meta', {}); delete m[id]; put('lt_tasks_meta', JSON.stringify(m)); nat('calDelete', { id: id }).then(calRead, calRead); changed(); return; }
+    keep(all().map(function (x) { return x.id === id ? { id: id, del: 1, t: Date.now() } : x; })); }
   // what is long gone: deletions after a month, tasks done after a week, appointments past (not repeating) after a month
   function purge() {
+    if (inCal()) return;
     var now = Date.now(), l = all(), n = l.length;
     l = l.filter(function (x) {
       if (x.del) return now - (x.t || 0) < 30 * 864e5;
@@ -58,6 +80,57 @@
       return true;
     });
     if (l.length !== n) put(key(), JSON.stringify(l));
+  }
+
+  // the calendar's items in our form: an appointment's day and hour from its start (or, by our note, after which
+  // prayer); its reminder a notification where the calendar has an alert, unless our note says a bell
+  function fromCal(o) {
+    var m = jget('lt_tasks_meta', {})[o.id] || {}, it = { id: o.id, k: o.k, ti: o.ti || '', rp: o.rp || '', done: o.done || 0, c: o.c || 0, t: 0 };
+    if (o.k === 'ap') {
+      var d = new Date(o.at); it.d = ymd(d); it.tm = m.pr ? '' : p2(d.getHours()) + ':' + p2(d.getMinutes()); it.pr = m.pr || '';
+      it.rk = m.rk === 'bell' ? 'bell' : o.alarm != null ? 'note' : 'none'; it.rb = o.alarm != null ? o.alarm : (m.rb || 0);
+    } else {
+      it.d = o.d || ''; it.tm = ''; it.pr = ''; it.rt = o.rt || m.rt || '';
+      it.rk = m.rk === 'bell' ? 'bell' : o.rt ? 'note' : 'none';
+    }
+    return it;
+  }
+  var calRendered = null;            // the page to draw again once the calendar has answered
+  function calRead() {
+    return nat('calList', { name: CAL_NAME }).then(function (r) {
+      put('lt_tasks_cal', JSON.stringify(((r && r.items) || []).map(fromCal))); changed();
+      if (calRendered) calRendered();
+    }, function () {});
+  }
+  // an appointment's start for the calendar: its hour, or the prayer's true time on that day and a little after
+  function startOf(it) {
+    if (!it.pr || !window.LtPrayerAlarm || !window.LtPrayerAlarm.dayTimes) return Promise.resolve(moment(it, it.d, null));
+    return window.LtPrayerAlarm.dayTimes(dOf(it.d)).then(function (t) { return moment(it, it.d, t); }, function () { return moment(it, it.d, null); });
+  }
+  function calSave(it) {
+    var l = all().filter(function (x) { return x.id !== it.id; }); it.t = Date.now(); if (!it.c) it.c = it.t;
+    var tmp = it.id || 'new-' + it.t; it.id = tmp; l.push(it); put('lt_tasks_cal', JSON.stringify(l)); changed();
+    (it.k === 'ap' ? startOf(it) : Promise.resolve(0)).then(function (at) {
+      return nat('calSave', { name: CAL_NAME, item: { id: tmp.indexOf('new-') === 0 ? '' : tmp, k: it.k, ti: it.ti, at: at, rk: it.rk === 'note' ? 'note' : 'none', rb: it.rb || 0, rp: it.rp || '', d: it.d || '', rt: it.rt || TASK_AT, done: it.done || 0 } });
+    }).then(function (r) {
+      var m = jget('lt_tasks_meta', {}); delete m[tmp]; if (r && r.id) m[r.id] = { pr: it.pr || '', rk: it.rk, rb: it.rb || 0, rt: it.rt || '' }; put('lt_tasks_meta', JSON.stringify(m));
+    }).then(calRead, calRead);
+    return it;
+  }
+  // from the device to the calendar (all, then the device's list emptied), and back (the calendar's copied here;
+  // gone from the calendar if he says so)
+  function toCal() {
+    var L = jget(key(), []).filter(function (x) { return x && !x.del; });
+    put('lt_tasks_mode', 'cal'); put('lt_tasks_cal', '[]');
+    return L.reduce(function (p, it) { return p.then(function () { var c = JSON.parse(JSON.stringify(it)); c.id = ''; return new Promise(function (ok) { calSave(c); setTimeout(ok, 400); }); }); }, Promise.resolve())
+      .then(function () { put(key(), '[]'); return calRead(); });
+  }
+  function toPhone(drop) {
+    return calRead().then(function () {
+      var L = jget('lt_tasks_cal', []).map(function (x) { x.id = uid(); x.t = Date.now(); return x; });
+      put(key(), JSON.stringify(L)); put('lt_tasks_mode', 'local'); put('lt_tasks_cal', null); put('lt_tasks_meta', null);
+      if (drop) return nat('calDropAll', { name: CAL_NAME }).catch(function () {});
+    }).then(changed);
   }
 
   // the days
@@ -139,6 +212,7 @@
     var s = ymd(day), out = [];
     live().forEach(function (it) {
       if (!it.rk || it.rk === 'none') return;
+      if (inCal() && it.rk !== 'bell') return;   // the calendar's own alert gives the notification
       if (it.k === 'ap') {
         if (!onDay(it, s) || (it.pr && !t)) return;
         out.push({ id: it.id, at: moment(it, s, t) - (it.rb || 0) * 60000, title: it.ti, bell: it.rk === 'bell' });
@@ -238,10 +312,12 @@
     function list() {
       var L = live(), h = '';
       var nA = L.filter(function (x) { return x.k === 'ap'; }).length, nT = L.filter(function (x) { return x.k === 'tk' && !x.done; }).length;
-      // one bar at the top (the owner, Dec 17 2026): the syncing at its right, the two lists, the adding at its left
-      var so = syncOn();
-      h += '<div class="tk-bar"><button type="button" class="tk-syncb' + (so ? ' on' : '') + '" aria-label="المزامنة مع أجهزتي الأخرى" title="المزامنة مع أجهزتي الأخرى">' +
-           '<svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5z"/>' + (so ? '<path d="M9.5 13.5l2 2 3.5-3.5"/>' : '<path d="M4 4l16 16"/>') + '</svg></button>' +
+      // one bar at the top (the owner, Dec 17 2026): where they are kept at its right (the app that has the calendar),
+      // the two lists, the adding at its left
+      var ic = inCal();
+      h += '<div class="tk-bar">' + (calOk ? '<button type="button" class="tk-syncb' + (ic ? ' on' : '') + '" aria-label="مكان الحفظ" title="مكان الحفظ">' +
+           (ic ? '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'
+               : '<svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>') + '</button>' : '') +
            '<div class="tk-seg"><button type="button" data-seg="ap"' + (seg === 'ap' ? ' class="on"' : '') + '>المواعيد' + (nA ? ' (' + nA + ')' : '') + '</button>' +
            '<button type="button" data-seg="tk"' + (seg === 'tk' ? ' class="on"' : '') + '>المهام' + (nT ? ' (' + nT + ')' : '') + '</button></div>' +
            '<button type="button" class="tk-plus" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>';
@@ -423,7 +499,9 @@
       if (b.classList.contains('tk-dn')) { doneOpen = !doneOpen; list(); return; }
       if (b.classList.contains('tk-pa')) { pastOpen = !pastOpen; list(); return; }
       if (b.classList.contains('tk-plus')) { edit(null); return; }
-      if (b.classList.contains('tk-syncb')) { setSync(!syncOn()); list(); return; }
+      if (b.classList.contains('tk-syncb')) { where(); return; }
+      if (b.dataset.where) { pickWhere(b.dataset.where); return; }
+      if (b.classList.contains('tk-wback')) { list(); return; }
       if (b.classList.contains('tk-row')) { var it = live().filter(function (x) { return x.id === b.dataset.id; })[0]; if (it) edit(it); }
     };
     el.onchange = function (e) {
@@ -443,23 +521,40 @@
       else if (f && t.classList.contains('tk-date')) { if (t.value) { f.d = t.value; f.wk = null; } form(); }
       else if (f && t.classList.contains('tk-rt')) { if (t.value) f.rt = t.value; form(); }
       else if (f && t.classList.contains('tk-time')) { if (t.value) { f.tm = t.value; f.pr = ''; f.prOpen = false; } form(); }
-      else if (t.classList.contains('tk-syn')) setSync(t.checked);
+
     };
     el.onkeydown = function (e) { if (e.key === 'Enter' && e.target.classList.contains('tk-q')) { e.preventDefault(); quick(); } };
-    window.addEventListener('lt-sync', function () { if (!f && el.isConnected) list(); });
+    // where they are kept: the choice of the two (the owner, Dec 17 2026)
+    function where() {
+      var ic = inCal(), row = function (v, t, d, on) { return '<button type="button" class="tk-wh' + (on ? ' on' : '') + '" data-where="' + v + '"><span class="tk-rd"></span><span><b>' + t + '</b><small>' + d + '</small></span></button>'; };
+      el.innerHTML = '<div class="tk-top"><button type="button" class="tk-wback">رجوع</button><b>مكان الحفظ</b><span></span></div>' +
+        row('local', 'على الجوال', '(لا يحتاج إذنًا، ويُحفظ في هذا الجهاز وحده.)', !ic) +
+        row('cal', 'في تقويم الجوال', '(في تقويم خاص وقائمة تذكيرات خاصة باسم «' + esc(CAL_NAME) + '»، يحفظهما iCloud ويزامنهما بين أجهزتك. لا يقرأ التطبيق تقاويمك الأخرى.)', ic);
+    }
+    function pickWhere(v) {
+      var ic = inCal();
+      if ((v === 'cal') === ic) { list(); return; }
+      if (v === 'cal') {
+        nat('calRequest').then(function (r) {
+          if (!r || !r.ev) { if (window.LtAsk) window.LtAsk.alert('لم يأذن الجوال بالوصول إلى التقويم. يمكنك السماح من إعدادات الجوال، ثم «' + CAL_NAME + '»، ثم «التقاويم».'); return; }
+          return toCal().then(function () { list(); });
+        }, function () {});
+      } else {
+        var go = function (drop) { toPhone(drop).then(function () { list(); }); };
+        if (window.LtAsk) window.LtAsk.confirm('تُنقل المواعيد والمهام إلى الجوال. هل تُحذف أيضًا من تقويم الجوال؟', { ok: 'نعم، احذفها' }).then(go); else go(false);
+      }
+    }
+    calRendered = function () { if (!f && el.isConnected && !el.querySelector('.tk-wh')) list(); };
     list();
+    if (calOk && inCal()) calRead();
   }
-  // the switch: on, this device's own list joins the account's; off, the list stays on this device alone
-  function setSync(on) {
-    var dev = []; try { dev = JSON.parse(get('lt_tasks_dev') || '[]') || []; } catch (e) {}
-    var acc = []; try { acc = JSON.parse(get('lt_tasks') || '[]') || []; } catch (e) {}
-    if (on) {
-      var by = {}; acc.concat(dev).forEach(function (x) { if (!by[x.id] || (x.t || 0) > (by[x.id].t || 0)) by[x.id] = x; });
-      put('lt_tasks', JSON.stringify(Object.keys(by).map(function (k) { return by[k]; }))); put('lt_tasks_dev', null);
-      put('lt_tasks_sync', '1'); if (window.LtSync) window.LtSync.touch('tasks');
-    } else { put('lt_tasks_dev', JSON.stringify(acc)); put('lt_tasks_sync', '0'); }
-    changed();
-  }
+  // does this app build have the calendar? (build 40 on); then the list read from it once
+  nat('calStatus').then(function (st) {
+    calOk = true;
+    // the permission taken back in the phone's settings: back to the device, with the last read kept
+    if (get('lt_tasks_mode') === 'cal' && st && st.ev !== 'full') { put(key(), JSON.stringify(jget('lt_tasks_cal', []))); put('lt_tasks_mode', 'local'); }
+    if (inCal()) calRead(); else if (calRendered) calRendered();
+  }, function () {});
 
   window.LtTasks = { ui: ui, due: due, anyRem: anyRem, parse: parse, list: live };
 })();

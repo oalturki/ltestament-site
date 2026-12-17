@@ -33,6 +33,10 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :CFBundleLocalizations array" -c "Add :CFBundleLocalizations:0 string ar" -c "Add :CFBundleLocalizations:1 string en" -c "Add :CFBundleLocalizations:2 string fr" -c "Add :CFBundleLocalizations:3 string es" -c "Add :CFBundleLocalizations:4 string ru" -c "Add :CFBundleLocalizations:5 string ur" $P
           /usr/libexec/PlistBuddy -c "Add :CFBundleAllowMixedLocalizations bool true" $P
           /usr/libexec/PlistBuddy -c "Add :CFBundleURLTypes array" -c "Add :CFBundleURLTypes:0 dict" -c "Add :CFBundleURLTypes:0:CFBundleURLName string com.ltestament.app" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes array" -c "Add :CFBundleURLTypes:0:CFBundleURLSchemes:0 string ltestament" $P
+          /usr/libexec/PlistBuddy -c "Add :NSCalendarsFullAccessUsageDescription string 'ليحفظ مواعيدك في تقويم خاص باسم التطبيق في جوالك، إن اخترت ذلك. لا يقرأ التطبيق تقاويمك الأخرى، ولا يرسل مواعيدك إلى أي جهة.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSCalendarsUsageDescription string 'ليحفظ مواعيدك في تقويم خاص باسم التطبيق في جوالك، إن اخترت ذلك. لا يقرأ التطبيق تقاويمك الأخرى، ولا يرسل مواعيدك إلى أي جهة.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSRemindersFullAccessUsageDescription string 'ليحفظ مهامك في قائمة تذكيرات خاصة باسم التطبيق في جوالك، إن اخترت ذلك. لا يقرأ التطبيق قوائمك الأخرى، ولا يرسل مهامك إلى أي جهة.'" $P
+          /usr/libexec/PlistBuddy -c "Add :NSRemindersUsageDescription string 'ليحفظ مهامك في قائمة تذكيرات خاصة باسم التطبيق في جوالك، إن اخترت ذلك. لا يقرأ التطبيق قوائمك الأخرى، ولا يرسل مهامك إلى أي جهة.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'لحساب مواقيت الصلاة في مكانك، لتنبيه الصلاة. لا يُرسل موقعك إلى أي جهة.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSMicrophoneUsageDescription string 'يستمع التطبيق إلى تلاوتك أثناء التسميع فقط، ليقارنها بنص المصحف. Used only during recitation checking.'" $P
           /usr/libexec/PlistBuddy -c "Add :NSSpeechRecognitionUsageDescription string 'يتعرّف الجوال على الأذكار التي تقولها ليعدّها لك، ولا يُحفظ الصوت. Recognises the adhkar you say to count them; nothing is kept.'" $P

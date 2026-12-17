@@ -283,7 +283,7 @@
   }
   var khTried = false, tkTried = false;
   function tkLoad() {
-    return new Promise(function (ok) { var s = document.createElement('script'); s.src = '/js/tasks.js?v=7'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+    return new Promise(function (ok) { var s = document.createElement('script'); s.src = '/js/tasks.js?v=8'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
   }
   // whether «مواعيدي ومهامي» has a reminder (read before js/tasks.js is loaded)
   var tkRem = function () { try { return /"rk":"(note|bell)"/.test((localStorage.getItem('lt_tasks') || '') + (localStorage.getItem('lt_tasks_dev') || '')); } catch (e) { return false; } };
@@ -998,5 +998,7 @@
   // its end, by its own signal (Dec 17 2026): «إطفاء عدم الإزعاج» for a shortcut that has that branch; an older app
   // build reads it as Do Not Disturb for the minute given, as before
   function dndOff() { return nat('silenceTest', { kind: 'dndOff', seconds: 60 }); }
-  window.LtPrayerAlarm = { auth: authAll, around: around, scSeen: scSeen, dnd: dnd, dndOff: dndOff, arN: arN, mount: mount, mountX: mountX, mountS: mountS, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
+  // one day's times, for «مواعيدي ومهامي» (an appointment after a prayer, written in the phone's calendar)
+  function dayTimes(day) { var c = cfg(); if (c.lat == null) return Promise.reject(new Error('no place')); return adhan().then(function (A) { return times(A, c, day); }); }
+  window.LtPrayerAlarm = { auth: authAll, dayTimes: dayTimes, around: around, scSeen: scSeen, dnd: dnd, dndOff: dndOff, arN: arN, mount: mount, mountX: mountX, mountS: mountS, apply: apply, testBell: testBell, testNote: testNote, logHtml: logHtml };
 })();

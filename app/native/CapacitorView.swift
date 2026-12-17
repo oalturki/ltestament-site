@@ -12,6 +12,7 @@ import Speech
 import AVFoundation
 import CarPlay
 import MediaPlayer
+import EventKit
 #if canImport(AlarmKit)
 import AlarmKit
 #endif
@@ -414,8 +415,42 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "dhikrStart", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "dhikrStop", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "carSync", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "carHeard", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "carHeard", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "calStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "calRequest", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "calList", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "calSave", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "calDelete", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "calDropAll", returnType: CAPPluginReturnPromise)
     ]
+
+    // «مواعيدي ومهامي» in the phone's own Calendar and Reminders (the owner, Dec 17 2026), when the reader chooses it:
+    // a calendar and a reminders list of the app's own (named by the page), the only place they are kept — read from
+    // there each time, written there; the reader's other calendars are never read
+    @objc func calStatus(_ call: CAPPluginCall) {
+        call.resolve(["ev": LTCal.authName(.event), "rem": LTCal.authName(.reminder)])
+    }
+    @objc func calRequest(_ call: CAPPluginCall) {
+        LTCal.request { ev, rem in call.resolve(["ev": ev, "rem": rem]) }
+    }
+    @objc func calList(_ call: CAPPluginCall) {
+        let name = call.getString("name") ?? "مصحف العهد"
+        LTCal.list(name: name) { items in call.resolve(["items": items]) }
+    }
+    @objc func calSave(_ call: CAPPluginCall) {
+        let name = call.getString("name") ?? "مصحف العهد"
+        guard let o = call.getObject("item") else { call.reject("no item"); return }
+        do { let id = try LTCal.save(o, name: name); call.resolve(["id": id]) }
+        catch { call.reject(error.localizedDescription) }
+    }
+    @objc func calDelete(_ call: CAPPluginCall) {
+        LTCal.remove(call.getString("id") ?? "")
+        call.resolve()
+    }
+    @objc func calDropAll(_ call: CAPPluginCall) {
+        LTCal.dropAll(name: call.getString("name") ?? "مصحف العهد")
+        call.resolve()
+    }
 
     // CarPlay (Dec 11 2026): the page hands over what the car shows (the khatmas' wird, the surahs, the reciters,
     // the Mushaf's page map); the car plays by itself, natively, even with the phone locked and the app not opened.
@@ -967,5 +1002,156 @@ final class LTCarPlayDelegate: UIResponder, CPTemplateApplicationSceneDelegate {
             return it
         }
         ic?.pushTemplate(CPListTemplate(title: LTCar.text("reciter", "القارئ"), sections: [CPListSection(items: items)]), animated: true, completion: nil)
+    }
+}
+
+
+// MARK: - «مواعيدي ومهامي» in the phone's Calendar and Reminders (Dec 17 2026)
+final class LTCal {
+    static let store = EKEventStore()
+    static let calKey = "lt_cal_id", remKey = "lt_rem_id"
+    struct Fail: LocalizedError { let errorDescription: String? }
+
+    // 0 not asked, 1 restricted, 2 denied, 3 full, 4 write-only (iOS 17)
+    static func authName(_ t: EKEntityType) -> String {
+        switch EKEventStore.authorizationStatus(for: t).rawValue {
+        case 0: return "notDetermined"
+        case 1: return "restricted"
+        case 2: return "denied"
+        case 3: return "full"
+        case 4: return "writeOnly"
+        default: return "unknown"
+        }
+    }
+    // the calendar first, then the reminders: one question at a time
+    static func request(_ done: @escaping (Bool, Bool) -> Void) {
+        let rem = { (ev: Bool) in
+            if #available(iOS 17.0, *) { store.requestFullAccessToReminders { ok, _ in DispatchQueue.main.async { done(ev, ok) } } }
+            else { store.requestAccess(to: .reminder) { ok, _ in DispatchQueue.main.async { done(ev, ok) } } }
+        }
+        if #available(iOS 17.0, *) { store.requestFullAccessToEvents { ok, _ in rem(ok) } }
+        else { store.requestAccess(to: .event) { ok, _ in rem(ok) } }
+    }
+    static func full(_ t: EKEntityType) -> Bool { EKEventStore.authorizationStatus(for: t).rawValue == 3 }
+
+    // the app's own calendar (or list): kept by its identifier, found by its name, else made — in iCloud where there is
+    // one, so it is kept and follows the reader to his other devices
+    static func own(_ t: EKEntityType, name: String) -> EKCalendar? {
+        guard full(t) else { return nil }
+        let key = t == .event ? calKey : remKey
+        if let id = UserDefaults.standard.string(forKey: key), let c = store.calendar(withIdentifier: id) {
+            if c.title != name { c.title = name; try? store.saveCalendar(c, commit: true) }
+            return c
+        }
+        if let c = store.calendars(for: t).first(where: { $0.title == name && $0.allowsContentModifications }) {
+            UserDefaults.standard.set(c.calendarIdentifier, forKey: key); return c
+        }
+        let def = t == .event ? store.defaultCalendarForNewEvents : store.defaultCalendarForNewReminders()
+        var tries: [EKSource] = []
+        if let s = store.sources.first(where: { $0.sourceType == .calDAV && $0.title.lowercased().contains("icloud") }) { tries.append(s) }
+        if let s = def?.source, !tries.contains(s) { tries.append(s) }
+        if let s = store.sources.first(where: { $0.sourceType == .local }), !tries.contains(s) { tries.append(s) }
+        for src in tries {
+            let c = EKCalendar(for: t, eventStore: store)
+            c.title = name; c.source = src
+            c.cgColor = UIColor(red: 0.12, green: 0.37, blue: 0.36, alpha: 1).cgColor
+            if (try? store.saveCalendar(c, commit: true)) != nil {
+                UserDefaults.standard.set(c.calendarIdentifier, forKey: key); return c
+            }
+        }
+        return nil
+    }
+
+    static func rpName(_ r: EKRecurrenceRule?) -> String {
+        guard let r = r, r.interval == 1 else { return "" }
+        switch r.frequency { case .daily: return "d"; case .weekly: return "w"; case .monthly: return "m"; case .yearly: return "y"; @unknown default: return "" }
+    }
+    static func rule(_ rp: String) -> [EKRecurrenceRule]? {
+        let f: EKRecurrenceFrequency
+        switch rp { case "d": f = .daily; case "w": f = .weekly; case "m": f = .monthly; case "y": f = .yearly; default: return nil }
+        return [EKRecurrenceRule(recurrenceWith: f, interval: 1, end: nil)]
+    }
+    static func ymd(_ d: Date) -> String { let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; return f.string(from: d) }
+
+    // what is in the app's calendar (a month back, a year ahead; a repeating one once, at its first time) and list
+    static func list(name: String, done: @escaping ([[String: Any]]) -> Void) {
+        var out: [[String: Any]] = []
+        if let c = own(.event, name: name) {
+            let now = Date(), pred = store.predicateForEvents(withStart: now.addingTimeInterval(-31 * 86400), end: now.addingTimeInterval(400 * 86400), calendars: [c])
+            var seen = Set<String>()
+            for e in store.events(matching: pred).sorted(by: { $0.startDate < $1.startDate }) {
+                let id = e.calendarItemIdentifier
+                if seen.contains(id) { continue }
+                seen.insert(id)
+                var o: [String: Any] = ["id": id, "k": "ap", "ti": e.title ?? "", "at": e.startDate.timeIntervalSince1970 * 1000,
+                                        "allDay": e.isAllDay, "rp": rpName(e.recurrenceRules?.first)]
+                if let a = e.alarms?.first { o["alarm"] = max(0, Int((-a.relativeOffset / 60).rounded())) }
+                out.append(o)
+            }
+        }
+        guard let r = own(.reminder, name: name) else { done(out); return }
+        store.fetchReminders(matching: store.predicateForReminders(in: [r])) { rs in
+            let cal = Calendar(identifier: .gregorian)
+            for x in rs ?? [] {
+                if x.isCompleted, let cd = x.completionDate, cd.timeIntervalSinceNow < -7 * 86400 { continue }
+                var o: [String: Any] = ["id": x.calendarItemIdentifier, "k": "tk", "ti": x.title ?? "",
+                                        "done": x.isCompleted ? ((x.completionDate ?? Date()).timeIntervalSince1970 * 1000) : 0,
+                                        "rp": rpName(x.recurrenceRules?.first), "c": (x.creationDate ?? Date()).timeIntervalSince1970 * 1000]
+                if let dc = x.dueDateComponents, let d = cal.date(from: DateComponents(year: dc.year, month: dc.month, day: dc.day, hour: 12)) { o["d"] = ymd(d) }
+                if let a = x.alarms?.first, let ad = a.absoluteDate { let hm = cal.dateComponents([.hour, .minute], from: ad); o["rt"] = String(format: "%02d:%02d", hm.hour ?? 8, hm.minute ?? 0) }
+                out.append(o)
+            }
+            DispatchQueue.main.async { done(out) }
+        }
+    }
+
+    // an item saved: an appointment in the calendar (its time, half an hour; the reminder of a notification as the
+    // calendar's own alert), a task in the list (its day; its reminder at its hour)
+    static func save(_ o: JSObject, name: String) throws -> String {
+        let k = (o["k"] as? String) ?? "ap", ti = (o["ti"] as? String) ?? ""
+        let id = (o["id"] as? String) ?? "", rk = (o["rk"] as? String) ?? "none", rp = (o["rp"] as? String) ?? ""
+        if k == "ap" {
+            guard let c = own(.event, name: name) else { throw Fail(errorDescription: "no calendar") }
+            let e = (id.isEmpty ? nil : store.calendarItem(withIdentifier: id) as? EKEvent) ?? EKEvent(eventStore: store)
+            if e.calendar == nil { e.calendar = c }
+            let at = ((o["at"] as? NSNumber)?.doubleValue ?? 0) / 1000
+            e.title = ti; e.isAllDay = false
+            e.startDate = Date(timeIntervalSince1970: at); e.endDate = e.startDate.addingTimeInterval(30 * 60)
+            let rb = (o["rb"] as? NSNumber)?.doubleValue ?? 0
+            e.alarms = rk == "note" ? [EKAlarm(relativeOffset: -rb * 60)] : nil
+            e.recurrenceRules = rule(rp)
+            try store.save(e, span: .futureEvents, commit: true)
+            return e.calendarItemIdentifier
+        }
+        guard let l = own(.reminder, name: name) else { throw Fail(errorDescription: "no list") }
+        let r = (id.isEmpty ? nil : store.calendarItem(withIdentifier: id) as? EKReminder) ?? EKReminder(eventStore: store)
+        if r.calendar == nil { r.calendar = l }
+        r.title = ti
+        let cal = Calendar(identifier: .gregorian)
+        if let d = o["d"] as? String, d.count == 10 {
+            let p = d.split(separator: "-").compactMap { Int($0) }
+            r.dueDateComponents = DateComponents(calendar: cal, year: p[0], month: p[1], day: p[2])
+            if rk == "note" {
+                let t = ((o["rt"] as? String) ?? "08:00").split(separator: ":").compactMap { Int($0) }
+                if let ad = cal.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: t.first ?? 8, minute: t.count > 1 ? t[1] : 0)) { r.alarms = [EKAlarm(absoluteDate: ad)] }
+            } else { r.alarms = nil }
+            r.recurrenceRules = rule(rp)
+        } else { r.dueDateComponents = nil; r.alarms = nil; r.recurrenceRules = nil }
+        let done = ((o["done"] as? NSNumber)?.doubleValue ?? 0) > 0
+        r.isCompleted = done
+        try store.save(r, commit: true)
+        return r.calendarItemIdentifier
+    }
+    static func remove(_ id: String) {
+        guard !id.isEmpty, let it = store.calendarItem(withIdentifier: id) else { return }
+        if let e = it as? EKEvent { try? store.remove(e, span: .futureEvents, commit: true) }
+        else if let r = it as? EKReminder { try? store.remove(r, commit: true) }
+    }
+    // back to the phone alone, and the reader wants them gone from the calendar: the app's calendar and list removed
+    static func dropAll(name: String) {
+        for (t, key) in [(EKEntityType.event, calKey), (EKEntityType.reminder, remKey)] {
+            if full(t), let c = own(t, name: name) { try? store.removeCalendar(c, commit: true) }
+            UserDefaults.standard.removeObject(forKey: key)
+        }
     }
 }

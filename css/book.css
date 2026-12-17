@@ -4750,3 +4750,11 @@ body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .tk-root .tk-sec{ margin:12px 0 2px; padding:7px 12px; border-radius:10px; background:#efeae0; color:#1f5f5b; font-size:.88rem; font-weight:700; box-sizing:border-box; }
 .tk-root .tk-bar + .tk-sec{ margin-top:4px; }
 .tk-root .tk-sec + .tk-row{ border-top:none; }
+/* «مواعيدي ومهامي»: where they are kept (Dec 17 2026) */
+.tk-wh{ display:flex; align-items:flex-start; gap:12px; width:100%; text-align:right; border:.5px solid rgba(0,0,0,.18); border-radius:12px; background:#fff; padding:12px; margin-top:10px; font:inherit; color:#2a2a26; cursor:pointer; }
+.tk-wh b{ display:block; font-weight:700; font-size:.98rem; }
+.tk-wh small{ display:block; font-size:.8rem; color:#7a7466; margin-top:3px; line-height:1.5; }
+.tk-wh.on{ border-color:#2f7f76; background:#eef6f4; }
+.tk-rd{ flex:none; width:20px; height:20px; border-radius:50%; border:1.6px solid #9a9484; margin-top:2px; position:relative; }
+.tk-wh.on .tk-rd{ border-color:#1f5f5b; }
+.tk-wh.on .tk-rd::after{ content:''; position:absolute; inset:4px; border-radius:50%; background:#1f5f5b; }
