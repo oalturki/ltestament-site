@@ -246,8 +246,8 @@
         }
       } else {
         var T = L.filter(function (x) { return x.k === 'tk'; }), withD = T.filter(function (x) { return !x.done && x.d; }), noD = T.filter(function (x) { return !x.done && !x.d; }), dn = T.filter(function (x) { return x.done; });
-        if (withD.length) h += '<div class="tk-sec">لها تاريخ</div>' + withD.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.c - b.c; }).map(function (x) { return row(x); }).join('');
-        if (noD.length) h += '<div class="tk-sec">بلا تاريخ</div>' + noD.sort(function (a, b) { return a.c - b.c; }).map(function (x) { return row(x); }).join('');
+        if (withD.length) h += '<div class="tk-sec">مجدولة</div>' + withD.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : a.c - b.c; }).map(function (x) { return row(x); }).join('');
+        if (noD.length) h += '<div class="tk-sec">غير مجدولة</div>' + noD.sort(function (a, b) { return a.c - b.c; }).map(function (x) { return row(x); }).join('');
         if (dn.length) {
           h += '<button type="button" class="tk-sec tk-dn' + (doneOpen ? ' open' : '') + '">المنجز (' + dn.length + ')<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>';
           if (doneOpen) h += dn.sort(function (a, b) { return b.done - a.done; }).map(function (x) { return row(x); }).join('');

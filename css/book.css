@@ -4746,3 +4746,7 @@ body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .tk-syncb svg{ width:22px; height:22px; fill:none; stroke:#9a9484; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
 .tk-syncb.on{ border-color:#2f7f76; background:#e6f1ef; }
 .tk-syncb.on svg{ stroke:#1f5f5b; }
+/* the parts of each list as bars of their own (the owner, Dec 17 2026) */
+.tk-root .tk-sec{ margin:12px 0 2px; padding:7px 12px; border-radius:10px; background:#efeae0; color:#1f5f5b; font-size:.88rem; font-weight:700; box-sizing:border-box; }
+.tk-root .tk-bar + .tk-sec{ margin-top:4px; }
+.tk-root .tk-sec + .tk-row{ border-top:none; }

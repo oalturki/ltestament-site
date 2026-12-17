@@ -283,7 +283,7 @@
   }
   var khTried = false, tkTried = false;
   function tkLoad() {
-    return new Promise(function (ok) { var s = document.createElement('script'); s.src = '/js/tasks.js?v=4'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+    return new Promise(function (ok) { var s = document.createElement('script'); s.src = '/js/tasks.js?v=5'; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
   }
   // whether «مواعيدي ومهامي» has a reminder (read before js/tasks.js is loaded)
   var tkRem = function () { try { return /"rk":"(note|bell)"/.test((localStorage.getItem('lt_tasks') || '') + (localStorage.getItem('lt_tasks_dev') || '')); } catch (e) { return false; } };
