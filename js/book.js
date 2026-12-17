@@ -3967,7 +3967,11 @@
             }
             // on the line under the top bar, wherever the phone puts it
             // above the surah's name, in the strip over the frame, so the page does not move (the owner, Dec 17 2026)
-            var hb = document.querySelector('.bk-hdr2'); if (hb) { var r = hb.getBoundingClientRect(); if (r.height) { var ft = r.top + 2;   // the outer frame's top edge, measured on the owner's phone
+            var hb = document.querySelector('.bk-hdr2');
+            // the clock belongs to the Mushaf page: hidden when anything covers the page's top bar — the settings, a
+            // window, a list (the owner, Dec 17 2026)
+            if (hb && !pill.hidden) { var rr = hb.getBoundingClientRect(), at2 = rr.height ? document.elementFromPoint(rr.left + rr.width / 2, rr.top + rr.height / 2) : null; if (!at2 || !hb.contains(at2)) pill.hidden = true; }
+            if (hb) { var r = hb.getBoundingClientRect(); if (r.height) { var ft = r.top + 2;   // the outer frame's top edge, measured on the owner's phone
               pill.style.top = Math.max(0, Math.round(ft - pill.offsetHeight + 1)) + 'px'; } }   // its foot on the outer frame (the owner, Dec 17 2026)
           };
           var load = function () {
