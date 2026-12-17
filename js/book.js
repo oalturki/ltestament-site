@@ -3932,7 +3932,7 @@
         (function () {
           var pill = document.createElement('button'); pill.type = 'button'; pill.className = 'bk-ptime'; pill.hidden = true;
           document.body.appendChild(pill);
-          var list = null, day = '', tick = null, AFTER = 30 * 60000, big = null;
+          var list = null, day = '', tick = null, AFTER = 30 * 60000, big = null, bigOn = null;
           var two = function (n) { return String(n).padStart(2, '0'); };
           var dur = function (ms) { var t = Math.floor(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sc = t % 60; return (h ? h + ':' + two(m) : m) + ':' + two(sc); };
           var draw = function () {
@@ -3948,6 +3948,16 @@
             pill.textContent = lbl ? lbl + ' ' + num : '';
             pill.hidden = !pill.textContent;
             if (big && !big.hidden) {
+              // the large clock holds to the prayer it opened on (the owner, Dec 17 2026): its count, then, once it has
+              // come, «مضى على» it — till closed, past the half-time
+              if (!bigOn) bigOn = past ? last : next;
+              if (bigOn) {
+                var bp = now >= bigOn.at, nx = null;
+                list.forEach(function (x) { if (!nx && x.at > Math.max(now, bigOn.at)) nx = x; });
+                past = bp; next = bp ? nx : bigOn; last = bp ? bigOn : last;
+                lbl = bp ? 'مضى على ' + bigOn.name : bigOn.name + ' بعد';
+                num = A(dur(Math.abs(now - bigOn.at)));
+              }
               // under the count, the coming one by its name and time: «العصر 3:10» once the Dhuhr has come (the owner, Dec 17 2026)
               var dt = next ? new Date(next.at) : null, hh = dt ? dt.getHours() % 12 || 12 : 0;
               big.querySelector('span').textContent = lbl; big.querySelector('b').textContent = num;
@@ -3993,7 +4003,10 @@
           var dndEnd = function () {   // an hour after the adhan on the screen (the coming one, or the one just past)
             var now = Date.now(), last = null, next = null;
             (list || []).forEach(function (x) { if (x.at <= now) last = x; else if (!next) next = x; });
-            var tgt = big.querySelector('span').textContent.indexOf('مضى') === 0 && last ? last.at : next ? next.at : now;
+            // an hour after the prayer on the screen; if that hour has gone (opened long after its adhan), an hour
+            // after the coming one — it ended at once on the owner's phone, Dec 17 2026
+            var tgt = bigOn ? bigOn.at : next ? next.at : now;
+            if (tgt + 3600000 <= now + 60000) { var nn = null; (list || []).forEach(function (x) { if (!nn && x.at > now) nn = x; }); if (nn) tgt = nn.at; }
             return tgt + 3600000;
           };
           var dndSet = function (on) {
@@ -4002,9 +4015,9 @@
             else if (dndOn) { dndOn = false; window.LtPrayerAlarm.dnd(Date.now() + 1000).catch(function () {}); }
           };
           dc.onchange = function () { try { localStorage.setItem('lt_ptdnd', dc.checked ? '1' : '0'); } catch (x) {} dndSet(dc.checked); };
-          big.querySelector('.bk-ptx').onclick = function (e) { e.stopPropagation(); big.hidden = true; awake(false); dndSet(false); };
+          big.querySelector('.bk-ptx').onclick = function (e) { e.stopPropagation(); big.hidden = true; bigOn = null; awake(false); dndSet(false); };
           pill.onclick = function () {
-            big.hidden = false; draw(); awake(true);
+            bigOn = null; big.hidden = false; draw(); awake(true);
             dc.checked = localStorage.getItem('lt_ptdnd') === '1';
             if (window.LtPrayerAlarm && window.LtPrayerAlarm.scSeen) window.LtPrayerAlarm.scSeen().then(function (v) { dl.hidden = !v; if (v && dc.checked) dndSet(true); });
           };
