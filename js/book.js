@@ -3933,7 +3933,7 @@
             pill.hidden = !pill.textContent;
             // on the line under the top bar, wherever the phone puts it
             // above the surah's name, in the strip over the frame, so the page does not move (the owner, Dec 17 2026)
-            var hb = document.querySelector('.bk-hdr2'); if (hb) { var r = hb.getBoundingClientRect(); if (r.height) pill.style.top = Math.max(0, Math.round(r.top - pill.offsetHeight - 11)) + 'px'; }
+            var hb = document.querySelector('.bk-hdr2'); if (hb) { var r = hb.getBoundingClientRect(); if (r.height) pill.style.top = Math.max(0, Math.round(r.top - pill.offsetHeight + 5)) + 'px'; }
           };
           var load = function () {
             var d = new Date().toDateString(); if (list && day === d) return draw();
