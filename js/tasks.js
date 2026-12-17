@@ -237,8 +237,12 @@
     var addM = function (k) { var x = dOf(t0); x.setMonth(x.getMonth() + k); return ymd(x); };
     if ((m = take(/(^|\s)بعد (\d{1,2}) (ايام|يوم|يوما)(?=\s|$)/))) r.d = plus(t0, +m[2]);
     else if (take(/(^|\s)بعد يومين(?=\s|$)/)) r.d = plus(t0, 2);
-    else if (take(/(^|\s)(بعد اسبوعين|الاسبوع بعد (القادم|الجاي|الياي|المقبل))(?=\s|$)/)) r.d = plus(t0, 14);
-    else if (take(/(^|\s)(بعد اسبوع|الاسبوع (القادم|الجاي|الياي|المقبل))(?=\s|$)/)) r.d = plus(t0, 7);
+    else if (take(/(^|\s)بعد اسبوعين(?=\s|$)/)) r.d = plus(t0, 14);
+    else if (take(/(^|\s)بعد اسبوع(?=\s|$)/)) r.d = plus(t0, 7);
+    // «الأسبوع القادم» is the coming seven days, «الأسبوع بعد القادم» the days after them (the owner, Dec 17 2026):
+    // a span, not a day — with a day's name, that day in it; alone, the span chosen and the day left to him
+    else if (take(/(^|\s)الاسبوع بعد (القادم|الجاي|الياي|المقبل)(?=\s|$)/)) r.wk = '1';
+    else if (take(/(^|\s)الاسبوع (القادم|الجاي|الياي|المقبل)(?=\s|$)/)) r.wk = '0';
     else if (take(/(^|\s)(بعد شهر|الشهر (القادم|الجاي|الياي|المقبل))(?=\s|$)/)) r.d = addM(1);
     else if (take(/(^|\s)(بعد غد|بعد بكره|بعد بكرا)(?=\s|$)/)) r.d = plus(t0, 2);
     else if (take(/(^|\s)(غدا|بكره|بكرا)(?=\s|$)/)) r.d = plus(t0, 1);
@@ -250,7 +254,7 @@
     }
     if (!r.d && (m = take(/(^|\s)(يوم )?(ال)?(احد|اثنين|ثلاثاء|اربعاء|خميس|جمعه|سبت)( (القادم|الجاي|الياي|المقبل))?(?=\s|$)/))) {
       var wi = ['احد', 'اثنين', 'ثلاثاء', 'اربعاء', 'خميس', 'جمعه', 'سبت'].indexOf(m[4]), g = new Date();
-      g.setDate(g.getDate() + ((wi - g.getDay() + 7) % 7 || 7)); r.d = ymd(g);
+      g.setDate(g.getDate() + ((wi - g.getDay() + 7) % 7 || 7) + (r.wk === '1' ? 7 : 0)); r.d = ymd(g);
     }
     if (!r.d && (m = take(/(^|\s)(\d{1,2})\/(\d{1,2})(\/(\d{2,4}))?(?=\s|$)/))) {
       var y = m[5] ? (+m[5] < 100 ? 2000 + +m[5] : +m[5]) : new Date().getFullYear(), dd = new Date(y, +m[3] - 1, +m[2], 12);
@@ -284,7 +288,7 @@
     var ti = s.replace(/\s+/g, ' ').trim().replace(/(^|\s)(في|يوم|الساعة|الساعه)$/, '').replace(/^(في|يوم) /, '').trim();
     r.ti = ti || raw.trim();
     if (r.tm || r.pr) {
-      if (!r.d) { r.d = t0; if (moment(r, r.d, null) < Date.now()) r.d = plus(t0, 1); }
+      if (!r.d && !r.wk) { r.d = t0; if (moment(r, r.d, null) < Date.now()) r.d = plus(t0, 1); }
       r.k = 'ap';
     } else r.k = 'tk';
     return r;
@@ -450,8 +454,8 @@
       // the line typed, read at «حفظ» too (the owner's phone, Dec 17 2026: the button was pressed with the keyboard up,
       // and the line was never read): what it says fills what is still empty
       var r = parse(f.ti || '');
-      if (r.d || r.tm || r.pr) {
-        f.ti = r.ti;
+      if (r.d || r.tm || r.pr || r.wk) {
+        f.ti = r.ti; if (r.wk && !r.d && !f.d) f.wk = r.wk;
         if (r.tm || r.pr) { if (!f.tm && !f.pr) { f.k = 'ap'; f.tm = r.tm || ''; f.pr = r.pr || ''; } }
         if (r.d && !f.d) f.d = r.d;
       }
@@ -513,8 +517,8 @@
       // lists under it, and the words left are the subject — seen, and set right, before «حفظ»
       if (f && t.classList.contains('tk-ti')) {
         var r = parse(t.value || '');
-        if (r.d || r.tm || r.pr) {
-          f.ti = r.ti; if (r.d) f.d = r.d; f.wk = null;
+        if (r.d || r.tm || r.pr || r.wk) {
+          f.ti = r.ti; if (r.d) f.d = r.d; f.wk = r.d ? null : (r.wk || null); if (r.wk && !r.d) f.d = '';
           if (r.tm || r.pr) { f.k = 'ap'; f.tm = r.tm || ''; f.pr = r.pr || ''; if (f.rk === 'none' && !f.id) f.rk = 'note'; }
           form();
         } else f.ti = t.value;
