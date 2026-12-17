@@ -373,8 +373,8 @@
     var gap = function (s) { return Math.round((dOf(s) - dOf(today())) / 864e5); };
     function weekOf() {
       if (f.wk != null) return f.wk;
-      if (!f.d) return f.k === 'tk' ? 'n' : '0';
-      var g = gap(f.d); return g >= 0 && g <= 6 ? '0' : g >= 7 && g <= 13 ? '1' : 'x';
+      if (!f.d) return f.k === 'tk' ? 'n' : 't';
+      var g = gap(f.d); return g === 0 ? 't' : g >= 1 && g <= 7 ? '0' : g >= 8 && g <= 15 ? '1' : 'x';
     }
     function form() {
       var t0 = today(), h = '', ap = f.k === 'ap', wk = weekOf();
@@ -382,11 +382,13 @@
       // what it is about, under its kind (the owner, Dec 17 2026: «نكتب ايش الموضوع»)
       h += line('النوع:', sel('k', opt('ap', 'موعد', ap) + opt('tk', 'مهمة', !ap)));
       h += line('الموضوع:', '<input type="text" class="tk-ti' + (bad.ti ? ' bad' : '') + '" value="' + esc(f.ti) + '" placeholder="' + (ap ? 'موعد المستشفى' : 'ترتيب المكتبة') + '">', bad.ti);
-      h += line('الأسبوع:', sel('wk', opt('0', 'أسبوع قادم', wk === '0') + opt('1', 'الأسبوع بعد القادم', wk === '1') + opt('x', 'تاريخ آخر…', wk === 'x') + (!ap ? opt('n', 'بلا تاريخ', wk === 'n') : '')), bad.d);
+      h += line('الفترة:', sel('wk', opt('t', 'اليوم', wk === 't') + opt('0', '7 أيام قادمة', wk === '0') + opt('1', '15 يومًا قادمة', wk === '1') + opt('x', 'تاريخ آخر…', wk === 'x') + (!ap ? opt('n', 'بلا تاريخ', wk === 'n') : '')), bad.d);
       if (wk === '0' || wk === '1') {
-        var o = '', b0 = wk === '0' ? 0 : 7;
-        if (!f.d || gap(f.d) < b0 || gap(f.d) > b0 + 6) o += opt('', '—', true);
-        for (var i = b0; i < b0 + 7; i++) {
+        // «7 أيام قادمة»: tomorrow and the six after; «15 يومًا قادمة»: the eight after those (the owner, Dec 17 2026:
+        // today apart from them, so nothing is mistaken)
+        var o = '', b0 = wk === '0' ? 1 : 8, b1 = wk === '0' ? 7 : 15;
+        if (!f.d || gap(f.d) < b0 || gap(f.d) > b1) o += opt('', '—', true);
+        for (var i = b0; i <= b1; i++) {
           var s2 = plus(t0, i), nm = i === 0 ? 'اليوم' : i === 1 ? 'غدًا · ' + WD[dOf(s2).getDay()] : WD[dOf(s2).getDay()] + ' ' + dm(s2);
           o += opt(s2, nm, f.d === s2);
         }
@@ -424,7 +426,8 @@
       else if (name === 'wk') {
         f.wk = v;
         if (v === 'n') { f.d = ''; f.rp = ''; }
-        else if (v === '0' || v === '1') { var g = f.d ? gap(f.d) : -1, b0 = v === '0' ? 0 : 7; if (g < b0 || g > b0 + 6) f.d = ''; }
+        else if (v === 't') f.d = today();
+        else if (v === '0' || v === '1') { var g = f.d ? gap(f.d) : -1, b0 = v === '0' ? 1 : 8, b1 = v === '0' ? 7 : 15; if (g < b0 || g > b1) f.d = ''; }
       }
       else if (name === 'd') f.d = v;
       else if (name === 'tm') {
