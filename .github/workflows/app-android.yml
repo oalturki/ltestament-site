@@ -24,9 +24,10 @@ jobs:
           sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">مصحف العهد</string>#; s#<string name="title_activity_main">[^<]*</string>#<string name="title_activity_main">مصحف العهد</string>#' $R/values/strings.xml
           # its icon, from the iPhone's: one square picture at each density (the adaptive icon's parts removed)
           rm -rf $R/mipmap-anydpi-v26
+          pip3 install --quiet pillow
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             n=${d%%:*}; s=${d##*:}; mkdir -p $R/mipmap-$n
-            convert assets/AppIcon-1024.png -resize ${s}x${s} $R/mipmap-$n/ic_launcher.png
+            python3 -c "from PIL import Image; Image.open('assets/AppIcon-1024.png').convert('RGB').resize(($s,$s), Image.LANCZOS).save('$R/mipmap-$n/ic_launcher.png')"
             cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_round.png
             rm -f $R/mipmap-$n/ic_launcher_foreground.png
           done
