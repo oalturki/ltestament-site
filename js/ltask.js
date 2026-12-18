@@ -6,6 +6,7 @@
    LtAsk.code(text)                  -> Promise<string|null>  (a code: digits, hidden as typed; null if he closed it)
    LtAsk.text(text, {ok, danger})    -> Promise<string|null>  (a word he types, e.g. a name to confirm a deletion)
    LtAsk.alert(text)                 -> Promise               (a notice with one button)
+   LtAsk.choose(text, {ok, no})      -> Promise<'ok'|'no'|null> (two answers of its own; null if he closed it)
    LtAsk.copy(text, value)           -> Promise               (a link or text he can select and copy)
    The buttons are in the page's language (the <html lang>). A close (×) at the top, and Escape, cancel. */
 (function () {
@@ -55,7 +56,7 @@
       var key = function (e) { if (e.key === 'Escape') { e.preventDefault(); end(o.cancel); } else if (e.key === 'Enter' && (o.field === 'code' || o.field === 'text')) { e.preventDefault(); okB.click(); } };
       document.addEventListener('keydown', key, true);
       wrap.querySelector('.lta-x').onclick = function () { end(o.cancel); };
-      if (wrap.querySelector('.lta-no')) wrap.querySelector('.lta-no').onclick = function () { end(o.cancel); };
+      if (wrap.querySelector('.lta-no')) wrap.querySelector('.lta-no').onclick = function () { end(o.noVal !== undefined ? o.noVal : o.cancel); };
       wrap.onclick = function (e) { if (e.target === wrap) end(o.cancel); };
       okB.onclick = function () { end(o.pick ? o.pick(inp, okB) : true); };
       setTimeout(function () { if (inp) { inp.focus(); if (o.field === 'url') inp.select(); } else okB.focus(); }, 30);
@@ -74,6 +75,11 @@
     text: function (text, o) {
       o = o || {}; var l = L();
       return open({ text: text, field: 'text', ok: o.ok || (o.danger ? l.yes : l.ok), no: l.no, danger: !!o.danger, cancel: null, pick: function (inp) { return inp.value; } });
+    },
+    // two answers of its own, and the close: 'ok' | 'no' | null
+    choose: function (text, o) {
+      o = o || {};
+      return open({ text: text, ok: o.ok, no: o.no, danger: !!o.danger, cancel: null, pick: function () { return 'ok'; }, noVal: 'no' });
     },
     alert: function (text) { return open({ text: text, ok: L().done, cancel: undefined }); },
     copy: function (text, value) {

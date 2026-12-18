@@ -503,15 +503,15 @@
         else if (g === 'rp') { f.rp = v; if (v && !f.d) f.d = today(); }
         form(); return;
       }
-      if (b.dataset.seg) { if (seg === 'wr') { wrRead(); wrStop(); } seg = b.dataset.seg; put('lt_tasks_seg', seg); list(); return; }
+      if (b.dataset.seg && seg === 'wr' && b.dataset.seg !== 'wr') { var to = b.dataset.seg; wrLeave().then(function (go) { if (!go) return; wrStop(); seg = to; put('lt_tasks_seg', seg); list(); }); return; }
+      if (b.dataset.seg) { seg = b.dataset.seg; put('lt_tasks_seg', seg); list(); return; }
       if (b.classList.contains('tk-ck')) { tick(b.dataset.ck); return; }
       if (b.classList.contains('tk-dn')) { doneOpen = !doneOpen; list(); return; }
       if (b.classList.contains('tk-pa')) { pastOpen = !pastOpen; list(); return; }
       if (b.classList.contains('tk-plus')) { if (seg === 'wr') {
           // a new, empty text; one not kept yet is asked about first
-          wrStop(); wrRead();
-          var fresh = function () { wr = { id: '', ti: '', cat: '', tx: '', catNew: false }; wrKeep(); list(); var t0 = el.querySelector('.wr-tx'); if (t0) t0.focus(); };
-          if (!wr.id && wr.tx.trim() && window.LtAsk) window.LtAsk.confirm('نص جديد؟ النص الحالي لم يُحفظ.', { ok: 'نص جديد' }).then(function (ok) { if (ok) fresh(); }); else fresh();
+          wrStop();
+          wrLeave().then(function (go) { if (!go) return; wr = { id: '', ti: '', cat: '', tx: '', catNew: false }; wrKeep(); list(); var t0 = el.querySelector('.wr-tx'); if (t0) t0.focus(); });
           return;
         } edit(null); return; }
       if (b.classList.contains('tk-syncb')) { where(); return; }
@@ -574,6 +574,25 @@
     }
     function wrRead() { var a = el.querySelector('.wr-ti'), b = el.querySelector('.wr-cat'), c = el.querySelector('.wr-tx'); if (a) wr.ti = a.value; if (b) wr.cat = b.value.trim(); if (c) wr.tx = c.value; wrKeep(); }
     function wrCat(v) { wrRead(); if (v === '+') { wr.catNew = true; wr.cat = ''; } else { wr.catNew = false; wr.cat = v; } wrKeep(); list(); if (v === '+') { var i = el.querySelector('.wr-cat'); if (i) i.focus(); } }
+    // the text written and not kept (new, or changed since it was kept)
+    function wrDirty() {
+      if (!wr.tx.trim()) return false;
+      if (!wr.id) return true;
+      var x = wrAll().filter(function (y) { return y.id === wr.id; })[0];
+      return !x || x.tx !== wr.tx || (x.ti || '') !== (wr.ti || '').trim() || (x.cat || '') !== (wr.cat || '');
+    }
+    // leaving it (another list, a new text, the menu closed) with a text not kept: kept in the drafts, or deleted
+    // (the owner, Dec 18 2026); closed with ×: he stays
+    function wrLeave() {
+      wrRead();
+      if (seg !== 'wr' || !el.isConnected || !el.offsetParent || !wrDirty() || !window.LtAsk || !window.LtAsk.choose) return Promise.resolve(true);
+      return window.LtAsk.choose('النص لم يُحفظ.', { ok: 'حفظ في المسودات', no: 'حذف' }).then(function (a) {
+        if (a === 'ok') { wrStop(); var L = wrAll().filter(function (x) { return x.id !== wr.id; }); L.push({ id: wr.id || uid(), ti: (wr.ti || '').trim(), cat: wr.cat || 'مسودات', tx: wr.tx, t: Date.now() }); put('lt_writer', JSON.stringify(L)); }
+        if (a === 'ok' || a === 'no') { wrStop(); wr = { id: '', ti: '', cat: '', tx: '', catNew: false }; wrKeep(); return true; }
+        return false;
+      });
+    }
+    window.LtTasks.leave = wrLeave;
     function wrStop() { var P = speech(); if (wrOn && P) P.dhikrStop({}).catch(function () {}); wrOn = false; wrBase = null; }
     function wrFlash(cls, word) { var b = el.querySelector(cls); if (!b) return; var o = b.textContent; b.textContent = word; setTimeout(function () { b.textContent = o; }, 1400); }
     function writerWire() {
