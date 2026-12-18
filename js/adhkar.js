@@ -77,16 +77,20 @@
   }
 
   function ui(el, k) {
-    var V = load(), cur = 'my', libOn = false, sort = false, writing = false, open = null, pick = false, sel = null, picked = {}, kTop = 0, jump = null;
+    var V = load(), cur = 'my', menu = false, libOn = false, sort = false, writing = false, open = null, pick = false, sel = null, picked = {}, kTop = 0, jump = null;
     el.classList.add('ad-root');
     var L = function () { return V[k].filter(function (l) { return l.id === cur; })[0] || V[k][0]; };
     function draw() {
       lib().then(function (B) {
         var lists = V[k], has = B[k].length > 0;
-        var h = libOn ? '' : '<div class="ad-chips">' + lists.map(function (l) {
-          return '<button type="button" class="ad-chip' + (!libOn && l.id === cur ? ' on' : '') + '" data-l="' + esc(l.id) + '">' + esc(l.n) + '</button>';
-        }).join('') + '<button type="button" class="ad-chip ad-new">قائمة جديدة…</button>' +
-          (has ? '<button type="button" class="ad-chip ad-libb">' + esc(T[k].lib) + '</button>' : '') + '</div>';
+        // the lists (the owner, Dec 18 2026): one button with the open list's name opens a list of them all, with
+        // «قائمة جديدة…» at its end, so many lists never crowd the bar; beside it the library
+        var cl = L();
+        var h = libOn ? '' : '<div class="ad-chips"><button type="button" class="ad-chip ad-lsel on' + (menu ? ' open' : '') + '"><span>' + esc(cl.n) + '</span><i aria-hidden="true">▾</i></button>' +
+          (has ? '<button type="button" class="ad-chip ad-libb">' + esc(T[k].lib) + '</button>' : '') + '</div>' +
+          (menu ? '<div class="ad-lmenu">' + lists.map(function (l) {
+            return '<button type="button" class="ad-lrow' + (l.id === cl.id ? ' on' : '') + '" data-l="' + esc(l.id) + '"><span>' + esc(l.n) + '</span><span class="ad-kc">(' + DIG(l.it.length) + ')</span></button>';
+          }).join('') + '<button type="button" class="ad-lrow ad-new">قائمة جديدة…</button></div>' : '');
         if (libOn) h += libHtml(B);
         else h += listHtml(B);
         var sc = el.closest('.bk-msheet'), top = sc ? sc.scrollTop : 0;
@@ -146,16 +150,17 @@
       return h + '</div>';
     }
     function wire(B) {
-      el.querySelectorAll('.ad-chip[data-l]').forEach(function (b) { b.onclick = function () { cur = b.dataset.l; libOn = false; open = null; pick = false; sort = false; writing = false; draw(); }; });
+      el.querySelectorAll('.ad-lrow[data-l]').forEach(function (b) { b.onclick = function () { cur = b.dataset.l; menu = false; libOn = false; open = null; sort = false; writing = false; draw(); }; });
+      var ls = el.querySelector('.ad-lsel'); if (ls) ls.onclick = function () { menu = !menu; draw(); };
       var nb = el.querySelector('.ad-new');
       if (nb) nb.onclick = function () {
         if (!window.LtAsk) return;
         window.LtAsk.text('قائمة جديدة…').then(function (n) {
           n = (n || '').trim(); if (!n) return;
-          var l = { id: uid(), n: n, it: [] }; V[k].push(l); save(V); cur = l.id; libOn = false; draw();
+          var l = { id: uid(), n: n, it: [] }; V[k].push(l); save(V); cur = l.id; menu = false; libOn = false; draw();
         });
       };
-      var lb = el.querySelector('.ad-libb'); if (lb) lb.onclick = function () { libOn = true; open = null; pick = false; sort = false; writing = false; draw(); };
+      var lb = el.querySelector('.ad-libb'); if (lb) lb.onclick = function () { libOn = true; menu = false; open = null; pick = false; sort = false; writing = false; draw(); };
       var sb = el.querySelector('.ad-sort'); if (sb) sb.onclick = function () { sort = !sort; draw(); };
       el.querySelectorAll('.ad-up, .ad-dn').forEach(function (b) { b.onclick = function () {
         var it = L().it, i = +b.dataset.i, j = b.classList.contains('ad-up') ? i - 1 : i + 1;

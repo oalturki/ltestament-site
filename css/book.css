@@ -4949,3 +4949,16 @@ body.bk-mob .bk-msheet .tk-root select.wr-csel.wr-csel.wr-csel, .tk-root .wr-cse
 .ad-meta b{ color:#7a5c1e; font-weight:700; }
 .ad-pk{ display:none; }
 .ad-pickbar .ad-pickadd b{ font-weight:700; }
+
+/* 6.91: the list switcher as one button that opens the list of lists */
+.ad-chips{ display:grid; grid-template-columns:1fr auto; overflow:visible; }
+.ad-lsel{ display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; }
+.ad-lsel span{ overflow:hidden; text-overflow:ellipsis; }
+.ad-lsel i{ font-style:normal; font-size:.8rem; transition:transform .15s; }
+.ad-lsel.open i{ transform:rotate(180deg); }
+.ad-chip.ad-libb{ padding-inline:16px; }
+.ad-lmenu{ margin:-6px 0 12px; border:1px solid #dcc584; border-radius:12px; background:#fffdf8; overflow:hidden; }
+.ad-lrow{ display:flex; align-items:center; justify-content:space-between; width:100%; border:0; border-bottom:1px solid #f0e6cc; background:none; padding:11px 14px; font:inherit; font-size:.92rem; color:#1b2a3a; cursor:pointer; text-align:start; }
+.ad-lrow:last-child{ border-bottom:0; }
+.ad-lrow.on{ color:#1f5f5b; font-weight:700; background:#eef4f2; }
+.ad-lrow.ad-new{ color:#7a5c1e; justify-content:flex-start; }
