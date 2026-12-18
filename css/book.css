@@ -4982,3 +4982,9 @@ body.bk-mob .bk-msheet .tk-root select.wr-csel.wr-csel.wr-csel, .tk-root .wr-cse
 .dz-fbtn button{ flex:1; border:1px solid #dcc584; background:#fffdf8; border-radius:12px; padding:10px; font:inherit; font-size:.9rem; color:#7a5c1e; cursor:pointer; }
 .dz-fbtn .dz-fd{ color:#a33; border-color:#e6b8b0; }
 .dz-form .dz-all{ color:#1f5f5b; }
+
+/* 6.95: a fifth box ↺ on the card; «حفظ» closes the settings */
+.dz-bar{ grid-template-columns:repeat(5, minmax(0,1fr)) !important; gap:8px !important; }
+.dz-bar .dz-qd{ color:#1f5f5b; }
+.dz-bar .dz-zero{ font-size:1.35rem; font-weight:900; }
+.dz-fbtn .dz-fs{ background:#1f5f5b; color:#fff; border-color:#1f5f5b; font-weight:700; }

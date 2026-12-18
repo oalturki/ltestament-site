@@ -102,9 +102,10 @@
         (edit ? '<span class="dz-hd" data-hd="' + id + '" aria-hidden="true">≡</span>' : '') +
         '<div class="dz-card"><div role="button" tabindex="0" class="dz-tap" data-id="' + id + '"><span class="dz-t">' + esc(d.t) + '</span></div>' +
         '<div class="dz-bar" data-b="' + id + '">' +
-        '<span class="dz-c"><small>العدّ</small><button type="button" class="dz-k dz-qd" aria-label="' + (d.down ? 'تنازلي' : 'تصاعدي') + '">' + (d.down ? '↓' : '↑') + '</button></span>' +
+        '<span class="dz-c"><small>العدّ</small><button type="button" class="dz-k dz-qd" aria-label="' + (d.down ? 'تنازلي' : 'تصاعدي') + '">' + '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (d.down ? ' style="transform:rotate(180deg)"' : '') + '><path d="M12 20V5M5 11.5l7-7 7 7"/></svg></button></span>' +
         '<span class="dz-c"><small>المستهدف</small><input class="dz-k dz-qg" data-live type="text" inputmode="numeric" maxlength="6" placeholder="—" value="' + (d.goal ? arN(d.goal) : '') + '" aria-label="المستهدف"></span>' +
         '<span class="dz-c"><small>العدد</small><button type="button" class="dz-k dz-n" data-cnt="' + id + '">' + shown(d) + '</button></span>' +
+        '<span class="dz-c"><small>تصفير</small><button type="button" class="dz-k dz-zero" data-z="' + id + '" aria-label="تصفير العدد">↺</button></span>' +
         '<span class="dz-c"><small>الإعدادات</small><button type="button" class="dz-k dz-fx' + (opened === d.id ? ' on' : '') + '" data-fx="' + id + '" aria-label="إعدادات الذكر">⚙</button></span>' +
         '</div></div></div>' +
         (opened === d.id ? form(d) : '');
@@ -118,7 +119,7 @@
         '<div class="dz-fr"><span>عند الإتمام:</span>' + seg('alert', [['sound', 'صوت'], ['buzz', 'اهتزاز'], ['both', 'كلاهما'], ['none', 'لا شيء']], d.alert || 'buzz') + '</div>' +
         '<label class="dz-fc"><input type="checkbox" class="dz-fn"' + (d.next ? ' checked' : '') + '><span>عند الإتمام ينتقل إلى الذكر التالي</span></label>' +
         '<div class="dz-fr"><span>الإجمالي:</span><b class="dz-all">' + arN(d.all || 0) + '</b></div>' +
-        '<div class="dz-fbtn"><button type="button" class="dz-fz" data-z="' + esc(d.id) + '">تصفير العدد</button>' +
+        '<div class="dz-fbtn"><button type="button" class="dz-fs" data-fx="' + esc(d.id) + '">حفظ</button>' +
         '<button type="button" class="dz-fd" data-rm="' + esc(d.id) + '">حذف الذكر</button></div></div>';
     };
     var missing = function () { var have = {}; o.l.forEach(function (d) { have[d.id] = 1; }); return BASE.map(function (b, i) { return 'b' + i; }).filter(function (id) { return !have[id]; }); };
