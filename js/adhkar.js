@@ -96,28 +96,31 @@
       if (sort && l.id !== 'my') h += '<button type="button" class="ad-ldel">حذف «' + esc(l.n) + '»</button>';
       return h;
     }
+    // the library as a numbered list of its kinds (the owner, Dec 18 2026): each kind with «إضافة الكل»; under it
+    // «بالتحديد» opens its numbered items, each with a box to tick, then «إضافة إلى…» adds the ticked ones
     function libHtml(B) {
-      var h = '', last = '', lastWho = '';
-      B[k].forEach(function (x) {
-        // each chapter: «إضافة الكل» to a list, or «بالتحديد» — choose some, then add them (the owner, Dec 18 2026)
-        if (x.sec !== last) {
-          var opts = V[k].map(function (l) { return '<option value="' + esc(l.id) + '">' + esc(l.n) + '</option>'; }).join('');
-          h += '<div class="tk-sec">' + esc(SEC[x.sec] || x.sec) + '</div><div class="ad-secb">' +
-            '<label class="ad-all"><span>إضافة الكل</span><select data-sec="' + esc(x.sec) + '"><option value=""></option>' + opts + '</select></label>' +
-            '<button type="button" class="ad-pickb' + (pick === x.sec ? ' on' : '') + '" data-sec="' + esc(x.sec) + '">بالتحديد</button>' +
-            (pick === x.sec ? '<label class="ad-all ad-pickadd"><span>إضافة إلى…</span><select data-sec="' + esc(x.sec) + '"><option value=""></option>' + opts + '</select></label>' : '') + '</div>';
-          last = x.sec; lastWho = '';
+      var secs = [], by = {};
+      B[k].forEach(function (x) { if (!by[x.sec]) { by[x.sec] = []; secs.push(x.sec); } by[x.sec].push(x); });
+      var opts = V[k].map(function (l) { return '<option value="' + esc(l.id) + '">' + esc(l.n) + '</option>'; }).join('');
+      return secs.map(function (sc, si) {
+        var open = pick === sc, items = by[sc], h = '<div class="ad-kind' + (open ? ' on' : '') + '">' +
+          '<div class="ad-kh"><span class="ad-kn">' + DIG(si + 1) + '</span><span class="ad-kt">' + esc(SEC[sc] || sc) + '</span>' +
+          '<label class="ad-all"><span>إضافة الكل</span><select data-sec="' + esc(sc) + '"><option value=""></option>' + opts + '</select></label></div>' +
+          '<button type="button" class="ad-pickb' + (open ? ' on' : '') + '" data-sec="' + esc(sc) + '">بالتحديد</button>';
+        if (open) {
+          var lastWho = '';
+          h += items.map(function (x, i) {
+            var whoHead = x.sec === 'نب' && x.who !== lastWho; lastWho = x.who;
+            var inAny = V[k].some(function (l) { return l.it.some(function (it) { return it.r === x.id; }); });
+            return (whoHead ? '<div class="ad-who">' + esc(x.who) + '</div>' : '') +
+              '<label class="ad-item pk' + (picked[x.id] ? ' on' : '') + '"><span class="ad-pk"><span class="ad-num">' + DIG(i + 1) + '</span>' +
+              '<input type="checkbox" data-r="' + esc(x.id) + '"' + (picked[x.id] ? ' checked' : '') + '></span>' +
+              card(x.sec === 'نب' ? { k: x.k, tx: x.tx, sn: x.sn, a: x.a } : x, inAny ? '<div class="ad-inl">✓ ' + esc(V[k].filter(function (l) { return l.it.some(function (it) { return it.r === x.id; }); }).map(function (l) { return l.n; }).join('، ')) + '</div>' : '') + '</label>';
+          }).join('') +
+          '<div class="ad-pickbar"><label class="ad-all ad-pickadd"><span>إضافة إلى…</span><select data-sec="' + esc(sc) + '"><option value=""></option>' + opts + '</select></label></div>';
         }
-        var whoHead = x.sec === 'نب' && x.who !== lastWho; lastWho = x.who;
-        var inAny = V[k].some(function (l) { return l.it.some(function (it) { return it.r === x.id; }); });
-        var add = '<label class="ad-add' + (inAny ? ' in' : '') + '"><span>إضافة إلى…</span><select data-r="' + esc(x.id) + '"><option value=""></option>' +
-          V[k].map(function (l) { var on = l.it.some(function (it) { return it.r === x.id; }); return '<option value="' + esc(l.id) + '"' + (on ? ' disabled' : '') + '>' + (on ? '✓ ' : '') + esc(l.n) + '</option>'; }).join('') +
-          '</select></label>';
-        var pk = pick === x.sec ? '<label class="ad-pk"><input type="checkbox" data-r="' + esc(x.id) + '"' + (picked[x.id] ? ' checked' : '') + '></label>' : '';
-        h += (whoHead ? '<div class="ad-who">' + esc(x.who) + '</div>' : '') +
-          '<div class="ad-item' + (pk ? ' pk' : '') + (picked[x.id] && pk ? ' on' : '') + '">' + pk + card(x.sec === 'نب' ? { k: x.k, tx: x.tx, sn: x.sn, a: x.a } : x, add) + '</div>';
-      });
-      return h;
+        return h + '</div>';
+      }).join('');
     }
     function wire(B) {
       el.querySelectorAll('.ad-chip[data-l]').forEach(function (b) { b.onclick = function () { cur = b.dataset.l; libOn = false; pick = null; sort = false; writing = false; draw(); }; });

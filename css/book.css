@@ -4875,3 +4875,17 @@ body.bk-mob .bk-msheet .tk-root select.wr-csel.wr-csel.wr-csel, .tk-root .wr-cse
 .ad-pk{ position:absolute; inset-inline-start:12px; top:14px; }
 .ad-pk input{ width:20px; height:20px; accent-color:#1f5f5b; }
 .ad-item.pk .ad-add{ display:none; }
+/* the library as a numbered list of kinds (Dec 18 2026) */
+.ad-kind{ border:1px solid #dcc584; background:#fffdf8; border-radius:14px; padding:10px 12px; margin-top:10px; }
+.ad-kind.on{ border-color:#1f5f5b; }
+.ad-kh{ display:flex; align-items:center; gap:10px; }
+.ad-kn{ flex:none; width:28px; height:28px; border-radius:50%; background:#efeae0; color:#1f5f5b; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.9rem; }
+.ad-kt{ flex:1; min-width:0; font-weight:700; color:#1b2a3a; font-size:.98rem; }
+.ad-kind .ad-pickb{ margin:8px 38px 0 0; }
+.ad-kind .ad-item{ display:block; cursor:pointer; }
+.ad-kind .ad-item.pk{ padding-inline-start:52px; }
+.ad-kind .ad-pk{ position:absolute; inset-inline-start:10px; top:12px; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.ad-num{ font-size:.85rem; font-weight:700; color:#7a5c1e; }
+.ad-inl{ margin-top:6px; font-size:.76rem; color:#1f5f5b; }
+.ad-pickbar{ position:sticky; bottom:10px; display:flex; justify-content:center; margin-top:12px; z-index:3; }
+.ad-pickbar .ad-pickadd{ padding:10px 28px; font-size:.95rem; box-shadow:0 4px 14px rgba(0,0,0,.18); }
