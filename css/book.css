@@ -4817,3 +4817,14 @@ body.bk-mob .bk-msheet .tk-root select.wr-csel.wr-csel.wr-csel, .tk-root .wr-cse
 .tk-root .tk-seg{ background:none; padding:0; gap:6px; }
 .tk-root .tk-seg button{ border:1px solid #dcc584; background:#fffdf8; border-radius:999px; color:#5d584c; }
 .tk-root .tk-seg button.on{ border-color:#1f5f5b; background:#e8f0ee; color:#1f5f5b; box-shadow:none; }
+/* the head: the title and the close; under it share · language · help (Dec 18 2026) */
+.bk-msside .bk-mshead{ flex-wrap:wrap; row-gap:10px; }
+.bk-mstools{ flex:0 0 100%; order:9; display:flex; gap:8px; }
+.bk-mstools[hidden]{ display:none !important; }
+.bk-mstools > *{ flex:1 1 0; min-width:0; display:flex !important; align-items:center; justify-content:center; gap:6px; height:38px; width:auto !important;
+  border:1px solid #dcc584 !important; border-radius:999px !important; background:#fffdf8 !important; color:#3d3a30; font:inherit; font-size:.86rem; font-weight:500; padding:0 10px !important; cursor:pointer; white-space:nowrap; }
+.bk-mstools svg{ width:17px; height:17px; flex:none; stroke:#2f6b45; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.bk-mstools .bk-mshelp.on{ border-color:#1f5f5b !important; background:#e8f0ee !important; color:#1f5f5b; font-weight:700; }
+.bk-mstools span{ overflow:hidden; text-overflow:ellipsis; }
+.bk-mstools > *{ margin:0 !important; }
+.bk-mstools span{ overflow:visible; text-overflow:clip; }

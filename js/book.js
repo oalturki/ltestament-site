@@ -380,7 +380,7 @@
 
   // phone layout labels (mobileShell)
   var MOB = {
-    ar: { done: 'تم', tools: 'أدوات المصحف', hint1: 'المس الصفحة لإظهار الأزرار أو إخفائها.', hint2: 'اضغط مطوّلًا على أي كلمة لمعرفة معناها وتفسير آيتها.', ok: 'فهمت', juzs: 'الأجزاء', juz: 'الجزء', index: 'الفهرس', tr: 'الترجمة', search: 'بحث', more: 'الإعدادات', settings: 'إعدادات المصحف', close: 'إغلاق', frame: 'التصميم', reciter: 'القارئ', page: 'الذهاب إلى صفحة' },
+    ar: { done: 'تم', tools: 'أدوات المصحف', hint1: 'المس الصفحة لإظهار الأزرار أو إخفائها.', hint2: 'اضغط مطوّلًا على أي كلمة لمعرفة معناها وتفسير آيتها.', ok: 'فهمت', juzs: 'الأجزاء', juz: 'الجزء', index: 'الفهرس', tr: 'الترجمة', search: 'بحث', more: 'الإعدادات', settings: window.Capacitor ? 'إعدادات التطبيق' : 'الإعدادات', close: 'إغلاق', frame: 'التصميم', reciter: 'القارئ', page: 'الذهاب إلى صفحة' },
     ur: { done: 'ٹھیک ہے', tools: 'مصحف کے اوزار', hint1: 'بٹن دکھانے یا چھپانے کے لیے صفحے کو چھوئیں۔', hint2: 'کسی لفظ کا مطلب اور آیت کی تفسیر دیکھنے کے لیے اسے دبا کر رکھیں۔', ok: 'ٹھیک ہے', juzs: 'پارے', juz: 'پارہ', index: 'فہرست', tr: 'ترجمہ', search: 'تلاش', more: 'ترتیبات', settings: 'ترتیبات', close: 'بند کریں', frame: 'ڈیزائن', reciter: 'قاری', page: 'صفحے پر جائیں' },
     en: { done: 'Done', tools: 'Book tools', hint1: 'Tap the page to show or hide the buttons.', hint2: 'Press and hold any word for its meaning and the verse explained.', ok: 'Got it', juzs: 'Juz', juz: 'Juz', index: 'Index', tr: 'Translation', search: 'Search', more: 'Settings', settings: 'Settings', close: 'Close', frame: 'Design', reciter: 'Reciter', page: 'Go to page' },
     fr: { done: 'Terminé', tools: 'Outils', hint1: 'Touchez la page pour afficher ou masquer les boutons.', hint2: 'Appuyez longuement sur un mot pour son sens et l’explication du verset.', ok: 'Compris', juzs: 'Juz', juz: 'Juz', index: 'Sommaire', tr: 'Traduction', search: 'Rechercher', more: 'Réglages', settings: 'Réglages', close: 'Fermer', frame: 'Présentation', reciter: 'Récitateur', page: 'Aller à la page' },
@@ -2462,7 +2462,7 @@
         // «العرض»: the page behind is left clear, so its colour and brightness are seen while they are set
         ov.classList.toggle('bk-msview', k === 'view');
         menu.hidden = !!k; quick.hidden = !!k; backB.hidden = !k;
-        head2.querySelectorAll('.bk-mslg, .bk-msshare').forEach(function (e) { e.hidden = !!k; });
+        head2.querySelectorAll('.bk-mstools').forEach(function (e) { e.hidden = !!k; });
         // the tour and the font's credit: at the end of the settings list only, not under each page
         sbody.querySelectorAll('.bk-mstour, .bk-msfoot, .bk-lgrow, .bk-mstabs').forEach(function (e) { e.hidden = !!k; });
         headT.textContent = k ? secs[k].dataset.title : L.settings;
@@ -2588,7 +2588,9 @@
       lgB.querySelector('select').onchange = function () {
         var v = this.value, x = lgList.querySelectorAll('.bk-lg')[LANGS.map(function (y) { return y[0]; }).indexOf(v)]; if (x) x.click();
       };
-      head2.insertBefore(lgB, head2.querySelector('.bk-msx'));
+      // the head: «الإعدادات» and the close; under it a row of share, language and help (the owner, Dec 18 2026)
+      var tools = document.createElement('div'); tools.className = 'bk-mstools'; head2.appendChild(tools);
+      tools.appendChild(lgB);
       // keep the screen on while the Mushaf is open (Screen Wake Lock), as Mushaf apps do; a switch to turn it off
       var WKL = { ar: ['إبقاء الشاشة مضاءة', 'لا تنطفئ الشاشة ما دام المصحف مفتوحًا'], ur: ['اسکرین روشن رکھیں', 'مصحف کھلا رہے تو اسکرین بند نہیں ہوگی'],
                   en: ['Keep the screen on', 'The screen stays on while the Mushaf is open'], fr: ['Garder l’écran allumé', 'L’écran reste allumé tant que le Mushaf est ouvert'],
@@ -3269,7 +3271,8 @@
       // sharing: a small button at the head's other side (the owner, Dec 17 2026: needed now and then, it took a whole row)
       shb.className = 'bk-msshare'; shb.setAttribute('aria-label', SHL[0]);
       shb.innerHTML = svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>');
-      head2.insertBefore(shb, headT);
+      shb.innerHTML += '<span>' + esc(SHL[0]) + '</span>';
+      tools.insertBefore(shb, tools.firstChild);
       var trb = document.createElement('button'); trb.type = 'button'; trb.className = 'bk-mstour';
       trb.textContent = '';
       trb.onclick = function () { shut(); if (root.__tour) setTimeout(root.__tour, 350); };
@@ -3293,8 +3296,13 @@
         if (help.parentNode !== menu) menu.appendChild(help);
         var bar = document.createElement('div'); bar.className = 'bk-mstabs';
         var has = {}; [].slice.call(menu.querySelectorAll('.bk-mscard')).forEach(function (c) { has[c.dataset.tab] = 1; });
+        // «المساعدة»: a button in the head's row, not a tab (the owner, Dec 18 2026)
+        var hlb = document.createElement('button'); hlb.type = 'button'; hlb.className = 'bk-mshelp'; hlb.dataset.tab = 'help';
+        hlb.innerHTML = svg(TIC[4]) + '<span>' + esc(TBL[4]) + '</span>';
+        hlb.onclick = function () { show('help'); };
+        tools.appendChild(hlb);
         KEYS.forEach(function (k, i) {
-          if (!has[k]) return;
+          if (!has[k] || k === 'help') return;
           var b = document.createElement('button'); b.type = 'button'; b.dataset.tab = k;
           b.innerHTML = svg(TIC[i]) + '<span>' + esc(TBL[i]) + '</span>';
           b.onclick = function () { show(k); };
@@ -3306,6 +3314,7 @@
           if (!has[k]) k = 'me';
           [].slice.call(menu.querySelectorAll('.bk-mscard')).forEach(function (c) { c.hidden = c.dataset.tab !== k; });
           [].slice.call(bar.children).forEach(function (b) { b.classList.toggle('on', b.dataset.tab === k); });
+          hlb.classList.toggle('on', k === 'help');
           trb.style.display = k === 'help' ? '' : 'none';
           try { localStorage.setItem('lt_ms_tab', k); } catch (e) {}
         };
