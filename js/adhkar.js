@@ -49,20 +49,35 @@
     }).catch(function () { libP = null; return { d: [], z: [], by: {} }; });
     return libP;
   }
-  function src(x) {
-    if (x.k === 'q' && x.a) return 'المصدر: ' + x.sn + ' ' + DIG(x.a[0]) + (x.a[1] !== x.a[0] ? '–' + DIG(x.a[1]) : '');
-    return x.src ? 'المصدر: ' + x.src : '';
+  // the meta lines (the owner, Dec 18 2026): each a label in gold and its text, ending with a full stop
+  var dot = function (t) { t = String(t).trim(); return /[.!؟?»)\]]$/.test(t) ? t : t + '.'; };
+  function meta(x) {
+    var L = [];
+    if (x.who) L.push(['', x.who]);
+    if (x.k === 'q' && x.a) L.push(['المصدر:', x.sn + ' ' + DIG(x.a[0]) + (x.a[1] !== x.a[0] ? '–' + DIG(x.a[1]) : '')]);
+    else if (x.src) L.push(['المصدر:', x.src]);
+    if (x.gr) L.push(['الحكم:', x.gr]);
+    if (x.n) L.push(['العدد:', x.n]);
+    return L.length ? '<div class="ad-meta">' + L.map(function (p) {
+      return '<span>' + (p[0] ? '<b>' + p[0] + '</b> ' : '') + esc(dot(p[1])) + '</span>'; }).join('') + '</div>' : '';
   }
-  function card(x, extra) {
-    var q = x.k === 'q';
-    return (x.ti ? '<div class="ad-ti">' + esc(x.ti) + ':</div>' : '') + '<div class="ad-tx' + (q ? ' q' : '') + '">' + (q ? '﴿' + esc(x.tx) + '﴾' : esc(x.tx)) + '</div>' +
-      '<div class="ad-meta">' + (x.who ? '<span>' + esc(x.who) + '</span>' : '') +
-      (src(x) ? '<span>' + esc(src(x)) + '</span>' : '') + (x.gr ? '<span>الحكم: ' + esc(x.gr) + '</span>' : '') +
-      (x.n ? '<span>العدد: ' + esc(x.n) + '</span>' : '') + '</div>' + (extra || '');
+  // a card: a strip at its head (number, title, and a box to tick), the text (Naskh; the Quran in the Mushaf's font)
+  // ending with a full stop, then the meta under a thin line
+  function card(x, extra, o) {
+    o = o || {};
+    var q = x.k === 'q', tx = q ? '﴿' + esc(x.tx) + '﴾' : esc(dot(x.tx));
+    var strip = (o.num || x.ti || o.box) ? '<div class="ad-chd"><span class="ad-cht">' + (o.num ? '<span class="ad-cn">' + o.num + '</span>' : '') +
+      (x.ti ? '<span>' + esc(x.ti) + ':</span>' : '') + '</span>' + (o.box || '') + '</div>' : '';
+    return strip + '<div class="ad-cbody"><div class="ad-tx' + (q ? ' q' : '') + '">' + tx + '</div>' + meta(x) + (extra || '') + '</div>';
+  }
+  // the count of a kind, in Arabic agreement
+  function count(n, z) {
+    var w = z ? ['ذكر واحد', 'ذكران', 'أذكار', 'ذكرًا'] : ['دعاء واحد', 'دعاءان', 'أدعية', 'دعاءً'];
+    return n === 1 ? w[0] : n === 2 ? w[1] : DIG(n) + ' ' + (n <= 10 ? w[2] : w[3]);
   }
 
   function ui(el, k) {
-    var V = load(), cur = 'my', libOn = false, sort = false, writing = false, open = null, pick = false, picked = {}, kTop = 0, jump = null;
+    var V = load(), cur = 'my', libOn = false, sort = false, writing = false, open = null, pick = false, sel = null, picked = {}, kTop = 0, jump = null;
     el.classList.add('ad-root');
     var L = function () { return V[k].filter(function (l) { return l.id === cur; })[0] || V[k][0]; };
     function draw() {
@@ -75,6 +90,7 @@
         if (libOn) h += libHtml(B);
         else h += listHtml(B);
         var sc = el.closest('.bk-msheet'), top = sc ? sc.scrollTop : 0;
+        if (el.parentNode) el.parentNode.classList.toggle('ad-libon', libOn);
         el.innerHTML = h;
         wire(B);
         if (sc) { if (jump === 'top') { var r = el.getBoundingClientRect(), sr = sc.getBoundingClientRect(); sc.scrollTop = top + r.top - sr.top - (parseFloat(getComputedStyle(sc).getPropertyValue('--mshh')) || 0) - (parseFloat(getComputedStyle(sc).getPropertyValue('--mstabh')) || 0); } else sc.scrollTop = jump === null ? top : jump; jump = null; }
@@ -103,30 +119,30 @@
       var secs = [], by = {};
       B[k].forEach(function (x) { if (!by[x.sec]) { by[x.sec] = []; secs.push(x.sec); } by[x.sec].push(x); });
       var opts = V[k].map(function (l) { return '<option value="' + esc(l.id) + '">' + esc(l.n) + '</option>'; }).join('');
-      // a sticky head: «رجوع» at the start and the title (ending in «:»), and for an open kind its two buttons as one bar
-      var head = function (c, title, bar) { return '<div class="ad-head"><div class="ad-hrow"><button type="button" class="ad-back ' + c + '"><span aria-hidden="true">→</span> رجوع</button>' +
-        '<span class="ad-htitle">' + title + '</span></div>' + (bar || '') + '</div>'; };
+      var head = function (c, title, end) { return '<div class="ad-head"><div class="ad-hrow"><button type="button" class="ad-back ' + c + '"><span aria-hidden="true">→</span> رجوع</button>' +
+        '<span class="ad-htitle">' + title + '</span>' + (end ? '<span class="ad-hcount">' + end + '</span>' : '') + '</div></div>'; };
       if (!open || !by[open]) {
         return head('ad-back-lib', esc(T[k].lib) + ':') + secs.map(function (sc, si) {
           return '<button type="button" class="ad-krow" data-sec="' + esc(sc) + '"><span class="ad-kn">' + DIG(si + 1) + '</span>' +
             '<span class="ad-kt">' + esc(SEC[sc] || sc) + ' <span class="ad-kc">(' + DIG(by[sc].length) + ')</span></span><span class="ad-kar" aria-hidden="true">‹</span></button>';
         }).join('');
       }
-      var sc = open, items = by[sc], si = secs.indexOf(sc), lastWho = '';
-      var h = head('ad-back-kind', '<span class="ad-kn">' + DIG(si + 1) + '</span>' + esc(SEC[sc] || sc) + ':',
-        '<div class="ad-bar"><button type="button" class="ad-pickb' + (pick ? ' on' : '') + '">إضافة بالتحديد</button>' +
-        '<label class="ad-all"><span>إضافة الكل</span><select data-sec="' + esc(sc) + '"><option value=""></option>' + opts + '</select></label></div>') +
-        '<div class="ad-kind on">';
+      // an open kind (the owner, Dec 18 2026): «اختيار الكل» ticks every item, and some can then be unticked; «اختيار بالتحديد»
+      // clears them to tick by hand; nothing is added until «إضافة (n) إلى…»
+      var sc = open, items = by[sc], lastWho = '', n = items.filter(function (x) { return picked[x.id]; }).length;
+      var mode = n && n === items.length ? 'all' : sel;
+      var h = head('ad-back-kind', esc(SEC[sc] || sc) + ':', count(items.length, k === 'z')) +
+        '<div class="ad-sel"><button type="button" class="ad-opt' + (mode === 'all' ? ' on' : '') + '" data-m="all"><i></i>اختيار الكل</button>' +
+        '<button type="button" class="ad-opt' + (mode === 'pick' ? ' on' : '') + '" data-m="pick"><i></i>اختيار بالتحديد</button></div><div class="ad-kind on">';
       h += items.map(function (x, i) {
         var whoHead = x.sec === 'نب' && x.who !== lastWho; lastWho = x.who;
         var ins = V[k].filter(function (l) { return l.it.some(function (it) { return it.r === x.id; }); });
-        var tag = pick ? 'label' : 'div';
         return (whoHead ? '<div class="ad-who">' + esc(x.who) + ':</div>' : '') +
-          '<' + tag + ' class="ad-item pk' + (pick && picked[x.id] ? ' on' : '') + '"><span class="ad-pk"><span class="ad-num">' + DIG(i + 1) + '</span>' +
-          (pick ? '<input type="checkbox" data-r="' + esc(x.id) + '"' + (picked[x.id] ? ' checked' : '') + '>' : '') + '</span>' +
-          card(x.sec === 'نب' ? { k: x.k, tx: x.tx, sn: x.sn, a: x.a } : x, ins.length ? '<div class="ad-inl">✓ ' + esc(ins.map(function (l) { return l.n; }).join('، ')) + '</div>' : '') + '</' + tag + '>';
+          '<label class="ad-item pk' + (picked[x.id] ? ' on' : '') + '">' +
+          card(x.sec === 'نب' ? { k: x.k, tx: x.tx, sn: x.sn, a: x.a } : x, ins.length ? '<div class="ad-inl">✓ ' + esc(ins.map(function (l) { return l.n; }).join('، ')) + '</div>' : '',
+            { num: DIG(i + 1), box: '<input type="checkbox" class="ad-box" data-r="' + esc(x.id) + '"' + (picked[x.id] ? ' checked' : '') + '>' }) + '</label>';
       }).join('');
-      if (pick) h += '<div class="ad-pickbar"><label class="ad-all ad-pickadd"><span>إضافة إلى…</span><select data-sec="' + esc(sc) + '"><option value=""></option>' + opts + '</select></label></div>';
+      h += '<div class="ad-pickbar"' + (n ? '' : ' hidden') + '><label class="ad-all ad-pickadd"><span>إضافة (<b class="ad-pn">' + DIG(n) + '</b>) إلى…</span><select data-sec="' + esc(sc) + '"><option value=""></option>' + opts + '</select></label></div>';
       return h + '</div>';
     }
     function wire(B) {
@@ -162,19 +178,26 @@
         ids.forEach(function (r) { if (!l.it.some(function (it) { return it.r === r; })) l.it.push({ r: r }); });
         save(V);
       };
-      el.querySelectorAll('.ad-all:not(.ad-pickadd) select').forEach(function (s) { s.onchange = function () {
-        addTo(s.value, B[k].filter(function (x) { return x.sec === s.dataset.sec; }).map(function (x) { return x.id; })); draw();
-      }; });
+
       el.querySelectorAll('.ad-pickadd select').forEach(function (s) { s.onchange = function () {
         var ids = B[k].filter(function (x) { return x.sec === s.dataset.sec && picked[x.id]; }).map(function (x) { return x.id; });
         if (!ids.length) { s.value = ''; return; }
-        addTo(s.value, ids); pick = false; picked = {}; draw();
+        addTo(s.value, ids); sel = null; picked = {}; draw();
       }; });
-      el.querySelectorAll('.ad-pickb').forEach(function (b) { b.onclick = function () { pick = !pick; picked = {}; draw(); }; });
-      el.querySelectorAll('.ad-krow').forEach(function (b) { b.onclick = function () { var sc = el.closest('.bk-msheet'); kTop = sc ? sc.scrollTop : 0; open = b.dataset.sec; pick = false; picked = {}; jump = 'top'; draw(); }; });
-      var bk = el.querySelector('.ad-back-kind'); if (bk) bk.onclick = function () { open = null; pick = false; picked = {}; jump = kTop; draw(); };
+      el.querySelectorAll('.ad-opt').forEach(function (b) { b.onclick = function () {
+        sel = b.dataset.m; picked = {};
+        if (sel === 'all') B[k].forEach(function (x) { if (x.sec === open) picked[x.id] = true; });
+        draw();
+      }; });
+      el.querySelectorAll('.ad-krow').forEach(function (b) { b.onclick = function () { var sc = el.closest('.bk-msheet'); kTop = sc ? sc.scrollTop : 0; open = b.dataset.sec; sel = null; picked = {}; jump = 'top'; draw(); }; });
+      var bk = el.querySelector('.ad-back-kind'); if (bk) bk.onclick = function () { open = null; sel = null; picked = {}; jump = kTop; draw(); };
       var bl = el.querySelector('.ad-back-lib'); if (bl) bl.onclick = function () { libOn = false; open = null; jump = 'top'; draw(); };
-      el.querySelectorAll('.ad-pk input').forEach(function (c) { c.onchange = function () { picked[c.dataset.r] = c.checked; c.closest('.ad-item').classList.toggle('on', c.checked); }; });
+      el.querySelectorAll('.ad-box').forEach(function (c) { c.onchange = function () {
+        picked[c.dataset.r] = c.checked; if (!sel) sel = 'pick'; c.closest('.ad-item').classList.toggle('on', c.checked);
+        var all = el.querySelectorAll('.ad-box'), n = 0; all.forEach(function (x) { if (x.checked) n++; });
+        var bar = el.querySelector('.ad-pickbar'); if (bar) { bar.hidden = !n; bar.querySelector('.ad-pn').textContent = DIG(n); }
+        el.querySelectorAll('.ad-opt').forEach(function (o) { o.classList.toggle('on', o.dataset.m === (n && n === all.length ? 'all' : sel)); });
+      }; });
       el.querySelectorAll('.ad-add select').forEach(function (s) { s.onchange = function () {
         var l = V[k].filter(function (x) { return x.id === s.value; })[0]; if (!l) return;
         if (!l.it.some(function (it) { return it.r === s.dataset.r; })) { l.it.push({ r: s.dataset.r }); save(V); }
