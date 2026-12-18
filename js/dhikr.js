@@ -148,7 +148,11 @@
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
       });
       sec.querySelectorAll('.dz-qd').forEach(function (b) {
-        b.onclick = function () { var d = o.l.filter(function (x) { return x.id === b.closest('.dz-bar').dataset.b; })[0]; if (d) { d.down = !d.down; keep(o); draw(); } };
+        b.onclick = function () { var d = o.l.filter(function (x) { return x.id === b.closest('.dz-bar').dataset.b; })[0]; if (d) {
+          // the direction changed (the owner, Dec 19 2026): what was said this sitting carries over (up shows it, down
+          // what is left of the number); a phrase already done starts a new round from zero
+          if (d.goal && d.n >= d.goal) d.n = 0;
+          d.down = !d.down; keep(o); draw(); } };
       });
       sec.querySelectorAll('.dz-tap').forEach(function (b) {
         b.onclick = function () { if (edit) { opened = opened === b.dataset.id ? null : b.dataset.id; draw(); return; } add(b.dataset.id, 1); };
