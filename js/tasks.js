@@ -594,7 +594,7 @@
           var b0 = wrBase.before, sep = b0 && !/\s$/.test(b0) && said ? ' ' : '', t = el.querySelector('.wr-tx');
           if (t) { t.value = b0 + sep + said + wrBase.after; wr.tx = t.value; wrKeep(); }
         }); if (r && r.then) r.then(function (h) { wrSub = h; }); else wrSub = r; }
-        P.dhikrStart({}).then(function (r) {
+        P.dhikrStart({ write: true }).then(function (r) {
           if (r && r.ok) { wrOn = true; list(); }
           else if (window.LtAsk) window.LtAsk.alert('اسمح للتطبيق باستخدام الميكروفون والتعرّف على الكلام من إعدادات الجوال.');
         }).catch(function () {});

@@ -499,7 +499,12 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     // A recognition runs a minute at most, so it is begun again every 50 seconds (and after any end), the microphone kept.
     var dzRec: SFSpeechRecognizer? = nil, dzEng: AVAudioEngine? = nil, dzReq: SFSpeechAudioBufferRecognitionRequest? = nil
     var dzTask: SFSpeechRecognitionTask? = nil, dzOn = false, dzGen = 0, dzTimer: Timer? = nil
+    // «الكاتب» (the owner, Dec 18 2026: «مهم يلتزم بالإملاء وعلامات الترقيم»): the same listening, writing — with the
+    // recognizer's own punctuation, and Apple's fuller recognition where the phone's own is thinner (the adhkar's
+    // counting keeps neither: it wants the bare words, on the phone)
+    var dzWrite = false
     @objc func dhikrStart(_ call: CAPPluginCall) {
+        dzWrite = call.getBool("write") ?? false
         SFSpeechRecognizer.requestAuthorization { st in
             DispatchQueue.main.async {
                 guard st == .authorized else { call.resolve(["ok": false, "why": "speech"]); return }
@@ -531,8 +536,9 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         guard let rec = dzRec, rec.isAvailable else { throw NSError(domain: "dz", code: 1) }
         dzReq?.endAudio(); dzTask?.cancel()
         let req = SFSpeechAudioBufferRecognitionRequest(); req.shouldReportPartialResults = true
-        if rec.supportsOnDeviceRecognition { req.requiresOnDeviceRecognition = true }
-        if #available(iOS 16.0, *) { req.addsPunctuation = false }
+        if rec.supportsOnDeviceRecognition && !dzWrite { req.requiresOnDeviceRecognition = true }
+        if #available(iOS 16.0, *) { req.addsPunctuation = dzWrite }
+        if dzWrite { req.taskHint = .dictation }
         dzReq = req; dzGen += 1
         let gen = dzGen
         dzTask = rec.recognitionTask(with: req) { [weak self] res, err in
