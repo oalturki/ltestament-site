@@ -62,7 +62,7 @@
   }
 
   function ui(el, k) {
-    var V = load(), cur = 'my', libOn = false, sort = false, writing = false;
+    var V = load(), cur = 'my', libOn = false, sort = false, writing = false, pick = null, picked = {};
     el.classList.add('ad-root');
     var L = function () { return V[k].filter(function (l) { return l.id === cur; })[0] || V[k][0]; };
     function draw() {
@@ -74,8 +74,10 @@
           (has ? '<button type="button" class="ad-chip ad-libb' + (libOn ? ' on' : '') + '">' + esc(T[k].lib) + '</button>' : '') + '</div>';
         if (libOn) h += libHtml(B);
         else h += listHtml(B);
+        var sc = el.closest('.bk-msheet'), top = sc ? sc.scrollTop : 0;
         el.innerHTML = h;
         wire(B);
+        if (sc) sc.scrollTop = top;
       });
     }
     function listHtml(B) {
@@ -97,19 +99,28 @@
     function libHtml(B) {
       var h = '', last = '', lastWho = '';
       B[k].forEach(function (x) {
-        if (x.sec !== last) { h += '<div class="tk-sec">' + esc(SEC[x.sec] || x.sec) + '</div>'; last = x.sec; lastWho = ''; }
+        // each chapter: «إضافة الكل» to a list, or «بالتحديد» — choose some, then add them (the owner, Dec 18 2026)
+        if (x.sec !== last) {
+          var opts = V[k].map(function (l) { return '<option value="' + esc(l.id) + '">' + esc(l.n) + '</option>'; }).join('');
+          h += '<div class="tk-sec">' + esc(SEC[x.sec] || x.sec) + '</div><div class="ad-secb">' +
+            '<label class="ad-all"><span>إضافة الكل</span><select data-sec="' + esc(x.sec) + '"><option value=""></option>' + opts + '</select></label>' +
+            '<button type="button" class="ad-pickb' + (pick === x.sec ? ' on' : '') + '" data-sec="' + esc(x.sec) + '">بالتحديد</button>' +
+            (pick === x.sec ? '<label class="ad-all ad-pickadd"><span>إضافة إلى…</span><select data-sec="' + esc(x.sec) + '"><option value=""></option>' + opts + '</select></label>' : '') + '</div>';
+          last = x.sec; lastWho = '';
+        }
         var whoHead = x.sec === 'نب' && x.who !== lastWho; lastWho = x.who;
         var inAny = V[k].some(function (l) { return l.it.some(function (it) { return it.r === x.id; }); });
         var add = '<label class="ad-add' + (inAny ? ' in' : '') + '"><span>إضافة إلى…</span><select data-r="' + esc(x.id) + '"><option value=""></option>' +
           V[k].map(function (l) { var on = l.it.some(function (it) { return it.r === x.id; }); return '<option value="' + esc(l.id) + '"' + (on ? ' disabled' : '') + '>' + (on ? '✓ ' : '') + esc(l.n) + '</option>'; }).join('') +
           '</select></label>';
+        var pk = pick === x.sec ? '<label class="ad-pk"><input type="checkbox" data-r="' + esc(x.id) + '"' + (picked[x.id] ? ' checked' : '') + '></label>' : '';
         h += (whoHead ? '<div class="ad-who">' + esc(x.who) + '</div>' : '') +
-          '<div class="ad-item">' + card(x.sec === 'نب' ? { k: x.k, tx: x.tx, sn: x.sn, a: x.a } : x, add) + '</div>';
+          '<div class="ad-item' + (pk ? ' pk' : '') + (picked[x.id] && pk ? ' on' : '') + '">' + pk + card(x.sec === 'نب' ? { k: x.k, tx: x.tx, sn: x.sn, a: x.a } : x, add) + '</div>';
       });
       return h;
     }
     function wire(B) {
-      el.querySelectorAll('.ad-chip[data-l]').forEach(function (b) { b.onclick = function () { cur = b.dataset.l; libOn = false; sort = false; writing = false; draw(); }; });
+      el.querySelectorAll('.ad-chip[data-l]').forEach(function (b) { b.onclick = function () { cur = b.dataset.l; libOn = false; pick = null; sort = false; writing = false; draw(); }; });
       var nb = el.querySelector('.ad-new');
       if (nb) nb.onclick = function () {
         if (!window.LtAsk) return;
@@ -136,6 +147,21 @@
         var t = el.querySelector('.ad-wtx'), v = t ? t.value.trim() : '';
         writing = false; if (v) { L().it.push({ id: uid(), tx: v }); save(V); } draw();
       };
+      var addTo = function (lid, ids) {
+        var l = V[k].filter(function (x) { return x.id === lid; })[0]; if (!l) return;
+        ids.forEach(function (r) { if (!l.it.some(function (it) { return it.r === r; })) l.it.push({ r: r }); });
+        save(V);
+      };
+      el.querySelectorAll('.ad-all:not(.ad-pickadd) select').forEach(function (s) { s.onchange = function () {
+        addTo(s.value, B[k].filter(function (x) { return x.sec === s.dataset.sec; }).map(function (x) { return x.id; })); draw();
+      }; });
+      el.querySelectorAll('.ad-pickadd select').forEach(function (s) { s.onchange = function () {
+        var ids = B[k].filter(function (x) { return x.sec === s.dataset.sec && picked[x.id]; }).map(function (x) { return x.id; });
+        if (!ids.length) { s.value = ''; return; }
+        addTo(s.value, ids); pick = null; picked = {}; draw();
+      }; });
+      el.querySelectorAll('.ad-pickb').forEach(function (b) { b.onclick = function () { pick = pick === b.dataset.sec ? null : b.dataset.sec; picked = {}; draw(); }; });
+      el.querySelectorAll('.ad-pk input').forEach(function (c) { c.onchange = function () { picked[c.dataset.r] = c.checked; c.closest('.ad-item').classList.toggle('on', c.checked); }; });
       el.querySelectorAll('.ad-add select').forEach(function (s) { s.onchange = function () {
         var l = V[k].filter(function (x) { return x.id === s.value; })[0]; if (!l) return;
         if (!l.it.some(function (it) { return it.r === s.dataset.r; })) { l.it.push({ r: s.dataset.r }); save(V); }
