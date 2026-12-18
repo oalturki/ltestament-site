@@ -4796,3 +4796,16 @@ body.bk-mob .bk-msheet .tk-root select.wr-csel.wr-csel.wr-csel, .tk-root .wr-cse
 .wr-mic{ box-shadow:0 0 0 4px #fbf6ec, 0 0 0 6px #c9a54e, 0 0 0 9px #fbf6ec, 0 0 0 10px rgba(201,165,78,.55); margin:6px 0; }
 .wr-mic.on{ box-shadow:0 0 0 4px #fbf6ec, 0 0 0 6px #b3412e; }
 .tk-root .wr-csel.wr-csel{ flex:0 0 auto !important; width:auto !important; max-width:100%; }
+/* the settings, after the owner's choice of design (Dec 18 2026): no gold cards; each group under its title between
+   two thin gold lines with a small ornament; rows framed in thin gold on cream */
+.bk-msside .bk-mscard:not([data-tab="tasks"]){ background:none !important; border:0 !important; border-radius:0; padding:0 2px; margin:0 0 18px; box-shadow:none; }
+.bk-msside .bk-mscardh{ display:flex; align-items:center; gap:10px; margin:4px 0 12px !important; font-size:.9rem; font-weight:700; color:#7a5c1e !important; text-align:center; }
+.bk-msside .bk-mscardh::before, .bk-msside .bk-mscardh::after{ content:''; flex:1; height:12px;
+  background:linear-gradient(#d2b56a, #d2b56a) no-repeat center / 100% 1px; }
+.bk-msside .bk-mscardh::before{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M12 1l5 5-5 5-5-5z' fill='%23c9a54e'/%3E%3Ccircle cx='2.5' cy='6' r='1.6' fill='%23c9a54e'/%3E%3C/svg%3E") no-repeat left center / 22px 11px, linear-gradient(#d2b56a, #d2b56a) no-repeat left 24px center / calc(100% - 24px) 1px; }
+.bk-msside .bk-mscardh::after{ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M12 1l5 5-5 5-5-5z' fill='%23c9a54e'/%3E%3Ccircle cx='21.5' cy='6' r='1.6' fill='%23c9a54e'/%3E%3C/svg%3E") no-repeat right center / 22px 11px, linear-gradient(#d2b56a, #d2b56a) no-repeat right 24px center / calc(100% - 24px) 1px; }
+.bk-msside .bk-mscard:not([data-tab="tasks"]) .bk-msitem{ background:#fffdf8 !important; border:1px solid #dcc584 !important; border-radius:14px; margin-top:10px; box-shadow:none; }
+.bk-msside .bk-mscard:not([data-tab="tasks"]) .bk-mscardh + .bk-msitem{ margin-top:0; }
+.bk-msside .bk-mstour{ display:inline-block; text-decoration:none; border:1px solid #d2b56a; border-radius:999px; padding:7px 22px; margin-top:12px; background:#fffdf8; color:#7a5c1e; }
+.bk-msside .bk-mscardh{ width:100%; box-sizing:border-box; justify-content:center; }
+.bk-msside .bk-mscardh::before, .bk-msside .bk-mscardh::after{ flex:1 1 0 !important; min-width:40px; display:block; }
