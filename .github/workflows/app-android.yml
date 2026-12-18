@@ -5,6 +5,7 @@ name: App (Android)
 on:
   workflow_dispatch:
   push: { branches: [main], paths: ["app/**", ".github/workflows/app-android.yml"] }
+permissions: { contents: write }
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -38,3 +39,9 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: mushaf-android, path: app/android/app/build/outputs/apk/debug/app-debug.apk }
+      # a link that opens on the phone: the build kept as a test release's file (replaced at each build)
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp app/android/app/build/outputs/apk/debug/app-debug.apk mushaf-al-ahd.apk
+          gh release view android-test >/dev/null 2>&1 || gh release create android-test --prerelease --title "Android test" --notes "A test build of the Android app (not from Google Play)."
+          gh release upload android-test mushaf-al-ahd.apk --clobber
