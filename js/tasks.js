@@ -510,7 +510,7 @@
       if (b.classList.contains('tk-plus')) { if (seg === 'wr') {
           // a new, empty text; one not kept yet is asked about first
           wrStop(); wrRead();
-          var fresh = function () { wr = { id: '', ti: '', cat: '', tx: '' }; wrKeep(); list(); var t0 = el.querySelector('.wr-tx'); if (t0) t0.focus(); };
+          var fresh = function () { wr = { id: '', ti: '', cat: '', tx: '', catNew: false }; wrKeep(); list(); var t0 = el.querySelector('.wr-tx'); if (t0) t0.focus(); };
           if (!wr.id && wr.tx.trim() && window.LtAsk) window.LtAsk.confirm('نص جديد؟ النص الحالي لم يُحفظ.', { ok: 'نص جديد' }).then(function (ok) { if (ok) fresh(); }); else fresh();
           return;
         } edit(null); return; }
@@ -551,26 +551,33 @@
     function writerHtml() {
       var L = wrAll(), cats = [], by = {};
       L.forEach(function (x) { var c = x.cat || ''; if (!by[c]) { by[c] = []; cats.push(c); } by[c].push(x); });
-      var h = '<input type="text" class="wr-ti" placeholder="اسم النص" value="' + esc(wr.ti) + '">' +
-        '<input type="text" class="wr-cat" placeholder="التصنيف" list="wr-cats" value="' + esc(wr.cat) + '"><datalist id="wr-cats">' +
-        cats.filter(Boolean).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
+      // the title; the category from a list (the owner, Dec 18 2026): «بدون», his own ones, or a new one written in
+      var own = cats.filter(Boolean).sort(function (a, b) { return a.localeCompare(b, 'ar'); }), isNew = wr.catNew || (wr.cat && own.indexOf(wr.cat) < 0);
+      var h = '<input type="text" class="wr-ti" placeholder="العنوان" value="' + esc(wr.ti) + '">' +
+        '<div class="tk-line"><span class="tk-lb">التصنيف:</span><div class="tk-sels"><select class="tk-sel wr-csel">' +
+        '<option value=""' + (!wr.cat && !isNew ? ' selected' : '') + '>بدون</option>' +
+        own.map(function (c) { return '<option value="' + esc(c) + '"' + (wr.cat === c && !isNew ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') +
+        '<option value="+"' + (isNew ? ' selected' : '') + '>تصنيف جديد…</option></select></div></div>' +
+        (isNew ? '<input type="text" class="wr-cat" placeholder="اكتب التصنيف" value="' + esc(wr.cat) + '">' : '') +
         '<textarea class="wr-tx" rows="7" placeholder="اكتب هنا، أو اضغط المايك وتكلّم">' + esc(wr.tx) + '</textarea>';
       if (speech()) h += '<div class="wr-micw"><button type="button" class="wr-mic' + (wrOn ? ' on' : '') + '" aria-label="المايك"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><span>' + (wrOn ? 'اضغط للإيقاف' : 'اضغط وتكلّم') + '</span></div>';
       h += '<div class="wr-acts"><button type="button" class="wr-clear">مسح</button><button type="button" class="wr-copy">نسخ</button><button type="button" class="wr-share">مشاركة</button><button type="button" class="wr-save">حفظ</button></div>';
       if (wr.id) h += '<button type="button" class="tk-del wr-del">حذف</button>';
       cats.sort(function (a, b) { return !a ? 1 : !b ? -1 : a.localeCompare(b, 'ar'); }).forEach(function (c) {
-        h += '<div class="tk-sec">' + esc(c || 'بلا تصنيف') + '</div>' + by[c].sort(function (a, b) { return b.t - a.t; }).map(function (x) {
+        h += '<div class="tk-sec">' + esc(c || 'بدون تصنيف') + '</div>' + by[c].sort(function (a, b) { return b.t - a.t; }).map(function (x) {
           return '<div class="tk-row wr-row" data-wid="' + x.id + '"><div class="tk-tx"><b>' + esc(x.ti || x.tx.slice(0, 40)) + '</b><small>' + esc(x.tx.replace(/\s+/g, ' ').slice(0, 60)) + '</small></div></div>';
         }).join('');
       });
       return h;
     }
     function wrRead() { var a = el.querySelector('.wr-ti'), b = el.querySelector('.wr-cat'), c = el.querySelector('.wr-tx'); if (a) wr.ti = a.value; if (b) wr.cat = b.value.trim(); if (c) wr.tx = c.value; wrKeep(); }
+    function wrCat(v) { wrRead(); if (v === '+') { wr.catNew = true; wr.cat = ''; } else { wr.catNew = false; wr.cat = v; } wrKeep(); list(); if (v === '+') { var i = el.querySelector('.wr-cat'); if (i) i.focus(); } }
     function wrStop() { var P = speech(); if (wrOn && P) P.dhikrStop({}).catch(function () {}); wrOn = false; wrBase = null; }
     function wrFlash(cls, word) { var b = el.querySelector(cls); if (!b) return; var o = b.textContent; b.textContent = word; setTimeout(function () { b.textContent = o; }, 1400); }
     function writerWire() {
       var ta = el.querySelector('.wr-tx');
       el.querySelectorAll('.wr-ti, .wr-cat, .wr-tx').forEach(function (x) { x.oninput = wrRead; });
+      var cs = el.querySelector('.wr-csel'); if (cs) cs.onchange = function (e) { e.stopPropagation(); wrCat(cs.value); };
       var mic = el.querySelector('.wr-mic');
       if (mic) mic.onclick = function () {
         var P = speech(); if (!P) return;
@@ -614,16 +621,16 @@
         wrStop();
         var L = wrAll().filter(function (x) { return x.id !== wr.id; }), it = { id: wr.id || uid(), ti: wr.ti.trim(), cat: wr.cat, tx: wr.tx, t: Date.now() };
         L.push(it); put('lt_writer', JSON.stringify(L));
-        wr = { id: '', ti: '', cat: '', tx: '' }; wrKeep(); list();
+        wr = { id: '', ti: '', cat: '', tx: '', catNew: false }; wrKeep(); list();
       };
       var del = el.querySelector('.wr-del');
       if (del) del.onclick = function () {
-        var go = function () { put('lt_writer', JSON.stringify(wrAll().filter(function (x) { return x.id !== wr.id; }))); wr = { id: '', ti: '', cat: '', tx: '' }; wrKeep(); list(); };
+        var go = function () { put('lt_writer', JSON.stringify(wrAll().filter(function (x) { return x.id !== wr.id; }))); wr = { id: '', ti: '', cat: '', tx: '', catNew: false }; wrKeep(); list(); };
         if (window.LtAsk) window.LtAsk.confirm('حذف «' + (wr.ti || wr.tx.slice(0, 30)) + '»؟', { danger: true }).then(function (ok) { if (ok) go(); }); else go();
       };
       el.querySelectorAll('.wr-row').forEach(function (r) { r.onclick = function () {
         var x = wrAll().filter(function (y) { return y.id === r.dataset.wid; })[0]; if (!x) return;
-        wrStop(); wr = { id: x.id, ti: x.ti, cat: x.cat, tx: x.tx }; wrKeep(); list(); var t = el.querySelector('.wr-tx'); if (t) t.scrollIntoView({ block: 'center' });
+        wrStop(); wr = { id: x.id, ti: x.ti, cat: x.cat, tx: x.tx, catNew: false }; wrKeep(); list(); var t = el.querySelector('.wr-tx'); if (t) t.scrollIntoView({ block: 'center' });
       }; });
     }
     document.addEventListener('visibilitychange', function () { if (document.hidden && wrOn) { wrStop(); if (el.isConnected && seg === 'wr') list(); } });
