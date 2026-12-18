@@ -552,7 +552,9 @@
       var L = wrAll(), cats = [], by = {};
       L.forEach(function (x) { var c = x.cat || ''; if (!by[c]) { by[c] = []; cats.push(c); } by[c].push(x); });
       // the title; the category from a list (the owner, Dec 18 2026): «بدون», his own ones, or a new one written in
-      var own = cats.filter(Boolean).sort(function (a, b) { return a.localeCompare(b, 'ar'); }), isNew = wr.catNew || (wr.cat && own.indexOf(wr.cat) < 0);
+      // ready categories (the owner, Dec 18 2026), then his own
+      var READY = ['تهنئة زواج', 'تهنئة مولود', 'تعزية'];
+      var own = READY.concat(cats.filter(function (c) { return c && READY.indexOf(c) < 0; }).sort(function (a, b) { return a.localeCompare(b, 'ar'); })), isNew = wr.catNew || (wr.cat && own.indexOf(wr.cat) < 0);
       var h = '<input type="text" class="wr-ti" placeholder="العنوان" value="' + esc(wr.ti) + '">' +
         '<div class="tk-line"><span class="tk-lb">التصنيف:</span><div class="tk-sels"><select class="tk-sel wr-csel">' +
         '<option value=""' + (!wr.cat && !isNew ? ' selected' : '') + '>بدون</option>' +
