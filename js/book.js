@@ -2703,7 +2703,7 @@
           var paMount = function () { if (window.LtPrayerAlarm) { window.LtPrayerAlarm.mount(paSec); if (window.LtPrayerAlarm.mountX) window.LtPrayerAlarm.mountX(xrSec); if (window.LtPrayerAlarm.mountS) window.LtPrayerAlarm.mountS(siSec); } };
           if (window.LtPrayerAlarm) paMount();
           else if (document.querySelector('script[src^="/js/prayer-alarm.js"]')) { var pw = setInterval(function () { if (window.LtPrayerAlarm) { clearInterval(pw); paMount(); } }, 200); }
-          else { var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=87'; paJs.onload = paMount; document.head.appendChild(paJs); }
+          else { var paJs = document.createElement('script'); paJs.src = '/js/prayer-alarm.js?v=88'; paJs.onload = paMount; document.head.appendChild(paJs); }
         }
         // القبلة — every language of the Mushaf; the widget's «القبلة» opens it (js/qibla.js); it reads the phone's compass
         IC.qibla = '<circle cx="12" cy="12" r="9"/><path d="M12 6l2.5 6L12 18l-2.5-6z"/><path d="M12 3v1.5"/>';
@@ -2713,12 +2713,12 @@
         qbJs.onload = function () { if (window.LtQibla) window.LtQibla.mount(qbSec, C.lang); };
         document.head.appendChild(qbJs);
       }
-      // «مواعيدي ومهامي» (the owner, Dec 17 2026): a tab of its own — appointments and tasks, with their reminders
+      // «مساعدي» (the owner, Dec 18 2026; «مواعيدي ومهامي» Dec 17): a tab of its own — appointments, tasks and «الكاتب»; — appointments and tasks, with their reminders
       // (js/tasks.js); in Arabic, in the app (or ?tabs=1 to try it on the site)
       if (C.lang === 'ar' && (window.Capacitor || /[?&]tabs=1/.test(location.search))) {
         newCard(null); card.dataset.tab = 'tasks';
         var tkBox = document.createElement('div'); card.appendChild(tkBox);
-        ltLoad(['/js/sync.js', '/js/tasks.js?v=12'], function () { if (window.LtTasks) window.LtTasks.ui(tkBox); });
+        ltLoad(['/js/sync.js', '/js/tasks.js?v=13'], function () { if (window.LtTasks) window.LtTasks.ui(tkBox); });
       }
       // the user guide: a page per service, folded (data/guide/<lang>.html, built by tools/build_guide.py; Arabic so far)
       var GDL = { ar: ['المساعدة', 'دليل الاستخدام'] }[C.lang];
@@ -3272,7 +3272,7 @@
       // the menu in tabs (the owner, Dec 11 2026), in the app: what is the user's own, the Mushaf, prayer and dhikr,
       // and help — the pages about the Last Testament stay on the site (the app serves Muslims; the site, the others)
       if (window.Capacitor || /[?&]tabs=1/.test(location.search)) (function () {
-        var TBL = { ar: ['حسابي', 'المصحف', 'الصلوات والأذكار', 'مواعيدي ومهامي', 'المساعدة'], ur: ['میرا اکاؤنٹ', 'مصحف', 'نمازیں اور اذکار', '', 'مدد'], en: ['My account', 'Mushaf', 'Prayers & Adhkar', '', 'Help'],
+        var TBL = { ar: ['حسابي', 'المصحف', 'الصلوات والأذكار', 'مساعدي', 'المساعدة'], ur: ['میرا اکاؤنٹ', 'مصحف', 'نمازیں اور اذکار', '', 'مدد'], en: ['My account', 'Mushaf', 'Prayers & Adhkar', '', 'Help'],
                     fr: ['Mon compte', 'Mushaf', 'Prières et adhkar', '', 'Aide'], es: ['Mi cuenta', 'Mushaf', 'Oraciones y adhkar', '', 'Ayuda'], ru: ['Мой аккаунт', 'Мусхаф', 'Молитвы и азкары', '', 'Помощь'] }[C.lang] || ['My account', 'Mushaf', 'Prayers & Adhkar', '', 'Help'];
         var TIC = ['<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/>',
                    '<path d="M12 3a6 6 0 0 0 0 12 6 6 0 0 1 0-12z"/><path d="M5 21h14M7 21v-4h10v4"/>', '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h0"/>'];
@@ -4010,7 +4010,7 @@
             if (!on) return;
             var go = function () { load(); tick = setInterval(function () { if (new Date().toDateString() !== day) load(); else draw(); }, 1000); };
             if (window.LtPrayerAlarm) go();
-            else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=87'; sj.onload = go; document.head.appendChild(sj); }
+            else { var sj = document.createElement('script'); sj.src = '/js/prayer-alarm.js?v=88'; sj.onload = go; document.head.appendChild(sj); }
           };
           // a touch shows it large, filling the screen (the owner, Dec 17 2026); a touch on that closes it
           var big = document.createElement('div'); big.className = 'bk-ptbig'; big.hidden = true; big.innerHTML = '<span></span><b></b><i></i><em></em>' +

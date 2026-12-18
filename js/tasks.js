@@ -299,7 +299,7 @@
   // the page
   function ui(el) {
     purge();
-    var seg = get('lt_tasks_seg') === 'tk' ? 'tk' : 'ap', doneOpen = false, pastOpen = false, f = null, bad = {};
+    var seg = { tk: 'tk', wr: 'wr' }[get('lt_tasks_seg')] || 'ap', doneOpen = false, pastOpen = false, f = null, bad = {};
     el.classList.add('tk-root');
     var chip = function (g, v, label, on, extra) { return '<button type="button" class="tk-ch' + (on ? ' on' : '') + '" data-g="' + g + '" data-v="' + esc(v) + '">' + esc(label) + (extra || '') + '</button>'; };
     var row = function (it, s, past) {
@@ -319,12 +319,14 @@
       // one bar at the top (the owner, Dec 17 2026): where they are kept at its right (the app that has the calendar),
       // the two lists, the adding at its left
       var ic = inCal();
-      h += '<div class="tk-bar">' + (calOk ? '<button type="button" class="tk-syncb' + (ic ? ' on' : '') + '" aria-label="مكان الحفظ" title="مكان الحفظ">' +
+      h += '<div class="tk-bar">' + (calOk && seg !== 'wr' ? '<button type="button" class="tk-syncb' + (ic ? ' on' : '') + '" aria-label="مكان الحفظ" title="مكان الحفظ">' +
            (ic ? '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'
                : '<svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>') + '</button>' : '') +
            '<div class="tk-seg"><button type="button" data-seg="ap"' + (seg === 'ap' ? ' class="on"' : '') + '>المواعيد' + (nA ? ' (' + nA + ')' : '') + '</button>' +
-           '<button type="button" data-seg="tk"' + (seg === 'tk' ? ' class="on"' : '') + '>المهام' + (nT ? ' (' + nT + ')' : '') + '</button></div>' +
+           '<button type="button" data-seg="tk"' + (seg === 'tk' ? ' class="on"' : '') + '>المهام' + (nT ? ' (' + nT + ')' : '') + '</button>' +
+           '<button type="button" data-seg="wr"' + (seg === 'wr' ? ' class="on"' : '') + '>الكاتب</button></div>' +
            '<button type="button" class="tk-plus" aria-label="+"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div>';
+      if (seg === 'wr') { el.innerHTML = h + writerHtml(); writerWire(); return; }
       if (seg === 'ap') {
         var t0 = today(), t1 = plus(t0, 1), now = Date.now(), G = { a: [], b: [], c: [], p: [] };
         L.filter(function (x) { return x.k === 'ap' && x.d; }).forEach(function (it) {
@@ -501,11 +503,17 @@
         else if (g === 'rp') { f.rp = v; if (v && !f.d) f.d = today(); }
         form(); return;
       }
-      if (b.dataset.seg) { seg = b.dataset.seg; put('lt_tasks_seg', seg); list(); return; }
+      if (b.dataset.seg) { if (seg === 'wr') { wrRead(); wrStop(); } seg = b.dataset.seg; put('lt_tasks_seg', seg); list(); return; }
       if (b.classList.contains('tk-ck')) { tick(b.dataset.ck); return; }
       if (b.classList.contains('tk-dn')) { doneOpen = !doneOpen; list(); return; }
       if (b.classList.contains('tk-pa')) { pastOpen = !pastOpen; list(); return; }
-      if (b.classList.contains('tk-plus')) { edit(null); return; }
+      if (b.classList.contains('tk-plus')) { if (seg === 'wr') {
+          // a new, empty text; one not kept yet is asked about first
+          wrStop(); wrRead();
+          var fresh = function () { wr = { id: '', ti: '', cat: '', tx: '' }; wrKeep(); list(); var t0 = el.querySelector('.wr-tx'); if (t0) t0.focus(); };
+          if (!wr.id && wr.tx.trim() && window.LtAsk) window.LtAsk.confirm('نص جديد؟ النص الحالي لم يُحفظ.', { ok: 'نص جديد' }).then(function (ok) { if (ok) fresh(); }); else fresh();
+          return;
+        } edit(null); return; }
       if (b.classList.contains('tk-syncb')) { where(); return; }
       if (b.dataset.where) { pickWhere(b.dataset.where); return; }
       if (b.classList.contains('tk-wback')) { list(); return; }
@@ -531,6 +539,89 @@
 
     };
     el.onkeydown = function (e) { if (e.key === 'Enter' && e.target.classList.contains('tk-q')) { e.preventDefault(); quick(); } };
+    // «الكاتب» (the owner, Dec 18 2026): a free space to write — by the microphone above all, where nothing is sent by
+    // mistake — then copied, shared (the phone's list: WhatsApp, messages, mail…) or kept, under a category of the
+    // reader's own (no ready texts: people, customs and schools differ). Kept on this device only (lt_writer); the text
+    // being written is kept too (lt_writer_draft), so nothing is lost when the menu is closed
+    var wr = jget('lt_writer_draft', null) || { id: '', ti: '', cat: '', tx: '' }, wrOn = false, wrSub = null, wrBase = null;
+    var wrAll = function () { var l = jget('lt_writer', []); return Array.isArray(l) ? l : []; };
+    var wrKeep = function () { put('lt_writer_draft', JSON.stringify(wr)); };
+    // the phone's own speech recognition: the iPhone app's (Android's is still to be written)
+    var speech = function () { var C = window.Capacitor; if (!C || (C.getPlatform && C.getPlatform() !== 'ios')) return null; return (C.Plugins && C.Plugins.PrayerAlarm) || (C.registerPlugin ? C.registerPlugin('PrayerAlarm') : null); };
+    function writerHtml() {
+      var L = wrAll(), cats = [], by = {};
+      L.forEach(function (x) { var c = x.cat || ''; if (!by[c]) { by[c] = []; cats.push(c); } by[c].push(x); });
+      var h = '<input type="text" class="wr-ti" placeholder="اسم النص" value="' + esc(wr.ti) + '">' +
+        '<input type="text" class="wr-cat" placeholder="التصنيف" list="wr-cats" value="' + esc(wr.cat) + '"><datalist id="wr-cats">' +
+        cats.filter(Boolean).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
+        '<textarea class="wr-tx" rows="7" placeholder="اكتب هنا، أو اضغط المايك وتكلّم">' + esc(wr.tx) + '</textarea>';
+      if (speech()) h += '<div class="wr-micw"><button type="button" class="wr-mic' + (wrOn ? ' on' : '') + '" aria-label="المايك"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><span>' + (wrOn ? 'اضغط للإيقاف' : 'اضغط وتكلّم') + '</span></div>';
+      h += '<div class="wr-acts"><button type="button" class="wr-copy">نسخ</button><button type="button" class="wr-share">مشاركة</button><button type="button" class="wr-save">حفظ</button></div>';
+      if (wr.id) h += '<button type="button" class="tk-del wr-del">حذف</button>';
+      cats.sort(function (a, b) { return !a ? 1 : !b ? -1 : a.localeCompare(b, 'ar'); }).forEach(function (c) {
+        h += '<div class="tk-sec">' + esc(c || 'بلا تصنيف') + '</div>' + by[c].sort(function (a, b) { return b.t - a.t; }).map(function (x) {
+          return '<div class="tk-row wr-row" data-wid="' + x.id + '"><div class="tk-tx"><b>' + esc(x.ti || x.tx.slice(0, 40)) + '</b><small>' + esc(x.tx.replace(/\s+/g, ' ').slice(0, 60)) + '</small></div></div>';
+        }).join('');
+      });
+      return h;
+    }
+    function wrRead() { var a = el.querySelector('.wr-ti'), b = el.querySelector('.wr-cat'), c = el.querySelector('.wr-tx'); if (a) wr.ti = a.value; if (b) wr.cat = b.value.trim(); if (c) wr.tx = c.value; wrKeep(); }
+    function wrStop() { var P = speech(); if (wrOn && P) P.dhikrStop({}).catch(function () {}); wrOn = false; wrBase = null; }
+    function wrFlash(cls, word) { var b = el.querySelector(cls); if (!b) return; var o = b.textContent; b.textContent = word; setTimeout(function () { b.textContent = o; }, 1400); }
+    function writerWire() {
+      var ta = el.querySelector('.wr-tx');
+      el.querySelectorAll('.wr-ti, .wr-cat, .wr-tx').forEach(function (x) { x.oninput = wrRead; });
+      var mic = el.querySelector('.wr-mic');
+      if (mic) mic.onclick = function () {
+        var P = speech(); if (!P) return;
+        if (wrOn) { wrStop(); wrRead(); list(); return; }
+        wrRead();
+        // what is said goes in at the cursor: the text before it and after it kept; each stretch heard (the recognition
+        // starts again every minute) is its own piece, put in order
+        var pos = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+        wrBase = { before: ta.value.slice(0, pos), after: ta.value.slice(pos), seg: {} };
+        if (!wrSub && P.addListener) { var r = P.addListener('dhikr', function (e) {
+          if (!wrOn || !wrBase || !e) return;
+          wrBase.seg[e.gen || 0] = e.text || '';
+          var said = Object.keys(wrBase.seg).sort(function (a, b) { return a - b; }).map(function (k) { return wrBase.seg[k]; }).filter(Boolean).join(' ');
+          var b0 = wrBase.before, sep = b0 && !/\s$/.test(b0) && said ? ' ' : '', t = el.querySelector('.wr-tx');
+          if (t) { t.value = b0 + sep + said + wrBase.after; wr.tx = t.value; wrKeep(); }
+        }); if (r && r.then) r.then(function (h) { wrSub = h; }); else wrSub = r; }
+        P.dhikrStart({}).then(function (r) {
+          if (r && r.ok) { wrOn = true; list(); }
+          else if (window.LtAsk) window.LtAsk.alert('اسمح للتطبيق باستخدام الميكروفون والتعرّف على الكلام من إعدادات الجوال.');
+        }).catch(function () {});
+      };
+      el.querySelector('.wr-copy').onclick = function () {
+        wrRead(); if (!wr.tx.trim()) return;
+        var done = function () { wrFlash('.wr-copy', 'نُسخ'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(wr.tx).then(done, function () { ta.select(); try { document.execCommand('copy'); done(); } catch (x) {} });
+        else { ta.select(); try { document.execCommand('copy'); done(); } catch (x) {} }
+      };
+      el.querySelector('.wr-share').onclick = function () {
+        wrRead(); if (!wr.tx.trim()) return;
+        if (navigator.share) navigator.share({ text: wr.tx }).catch(function () {});
+        else el.querySelector('.wr-copy').click();
+      };
+      el.querySelector('.wr-save').onclick = function () {
+        wrRead(); if (!wr.tx.trim()) { ta.focus(); return; }
+        wrStop();
+        var L = wrAll().filter(function (x) { return x.id !== wr.id; }), it = { id: wr.id || uid(), ti: wr.ti.trim(), cat: wr.cat, tx: wr.tx, t: Date.now() };
+        L.push(it); put('lt_writer', JSON.stringify(L));
+        wr = { id: '', ti: '', cat: '', tx: '' }; wrKeep(); list();
+      };
+      var del = el.querySelector('.wr-del');
+      if (del) del.onclick = function () {
+        var go = function () { put('lt_writer', JSON.stringify(wrAll().filter(function (x) { return x.id !== wr.id; }))); wr = { id: '', ti: '', cat: '', tx: '' }; wrKeep(); list(); };
+        if (window.LtAsk) window.LtAsk.confirm('حذف «' + (wr.ti || wr.tx.slice(0, 30)) + '»؟', { danger: true }).then(function (ok) { if (ok) go(); }); else go();
+      };
+      el.querySelectorAll('.wr-row').forEach(function (r) { r.onclick = function () {
+        var x = wrAll().filter(function (y) { return y.id === r.dataset.wid; })[0]; if (!x) return;
+        wrStop(); wr = { id: x.id, ti: x.ti, cat: x.cat, tx: x.tx }; wrKeep(); list(); var t = el.querySelector('.wr-tx'); if (t) t.scrollIntoView({ block: 'center' });
+      }; });
+    }
+    document.addEventListener('visibilitychange', function () { if (document.hidden && wrOn) { wrStop(); if (el.isConnected && seg === 'wr') list(); } });
+
     // where they are kept: the choice of the two (the owner, Dec 17 2026)
     function where() {
       var ic = inCal(), row = function (v, t, d, on) { return '<button type="button" class="tk-wh' + (on ? ' on' : '') + '" data-where="' + v + '"><span class="tk-rd"></span><span><b>' + t + '</b><small>' + d + '</small></span></button>'; };
