@@ -4780,4 +4780,6 @@ body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .wr-dsave{ background:#1f5f5b; border-color:#1f5f5b; color:#fff; }
 /* the settings head kept below the phone's clock and battery, also when the menu is scrolled (Dec 18 2026) */
 .bk-msov.bk-msside .bk-msheet{ padding-top:0; }
-.bk-msside .bk-mshead{ position:sticky; top:0; z-index:5; background:#F5EFDF; padding-top:max(14px, env(safe-area-inset-top)); padding-bottom:8px; }
+.bk-msside .bk-mshead{ position:sticky; top:0; z-index:5; background:#FBF6EC; margin:0 -14px; padding:max(14px, env(safe-area-inset-top)) 14px 8px; }
+/* the tabs held at the top, under the head, when the menu scrolls (Dec 18 2026) */
+.bk-msside .bk-mstabs{ position:sticky; top:var(--mshh, 60px); z-index:4; background:#FBF6EC; margin:0 -14px 12px; padding:2px 14px 10px; box-shadow:0 6px 8px -8px rgba(60,45,15,.25); }

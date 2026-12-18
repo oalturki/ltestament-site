@@ -2444,6 +2444,9 @@
         back: '<path d="M9 6l6 6-6 6"/>'
       };
       var head2 = ov.querySelector('.bk-mshead'), headT = head2.querySelector('h2');
+      // the tabs held under the head when the menu scrolls (the owner, Dec 17–18 2026): the head's height for their place
+      var hh = function () { var h = head2.offsetHeight; if (h) ov.querySelector('.bk-msheet').style.setProperty('--mshh', h + 'px'); };
+      if (window.ResizeObserver) new ResizeObserver(hh).observe(head2); else setTimeout(hh, 400);
       var backB = document.createElement('button'); backB.type = 'button'; backB.className = 'bk-msback'; backB.hidden = true;
       backB.setAttribute('aria-label', '‹'); backB.innerHTML = svg(C.lang === 'ar' || C.lang === 'ur' ? IC.back : '<path d="M15 6l-6 6 6 6"/>');
       head2.insertBefore(backB, head2.firstChild);
