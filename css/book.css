@@ -4988,3 +4988,17 @@ body.bk-mob .bk-msheet .tk-root select.wr-csel.wr-csel.wr-csel, .tk-root .wr-cse
 .dz-bar .dz-qd{ color:#1f5f5b; }
 .dz-bar .dz-zero{ font-size:1.35rem; font-weight:900; }
 .dz-fbtn .dz-fs{ background:#1f5f5b; color:#fff; border-color:#1f5f5b; font-weight:700; }
+
+/* the surah's plate redrawn taller (the owner, Dec 19 2026): his teal, navy and gold plate with the spiked borders;
+   the two ends keep their shape, the middle repeats one spike to fill the line; the name sits over the plate's centre */
+.bk-mushaf .mh.mh2{ aspect-ratio:8; position:relative; }
+.bk-mushaf .mh2 .mh2-l, .bk-mushaf .mh2 .mh2-r{ aspect-ratio:757/240; background-image:url('/img/surah-plate-l.png?v=4'); }
+.bk-mushaf .mh2 .mh2-r{ background-image:url('/img/surah-plate-r.png?v=4'); }
+.bk-mushaf .mh2 .mh2-m{ background:url('/img/surah-plate-m.png?v=4') 0 0 / auto 100% repeat-x; z-index:1; position:static; }
+.bk-mushaf .mh2 .mh2-n, .bk-mushaf .mh2 .mh2-t{ position:absolute; left:50%; top:50%; transform:translate(-50%, -50%); z-index:3; }
+.bk-mushaf .mh2 .mh2-n{ font-size:50cqh; }
+.bk-mushaf .mh2 .mh2-t{ font-size:21cqh; }
+.bk-mushaf .mh.mh2 .mh-i{ font-size:15cqh; }
+.bk-mushaf .mh.mh2 .mh-i.mh-lt{ font-size:12cqh; }
+.bk-mushaf .mh.mh2 .mh2-l .mh-l{ left:43.9%; }
+.bk-mushaf .mh.mh2 .mh2-r .mh-r{ left:56.5%; }
