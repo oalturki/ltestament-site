@@ -4974,3 +4974,11 @@ body.bk-mob .bk-msheet .tk-root select.wr-csel.wr-csel.wr-csel, .tk-root .wr-cse
 .ad-lrow2{ display:flex; align-items:center; gap:10px; width:100%; text-align:start; border:1px solid #dcc584; background:#fffdf8; border-radius:14px; padding:12px; margin-top:10px; font:inherit; cursor:pointer; color:inherit; }
 .ad-lrow2:active{ background:#f4ecda; }
 .ad-lrow2 .ad-kt{ flex:1; }
+
+/* 6.94: the dhikr card shows only direction · goal · count · ⚙ */
+.dz-bar{ display:grid !important; grid-template-columns:repeat(4, minmax(0,1fr)) !important; gap:10px !important; }
+.dz-fx.on{ background:#1f5f5b; color:#fff; border-color:#1f5f5b; }
+.dz-fbtn{ display:flex; gap:10px; margin-top:12px; }
+.dz-fbtn button{ flex:1; border:1px solid #dcc584; background:#fffdf8; border-radius:12px; padding:10px; font:inherit; font-size:.9rem; color:#7a5c1e; cursor:pointer; }
+.dz-fbtn .dz-fd{ color:#a33; border-color:#e6b8b0; }
+.dz-form .dz-all{ color:#1f5f5b; }

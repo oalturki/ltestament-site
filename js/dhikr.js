@@ -92,6 +92,7 @@
       if (d.down) return d.n >= d.goal ? 'تمّ' : arN(d.goal - d.n);
       return (d.n >= d.goal ? '✓ ' : '') + arN(d.n);
     };
+    // on the card only the direction, the number to reach and the count, and a ⚙ for the rest (the owner, Dec 19 2026)
     // a phrase's card (the owner, Dec 12 2026): its words across the card, centred; under them seven equal boxes,
     // from the right: up or down, the number to reach, the count, all ever said; then ↺, ✎ (its words, what tells it
     // is done, whether the next follows) and delete. In «تعديل القائمة» a handle ≡ to drag it to its place
@@ -104,10 +105,7 @@
         '<span class="dz-c"><small>العدّ</small><button type="button" class="dz-k dz-qd" aria-label="' + (d.down ? 'تنازلي' : 'تصاعدي') + '">' + (d.down ? '↓' : '↑') + '</button></span>' +
         '<span class="dz-c"><small>المستهدف</small><input class="dz-k dz-qg" data-live type="text" inputmode="numeric" maxlength="6" placeholder="—" value="' + (d.goal ? arN(d.goal) : '') + '" aria-label="المستهدف"></span>' +
         '<span class="dz-c"><small>العدد</small><button type="button" class="dz-k dz-n" data-cnt="' + id + '">' + shown(d) + '</button></span>' +
-        '<span class="dz-c"><small>الإجمالي</small><span class="dz-k dz-all">' + arN(d.all) + '</span></span>' +
-        '<button type="button" class="dz-k dz-zero" data-z="' + id + '" aria-label="تصفير">↺</button>' +
-        '<button type="button" class="dz-k dz-fx" data-fx="' + id + '" aria-label="تعديل">✎</button>' +
-        '<button type="button" class="dz-k dz-rm" data-rm="' + id + '" aria-label="حذف">🗑</button>' +
+        '<span class="dz-c"><small>الإعدادات</small><button type="button" class="dz-k dz-fx' + (opened === d.id ? ' on' : '') + '" data-fx="' + id + '" aria-label="إعدادات الذكر">⚙</button></span>' +
         '</div></div></div>' +
         (opened === d.id ? form(d) : '');
     };
@@ -118,7 +116,10 @@
       return '<div class="dz-form" data-f="' + esc(d.id) + '">' +
         '<label class="dz-al"><span>الذكر:</span><input class="dz-ft" type="text" maxlength="120" value="' + esc(d.t) + '"></label>' +
         '<div class="dz-fr"><span>عند الإتمام:</span>' + seg('alert', [['sound', 'صوت'], ['buzz', 'اهتزاز'], ['both', 'كلاهما'], ['none', 'لا شيء']], d.alert || 'buzz') + '</div>' +
-        '<label class="dz-fc"><input type="checkbox" class="dz-fn"' + (d.next ? ' checked' : '') + '><span>عند الإتمام ينتقل إلى الذكر التالي</span></label></div>';
+        '<label class="dz-fc"><input type="checkbox" class="dz-fn"' + (d.next ? ' checked' : '') + '><span>عند الإتمام ينتقل إلى الذكر التالي</span></label>' +
+        '<div class="dz-fr"><span>الإجمالي:</span><b class="dz-all">' + arN(d.all || 0) + '</b></div>' +
+        '<div class="dz-fbtn"><button type="button" class="dz-fz" data-z="' + esc(d.id) + '">تصفير العدد</button>' +
+        '<button type="button" class="dz-fd" data-rm="' + esc(d.id) + '">حذف الذكر</button></div></div>';
     };
     var missing = function () { var have = {}; o.l.forEach(function (d) { have[d.id] = 1; }); return BASE.map(function (b, i) { return 'b' + i; }).filter(function (id) { return !have[id]; }); };
     var draw = function () {
@@ -246,7 +247,7 @@
       }
       var rw = sec.querySelector('[data-row="' + id + '"]');
       if (rw) {
-        rw.querySelector('.dz-n').textContent = shown(d); rw.querySelector('.dz-all').textContent = arN(d.all);
+        rw.querySelector('.dz-n').textContent = shown(d); var al = rw.querySelector('.dz-all'); if (al) al.textContent = arN(d.all);
         rw.classList.toggle('full', !!(d.goal && d.n >= d.goal));
         var el = rw.querySelector('.dz-card'); el.classList.remove('dz-hit'); void el.offsetWidth; el.classList.add('dz-hit');
       }
