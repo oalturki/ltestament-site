@@ -549,8 +549,11 @@
     // the phone's own speech recognition: the iPhone app's (Android's is still to be written)
     var speech = function () { var C = window.Capacitor; if (!C || (C.getPlatform && C.getPlatform() !== 'ios')) return null; return (C.Plugins && C.Plugins.PrayerAlarm) || (C.registerPlugin ? C.registerPlugin('PrayerAlarm') : null); };
     function writerHtml() {
-      var L = wrAll(), cats = [], by = {};
-      L.forEach(function (x) { var c = x.cat || ''; if (!by[c]) { by[c] = []; cats.push(c); } by[c].push(x); });
+      // the drafts kept apart, with no category shown, till «حفظ» (the owner, Dec 18 2026)
+      var L = wrAll(), cats = [], by = {}, drafts = L.filter(function (x) { return x.d; });
+      L.forEach(function (x) { if (x.d) return; var c = x.cat || ''; if (!by[c]) { by[c] = []; cats.push(c); } by[c].push(x); });
+      // his own categories for the list come from the kept texts and the drafts both
+      drafts.forEach(function (x) { if (x.cat && !by[x.cat] && cats.indexOf(x.cat) < 0) cats.push(x.cat); });
       // the title; the category from a list (the owner, Dec 18 2026): «بدون», his own ones, or a new one written in
       // ready categories (the owner, Dec 18 2026), then his own
       var READY = ['تهنئة زواج', 'تهنئة مولود', 'تهنئة عيد', 'تهنئة نجاح', 'تهنئة بالشفاء', 'تعزية', 'شكر', 'دعوة'];
@@ -565,7 +568,9 @@
       if (speech()) h += '<div class="wr-micw"><button type="button" class="wr-mic' + (wrOn ? ' on' : '') + '" aria-label="المايك"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><span>' + (wrOn ? 'اضغط للإيقاف' : 'اضغط وتكلّم') + '</span></div>';
       h += '<div class="wr-acts"><button type="button" class="wr-clear">مسح</button><button type="button" class="wr-copy">نسخ</button><button type="button" class="wr-share">مشاركة</button><button type="button" class="wr-save">حفظ</button></div>';
       if (wr.id) h += '<button type="button" class="tk-del wr-del">حذف</button>';
-      cats.sort(function (a, b) { return !a ? 1 : !b ? -1 : a.localeCompare(b, 'ar'); }).forEach(function (c) {
+      var row = function (x) { return '<div class="tk-row wr-row" data-wid="' + x.id + '"><div class="tk-tx"><b>' + esc(x.ti || x.tx.slice(0, 40)) + '</b><small>' + esc(x.tx.replace(/\s+/g, ' ').slice(0, 60)) + '</small></div></div>'; };
+      if (drafts.length) h += '<div class="tk-sec">مسودات</div>' + drafts.sort(function (a, b) { return b.t - a.t; }).map(row).join('');
+      cats.filter(function (c) { return by[c]; }).sort(function (a, b) { return !a ? 1 : !b ? -1 : a.localeCompare(b, 'ar'); }).forEach(function (c) {
         h += '<div class="tk-sec">' + esc(c || 'بدون تصنيف') + '</div>' + by[c].sort(function (a, b) { return b.t - a.t; }).map(function (x) {
           return '<div class="tk-row wr-row" data-wid="' + x.id + '"><div class="tk-tx"><b>' + esc(x.ti || x.tx.slice(0, 40)) + '</b><small>' + esc(x.tx.replace(/\s+/g, ' ').slice(0, 60)) + '</small></div></div>';
         }).join('');
@@ -587,7 +592,10 @@
       wrRead();
       if (seg !== 'wr' || !el.isConnected || !el.offsetParent || !wrDirty() || !window.LtAsk || !window.LtAsk.choose) return Promise.resolve(true);
       return window.LtAsk.choose('النص لم يُحفظ.', { ok: 'حفظ في المسودات', no: 'حذف' }).then(function (a) {
-        if (a === 'ok') { wrStop(); var L = wrAll().filter(function (x) { return x.id !== wr.id; }); L.push({ id: wr.id || uid(), ti: (wr.ti || '').trim(), cat: wr.cat || 'مسودات', tx: wr.tx, t: Date.now() }); put('lt_writer', JSON.stringify(L)); }
+        if (a === 'ok') {
+          // a kept text changed: its draft is a new one, and the kept text stays as it was
+          wrStop(); var o = wrAll().filter(function (x) { return x.id === wr.id; })[0], id = o && !o.d ? uid() : (wr.id || uid());
+          var L = wrAll().filter(function (x) { return x.id !== id; }); L.push({ id: id, ti: (wr.ti || '').trim(), cat: wr.cat || '', tx: wr.tx, t: Date.now(), d: 1 }); put('lt_writer', JSON.stringify(L)); }
         if (a === 'ok' || a === 'no') { wrStop(); wr = { id: '', ti: '', cat: '', tx: '', catNew: false }; wrKeep(); return true; }
         return false;
       });
