@@ -4771,3 +4771,10 @@ body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .wr-acts button{ flex:1; border:.5px solid rgba(0,0,0,.28); border-radius:10px; background:#fff; padding:10px 4px; font:inherit; font-size:.92rem; color:#2a2a26; cursor:pointer; }
 .wr-acts .wr-save{ background:#1f5f5b; border-color:#1f5f5b; color:#fff; font-weight:700; }
 .tk-bar .tk-seg button{ font-size:.85rem; }
+
+/* «الكاتب»: the drafts right under the writing (Dec 18 2026) */
+.wr-drafts{ margin:4px 0 10px; }
+.wr-drow{ gap:8px; }
+.wr-drow.on b{ color:#1f5f5b; }
+.wr-dbtn{ flex:none; font:inherit; font-size:.82rem; padding:6px 12px; border-radius:10px; border:1px solid #d9cfb4; background:#fff; color:#2a2a2a; }
+.wr-dsave{ background:#1f5f5b; border-color:#1f5f5b; color:#fff; }

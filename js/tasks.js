@@ -569,7 +569,11 @@
       h += '<div class="wr-acts"><button type="button" class="wr-clear">مسح</button><button type="button" class="wr-copy">نسخ</button><button type="button" class="wr-share">مشاركة</button><button type="button" class="wr-save">حفظ</button></div>';
       if (wr.id) h += '<button type="button" class="tk-del wr-del">حذف</button>';
       var row = function (x) { return '<div class="tk-row wr-row" data-wid="' + x.id + '"><div class="tk-tx"><b>' + esc(x.ti || x.tx.slice(0, 40)) + '</b><small>' + esc(x.tx.replace(/\s+/g, ' ').slice(0, 60)) + '</small></div></div>'; };
-      if (drafts.length) h += '<div class="tk-sec">مسودات</div>' + drafts.sort(function (a, b) { return b.t - a.t; }).map(row).join('');
+      // the drafts right under the writing, to go back to them quickly: tap to edit, «حفظ» or «حذف» (the owner, Dec 18 2026)
+      if (drafts.length) h += '<div class="wr-drafts"><div class="tk-sec">مسودات (' + drafts.length + ')</div>' + drafts.sort(function (a, b) { return b.t - a.t; }).map(function (x) {
+        return '<div class="tk-row wr-row wr-drow' + (x.id === wr.id ? ' on' : '') + '" data-wid="' + x.id + '"><div class="tk-tx"><b>' + esc(x.ti || x.tx.slice(0, 40)) + '</b><small>' + esc(x.tx.replace(/\s+/g, ' ').slice(0, 60)) + '</small></div>' +
+          '<button type="button" class="wr-dbtn wr-dsave" data-wid="' + x.id + '">حفظ</button><button type="button" class="wr-dbtn wr-ddel" data-wid="' + x.id + '">حذف</button></div>';
+      }).join('') + '</div>';
       cats.filter(function (c) { return by[c]; }).sort(function (a, b) { return !a ? 1 : !b ? -1 : a.localeCompare(b, 'ar'); }).forEach(function (c) {
         h += '<div class="tk-sec">' + esc(c || 'بدون تصنيف') + '</div>' + by[c].sort(function (a, b) { return b.t - a.t; }).map(function (x) {
           return '<div class="tk-row wr-row" data-wid="' + x.id + '"><div class="tk-tx"><b>' + esc(x.ti || x.tx.slice(0, 40)) + '</b><small>' + esc(x.tx.replace(/\s+/g, ' ').slice(0, 60)) + '</small></div></div>';
@@ -657,6 +661,18 @@
         var go = function () { put('lt_writer', JSON.stringify(wrAll().filter(function (x) { return x.id !== wr.id; }))); wr = { id: '', ti: '', cat: '', tx: '', catNew: false }; wrKeep(); list(); };
         if (window.LtAsk) window.LtAsk.confirm('حذف «' + (wr.ti || wr.tx.slice(0, 30)) + '»؟', { danger: true }).then(function (ok) { if (ok) go(); }); else go();
       };
+      // a draft kept from its row: out of «مسودات» into its category; deleted from its row, after a question
+      el.querySelectorAll('.wr-dsave').forEach(function (b) { b.onclick = function (e) {
+        e.stopPropagation(); var id = b.dataset.wid;
+        put('lt_writer', JSON.stringify(wrAll().map(function (x) { if (x.id === id) { delete x.d; x.t = Date.now(); } return x; })));
+        if (wr.id === id) { wrStop(); wr = { id: '', ti: '', cat: '', tx: '', catNew: false }; wrKeep(); }
+        list();
+      }; });
+      el.querySelectorAll('.wr-ddel').forEach(function (b) { b.onclick = function (e) {
+        e.stopPropagation(); var id = b.dataset.wid, x = wrAll().filter(function (y) { return y.id === id; })[0]; if (!x) return;
+        var go = function () { put('lt_writer', JSON.stringify(wrAll().filter(function (y) { return y.id !== id; }))); if (wr.id === id) { wrStop(); wr = { id: '', ti: '', cat: '', tx: '', catNew: false }; wrKeep(); } list(); };
+        if (window.LtAsk) window.LtAsk.confirm('حذف «' + (x.ti || x.tx.slice(0, 30)) + '»؟', { danger: true }).then(function (ok) { if (ok) go(); }); else go();
+      }; });
       el.querySelectorAll('.wr-row').forEach(function (r) { r.onclick = function () {
         var x = wrAll().filter(function (y) { return y.id === r.dataset.wid; })[0]; if (!x) return;
         wrStop(); wr = { id: x.id, ti: x.ti, cat: x.cat, tx: x.tx, catNew: false }; wrKeep(); list(); var t = el.querySelector('.wr-tx'); if (t) t.scrollIntoView({ block: 'center' });

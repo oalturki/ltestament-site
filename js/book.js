@@ -2718,7 +2718,7 @@
       if (C.lang === 'ar' && (window.Capacitor || /[?&]tabs=1/.test(location.search))) {
         newCard(null); card.dataset.tab = 'tasks';
         var tkBox = document.createElement('div'); card.appendChild(tkBox);
-        ltLoad(['/js/sync.js', '/js/tasks.js?v=20'], function () { if (window.LtTasks) window.LtTasks.ui(tkBox); });
+        ltLoad(['/js/sync.js', '/js/tasks.js?v=21'], function () { if (window.LtTasks) window.LtTasks.ui(tkBox); });
       }
       // the user guide: a page per service, folded (data/guide/<lang>.html, built by tools/build_guide.py; Arabic so far)
       var GDL = { ar: ['المساعدة', 'دليل الاستخدام'] }[C.lang];
