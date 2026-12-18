@@ -55,7 +55,7 @@
   }
   function card(x, extra) {
     var q = x.k === 'q';
-    return (x.ti ? '<div class="ad-ti">' + esc(x.ti) + '</div>' : '') + '<div class="ad-tx' + (q ? ' q' : '') + '">' + (q ? '﴿' + esc(x.tx) + '﴾' : esc(x.tx)) + '</div>' +
+    return (x.ti ? '<div class="ad-ti">' + esc(x.ti) + ':</div>' : '') + '<div class="ad-tx' + (q ? ' q' : '') + '">' + (q ? '﴿' + esc(x.tx) + '﴾' : esc(x.tx)) + '</div>' +
       '<div class="ad-meta">' + (x.who ? '<span>' + esc(x.who) + '</span>' : '') +
       (src(x) ? '<span>' + esc(src(x)) + '</span>' : '') + (x.gr ? '<span>الحكم: ' + esc(x.gr) + '</span>' : '') +
       (x.n ? '<span>العدد: ' + esc(x.n) + '</span>' : '') + '</div>' + (extra || '');
@@ -68,16 +68,16 @@
     function draw() {
       lib().then(function (B) {
         var lists = V[k], has = B[k].length > 0;
-        var h = '<div class="ad-chips">' + lists.map(function (l) {
+        var h = libOn ? '' : '<div class="ad-chips">' + lists.map(function (l) {
           return '<button type="button" class="ad-chip' + (!libOn && l.id === cur ? ' on' : '') + '" data-l="' + esc(l.id) + '">' + esc(l.n) + '</button>';
         }).join('') + '<button type="button" class="ad-chip ad-new">قائمة جديدة…</button>' +
-          (has ? '<button type="button" class="ad-chip ad-libb' + (libOn ? ' on' : '') + '">' + esc(T[k].lib) + '</button>' : '') + '</div>';
+          (has ? '<button type="button" class="ad-chip ad-libb">' + esc(T[k].lib) + '</button>' : '') + '</div>';
         if (libOn) h += libHtml(B);
         else h += listHtml(B);
         var sc = el.closest('.bk-msheet'), top = sc ? sc.scrollTop : 0;
         el.innerHTML = h;
         wire(B);
-        if (sc) { if (jump === 'top') { var r = el.getBoundingClientRect(), sr = sc.getBoundingClientRect(); sc.scrollTop = top + r.top - sr.top - (parseFloat(getComputedStyle(sc).getPropertyValue('--mshh')) || 0) - 8; } else sc.scrollTop = jump === null ? top : jump; jump = null; }
+        if (sc) { if (jump === 'top') { var r = el.getBoundingClientRect(), sr = sc.getBoundingClientRect(); sc.scrollTop = top + r.top - sr.top - (parseFloat(getComputedStyle(sc).getPropertyValue('--mshh')) || 0) - (parseFloat(getComputedStyle(sc).getPropertyValue('--mstabh')) || 0); } else sc.scrollTop = jump === null ? top : jump; jump = null; }
       });
     }
     function listHtml(B) {
@@ -103,22 +103,25 @@
       var secs = [], by = {};
       B[k].forEach(function (x) { if (!by[x.sec]) { by[x.sec] = []; secs.push(x.sec); } by[x.sec].push(x); });
       var opts = V[k].map(function (l) { return '<option value="' + esc(l.id) + '">' + esc(l.n) + '</option>'; }).join('');
-      var back = function (c) { return '<div class="ad-backbar"><button type="button" class="ad-back ' + c + '"><span aria-hidden="true">→</span> رجوع</button></div>'; };
+      // a sticky head: «رجوع» at the start and the title (ending in «:»), and for an open kind its two buttons as one bar
+      var head = function (c, title, bar) { return '<div class="ad-head"><div class="ad-hrow"><button type="button" class="ad-back ' + c + '"><span aria-hidden="true">→</span> رجوع</button>' +
+        '<span class="ad-htitle">' + title + '</span></div>' + (bar || '') + '</div>'; };
       if (!open || !by[open]) {
-        return back('ad-back-lib') + secs.map(function (sc, si) {
+        return head('ad-back-lib', esc(T[k].lib) + ':') + secs.map(function (sc, si) {
           return '<button type="button" class="ad-krow" data-sec="' + esc(sc) + '"><span class="ad-kn">' + DIG(si + 1) + '</span>' +
             '<span class="ad-kt">' + esc(SEC[sc] || sc) + ' <span class="ad-kc">(' + DIG(by[sc].length) + ')</span></span><span class="ad-kar" aria-hidden="true">‹</span></button>';
         }).join('');
       }
       var sc = open, items = by[sc], si = secs.indexOf(sc), lastWho = '';
-      var h = back('ad-back-kind') + '<div class="ad-kind on"><div class="ad-kh"><span class="ad-kn">' + DIG(si + 1) + '</span><span class="ad-kt">' + esc(SEC[sc] || sc) + '</span></div>' +
-        '<div class="ad-kbtns"><button type="button" class="ad-pickb' + (pick ? ' on' : '') + '">إضافة بالتحديد</button>' +
-        '<label class="ad-all"><span>إضافة الكل</span><select data-sec="' + esc(sc) + '"><option value=""></option>' + opts + '</select></label></div>';
+      var h = head('ad-back-kind', '<span class="ad-kn">' + DIG(si + 1) + '</span>' + esc(SEC[sc] || sc) + ':',
+        '<div class="ad-bar"><button type="button" class="ad-pickb' + (pick ? ' on' : '') + '">إضافة بالتحديد</button>' +
+        '<label class="ad-all"><span>إضافة الكل</span><select data-sec="' + esc(sc) + '"><option value=""></option>' + opts + '</select></label></div>') +
+        '<div class="ad-kind on">';
       h += items.map(function (x, i) {
         var whoHead = x.sec === 'نب' && x.who !== lastWho; lastWho = x.who;
         var ins = V[k].filter(function (l) { return l.it.some(function (it) { return it.r === x.id; }); });
         var tag = pick ? 'label' : 'div';
-        return (whoHead ? '<div class="ad-who">' + esc(x.who) + '</div>' : '') +
+        return (whoHead ? '<div class="ad-who">' + esc(x.who) + ':</div>' : '') +
           '<' + tag + ' class="ad-item pk' + (pick && picked[x.id] ? ' on' : '') + '"><span class="ad-pk"><span class="ad-num">' + DIG(i + 1) + '</span>' +
           (pick ? '<input type="checkbox" data-r="' + esc(x.id) + '"' + (picked[x.id] ? ' checked' : '') + '>' : '') + '</span>' +
           card(x.sec === 'نب' ? { k: x.k, tx: x.tx, sn: x.sn, a: x.a } : x, ins.length ? '<div class="ad-inl">✓ ' + esc(ins.map(function (l) { return l.n; }).join('، ')) + '</div>' : '') + '</' + tag + '>';

@@ -4900,3 +4900,25 @@ body.bk-mob .bk-msheet .tk-root select.wr-csel.wr-csel.wr-csel, .tk-root .wr-cse
 .ad-kbtns{ display:flex; justify-content:space-between; gap:10px; margin-top:12px; }
 .ad-kind .ad-kbtns .ad-pickb{ margin:0; }
 .ad-kind div.ad-item{ cursor:default; }
+
+/* 6.89: one bar for the list switcher and for an open kind's buttons, and a sticky head with «رجوع» and the title */
+.ad-chips{ gap:3px; padding:3px; border:1px solid #dcc584; border-radius:14px; background:#fffdf8; margin-bottom:12px; }
+.ad-chip, .ad-chip.ad-libb{ flex:1 0 auto; border:0; border-radius:11px; background:none; color:#5d584c; padding:9px 12px; }
+.ad-chip.on{ background:#1f5f5b; color:#fff; font-weight:700; border:0; }
+.ad-chip.ad-libb{ color:#7a5c1e; font-weight:700; margin:0; }
+.ad-chip + .ad-chip{ position:relative; }
+.ad-chip + .ad-chip::before{ content:""; position:absolute; inset-inline-start:-2px; top:22%; bottom:22%; width:1px; background:#eadfbf; }
+.ad-chip.on::before, .ad-chip.on + .ad-chip::before{ display:none; }
+.ad-backbar{ display:none; }
+.ad-head{ position:sticky; top:calc(var(--mshh, 0px) + var(--mstabh, 0px) - 12px); z-index:5; background:#FBF6EC; margin:0 -2px 8px; padding:6px 2px 10px; border-bottom:1px solid #e6d7ab; }
+.ad-hrow{ display:flex; align-items:center; gap:10px; min-height:40px; }
+.ad-head .ad-back{ flex:none; box-shadow:none; padding:6px 12px; font-size:.85rem; }
+.ad-htitle{ flex:1; min-width:0; display:flex; align-items:center; gap:8px; font-weight:700; color:#1b2a3a; font-size:1rem; }
+.ad-htitle .ad-kn{ width:26px; height:26px; font-size:.85rem; }
+.ad-bar{ display:grid; grid-template-columns:1fr 1fr; margin-top:10px; border:1px solid #dcc584; border-radius:14px; background:#fffdf8; padding:3px; gap:3px; }
+.ad-bar .ad-pickb, .ad-bar .ad-all{ margin:0; justify-content:center; border:0; border-radius:11px; background:none; padding:9px 6px; font-size:.9rem; font-weight:700; color:#7a5c1e; }
+.ad-bar .ad-pickb.on{ background:#1f5f5b; color:#fff; }
+.ad-bar .ad-all{ position:relative; }
+.ad-bar .ad-all::before{ content:""; position:absolute; inset-inline-start:-2px; top:22%; bottom:22%; width:1px; background:#eadfbf; }
+.ad-bar .ad-pickb.on + .ad-all::before{ display:none; }
+.ad-kind.on{ border:0; background:none; padding:0; margin-top:0; }

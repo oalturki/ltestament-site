@@ -2445,8 +2445,9 @@
       };
       var head2 = ov.querySelector('.bk-mshead'), headT = head2.querySelector('h2');
       // the tabs held under the head when the menu scrolls (the owner, Dec 17–18 2026): the head's height for their place
-      var hh = function () { var h = head2.offsetHeight; if (h) ov.querySelector('.bk-msheet').style.setProperty('--mshh', h + 'px'); };
-      if (window.ResizeObserver) new ResizeObserver(hh).observe(head2); else setTimeout(hh, 400);
+      var hh = function () { var h = head2.offsetHeight, sh = ov.querySelector('.bk-msheet'); if (h) sh.style.setProperty('--mshh', h + 'px');
+        var tb = ov.querySelector('.bk-mstabs'); if (tb && tb.offsetHeight) sh.style.setProperty('--mstabh', tb.offsetHeight + 'px'); };
+      if (window.ResizeObserver) { var ro = new ResizeObserver(hh); ro.observe(head2); setTimeout(function () { var tb = ov.querySelector('.bk-mstabs'); if (tb) ro.observe(tb); hh(); }, 0); } else setTimeout(hh, 400);
       var backB = document.createElement('button'); backB.type = 'button'; backB.className = 'bk-msback'; backB.hidden = true;
       backB.setAttribute('aria-label', '‹'); backB.innerHTML = svg(C.lang === 'ar' || C.lang === 'ur' ? IC.back : '<path d="M15 6l-6 6 6 6"/>');
       head2.insertBefore(backB, head2.firstChild);
@@ -2727,7 +2728,7 @@
           if (t === 'adhkar' && typeof dzIt !== 'undefined' && dzIt) card.appendChild(dzIt);
           adBox[t] = document.createElement('div'); card.appendChild(adBox[t]);
         });
-        ltLoad(['/js/sync.js', '/js/adhkar.js?v=11'], function () { if (window.LtAdhkar) { window.LtAdhkar.ui(adBox.duas, 'd'); window.LtAdhkar.ui(adBox.adhkar, 'z'); } });
+        ltLoad(['/js/sync.js', '/js/adhkar.js?v=12'], function () { if (window.LtAdhkar) { window.LtAdhkar.ui(adBox.duas, 'd'); window.LtAdhkar.ui(adBox.adhkar, 'z'); } });
       }
       // «مساعدي» (the owner, Dec 18 2026; «مواعيدي ومهامي» Dec 17): a tab of its own — appointments, tasks and «الكاتب»; — appointments and tasks, with their reminders
       // (js/tasks.js); in Arabic, in the app (or ?tabs=1 to try it on the site)
