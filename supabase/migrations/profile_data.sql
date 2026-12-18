@@ -34,3 +34,8 @@ alter table public.profile_data add constraint profile_data_key_check check (key
 -- so another device's copy does not bring it back).
 alter table public.profile_data drop constraint profile_data_key_check;
 alter table public.profile_data add constraint profile_data_key_check check (key in ('reminders', 'marks', 'plans', 'mushafs', 'mcol', 'stars'));
+
+-- «الأدعية» and «الأذكار» (js/adhkar.js): the reader's own lists, kept the same way (migration "profile_data_adhkar",
+-- Dec 18 2026); 'mcol' and 'stars' were added before by earlier migrations.
+alter table public.profile_data drop constraint profile_data_key_check;
+alter table public.profile_data add constraint profile_data_key_check check (key in ('reminders', 'marks', 'plans', 'mushafs', 'mcol', 'stars', 'adhkar'));

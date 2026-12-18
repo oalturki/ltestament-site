@@ -1,0 +1,147 @@
+/* «الأدعية» and «الأذكار» (the owner, Dec 18 2026): two tabs of the settings, each with the reader's own lists —
+   «أدعيتي» / «أذكاري» and lists he makes himself — and a library to add from. He adds, writes his own, deletes and
+   puts them in his order: the lists are his, not a set handed to him.
+
+   The library: data/adhkar/quran.json (the Quran's duas, their text taken word for word from the Mushaf's pages by
+   tools/adhkar_quran.py); the Sunnah's duas and the adhkar follow, each from its source with its grading (the two
+   Sahihs, or al-Albani's grading quoted).
+   The lists: lt_adhkar, synced with the account (js/sync.js, kind 'adhkar'):
+     { d: [ {id, n, it: [ {r: libraryId} | {id, tx} ]} ], z: [...] }   d = the duas, z = the adhkar; the first list of
+   each is the default one («أدعيتي» / «أذكاري»).
+   LtAdhkar.ui(el, 'd' | 'z')                                                                              */
+(function () {
+  if (window.LtAdhkar) return;
+  var KEY = 'lt_adhkar';
+  var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var put = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var uid = function () { return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); };
+  var DIG = function (n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
+  var T = {
+    d: { mine: 'أدعيتي', lib: 'مكتبة الأدعية' },
+    z: { mine: 'أذكاري', lib: 'مكتبة الأذكار' }
+  };
+  var SEC = { 'نب': 'أدعية الأنبياء في القرآن', 'قر': 'أدعية أخرى من القرآن', 'سن': 'أدعية من السنة' };
+
+  function load() {
+    var v = null; try { v = JSON.parse(get(KEY) || 'null'); } catch (e) {}
+    if (!v || typeof v !== 'object') v = {};
+    ['d', 'z'].forEach(function (k) {
+      if (!Array.isArray(v[k]) || !v[k].length) v[k] = [{ id: 'my', n: T[k].mine, it: [] }];
+    });
+    return v;
+  }
+  function save(v) {
+    put(KEY, JSON.stringify(v));
+    if (window.LtSync && window.LtSync.touch) window.LtSync.touch('adhkar');
+  }
+
+  // the library, fetched once
+  var LIB = null, libP = null;
+  function lib() {
+    if (LIB) return Promise.resolve(LIB);
+    if (!libP) libP = fetch('/data/adhkar/quran.json?v=1').then(function (r) { return r.json(); }).then(function (q) {
+      LIB = { d: q.map(function (x) { x.k = 'q'; return x; }), z: [] };
+      LIB.by = {}; LIB.d.concat(LIB.z).forEach(function (x) { LIB.by[x.id] = x; });
+      return LIB;
+    }).catch(function () { libP = null; return { d: [], z: [], by: {} }; });
+    return libP;
+  }
+  function src(x) {
+    if (x.k === 'q') return 'المصدر: ' + x.sn + ' ' + DIG(x.a[0]) + (x.a[1] !== x.a[0] ? '–' + DIG(x.a[1]) : '');
+    return x.src ? 'المصدر: ' + x.src : '';
+  }
+  function card(x, extra) {
+    var q = x.k === 'q';
+    return '<div class="ad-tx' + (q ? ' q' : '') + '">' + (q ? '﴿' + esc(x.tx) + '﴾' : esc(x.tx)) + '</div>' +
+      '<div class="ad-meta">' + (x.who ? '<span>' + esc(x.who) + '</span>' : '') +
+      (src(x) ? '<span>' + esc(src(x)) + '</span>' : '') + (x.gr ? '<span>الحكم: ' + esc(x.gr) + '</span>' : '') +
+      (x.n ? '<span>العدد: ' + esc(x.n) + '</span>' : '') + '</div>' + (extra || '');
+  }
+
+  function ui(el, k) {
+    var V = load(), cur = 'my', libOn = false, sort = false, writing = false;
+    el.classList.add('ad-root');
+    var L = function () { return V[k].filter(function (l) { return l.id === cur; })[0] || V[k][0]; };
+    function draw() {
+      lib().then(function (B) {
+        var lists = V[k], has = B[k].length > 0;
+        var h = '<div class="ad-chips">' + lists.map(function (l) {
+          return '<button type="button" class="ad-chip' + (!libOn && l.id === cur ? ' on' : '') + '" data-l="' + esc(l.id) + '">' + esc(l.n) + '</button>';
+        }).join('') + '<button type="button" class="ad-chip ad-new">قائمة جديدة…</button>' +
+          (has ? '<button type="button" class="ad-chip ad-libb' + (libOn ? ' on' : '') + '">' + esc(T[k].lib) + '</button>' : '') + '</div>';
+        if (libOn) h += libHtml(B);
+        else h += listHtml(B);
+        el.innerHTML = h;
+        wire(B);
+      });
+    }
+    function listHtml(B) {
+      var l = L(), h = '';
+      if (l.it.length) h += '<div class="ad-tools"><button type="button" class="ad-sort' + (sort ? ' on' : '') + '">ترتيب</button></div>';
+      h += l.it.map(function (it, i) {
+        var x = it.r ? B.by[it.r] : { tx: it.tx };
+        if (!x) return '';
+        var ctl = sort ? '<div class="ad-ctl"><button type="button" class="ad-up" data-i="' + i + '" aria-label="↑"' + (i ? '' : ' disabled') + '>↑</button>' +
+          '<button type="button" class="ad-dn" data-i="' + i + '" aria-label="↓"' + (i < l.it.length - 1 ? '' : ' disabled') + '>↓</button>' +
+          '<button type="button" class="ad-del" data-i="' + i + '">حذف</button></div>' : '';
+        return '<div class="ad-item">' + card(x, ctl) + '</div>';
+      }).join('');
+      if (writing) h += '<div class="ad-write"><textarea class="ad-wtx" rows="4"></textarea><div class="ad-wacts"><button type="button" class="ad-wsave">حفظ</button></div></div>';
+      else h += '<button type="button" class="ad-wbtn">كتابة ذكر أو دعاء</button>';
+      if (sort && l.id !== 'my') h += '<button type="button" class="ad-ldel">حذف «' + esc(l.n) + '»</button>';
+      return h;
+    }
+    function libHtml(B) {
+      var h = '', last = '', lastWho = '';
+      B[k].forEach(function (x) {
+        if (x.sec !== last) { h += '<div class="tk-sec">' + esc(SEC[x.sec] || x.sec) + '</div>'; last = x.sec; lastWho = ''; }
+        var whoHead = x.sec === 'نب' && x.who !== lastWho; lastWho = x.who;
+        var inAny = V[k].some(function (l) { return l.it.some(function (it) { return it.r === x.id; }); });
+        var add = '<label class="ad-add' + (inAny ? ' in' : '') + '"><span>إضافة إلى…</span><select data-r="' + esc(x.id) + '"><option value=""></option>' +
+          V[k].map(function (l) { var on = l.it.some(function (it) { return it.r === x.id; }); return '<option value="' + esc(l.id) + '"' + (on ? ' disabled' : '') + '>' + (on ? '✓ ' : '') + esc(l.n) + '</option>'; }).join('') +
+          '</select></label>';
+        h += (whoHead ? '<div class="ad-who">' + esc(x.who) + '</div>' : '') +
+          '<div class="ad-item">' + card(x.sec === 'نب' ? { k: x.k, tx: x.tx, sn: x.sn, a: x.a } : x, add) + '</div>';
+      });
+      return h;
+    }
+    function wire(B) {
+      el.querySelectorAll('.ad-chip[data-l]').forEach(function (b) { b.onclick = function () { cur = b.dataset.l; libOn = false; sort = false; writing = false; draw(); }; });
+      var nb = el.querySelector('.ad-new');
+      if (nb) nb.onclick = function () {
+        if (!window.LtAsk) return;
+        window.LtAsk.text('قائمة جديدة…').then(function (n) {
+          n = (n || '').trim(); if (!n) return;
+          var l = { id: uid(), n: n, it: [] }; V[k].push(l); save(V); cur = l.id; libOn = false; draw();
+        });
+      };
+      var lb = el.querySelector('.ad-libb'); if (lb) lb.onclick = function () { libOn = true; sort = false; writing = false; draw(); };
+      var sb = el.querySelector('.ad-sort'); if (sb) sb.onclick = function () { sort = !sort; draw(); };
+      el.querySelectorAll('.ad-up, .ad-dn').forEach(function (b) { b.onclick = function () {
+        var it = L().it, i = +b.dataset.i, j = b.classList.contains('ad-up') ? i - 1 : i + 1;
+        if (j < 0 || j >= it.length) return; var t = it[i]; it[i] = it[j]; it[j] = t; save(V); draw();
+      }; });
+      el.querySelectorAll('.ad-del').forEach(function (b) { b.onclick = function () { L().it.splice(+b.dataset.i, 1); save(V); draw(); }; });
+      var ld = el.querySelector('.ad-ldel');
+      if (ld) ld.onclick = function () {
+        var l = L(), go = function () { V[k] = V[k].filter(function (x) { return x !== l; }); cur = 'my'; sort = false; save(V); draw(); };
+        if (window.LtAsk) window.LtAsk.confirm('حذف «' + l.n + '»؟', { danger: true }).then(function (ok) { if (ok) go(); }); else go();
+      };
+      var wb = el.querySelector('.ad-wbtn'); if (wb) wb.onclick = function () { writing = true; draw(); setTimeout(function () { var t = el.querySelector('.ad-wtx'); if (t) t.focus(); }, 50); };
+      var ws = el.querySelector('.ad-wsave');
+      if (ws) ws.onclick = function () {
+        var t = el.querySelector('.ad-wtx'), v = t ? t.value.trim() : '';
+        writing = false; if (v) { L().it.push({ id: uid(), tx: v }); save(V); } draw();
+      };
+      el.querySelectorAll('.ad-add select').forEach(function (s) { s.onchange = function () {
+        var l = V[k].filter(function (x) { return x.id === s.value; })[0]; if (!l) return;
+        if (!l.it.some(function (it) { return it.r === s.dataset.r; })) { l.it.push({ r: s.dataset.r }); save(V); }
+        draw();
+      }; });
+    }
+    window.addEventListener('lt-sync', function () { if (el.isConnected) { V = load(); draw(); } });
+    draw();
+  }
+  window.LtAdhkar = { ui: ui };
+})();

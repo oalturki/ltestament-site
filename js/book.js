@@ -2673,7 +2673,7 @@
       // «الصلوات والأذكار» (the owner, Dec 9 2026): its own part, after the Mushaf's — the prayer times, the
       // reminders (الضحى، أذكار الصباح والمساء) and the qibla; the iPhone app only
       if (window.Capacitor) {
-        var PRL = { ar: 'الصلوات والأذكار', ur: 'نمازیں اور اذکار', en: 'Prayers and Adhkar', fr: 'Prières et adhkar', es: 'Oraciones y adhkar', ru: 'Молитвы и азкары' };
+        var PRL = { ar: 'الصلوات', ur: 'نمازیں اور اذکار', en: 'Prayers and Adhkar', fr: 'Prières et adhkar', es: 'Oraciones y adhkar', ru: 'Молитвы и азкары' };
         newCard(PRL[C.lang] || PRL.en); card.dataset.tab = 'pr';
         if (C.lang === 'ar') {
           IC.palarm = '<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10.3 20.5a2 2 0 0 0 3.4 0"/>';
@@ -2717,6 +2717,17 @@
         var qbJs = document.createElement('script'); qbJs.src = '/js/qibla.js?v=7';
         qbJs.onload = function () { if (window.LtQibla) window.LtQibla.mount(qbSec, C.lang); };
         document.head.appendChild(qbJs);
+      }
+      // «الأدعية» and «الأذكار» (the owner, Dec 18 2026): a tab each — the reader's own lists and a library (js/adhkar.js);
+      // the dhikr counter moves to «الأذكار»
+      if (C.lang === 'ar' && (window.Capacitor || /[?&]tabs=1/.test(location.search))) {
+        var adBox = {};
+        ['duas', 'adhkar'].forEach(function (t) {
+          newCard(null); card.dataset.tab = t;
+          if (t === 'adhkar' && typeof dzIt !== 'undefined' && dzIt) card.appendChild(dzIt);
+          adBox[t] = document.createElement('div'); card.appendChild(adBox[t]);
+        });
+        ltLoad(['/js/sync.js', '/js/adhkar.js?v=1'], function () { if (window.LtAdhkar) { window.LtAdhkar.ui(adBox.duas, 'd'); window.LtAdhkar.ui(adBox.adhkar, 'z'); } });
       }
       // «مساعدي» (the owner, Dec 18 2026; «مواعيدي ومهامي» Dec 17): a tab of its own — appointments, tasks and «الكاتب»; — appointments and tasks, with their reminders
       // (js/tasks.js); in Arabic, in the app (or ?tabs=1 to try it on the site)
@@ -3281,11 +3292,15 @@
       // the menu in tabs (the owner, Dec 11 2026), in the app: what is the user's own, the Mushaf, prayer and dhikr,
       // and help — the pages about the Last Testament stay on the site (the app serves Muslims; the site, the others)
       if (window.Capacitor || /[?&]tabs=1/.test(location.search)) (function () {
-        var TBL = { ar: ['حسابي', 'المصحف', 'الصلوات والأذكار', 'مساعدي', 'المساعدة'], ur: ['میرا اکاؤنٹ', 'مصحف', 'نمازیں اور اذکار', '', 'مدد'], en: ['My account', 'Mushaf', 'Prayers & Adhkar', '', 'Help'],
+        var TBL = { ar: ['حسابي', 'المصحف', 'الصلوات', 'مساعدي', 'المساعدة', 'الأدعية', 'الأذكار'], ur: ['میرا اکاؤنٹ', 'مصحف', 'نمازیں اور اذکار', '', 'مدد'], en: ['My account', 'Mushaf', 'Prayers & Adhkar', '', 'Help'],
                     fr: ['Mon compte', 'Mushaf', 'Prières et adhkar', '', 'Aide'], es: ['Mi cuenta', 'Mushaf', 'Oraciones y adhkar', '', 'Ayuda'], ru: ['Мой аккаунт', 'Мусхаф', 'Молитвы и азкары', '', 'Помощь'] }[C.lang] || ['My account', 'Mushaf', 'Prayers & Adhkar', '', 'Help'];
         var TIC = ['<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', '<path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><path d="M8 7h6M8 11h6"/>',
-                   '<path d="M12 3a6 6 0 0 0 0 12 6 6 0 0 1 0-12z"/><path d="M5 21h14M7 21v-4h10v4"/>', '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h0"/>'];
-        var KEYS = ['me', 'mus', 'pr', 'tasks', 'help'];
+                   '<path d="M12 3a6 6 0 0 0 0 12 6 6 0 0 1 0-12z"/><path d="M5 21h14M7 21v-4h10v4"/>', '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>', '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h0"/>',
+                   '<path d="M7 21v-6.5c0-1.2-.6-2.3-1.6-3L4 10.5V5.8a1.3 1.3 0 0 1 2.6 0V10M17 21v-6.5c0-1.2.6-2.3 1.6-3l1.4-1V5.8a1.3 1.3 0 0 0-2.6 0V10"/><path d="M6.6 10l2.4 2.2M17.4 10L15 12.2"/>',
+                   '<circle cx="12" cy="5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><circle cx="18" cy="15" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="6" cy="15" r="2"/><circle cx="6.5" cy="8.5" r="2"/>'];
+        var KEYS = ['me', 'mus', 'pr', 'tasks', 'help', 'duas', 'adhkar'];
+        // the tabs' order (the owner, Dec 18 2026): the duas and the adhkar after the prayers
+        var ORDER = ['me', 'mus', 'pr', 'duas', 'adhkar', 'tasks'];
         var cards = [].slice.call(menu.querySelectorAll('.bk-mscard'));
         var intro = cards.filter(function (c) { return c.dataset.tab === 'intro'; })[0];
         var help = cards.filter(function (c) { return c.dataset.tab === 'help'; })[0];
@@ -3301,8 +3316,9 @@
         hlb.innerHTML = svg(TIC[4]) + '<span>' + esc(TBL[4]) + '</span>';
         hlb.onclick = function () { show('help'); };
         tools.appendChild(hlb);
-        KEYS.forEach(function (k, i) {
-          if (!has[k] || k === 'help') return;
+        ORDER.forEach(function (k) {
+          var i = KEYS.indexOf(k);
+          if (!has[k]) return;
           var b = document.createElement('button'); b.type = 'button'; b.dataset.tab = k;
           b.innerHTML = svg(TIC[i]) + '<span>' + esc(TBL[i]) + '</span>';
           b.onclick = function () { show(k); };
