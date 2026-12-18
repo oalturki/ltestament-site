@@ -4783,3 +4783,16 @@ body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .bk-msside .bk-mshead{ position:sticky; top:0; z-index:5; background:#FBF6EC; margin:0 -14px; padding:max(14px, env(safe-area-inset-top)) 14px 8px; }
 /* the tabs held at the top, under the head, when the menu scrolls (Dec 18 2026) */
 .bk-msside .bk-mstabs{ position:sticky; top:var(--mshh, 60px); z-index:4; background:#FBF6EC; margin:0 -14px 12px; padding:2px 14px 10px; box-shadow:0 6px 8px -8px rgba(60,45,15,.25); }
+/* the tabs: no boxes, a thin gold line above and below, a teal line under the one chosen (the owner, Dec 18 2026) */
+.bk-msside .bk-mstabs{ gap:0; border:0 !important; border-radius:0 !important; background:#FBF6EC !important; border-top:1px solid #dcc584 !important; border-bottom:1px solid #dcc584 !important; padding-top:0; padding-bottom:0; margin-left:0; margin-right:0; box-shadow:none; }
+.bk-msside .bk-mstabs button, .bk-msside .bk-mstabs button.on{ background:none !important; border:0 !important; border-radius:0; color:#3d3a30; font-weight:500; padding:10px 2px 9px; position:relative; }
+.bk-msside .bk-mstabs button svg, .bk-msside .bk-mstabs button.on svg{ stroke:#2f6b45; }
+.bk-msside .bk-mstabs button.on{ color:#1f5f5b; font-weight:700; }
+.bk-msside .bk-mstabs button.on::after{ content:''; position:absolute; left:8%; right:8%; bottom:-1px; height:3px; border-radius:2px; background:#1f5f5b; }
+/* «الكاتب»: thin gold frames; the category list as wide as it needs; a gold ring round the mic */
+body.bk-mob .bk-msheet .tk-root input.wr-ti.wr-ti.wr-ti, body.bk-mob .bk-msheet .tk-root input.wr-cat.wr-cat.wr-cat, .tk-root .wr-ti, .tk-root .wr-cat, .tk-root .wr-tx, .wr-acts button:not(.wr-save){ border:1px solid #d9bf7a !important; background:#fffdf8 !important; }
+body.bk-mob .bk-msheet .tk-root select.wr-csel.wr-csel.wr-csel, .tk-root .wr-csel{ border:1px solid #d9bf7a !important; background:#fffdf8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b08a3a' stroke-width='2'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E") no-repeat left 8px center / 14px !important; padding-left:28px !important; }
+.tk-root .wr-csel{ flex:0 0 auto; min-width:130px; }
+.wr-mic{ box-shadow:0 0 0 4px #fbf6ec, 0 0 0 6px #c9a54e, 0 0 0 9px #fbf6ec, 0 0 0 10px rgba(201,165,78,.55); margin:6px 0; }
+.wr-mic.on{ box-shadow:0 0 0 4px #fbf6ec, 0 0 0 6px #b3412e; }
+.tk-root .wr-csel.wr-csel{ flex:0 0 auto !important; width:auto !important; max-width:100%; }
