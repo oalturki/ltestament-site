@@ -40,8 +40,9 @@
   var LIB = null, libP = null;
   function lib() {
     if (LIB) return Promise.resolve(LIB);
-    if (!libP) libP = fetch('/data/adhkar/quran.json?v=1').then(function (r) { return r.json(); }).then(function (q) {
-      LIB = { d: q.map(function (x) { x.k = 'q'; return x; }), z: [] };
+    var j = function (u) { return fetch(u).then(function (r) { return r.json(); }).catch(function () { return []; }); };
+    if (!libP) libP = Promise.all([j('/data/adhkar/quran.json?v=1'), j('/data/adhkar/sunnah.json?v=1')]).then(function (a) {
+      LIB = { d: a[0].map(function (x) { x.k = 'q'; return x; }).concat(a[1]), z: [] };
       LIB.by = {}; LIB.d.concat(LIB.z).forEach(function (x) { LIB.by[x.id] = x; });
       return LIB;
     }).catch(function () { libP = null; return { d: [], z: [], by: {} }; });
@@ -53,7 +54,7 @@
   }
   function card(x, extra) {
     var q = x.k === 'q';
-    return '<div class="ad-tx' + (q ? ' q' : '') + '">' + (q ? '﴿' + esc(x.tx) + '﴾' : esc(x.tx)) + '</div>' +
+    return (x.ti ? '<div class="ad-ti">' + esc(x.ti) + '</div>' : '') + '<div class="ad-tx' + (q ? ' q' : '') + '">' + (q ? '﴿' + esc(x.tx) + '﴾' : esc(x.tx)) + '</div>' +
       '<div class="ad-meta">' + (x.who ? '<span>' + esc(x.who) + '</span>' : '') +
       (src(x) ? '<span>' + esc(src(x)) + '</span>' : '') + (x.gr ? '<span>الحكم: ' + esc(x.gr) + '</span>' : '') +
       (x.n ? '<span>العدد: ' + esc(x.n) + '</span>' : '') + '</div>' + (extra || '');

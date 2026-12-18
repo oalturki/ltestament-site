@@ -4863,3 +4863,5 @@ body.bk-mob .bk-msheet .tk-root select.wr-csel.wr-csel.wr-csel, .tk-root .wr-cse
 /* six tabs: a little smaller, so each name stays clear of the next */
 .bk-msside .bk-mstabs button{ font-size:.74rem; padding:9px 0 8px; gap:3px; }
 .bk-msside .bk-mstabs button svg{ width:20px; height:20px; }
+.ad-ti{ font-size:.8rem; font-weight:700; color:#7a5c1e; margin-bottom:2px; }
+.ad-meta span{ display:block; }
