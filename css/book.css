@@ -4778,3 +4778,6 @@ body.bk-night .bk-ptbig .bk-ptx{ background:#c9b27a; color:#1a1a1a; }
 .wr-drow.on b{ color:#1f5f5b; }
 .wr-dbtn{ flex:none; font:inherit; font-size:.82rem; padding:6px 12px; border-radius:10px; border:1px solid #d9cfb4; background:#fff; color:#2a2a2a; }
 .wr-dsave{ background:#1f5f5b; border-color:#1f5f5b; color:#fff; }
+/* the settings head kept below the phone's clock and battery, also when the menu is scrolled (Dec 18 2026) */
+.bk-msov.bk-msside .bk-msheet{ padding-top:0; }
+.bk-msside .bk-mshead{ position:sticky; top:0; z-index:5; background:#F5EFDF; padding-top:max(14px, env(safe-area-inset-top)); padding-bottom:8px; }
