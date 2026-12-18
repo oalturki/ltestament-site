@@ -1,0 +1,39 @@
+# The Android app (Dec 18 2026): the same native shell (app/) built for Android on GitHub's Linux machines. For now a
+# build that is not signed for Google Play — an APK to try on a phone by hand (downloaded from this run's artifacts);
+# the signed build sent to Google Play is added once the developer account is verified and the signing key is set.
+name: App (Android)
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: ["app/**", ".github/workflows/app-android.yml"] }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - working-directory: app
+        run: |
+          npm ci
+          npx cap add android
+          R=android/app/src/main/res
+          # its name on the phone
+          sed -i 's#<string name="app_name">[^<]*</string>#<string name="app_name">مصحف العهد</string>#; s#<string name="title_activity_main">[^<]*</string>#<string name="title_activity_main">مصحف العهد</string>#' $R/values/strings.xml
+          # its icon, from the iPhone's: one square picture at each density (the adaptive icon's parts removed)
+          rm -rf $R/mipmap-anydpi-v26
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; s=${d##*:}; mkdir -p $R/mipmap-$n
+            convert assets/AppIcon-1024.png -resize ${s}x${s} $R/mipmap-$n/ic_launcher.png
+            cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_round.png
+            rm -f $R/mipmap-$n/ic_launcher_foreground.png
+          done
+          # notifications need the reader's leave on Android 13 and later
+          sed -i 's#<uses-permission android:name="android.permission.INTERNET" />#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />#' android/app/src/main/AndroidManifest.xml
+          npx cap sync android
+      - working-directory: app/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: { name: mushaf-android, path: app/android/app/build/outputs/apk/debug/app-debug.apk }
