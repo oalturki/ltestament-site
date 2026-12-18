@@ -4962,3 +4962,15 @@ body.bk-mob .bk-msheet .tk-root select.wr-csel.wr-csel.wr-csel, .tk-root .wr-cse
 .ad-lrow:last-child{ border-bottom:0; }
 .ad-lrow.on{ color:#1f5f5b; font-weight:700; background:#eef4f2; }
 .ad-lrow.ad-new{ color:#7a5c1e; justify-content:flex-start; }
+
+/* 6.92: one bar — library · my lists · counter */
+.ad-hasdz > .bk-msitem{ display:none !important; }
+.ad-chips{ display:flex; }
+.ad-chips .ad-chip{ flex:1 1 0; justify-content:center; text-align:center; }
+.ad-chip.ad-libb.on{ background:#1f5f5b; color:#fff; }
+.ad-chip.ad-dz{ color:#1f5f5b; font-weight:700; }
+.ad-lrow2 .ad-kt{ font-weight:700; }
+.ad-wbtn.ad-new{ display:block; width:100%; margin-top:10px; }
+.ad-lrow2{ display:flex; align-items:center; gap:10px; width:100%; text-align:start; border:1px solid #dcc584; background:#fffdf8; border-radius:14px; padding:12px; margin-top:10px; font:inherit; cursor:pointer; color:inherit; }
+.ad-lrow2:active{ background:#f4ecda; }
+.ad-lrow2 .ad-kt{ flex:1; }

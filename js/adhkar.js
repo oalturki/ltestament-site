@@ -77,24 +77,26 @@
   }
 
   function ui(el, k) {
-    var V = load(), cur = 'my', menu = false, libOn = false, sort = false, writing = false, open = null, pick = false, sel = null, picked = {}, kTop = 0, jump = null;
+    var V = load(), cur = 'my', inList = false, menu = false, libOn = false, sort = false, writing = false, open = null, pick = false, sel = null, picked = {}, kTop = 0, jump = null;
     el.classList.add('ad-root');
     var L = function () { return V[k].filter(function (l) { return l.id === cur; })[0] || V[k][0]; };
     function draw() {
       lib().then(function (B) {
         var lists = V[k], has = B[k].length > 0;
-        // the lists (the owner, Dec 18 2026): one button with the open list's name opens a list of them all, with
-        // «قائمة جديدة…» at its end, so many lists never crowd the bar; beside it the library
-        var cl = L();
-        var h = libOn ? '' : '<div class="ad-chips"><button type="button" class="ad-chip ad-lsel on' + (menu ? ' open' : '') + '"><span>' + esc(cl.n) + '</span><i aria-hidden="true">▾</i></button>' +
-          (has ? '<button type="button" class="ad-chip ad-libb">' + esc(T[k].lib) + '</button>' : '') + '</div>' +
-          (menu ? '<div class="ad-lmenu">' + lists.map(function (l) {
-            return '<button type="button" class="ad-lrow' + (l.id === cl.id ? ' on' : '') + '" data-l="' + esc(l.id) + '"><span>' + esc(l.n) + '</span><span class="ad-kc">(' + DIG(l.it.length) + ')</span></button>';
-          }).join('') + '<button type="button" class="ad-lrow ad-new">قائمة جديدة…</button></div>' : '');
+        // one bar (the owner, Dec 18 2026), from the right: the library, the lists («أذكاري»), and in «الأذكار» the
+        // counter; it stays at the top, and each opens its own content under it. The lists show as rows (a person keeps a
+        // few), with «قائمة جديدة…» under them; a row opens its list.
+        var dz = el.parentNode && el.parentNode.querySelector(':scope > .bk-msitem'), hasDz = k === 'z' && dz && !dz.hidden;
+        if (el.parentNode) el.parentNode.classList.toggle('ad-hasdz', !!hasDz);
+        var h = '<div class="ad-chips">' + (has ? '<button type="button" class="ad-chip ad-libb' + (libOn ? ' on' : '') + '">' + esc(T[k].lib) + '</button>' : '') +
+          '<button type="button" class="ad-chip ad-mine' + (libOn ? '' : ' on') + '">' + esc(T[k].mine) + '</button>' +
+          (hasDz ? '<button type="button" class="ad-chip ad-dz">' + esc(dz.textContent.trim()) + '</button>' : '') + '</div>';
         if (libOn) h += libHtml(B);
-        else h += listHtml(B);
+        else if (!inList) h += lists.map(function (l) {
+            return '<button type="button" class="ad-lrow2" data-l="' + esc(l.id) + '"><span class="ad-kt">' + esc(l.n) + ' <span class="ad-kc">(' + DIG(l.it.length) + ')</span></span><span class="ad-kar" aria-hidden="true">‹</span></button>';
+          }).join('') + '<button type="button" class="ad-wbtn ad-new">قائمة جديدة…</button>';
+        else h += '<div class="ad-head"><div class="ad-hrow"><button type="button" class="ad-back ad-back-list"><span aria-hidden="true">→</span> رجوع</button><span class="ad-htitle">' + esc(L().n) + ':</span></div></div>' + listHtml(B);
         var sc = el.closest('.bk-msheet'), top = sc ? sc.scrollTop : 0;
-        if (el.parentNode) el.parentNode.classList.toggle('ad-libon', libOn);
         el.innerHTML = h;
         wire(B);
         if (sc) { if (jump === 'top') { var r = el.getBoundingClientRect(), sr = sc.getBoundingClientRect(); sc.scrollTop = top + r.top - sr.top - (parseFloat(getComputedStyle(sc).getPropertyValue('--mshh')) || 0) - (parseFloat(getComputedStyle(sc).getPropertyValue('--mstabh')) || 0); } else sc.scrollTop = jump === null ? top : jump; jump = null; }
@@ -126,7 +128,7 @@
       var head = function (c, title, end) { return '<div class="ad-head"><div class="ad-hrow"><button type="button" class="ad-back ' + c + '"><span aria-hidden="true">→</span> رجوع</button>' +
         '<span class="ad-htitle">' + title + '</span>' + (end ? '<span class="ad-hcount">' + end + '</span>' : '') + '</div></div>'; };
       if (!open || !by[open]) {
-        return head('ad-back-lib', esc(T[k].lib) + ':') + secs.map(function (sc, si) {
+        return secs.map(function (sc, si) {
           return '<button type="button" class="ad-krow" data-sec="' + esc(sc) + '"><span class="ad-kn">' + DIG(si + 1) + '</span>' +
             '<span class="ad-kt">' + esc(SEC[sc] || sc) + ' <span class="ad-kc">(' + DIG(by[sc].length) + ')</span></span><span class="ad-kar" aria-hidden="true">‹</span></button>';
         }).join('');
@@ -150,17 +152,19 @@
       return h + '</div>';
     }
     function wire(B) {
-      el.querySelectorAll('.ad-lrow[data-l]').forEach(function (b) { b.onclick = function () { cur = b.dataset.l; menu = false; libOn = false; open = null; sort = false; writing = false; draw(); }; });
-      var ls = el.querySelector('.ad-lsel'); if (ls) ls.onclick = function () { menu = !menu; draw(); };
+      el.querySelectorAll('.ad-lrow2[data-l]').forEach(function (b) { b.onclick = function () { cur = b.dataset.l; inList = true; sort = false; writing = false; jump = 'top'; draw(); }; });
+      var mi = el.querySelector('.ad-mine'); if (mi) mi.onclick = function () { libOn = false; inList = false; open = null; sel = null; picked = {}; sort = false; writing = false; draw(); };
+      var dzb = el.querySelector('.ad-dz'); if (dzb) dzb.onclick = function () { var d = el.parentNode.querySelector(':scope > .bk-msitem'); if (d) d.click(); };
+      var bli = el.querySelector('.ad-back-list'); if (bli) bli.onclick = function () { inList = false; sort = false; writing = false; draw(); };
       var nb = el.querySelector('.ad-new');
       if (nb) nb.onclick = function () {
         if (!window.LtAsk) return;
         window.LtAsk.text('قائمة جديدة…').then(function (n) {
           n = (n || '').trim(); if (!n) return;
-          var l = { id: uid(), n: n, it: [] }; V[k].push(l); save(V); cur = l.id; menu = false; libOn = false; draw();
+          var l = { id: uid(), n: n, it: [] }; V[k].push(l); save(V); cur = l.id; inList = true; libOn = false; draw();
         });
       };
-      var lb = el.querySelector('.ad-libb'); if (lb) lb.onclick = function () { libOn = true; menu = false; open = null; pick = false; sort = false; writing = false; draw(); };
+      var lb = el.querySelector('.ad-libb'); if (lb) lb.onclick = function () { libOn = true; inList = false; open = null; pick = false; sort = false; writing = false; draw(); };
       var sb = el.querySelector('.ad-sort'); if (sb) sb.onclick = function () { sort = !sort; draw(); };
       el.querySelectorAll('.ad-up, .ad-dn').forEach(function (b) { b.onclick = function () {
         var it = L().it, i = +b.dataset.i, j = b.classList.contains('ad-up') ? i - 1 : i + 1;
@@ -169,7 +173,7 @@
       el.querySelectorAll('.ad-del').forEach(function (b) { b.onclick = function () { L().it.splice(+b.dataset.i, 1); save(V); draw(); }; });
       var ld = el.querySelector('.ad-ldel');
       if (ld) ld.onclick = function () {
-        var l = L(), go = function () { V[k] = V[k].filter(function (x) { return x !== l; }); cur = 'my'; sort = false; save(V); draw(); };
+        var l = L(), go = function () { V[k] = V[k].filter(function (x) { return x !== l; }); cur = 'my'; inList = false; sort = false; save(V); draw(); };
         if (window.LtAsk) window.LtAsk.confirm('حذف «' + l.n + '»؟', { danger: true }).then(function (ok) { if (ok) go(); }); else go();
       };
       var wb = el.querySelector('.ad-wbtn'); if (wb) wb.onclick = function () { writing = true; draw(); setTimeout(function () { var t = el.querySelector('.ad-wtx'); if (t) t.focus(); }, 50); };
@@ -209,6 +213,8 @@
         draw();
       }; });
     }
+    if (k === 'z' && window.MutationObserver) setTimeout(function () { var d = el.parentNode && el.parentNode.querySelector(':scope > .bk-msitem');
+      if (d) new MutationObserver(function () { draw(); }).observe(d, { attributes: true, attributeFilter: ['hidden'] }); }, 0);
     window.addEventListener('lt-sync', function () { if (el.isConnected) { V = load(); draw(); } });
     draw();
   }
