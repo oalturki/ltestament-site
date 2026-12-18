@@ -41,15 +41,16 @@
   function lib() {
     if (LIB) return Promise.resolve(LIB);
     var j = function (u) { return fetch(u).then(function (r) { return r.json(); }).catch(function () { return []; }); };
-    if (!libP) libP = Promise.all([j('/data/adhkar/quran.json?v=1'), j('/data/adhkar/sunnah.json?v=1')]).then(function (a) {
-      LIB = { d: a[0].map(function (x) { x.k = 'q'; return x; }).concat(a[1]), z: [] };
+    if (!libP) libP = Promise.all([j('/data/adhkar/quran.json?v=1'), j('/data/adhkar/sunnah.json?v=1'), j('/data/adhkar/adhkar.json?v=1')]).then(function (a) {
+      LIB = { d: a[0].map(function (x) { x.k = 'q'; return x; }).concat(a[1]), z: (a[2] && a[2].it) || [] };
+      if (a[2] && a[2].sec) Object.keys(a[2].sec).forEach(function (k) { SEC[k] = a[2].sec[k]; });
       LIB.by = {}; LIB.d.concat(LIB.z).forEach(function (x) { LIB.by[x.id] = x; });
       return LIB;
     }).catch(function () { libP = null; return { d: [], z: [], by: {} }; });
     return libP;
   }
   function src(x) {
-    if (x.k === 'q') return 'المصدر: ' + x.sn + ' ' + DIG(x.a[0]) + (x.a[1] !== x.a[0] ? '–' + DIG(x.a[1]) : '');
+    if (x.k === 'q' && x.a) return 'المصدر: ' + x.sn + ' ' + DIG(x.a[0]) + (x.a[1] !== x.a[0] ? '–' + DIG(x.a[1]) : '');
     return x.src ? 'المصدر: ' + x.src : '';
   }
   function card(x, extra) {

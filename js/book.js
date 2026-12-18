@@ -2727,7 +2727,7 @@
           if (t === 'adhkar' && typeof dzIt !== 'undefined' && dzIt) card.appendChild(dzIt);
           adBox[t] = document.createElement('div'); card.appendChild(adBox[t]);
         });
-        ltLoad(['/js/sync.js', '/js/adhkar.js?v=1'], function () { if (window.LtAdhkar) { window.LtAdhkar.ui(adBox.duas, 'd'); window.LtAdhkar.ui(adBox.adhkar, 'z'); } });
+        ltLoad(['/js/sync.js', '/js/adhkar.js?v=2'], function () { if (window.LtAdhkar) { window.LtAdhkar.ui(adBox.duas, 'd'); window.LtAdhkar.ui(adBox.adhkar, 'z'); } });
       }
       // «مساعدي» (the owner, Dec 18 2026; «مواعيدي ومهامي» Dec 17): a tab of its own — appointments, tasks and «الكاتب»; — appointments and tasks, with their reminders
       // (js/tasks.js); in Arabic, in the app (or ?tabs=1 to try it on the site)
