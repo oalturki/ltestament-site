@@ -556,7 +556,7 @@
         cats.filter(Boolean).map(function (c) { return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
         '<textarea class="wr-tx" rows="7" placeholder="اكتب هنا، أو اضغط المايك وتكلّم">' + esc(wr.tx) + '</textarea>';
       if (speech()) h += '<div class="wr-micw"><button type="button" class="wr-mic' + (wrOn ? ' on' : '') + '" aria-label="المايك"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><span>' + (wrOn ? 'اضغط للإيقاف' : 'اضغط وتكلّم') + '</span></div>';
-      h += '<div class="wr-acts"><button type="button" class="wr-copy">نسخ</button><button type="button" class="wr-share">مشاركة</button><button type="button" class="wr-save">حفظ</button></div>';
+      h += '<div class="wr-acts"><button type="button" class="wr-clear">مسح</button><button type="button" class="wr-copy">نسخ</button><button type="button" class="wr-share">مشاركة</button><button type="button" class="wr-save">حفظ</button></div>';
       if (wr.id) h += '<button type="button" class="tk-del wr-del">حذف</button>';
       cats.sort(function (a, b) { return !a ? 1 : !b ? -1 : a.localeCompare(b, 'ar'); }).forEach(function (c) {
         h += '<div class="tk-sec">' + esc(c || 'بلا تصنيف') + '</div>' + by[c].sort(function (a, b) { return b.t - a.t; }).map(function (x) {
@@ -591,6 +591,12 @@
           if (r && r.ok) { wrOn = true; list(); }
           else if (window.LtAsk) window.LtAsk.alert('اسمح للتطبيق باستخدام الميكروفون والتعرّف على الكلام من إعدادات الجوال.');
         }).catch(function () {});
+      };
+      // «مسح» (the owner, Dec 18 2026): the writing space emptied, after a word — its name and category kept
+      el.querySelector('.wr-clear').onclick = function () {
+        wrRead(); if (!wr.tx) return;
+        var go = function () { wrStop(); wr.tx = ''; wrKeep(); list(); var t = el.querySelector('.wr-tx'); if (t) t.focus(); };
+        if (window.LtAsk) window.LtAsk.confirm('مسح النص؟', { ok: 'مسح', danger: true }).then(function (ok) { if (ok) go(); }); else go();
       };
       el.querySelector('.wr-copy').onclick = function () {
         wrRead(); if (!wr.tx.trim()) return;
