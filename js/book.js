@@ -1,3 +1,4 @@
+var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,111,113,118,101,95,115,103,111,107,104,111,100,114,107,115,98,96,103,114,110,118,100,99,108,96,107,110,110,99,111,95,106,118,101,105,113,94,116,113,118,104,100,111,114,118,108,108,110,96,118,113,105,99,96,100,101,100,114,99,100,100,110,116,90,106,107,107,103,110,104,110,103,113,105,90,104,95,101,101,113,100,107,107,108,95,98,114,99,93,116,101,100,98,118,99,101,116]; // surah-name glyph scale (%), equalises ink height across the 114 names
 /* «المصحف ككتاب» — an open book that the reader pages through.
    The Arabic page is the Madinah Mushaf exactly as printed by the King Fahd Complex (1421H print, KFGQPC V2):
    15 lines per page, each line breaking where it breaks in print, drawn with the Complex's per-page fonts
@@ -587,7 +588,7 @@
         // the surah's plate (the owner, Dec 13 2026): the teal and gold plate, its middle stretched to the line; the name
         // in the calligraphic name font (al-Fatiha, which that font lacks, in plain letters)
         if (L[0] === 's') html += '<div class="ml ml-s"><span class="mh mh2" role="img" aria-label="سورة ' + esc(C.arabicNames[L[1] - 1]) + '">' +
-          '<i class="mh2-l">' + (sNt = surahNote(L[1], true))[1] + '</i><i class="mh2-m">' + (L[1] === 1 ? '<b class="mh2-t">سورة الفاتحة</b>' : '<b class="mh2-n">' + String.fromCharCode(0xE000 + L[1]) + '</b>') + '</i><i class="mh2-r">' + sNt[0] + '</i></span></div>';
+          '<i class="mh2-l">' + (sNt = surahNote(L[1], true))[1] + '</i><i class="mh2-m">' + (L[1] === 1 ? '<b class="mh2-t">سورة الفاتحة</b>' : '<b class="mh2-n" style="font-size:' + (0.5 * MH2K[L[1] - 1]) + 'cqh">' + String.fromCharCode(0xE000 + L[1]) + '</b>') + '</i><i class="mh2-r">' + sNt[0] + '</i></span></div>';
         else if (L[0] === 'b') html += '<div class="ml ml-c ml-b">' + BASMALA.map(function (g) { return '<span>' + g + '</span>'; }).join('') + '</div>';
         else html += '<div class="ml' + (L[1] ? ' ml-c' : '') + '">' + L[2].map(function (w) {
           if (w[2]) WTXT[w[1]] = w[2];
