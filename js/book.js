@@ -1685,6 +1685,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
           root.classList.remove('bk-follow'); setMode(k);
         };
         root.__kindNames = { read: modeName('read'), hifz: modeName('hifz'), follow: TSK.follow, hadr: TSK.hadr, silent: TSK.silent, exam: 'الاختبارات' };
+        if (/[?&]tashih=1\b/.test(location.search)) setTimeout(function () { try { root.__pickKind('hadr'); } catch (e) {} }, 600);
       }
       eyeBtn.onclick = function (e) { e.stopPropagation(); var b = hideBtn(); if (b) b.click(); syncEye(); };
       /* ---- silent recitation: the words appear at the reciter's pace (his word timings, data/rec), no sound ---- */
@@ -3848,7 +3849,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
           el.classList.add('bk-two'); el.innerHTML = '<small>' + esc(tt('المصحف:')) + '</small><b>' + esc(vs.n) + '</b>'; el.setAttribute('aria-label', tt('المصاحف — المختار: ') + vs.n);
         });
         [].slice.call(document.querySelectorAll('.bk-mkind')).concat(UNI ? [pcMore] : []).forEach(function (el) {
-          var KSH = C.lang === 'ar' ? { follow: 'متابعة', hadr: 'إملاء', silent: 'صامت' } : {};
+          var KSH = C.lang === 'ar' ? { follow: 'متابعة', hadr: root.__corrOn && root.__corrOn() ? 'تصحيح' : 'إملاء', silent: 'صامت' } : {};
           el.classList.add('bk-two'); el.innerHTML = '<small>' + esc(tt('الوضع:')) + '</small><b>' + esc(KSH[kd] || kn) + '</b>'; el.setAttribute('aria-label', tt('الأوضاع — المختار: ') + kn);
         });
       };
