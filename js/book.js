@@ -1532,8 +1532,13 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
       root.__micon = micon;
       try { var tq = /[?&]tartil=([01])\b/.exec(location.search); if (tq) localStorage.setItem('lt_live_old', tq[1]); } catch (e) {}
       try { var hq = /[?&]hadr=([01])\b/.exec(location.search); if (hq) { if (hq[1] === '1') localStorage.setItem('lt_hadr_trial', '1'); else { localStorage.removeItem('lt_hadr_trial'); localStorage.setItem('lt_live_hadr', '0'); } } } catch (e) {}
+      // «تصحيح التلاوة» (a trial for the admin, Dec 19 2026, until its tab and wording are approved): /book/?tashih=1 turns
+      // it on, ?tashih=0 off. The reciting button then listens with the text shown, and a word read wrong is corrected
+      // as a teacher would (js/live.js, o.correct): an alert first, the reciter's phrase the second time, then «مواصلة القراءة»
+      try { var cq = /[?&]tashih=([01])\b/.exec(location.search); if (cq) { if (cq[1] === '1') localStorage.setItem('lt_corr_trial', '1'); else localStorage.removeItem('lt_corr_trial'); } } catch (e) {}
+      root.__corrOn = function () { try { return localStorage.getItem('lt_corr_trial') === '1'; } catch (e) { return false; } };
       var hadrCan = function () { return !!(root.__hadrOK && root.__hadrOK()) && !document.body.classList.contains('bk-tajweed'); };
-      var hadrOn = function () { try { return hadrCan() && localStorage.getItem('lt_live_old') !== '1'; } catch (e) { return hadrCan(); } };
+      var hadrOn = function () { if (root.__corrOn()) return false; try { return hadrCan() && localStorage.getItem('lt_live_old') !== '1'; } catch (e) { return hadrCan(); } };
       root.__hadrOn = hadrOn;
       var modeName = function (m, short) { return m === 'silent' ? SL[short ? 1 : 0] : m === 'tasmee' && short && root.classList.contains('bk-follow') && UNI ? tt('متابعة') : MD[MODES.indexOf(m)]; };
       var modeSel = document.createElement('select'); modeSel.className = 'bk-mover'; modeSel.setAttribute('aria-label', MD[3]);
@@ -6809,6 +6814,8 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
             // without pauses — the sound sent every second, the words told as their sounds are found (js/live.js, POST
             // /hadr). The memorising alone, so not in the tajweed Mushaf, nor in a test (its own passage and ends)
             hadr: function () { return !ext && !!(root.__hadrOn && root.__hadrOn()); },
+            correct: function () { return !ext && !!(root.__corrOn && root.__corrOn()); },
+            onFix: function (p, from, w, n) { fixWord(p, from, w, n); },
             free: function () { return !ext && root.classList.contains('bk-follow'); },
             rawMic: function () { return !!rawNow(ext); },
             // the admin's own sessions kept for the development set: each page's sound, as given by the microphone
@@ -6866,7 +6873,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
               if (st === 'listening' && !livePaused) { famT0 = Date.now(); famAll = { done: {}, errs: {} }; }
               if (st === 'stopped') { famFlush(false); dropSession(); }
               if (st === 'paused') keepSession();
-              if (st === 'listening') { liveSet(true); toast(root.classList.contains('bk-follow') && C.lang === 'ar' ? 'اقرأ، والمؤشر يتابعك على الصفحة.' : tjHowNow === 'nazar' && document.body.classList.contains('bk-tajweed') ? 'اقرأ من أي موضع، وسيظهر التحديد بعد قراءتك.' : LV[5]); }
+              if (st === 'listening') { liveSet(true); toast(root.__corrOn && root.__corrOn() && !ext && C.lang === 'ar' ? 'تصحيح التلاوة (تجربة): اقرأ من المصحف، ويُنبَّه على الخطأ في حينه.' : root.classList.contains('bk-follow') && C.lang === 'ar' ? 'اقرأ، والمؤشر يتابعك على الصفحة.' : tjHowNow === 'nazar' && document.body.classList.contains('bk-tajweed') ? 'اقرأ من أي موضع، وسيظهر التحديد بعد قراءتك.' : LV[5]); }
               else if (st === 'stopped') liveSet(false);
               else if (st === 'paused') { famFlush(false); liveSet(false, true); }
               else if (st === 'denied') { liveSet(false); micHelp(); }
@@ -6909,7 +6916,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
           if (live && live.finishing) { toast(({ ar: 'لحظة، تُختم الجلسة السابقة. ابدأ بعد ظهور ملخصها.', en: 'One moment: the last session is being finished. Start again once its summary shows.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']); return; }
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=45'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=46'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -6917,7 +6924,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=45'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=46'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
@@ -6946,7 +6953,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
           // text and its coloured rules, so it stays shown; he can still hide it from the bar. Elsewhere: from memory
           // following (the owner, Dec 7 2026): the page as it always is — the text, and the tajweed colours if chosen —
           // with only the marker moving along as he reads
-          if (root.classList.contains('bk-follow')) { if (root.classList.contains('bk-hide')) hset(false); return mic.onclick({ stopPropagation: function () {} }); }
+          if (root.classList.contains('bk-follow') || (root.__corrOn && root.__corrOn())) { if (root.classList.contains('bk-hide')) hset(false); return mic.onclick({ stopPropagation: function () {} }); }
           if (document.body.classList.contains('bk-tajweed')) return tjHow();
           if (!root.classList.contains('bk-hide')) hset(true);
           mic.onclick({ stopPropagation: function () {} });
@@ -7040,6 +7047,39 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
           var t = setTimeout(shut, 9000);
           d.querySelector('button').onclick = shut;
           otherPop.shut = shut;
+        };
+        // «تصحيح التلاوة» (the owner, Dec 19 2026): a word read wrong. The first time: the tone, the word marked, and a card
+        // — read again from the reciter's stop before it. The second time: the reciter's phrase holding the word, played
+        // by itself (his stop to his stop: the word is heard with the rules that join it to its neighbours, not cut out
+        // alone), the microphone muted meanwhile — no listening while the reciter speaks. The third time, besides
+        // reading again, he may go on: «مواصلة القراءة» (the word then stands as a mistake)
+        var FIX = { ar: ['أعد القراءة', 'استمع إلى الشيخ، ثم أعد', 'سُمعت', 'مكان', 'لم تُقرأ كما في المصحف:', 'ابدأ من', 'حسنًا', 'مواصلة القراءة'],
+                    en: ['Read it again', 'Listen to the reciter, then read again', 'Heard', 'for', 'Not read as in the Mushaf:', 'Start from', 'OK', 'Go on reading'] };
+        var fixWord = function (p, from, w, n) {
+          var T = FIX[C.lang === 'ur' ? 'ar' : C.lang] || FIX.en, pt = live && live.__parts ? live.__parts[p] : null;
+          wordEls(w, p).forEach(function (e) { e.classList.add('rv', 'tw-err'); });
+          var old = document.querySelector('.bk-othpop'); if (old) old.remove();
+          var d = document.createElement('div'); d.className = 'bk-othpop bk-fixpop'; d.dir = (C.lang === 'ar' || C.lang === 'ur') ? 'rtl' : 'ltr';
+          var heard = w.heard && String(w.heard).trim();
+          d.innerHTML = '<b>' + esc(n === 2 ? T[1] : T[0]) + '</b>' +
+            '<small>' + (heard ? esc(T[2]) + ' <span lang="ar">«' + esc(heard) + '»</span> ' + esc(T[3]) + ' <span lang="ar">«' + esc(w.text) + '»</span>'
+                               : esc(T[4]) + ' <span lang="ar">«' + esc(w.text) + '»</span>') + '</small>' +
+            (from ? '<span>' + esc(T[5]) + ': <em lang="ar">' + esc(from.text) + '</em></span>' : '') +
+            '<div class="bk-fixbtns">' + (n >= 3 ? '<button type="button" class="bk-fixgo">' + esc(T[7]) + '</button>' : '') + '<button type="button" class="bk-fixok">' + esc(T[6]) + '</button></div>';
+          document.body.appendChild(d);
+          var t = 0, shut = function () { d.remove(); clearTimeout(t); };
+          if (n < 3) t = setTimeout(shut, 12000);
+          d.querySelector('.bk-fixok').onclick = shut;
+          var go = d.querySelector('.bk-fixgo');
+          if (go) go.onclick = function () { shut(); if (live && live.pass) live.pass(); };
+          otherPop.shut = shut;                            // read right: the card goes (see onWord)
+          if (!live) return;
+          if (n === 2 && C.__playWord && pt) {
+            // the tone, then the reciter's phrase; the microphone muted until it ends
+            live.hold(tone().then(function () {
+              return new Promise(function (res) { C.__playWord(pt.s + ':' + w.ayah + ':' + w.n, null, res); setTimeout(res, 15000); });
+            }));
+          } else live.hold(tone());
         };
         // tajweed notes, word by word, as the engine gave them. A note that holds only when the words are joined (idgham,
         // ikhfa, iqlab, the ghunna between them) is dropped where the reader may stop (a pause mark after the word):

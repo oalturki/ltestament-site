@@ -19,7 +19,10 @@
      measure() -> bool, onMeasure(p, s, d, coming)  // optional: whole verses measured for the masters' standard (POST /measure); coming: one was just sent
      onState(s, detail)                           // 'mic' | 'listening' | 'stopped' | 'paused' (the page left) | 'denied' | 'lost' | 'error' | 'waking'
      say(p, w) -> Promise                         // optional: the reciter says the word (the engine stops listening meanwhile)
+     correct() -> bool, onFix(p, from, w, n)      // optional: «تصحيح التلاوة» — a word read wrong: he reads again from the reciter's
+                                                  // stop before it (from); n: the times this word went wrong (1, 2, 3)
    });
+   L.pass()                                       // «تصحيح التلاوة»: the reader goes on past the word he was asked to read again
    L.start(); L.stop(); L.setParts(parts) (a new passage, keeps the microphone)
    With o.input = {rate} it hears a recording instead: L.feed(float32 block) (the test-set measure, /record/eval/) */
 (function () {
@@ -277,7 +280,7 @@
           var errs0 = mark(pt, pd.words, pd.from);
           pt.pos = Math.max(pt.pos, pd.next);
           cursor();
-          if (errs0.length && o.say && R) { R.mute = true; Promise.resolve(o.say(P, errs0[0])).catch(noop).then(function () { setTimeout(function () { if (R) R.mute = false; }, 250); }); }
+          if (errs0.length && o.say && R && !pd.fix) { R.mute = true; Promise.resolve(o.say(P, errs0[0])).catch(noop).then(function () { setTimeout(function () { if (R) R.mute = false; }, 250); }); }
           partDone(pt);
           if (res.chunks && R) { res.chunks.sent = 0; R.queue.unshift(res.chunks); }
           return;
@@ -321,9 +324,32 @@
           if (askAt.from < pt.pos) pt.pos = askAt.from;   // the stop is further back than where he had reached: back to it
         }
       }
+      // «تصحيح التلاوة» (the owner, Dec 19 2026): a word read wrong is not let pass at once — as a teacher does, the first
+      // time an alert and he reads it again (from the recorded reciter's stop before it, the words after it held back);
+      // the second time the reciter's phrase is heard (the page plays it, the microphone muted); the third time he may
+      // go on (L.pass). The fourth, it stands as a mistake and the reading goes on. The word keeps its first mistake
+      // (w.was): read right later, it is «corrected by reading it again»
+      var fixAt = null;
+      if (!askAt && !again && o.correct && o.correct()) {
+        var bad = res.words.filter(function (x) { return (x.status === 'wrong' || x.status === 'missing') && x.k >= pos0 && !x.skip; })[0];
+        pt.fixN = pt.fixN || {}; pt.passAt = pt.passAt || {};
+        if (bad && !pt.passAt[bad.k] && (pt.fixN[bad.k] || 0) < 3) {
+          var nf = pt.fixN[bad.k] = (pt.fixN[bad.k] || 0) + 1;
+          var ks2 = res.words.map(function (x) { return x.k; }).filter(function (k) { return k >= pos0; });
+          var fk2 = o.againFrom ? o.againFrom(P, pt.words[bad.k], { s: pt.s, words: pt.words }) : null;
+          var from2 = fk2 != null && fk2 <= bad.k ? fk2 : Math.min.apply(null, ks2);
+          pt.words[bad.k].was = true;
+          pt.words[bad.k].heard = bad.heard;
+          pt.pend = { from: from2, k: bad.k, next: res.next, words: res.words.filter(function (x) { return x.k >= from2; }), fix: true };
+          res.words = res.words.filter(function (x) { return x.k < from2; }); res.next = from2;
+          if (from2 < pt.pos) pt.pos = from2;
+          fixAt = { from: from2, k: bad.k, n: nf };
+        }
+      }
       errs = mark(pt, res.words, pos0);
       pt.pos = Math.max(pt.pos, res.next);
       cursor();
+      if (fixAt && o.onFix) { o.onFix(P, pt.words[fixAt.from], pt.words[fixAt.k], fixAt.n); errs = []; }
       if (again && o.onOther) { o.onOther(P, pt.words[oth.k], oth.text); errs = []; }
       if (askAt && o.onAgain) { o.onAgain(P, pt.words[askAt.from], pt.words[askAt.k]); errs = []; }
       if (o.tajweed && o.tajweed()) tjCollect(pt, res, pos0, again || !!askAt);
@@ -697,6 +723,16 @@
         parts.forEach(function (pt, i) {
           pt.ready.then(function () { pt.words.forEach(function (w) { if (w.done) o.onWord(i, w, w.done, true); }); });
         });
+      },
+      // «تصحيح التلاوة»: he goes on past the word he was asked to read again (the third time): it stands as a mistake
+      pass: function () {
+        var pt = parts[P]; if (!pt || !pt.pend) return;
+        var pd = pt.pend; pt.pend = null;
+        (pt.passAt = pt.passAt || {})[pd.k] = 1;
+        o.onClear(P);
+        mark(pt, pd.words, pd.from);
+        pt.pos = Math.max(pt.pos, pd.next);
+        cursor(); partDone(pt);
       },
       // stop listening while something plays (a word said on request), so the microphone does not take it for the reader
       hold: function (pr) { if (!R) return; R.mute = true; Promise.resolve(pr).catch(noop).then(function () { setTimeout(function () { if (R) R.mute = false; }, 250); }); },
