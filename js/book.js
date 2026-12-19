@@ -620,7 +620,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
           (first === 1 ? '<span class="hs hsf" role="img" aria-label="' + esc(sName) + '">سُورَةُ الفَاتِحَةِ</span>' : '<span class="hs" role="img" aria-label="' + esc(sName) + '">' + String.fromCharCode(0xE000 + first) + '</span>') +
         '</div>' +
         // the frame is ornamented on three sides; toward the spine it runs into the fold of the book
-        '<div class="bk-mframe ' + (side === 'r' ? 'sp-l' : 'sp-r') + '">' +
+        '<div class="bk-mframe ' + (side === 'r' ? 'sp-l' : 'sp-r') + (p <= 2 ? ' bk-mf-open' : '') + '">' +
           '<div class="bk-mushaf' + (p <= 2 ? ' bk-m-open' : '') + '" data-p="' + p + '" style="font-family:\'' + famOf(p) + '\'">' + html + '</div>' +
         '</div>' +
         notes;

@@ -5026,3 +5026,18 @@ html.wl-open, html.wl-open body{ overflow:hidden; }
 .wl-later{ font-size:14px; margin-top:14px; text-align:center; }
 .wl-back{ align-self:flex-start; background:none; border:none; font:inherit; font-size:17px; color:#1f6f6b; padding:4px 0 12px; }
 .wl-acc .ma-intro{ display:none; }
+/* the opening pages (the Fatiha and the start of al-Baqarah): the owner's ornament inside the frame (7.01). Drawn in
+   three parts so it fits any page height: the top (crown, title band, upper corners) and the bottom (lower corners,
+   band, crown) at the page's width, and between them a slice of the plain middle repeated. Measures in % of the width
+   (margins and paddings in % are of the width): the title band at 38.3% (center cartouche 28.8% wide), the text
+   between 50% from the top and 40.5% from the bottom */
+.bk-mframe.bk-mf-open{ padding:0 !important; }
+.bk-mushaf.bk-m-open{ position:relative; background:url('/img/open-top.jpg?v=1') top center / 100% auto no-repeat, url('/img/open-bot.jpg?v=1') bottom center / 100% auto no-repeat,
+  url('/img/open-mid.jpg?v=1') center / 100% auto repeat-y, #F8F4E9; padding:50% 0 40.5%; justify-content:center; overflow:visible; }
+.bk-mushaf.bk-m-open .ml-s{ position:absolute; left:0; right:0; top:0; margin-top:38.3%; width:100%; height:auto; aspect-ratio:1372/107; }
+.bk-mushaf.bk-m-open .mh.mh2{ position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; }
+.bk-mushaf.bk-m-open .mh2 .mh2-l, .bk-mushaf.bk-m-open .mh2 .mh2-r, .bk-mushaf.bk-m-open .mh2 .mh2-m{ background:none !important; position:static; }
+.bk-mushaf.bk-m-open .mh.mh2 .mh-i{ top:50%; transform:translate(-50%, -50%); right:auto; font-size:30cqh; }
+.bk-mushaf.bk-m-open .mh.mh2 .mh2-l .mh-l{ left:19.2%; }
+.bk-mushaf.bk-m-open .mh.mh2 .mh2-r .mh-r{ left:80.6%; }
+.bk-mushaf.bk-m-open .mh2 .mh2-n{ font-size:85cqh; } .bk-mushaf.bk-m-open .mh2 .mh2-t{ font-size:34cqh; }
