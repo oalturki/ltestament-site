@@ -4456,7 +4456,14 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
       };
       root.__tour = tour;
       root.__tourLabel = TL.again;
-      if (mq.matches && load('lt_tour2') !== '1') setTimeout(tour, 900);
+      // the first opening of the app: language, account, location, notifications (js/welcome.js), then the tour
+      var wlApp = !!window.Capacitor || /[?&]src=(app|ios)/.test(location.search) || navigator.standalone === true;
+      var wlForce = /[?&]onb=1/.test(location.search);
+      if ((wlApp && load('lt_onb') !== '1') || wlForce) {
+        var wlJs = document.createElement('script'); wlJs.src = '/js/welcome.js?v=1';
+        wlJs.onload = function () { window.LtWelcome.start({ lang: C.lang, force: wlForce, done: function () { if (mq.matches && load('lt_tour2') !== '1') setTimeout(tour, 600); } }); };
+        document.head.appendChild(wlJs);
+      } else if (mq.matches && load('lt_tour2') !== '1') setTimeout(tour, 900);
       // (the earlier one-card hint, kept for whoever finished the tour before this hint existed)
       if (false) {
         var hint = document.createElement('div'); hint.className = 'bk-mhint'; hint.setAttribute('role', 'status');
