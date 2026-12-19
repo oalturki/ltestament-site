@@ -625,26 +625,47 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
         '</div>' +
         notes;
     }
-    // Pages 1–2 (7.02, the owner, Dec 19 2026: the text ran over the ornament): the paper inside the owner's ornament is
-    // a cloud — narrow at its top and bottom tips, wide in the middle. Its width, as a share of the page's width, every
-    // 0.5% of the width down: OPEN_TOP from 49.5% below the top of the page (open-top.jpg), OPEN_BOT from 39.5% above
-    // its bottom (open-bot.jpg), measured on the art (tools: the paper's run from the middle, the narrowest of ±3px).
-    // Each line is kept inside the paper at its height, with a margin; the letters shrink until every line fits, and
-    // each line is justified to the width the cloud gives it there, as printed Mushafs set the Fatiha.
-    var OPEN_TOP = [0,0,.39,.412,.429,.441,.45,.461,.469,.477,.483,.488,.491,.55,.571,.582,.593,.601,.608,.612,.617,.62,.622,.623,.623,.623,.667,.692,.708,.722,.733,.74,.747,.751,.756,.759,.762,.764,.765,.765,.763,.761,.758,.754,.749,.751,.759,.769,.778,.792,.805,.827,.843,.845,.848,.852,.857,.864,.872,.883,.896,.907,.916,.925,.934],
-        OPEN_BOT = [0,0,0,.4,.418,.432,.443,.456,.466,.473,.479,.485,.49,.53,.562,.579,.592,.601,.607,.612,.616,.62,.622,.624,.625,.625,.652,.687,.706,.719,.73,.738,.746,.751,.756,.759,.762,.765,.766,.766,.765,.762,.759,.754,.75,.751,.757,.765,.775,.786,.802,.823,.843,.845,.847,.851,.856,.863,.872,.882,.894,.904,.913,.923,.931,.938];
-    function openPaper(y, hf) {          // y: down from the page's top, hf: the page's height — both in widths
-      var w = .964, i;                   // (.964: the plain middle, open-mid.jpg)
-      i = Math.round((y - .495) / .005); if (i < OPEN_TOP.length) w = Math.min(w, i < 0 ? 0 : OPEN_TOP[i]);
-      i = Math.round((hf - y - .395) / .005); if (i < OPEN_BOT.length) w = Math.min(w, i < 0 ? 0 : OPEN_BOT[i]);
-      return w;
+    // Pages 1–2: the owner's ornament (his second design, 7.03, Dec 19 2026) and the text kept inside its paper.
+    // The design, upscaled 2× (EDSR), is drawn in three parts so it fits any page height: open-top.jpg (rows 0–T),
+    // open-mid.jpg (one period, P rows, of the pattern on the cloud's straight sides) repeated a whole number of times,
+    // open-bot.jpg (rows B–end, B − T = 4 periods): the side pattern then runs on unbroken at both joins. When the page
+    // is too short for even one period, the top and bottom are stretched a little instead (at most half a period).
+    // Measures in rows of the design (W × H, as generated, cropped to its frame): the title band's centre cartouche
+    // (band), the text between pad[0] and pad[1], and OPEN.prof: the width of the cloud's paper, as a share of the
+    // width, every `step` rows from r0 (the narrowest within ±4 rows; between T and B the straight middle).
+    var OPEN = { W: 1379, H: 2496, T: 1113, B: 1511, P: 99.5, band: [522, 635], pad: [700, 1916], r0: 680, step: 8,
+      prof: [0,.379,.409,.429,.445,.458,.468,.477,.485,.492,.497,.555,.578,.592,.603,.611,.618,.622,.626,.628,.629,.63,.661,.698,.718,.732,.743,.751,.757,.763,.767,.77,.772,.772,.77,.769,.764,.759,.757,.761,.771,.782,.796,.814,.839,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.849,.848,.848,.848,.848,.848,.848,.848,.848,.848,.848,.848,.848,.848,.848,.848,.848,.835,.809,.792,.779,.769,.76,.756,.759,.764,.768,.77,.772,.771,.769,.766,.762,.756,.749,.74,.728,.713,.691,.631,.63,.629,.628,.625,.621,.616,.609,.6,.588,.57,.536,.494,.487,.48,.472,.461,.449,.434,.415,.388,0,0,0,0] };
+    function openGeom(box) {
+      var W = box.clientWidth, H = box.clientHeight;
+      if (!W || !H) return null;
+      var s = W / OPEN.W, top0 = OPEN.T * s, bot0 = (OPEN.H - OPEN.B) * s, P = OPEN.P * s,
+          n = Math.round((H - top0 - bot0) / P), fy = 1, tile = P;
+      if (n < 1) fy = H / (top0 + bot0); else tile = (H - top0 - bot0) / n;
+      var g = { W: W, H: H, topH: top0 * fy, botH: bot0 * fy, sy: s * fy };
+      box.style.backgroundSize = '100% ' + g.topH + 'px, 100% ' + g.botH + 'px, 100% ' + tile + 'px';
+      box.style.backgroundPosition = 'center top, center bottom, center ' + g.topH + 'px';
+      box.style.paddingTop = OPEN.pad[0] * g.sy + 'px';
+      box.style.paddingBottom = (OPEN.H - OPEN.pad[1]) * g.sy + 'px';
+      var band = box.querySelector('.ml-s');
+      if (band) { band.style.marginTop = OPEN.band[0] * g.sy + 'px'; band.style.height = (OPEN.band[1] - OPEN.band[0]) * g.sy + 'px'; }
+      return g;
     }
-    function fitOpenShape(box, ls, nat, F0, fs, lh) {
-      var Wb = box.clientWidth, hf = box.clientHeight / Wb, M = 0.92;   // M: the line's share of the paper (a margin each side)
-      if (!Wb || !ls.length) return;
+    function openPaper(g, y) {           // the paper's width (a share of the width) y px below the page's top
+      var r;
+      if (y <= g.topH) r = y / g.sy;
+      else if (y >= g.H - g.botH) r = OPEN.B + (y - (g.H - g.botH)) / g.sy;
+      else return .849;                  // (the straight middle)
+      var i = Math.round((r - OPEN.r0) / OPEN.step);
+      return i < 0 || i >= OPEN.prof.length ? 0 : OPEN.prof[i];
+    }
+    // Each line is kept inside the paper at its height, with a margin; the letters are the largest with which every
+    // line fits, and each line is justified to the width the cloud gives it there, as printed Mushafs set the Fatiha.
+    function fitOpenShape(box, ls, nat, F0, fs, lh, g) {
+      var M = 0.92;                       // M: the line's share of the paper (a margin each side)
+      if (!g || !ls.length) return;
       var room = function (l) {           // the paper's width over the line's height (its top, middle and bottom)
         var t = l.offsetTop, h = l.offsetHeight;
-        return Math.min(openPaper((t + h * .12) / Wb, hf), openPaper((t + h * .5) / Wb, hf), openPaper((t + h * .88) / Wb, hf)) * Wb * M;
+        return Math.min(openPaper(g, t + h * .12), openPaper(g, t + h * .5), openPaper(g, t + h * .88)) * g.W * M;
       };
       // the largest letters with which every line fits: a halving search between a size that surely fits and the one given
       var lh0 = lh, fits = function (f) {
@@ -678,6 +699,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
       // one page across a phone held wide: the width sets the letters, and the page grows down (it scrolls)
       var oneW = isOneW(), curt = oneW && document.body.classList.contains('bk-stack');
       box.style.height = oneW ? '4000px' : ''; box.style.flexShrink = oneW ? '0' : '';   // (measured tall: a frame of fixed size must not squeeze it)
+      var og = open ? openGeom(box) : null;   // (pages 1–2: the ornament's parts and the text's place, for this size)
       var cs = getComputedStyle(fr);
       var H = box.clientHeight, W = Math.min(box.clientWidth, fr.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
           lh = H / (open ? 12 : 15), F0 = 20;
@@ -707,8 +729,10 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
         if (!open) { lh = fs * 1.62; box.style.setProperty('--lh', lh + 'px'); }
         // (with the meaning below it, upright: the frame keeps the page's size and the lines scroll inside it)
         if (curt) box.style.flexShrink = '';
-        box.style.height = curt ? '' : Math.ceil(lh * (open ? (box.children.length || 9) : 15) + 2) + 'px';
+        box.style.height = curt ? '' : Math.ceil(lh * (open ? (box.children.length || 9) : 15) + 2 +
+          (open ? (OPEN.pad[0] + OPEN.H - OPEN.pad[1]) * box.clientWidth / OPEN.W : 0)) + 'px';   // (pages 1–2: and the ornament above and below)
       }
+      if (open && oneW) og = openGeom(box);
       box.style.fontSize = fs + 'px';
       var lineW = Math.min(W, maxW * fs / F0 / (open ? 1 : 0.99));
       if (!open) box.style.setProperty('--mw', lineW + 'px');
@@ -719,7 +743,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
         lineW = Math.min(W, maxW * fs / F0 / (open ? 1 : 0.99));
         if (!open) box.style.setProperty('--mw', lineW + 'px');
       }
-      if (open && !curt) fitOpenShape(box, oLs, oNat, F0, fs, lh);
+      if (open && !curt) fitOpenShape(box, oLs, oNat, F0, fs, lh, og);
       // The header glyph (frame + surah name) is 3.28em wide and 0.41em tall: as wide as the text, within about one line.
       var headW = open ? W * 0.97 : lineW;
       box.querySelectorAll('.mh').forEach(function (h) { h.style.fontSize = Math.min(headW / 3.28, lh * 1.15 / 0.41) + 'px'; });
