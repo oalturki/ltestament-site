@@ -5032,8 +5032,8 @@ html.wl-open, html.wl-open body{ overflow:hidden; }
    sets the text's padding and the title band's place; the measures below are the fallback before it runs. The side
    cartouches' centres at 18.8% and 81.1% of the width */
 .bk-mframe.bk-mf-open{ padding:0 !important; }
-.bk-mushaf.bk-m-open{ position:relative; background:url('/img/open-top.jpg?v=2') top center / 100% auto no-repeat, url('/img/open-bot.jpg?v=2') bottom center / 100% auto no-repeat,
-  url('/img/open-mid.jpg?v=2') center / 100% auto repeat-y, #F8F4E9; padding:50% 0 40.5%; justify-content:center; overflow:visible; }
+.bk-mushaf.bk-m-open{ position:relative; background:url('/img/open-top.webp?v=3') top center / 100% auto no-repeat, url('/img/open-bot.webp?v=3') bottom center / 100% auto no-repeat,
+  url('/img/open-mid.webp?v=3') center / 100% auto repeat-y, #F8F4E9; padding:50% 0 40.5%; justify-content:center; overflow:visible; }
 .bk-mushaf.bk-m-open .ml-s{ position:absolute; left:0; right:0; top:0; margin-top:38.3%; width:100%; height:auto; aspect-ratio:1372/107; }
 .bk-mushaf.bk-m-open .mh.mh2{ position:absolute; inset:0; width:100%; height:100%; aspect-ratio:auto; }
 .bk-mushaf.bk-m-open .mh2 .mh2-l, .bk-mushaf.bk-m-open .mh2 .mh2-r, .bk-mushaf.bk-m-open .mh2 .mh2-m{ background:none !important; position:static; }
