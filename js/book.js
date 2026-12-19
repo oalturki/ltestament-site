@@ -650,6 +650,25 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
       if (band) { band.style.marginTop = OPEN.band[0] * g.sy + 'px'; band.style.height = (OPEN.band[1] - OPEN.band[0]) * g.sy + 'px'; }
       return g;
     }
+    // The ornament's three images are loaded before pages 1–2 are shown (the owner, Dec 19 2026: in the app the page
+    // came in piece by piece — the text first, then the ornament): the page stays hidden until all three are decoded.
+    // They are also fetched a few seconds after the app opens, so the browser has them in hand.
+    var OPEN_IMG = ['/img/open-top.jpg?v=2', '/img/open-mid.jpg?v=2', '/img/open-bot.jpg?v=2'], openLd = null, openOK = false;
+    function openImgs() {
+      if (openOK || openLd) return openOK;
+      openLd = Promise.all(OPEN_IMG.map(function (u) {
+        var im = new Image(); im.src = u;
+        return (im.decode ? im.decode() : new Promise(function (r) { im.onload = r; })).catch(function () {});
+      }));
+      var done = function () {
+        openOK = true;
+        document.querySelectorAll('.bk-mushaf.bk-m-open[data-fit]').forEach(function (b) { b.classList.add('ready'); });
+      };
+      openLd.then(done);
+      setTimeout(done, 6000);            // (a slow or failed load must not leave the page hidden)
+      return false;
+    }
+    setTimeout(openImgs, 3000);
     function openPaper(g, y) {           // the paper's width (a share of the width) y px below the page's top
       var r;
       if (y <= g.topH) r = y / g.sy;
@@ -812,7 +831,8 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
         }
       }
       ribPaint(el);
-      box.classList.add('ready');
+      if (open) box.dataset.fit = '1';
+      if (!open || openImgs()) box.classList.add('ready');   // (pages 1–2: once the ornament is in hand)
     }
     /* a marked page: its number in the head on the bookmark's colour (the owner, Dec 15 2026: a ribbon on the frame's
        band was hard to see, green on the green frame) — the page's own head, and the head bar's page above it */
