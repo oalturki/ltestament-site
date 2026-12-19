@@ -724,6 +724,8 @@
           pt.ready.then(function () { pt.words.forEach(function (w) { if (w.done) o.onWord(i, w, w.done, true); }); });
         });
       },
+      // the words of part p (for the page to show where to read again from — a phrase, not a lone short word)
+      words: function (p) { var pt = parts[p]; return pt ? pt.words : []; },
       // «تصحيح التلاوة»: he goes on past the word he was asked to read again (the third time): it stands as a mistake
       pass: function () {
         var pt = parts[P]; if (!pt || !pt.pend) return;

@@ -981,6 +981,8 @@ body:not(.bk-mob) .bk-msitem[data-s=view]{ display:none; }
 .bk-fixpop .bk-fixbtns button{ grid-column:auto; grid-row:auto; }
 .bk-fixpop .bk-fixgo{ background:#fff; border:1px solid #d9c48e; color:#8a5a14; }
 .bk-fixpop span span, .bk-fixpop small span{ font-weight:700; }
+/* where to read again from (the phrase on the card), marked on the page for a few seconds */
+.bk-mpage .tw-from{ outline:2px solid #2f7f76; outline-offset:1px; border-radius:6px; background:rgba(47,127,118,.12); }
 .bk-sum .sm-re{ background:#8a5a14; border:0; color:#fff; }
 .bk-sum .sm-b .sm-ok{ background:#fff; border:1px solid #d9c48e; color:#8a5a14; flex:.7; }
 /* a verse (or more) the reader passed over: shown, framed in dashes, so the place is seen */

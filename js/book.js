@@ -6778,7 +6778,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
               var pt = live && live.__parts ? live.__parts[p] : null;
               if (pt && w) { warmStops(pt.s, w.ayah); warmStops(pt.s, w.ayah + 1); }
             },
-            onOther: function (p, w, text) { otherPop(w, text); },
+            onOther: function (p, w, text) { otherPop(w, text, null, p); },
             // a word not clearly heard: the same card, «say it again from …» (the word itself not shown: the verse may
             // be hidden), and the alert sound the reader chose for mistakes (not the word recited: it would give it away)
             againUnclear: true,
@@ -6794,7 +6794,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
               return x ? x.k : null;
             },
             onAgain: function (p, from) {
-              otherPop(from, '', AGN[C.lang] || AGN.en);
+              otherPop(from, '', AGN[C.lang] || AGN.en, p);
               if ((load('lt_live_err') || 'beep') !== 'none' && live) live.hold(tone());   // the input muted while it sounds
             },
             onUnclear: function () {
@@ -6917,7 +6917,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
           if (live && live.finishing) { toast(({ ar: 'لحظة، تُختم الجلسة السابقة. ابدأ بعد ظهور ملخصها.', en: 'One moment: the last session is being finished. Start again once its summary shows.' })[C.lang === 'ar' || C.lang === 'ur' ? 'ar' : 'en']); return; }
           if (live && live.running) { live.stop(); return; }
           if (window.LiveRecite) return startLive();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=46'; sc.onload = startLive;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=47'; sc.onload = startLive;
           sc.onerror = function () { toast(LV[4]); }; document.head.appendChild(sc);
         };
         // the test (js/exam.js): listen for its passage on the page shown, the verses hidden
@@ -6925,7 +6925,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
           if (live && live.running) live.stop();
           var go = function () { if (!root.classList.contains('bk-hide')) hset(true); startLive(ext); };
           if (window.LiveRecite) return go();
-          var sc = document.createElement('script'); sc.src = '/js/live.js?v=46'; sc.onload = go;
+          var sc = document.createElement('script'); sc.src = '/js/live.js?v=47'; sc.onload = go;
           sc.onerror = function () { if (ext && ext.onState) ext.onState('error'); }; document.head.appendChild(sc);
         };
         root.__liveStop = function () { if (live && live.running) live.stop(); };
@@ -7037,12 +7037,38 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
         // worded without judging (the model may be wrong): it was not clear the words were the verse — say it again
         var OTH = { ar: ['أعد التلاوة', 'لم يتضح أن الكلام من الآية', 'ابدأ من', 'حسنًا'], en: ['Recite again', 'It was not clear the words were from the verse', 'Start from', 'OK'] };
         var AGN = { ar: 'لم تتضح بعض الكلمات', en: 'Some words were not clear' };
-        var otherPop = function (w, text, why) {
+        // where to read again from, as a phrase the reader can find at a glance (the owner, Dec 19 2026: «في» or «يا» alone
+        // did not tell him where): from the word on, words are added until there are at least five letters and the words
+        // stand only once on the page — four words at most, within the verse. The phrase is also marked on the page
+        var bare = function (t) { return String(t || '').replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا'); };
+        var startPhrase = function (p, w) {
+          var ws = live && live.words ? live.words(p) : [], k = w && w.k;
+          if (!w || !ws.length || k == null || !ws[k]) return { text: w ? w.text : '', words: w ? [w] : [] };
+          var seq = [ws[k]], once = function (sq) {
+            var n = 0, b = sq.map(function (x) { return bare(x.text); });
+            for (var i = 0; i + b.length <= ws.length; i++) { var ok = true; for (var j = 0; j < b.length; j++) if (bare(ws[i + j].text) !== b[j]) { ok = false; break; } if (ok) n++; }
+            return n <= 1;
+          };
+          var letters = function (sq) { return sq.reduce(function (a, x) { return a + bare(x.text).length; }, 0); };
+          while (seq.length < 4 && (letters(seq) < 5 || !once(seq))) {
+            var nx = ws[k + seq.length]; if (!nx || nx.ayah !== w.ayah) break;
+            seq.push(nx);
+          }
+          return { text: seq.map(function (x) { return x.text; }).join(' '), words: seq };
+        };
+        var markFrom = function (p, ph) {
+          root.querySelectorAll('.bk-mpage .tw-from').forEach(function (e) { e.classList.remove('tw-from'); });
+          ph.words.forEach(function (x) { wordEls(x, p).forEach(function (e) { e.classList.add('tw-from'); }); });
+          setTimeout(function () { root.querySelectorAll('.bk-mpage .tw-from').forEach(function (e) { e.classList.remove('tw-from'); }); }, 6000);
+        };
+        var otherPop = function (w, text, why, p) {
           var T = (OTH[C.lang] || OTH.en).slice(), old = document.querySelector('.bk-othpop'); if (old) old.remove();
           if (why) T[1] = why;
+          var ph = p != null ? startPhrase(p, w) : { text: w ? w.text : '', words: [] };
+          if (p != null && w) markFrom(p, ph);
           var d = document.createElement('div'); d.className = 'bk-othpop'; d.dir = (C.lang === 'ar' || C.lang === 'ur') ? 'rtl' : 'ltr';
           d.innerHTML = '<b>' + esc(T[0]) + '</b><small>' + esc(T[1]) + (text ? ' <span lang="ar">«' + esc(text) + '»</span>' : '') + '</small>' +
-            (w ? '<span>' + esc(T[2]) + ': <em lang="ar">' + esc(w.text) + '</em></span>' : '') + '<button type="button">' + esc(T[3]) + '</button>';
+            (w ? '<span>' + esc(T[2]) + ': <em lang="ar">' + esc(ph.text) + '</em></span>' : '') + '<button type="button">' + esc(T[3]) + '</button>';
           document.body.appendChild(d);
           var shut = function () { d.remove(); clearTimeout(t); };
           var t = setTimeout(shut, 9000);
@@ -7059,13 +7085,14 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
         var fixWord = function (p, from, w, n) {
           var T = FIX[C.lang === 'ur' ? 'ar' : C.lang] || FIX.en, pt = live && live.__parts ? live.__parts[p] : null;
           wordEls(w, p).forEach(function (e) { e.classList.add('rv', 'tw-err'); });
+          if (from) markFrom(p, startPhrase(p, from));
           var old = document.querySelector('.bk-othpop'); if (old) old.remove();
           var d = document.createElement('div'); d.className = 'bk-othpop bk-fixpop'; d.dir = (C.lang === 'ar' || C.lang === 'ur') ? 'rtl' : 'ltr';
           var heard = w.heard && String(w.heard).trim();
           d.innerHTML = '<b>' + esc(n === 2 ? T[1] : T[0]) + '</b>' +
             '<small>' + (heard ? esc(T[2]) + ' <span lang="ar">«' + esc(heard) + '»</span> ' + esc(T[3]) + ' <span lang="ar">«' + esc(w.text) + '»</span>'
                                : esc(T[4]) + ' <span lang="ar">«' + esc(w.text) + '»</span>') + '</small>' +
-            (from ? '<span>' + esc(T[5]) + ': <em lang="ar">' + esc(from.text) + '</em></span>' : '') +
+            (from ? '<span>' + esc(T[5]) + ': <em lang="ar">' + esc(startPhrase(p, from).text) + '</em></span>' : '') +
             '<div class="bk-fixbtns">' + (n >= 3 ? '<button type="button" class="bk-fixgo">' + esc(T[7]) + '</button>' : '') + '<button type="button" class="bk-fixok">' + esc(T[6]) + '</button></div>';
           document.body.appendChild(d);
           var t = 0, shut = function () { d.remove(); clearTimeout(t); };
