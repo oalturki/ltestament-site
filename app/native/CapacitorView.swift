@@ -13,6 +13,8 @@ import AVFoundation
 import CarPlay
 import MediaPlayer
 import EventKit
+import AuthenticationServices
+import CryptoKit
 #if canImport(AlarmKit)
 import AlarmKit
 #endif
@@ -450,7 +452,9 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "calList", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "calSave", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "calDelete", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "calDropAll", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "calDropAll", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "appleOK", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "appleSignIn", returnType: CAPPluginReturnPromise)
     ]
 
     // «مواعيدي ومهامي» in the phone's own Calendar and Reminders (the owner, Dec 17 2026), when the reader chooses it:
@@ -458,6 +462,13 @@ public class PrayerAlarmPlugin: CAPPlugin, CAPBridgedPlugin {
     // there each time, written there; the reader's other calendars are never read
     // the silencing's signals in a queue, and each mode's on and off a signal of its own (build 40)
     @objc func silVer(_ call: CAPPluginCall) { call.resolve(["v": 2]) }
+    // «المتابعة بحساب Apple» (the first opening, build 41): Apple's own sheet; the site hands the identity token to
+    // Supabase (signInWithIdToken) with the raw nonce, whose SHA-256 Apple signed into the token
+    @objc func appleOK(_ call: CAPPluginCall) { call.resolve(["ok": true]) }
+    @objc func appleSignIn(_ call: CAPPluginCall) {
+        let raw = call.getString("nonce") ?? ""
+        DispatchQueue.main.async { LTApple.shared.start(call, nonce: raw, anchor: self.bridge?.viewController?.view.window) }
+    }
     @objc func calStatus(_ call: CAPPluginCall) {
         call.resolve(["ev": LTCal.authName(.event), "rem": LTCal.authName(.reminder)])
     }
@@ -1190,5 +1201,40 @@ final class LTCal {
             if full(t), let c = own(t, name: name) { try? store.removeCalendar(c, commit: true) }
             UserDefaults.standard.removeObject(forKey: key)
         }
+    }
+}
+
+
+// Sign in with Apple: one request at a time; the call is answered with the token, the email and the name (Apple gives
+// the name only the first time a person signs in to the app)
+final class LTApple: NSObject, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
+    static let shared = LTApple()
+    private var call: CAPPluginCall?
+    private weak var anchor: UIWindow?
+    func start(_ c: CAPPluginCall, nonce: String, anchor w: UIWindow?) {
+        call?.reject("replaced"); call = c; anchor = w
+        let req = ASAuthorizationAppleIDProvider().createRequest()
+        req.requestedScopes = [.fullName, .email]
+        let h = SHA256.hash(data: Data(nonce.utf8)).map { String(format: "%02x", $0) }.joined()
+        req.nonce = h
+        let ctl = ASAuthorizationController(authorizationRequests: [req])
+        ctl.delegate = self; ctl.presentationContextProvider = self
+        ctl.performRequests()
+    }
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        if let w = anchor { return w }
+        return UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first ?? UIWindow()
+    }
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization auth: ASAuthorization) {
+        guard let c = call else { return }; call = nil
+        guard let cred = auth.credential as? ASAuthorizationAppleIDCredential, let td = cred.identityToken,
+              let tok = String(data: td, encoding: .utf8) else { c.reject("no-token"); return }
+        let n = [cred.fullName?.givenName, cred.fullName?.familyName].compactMap { $0 }.joined(separator: " ")
+        c.resolve(["token": tok, "email": cred.email ?? "", "name": n])
+    }
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        guard let c = call else { return }; call = nil
+        let code = (error as? ASAuthorizationError)?.code
+        c.reject(code == .canceled ? "canceled" : "failed: \(error.localizedDescription)")
     }
 }

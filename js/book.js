@@ -4460,7 +4460,7 @@ var MH2K = [100,118,107,113,114,101,104,96,107,110,114,114,114,108,107,105,101,1
       var wlApp = !!window.Capacitor || /[?&]src=(app|ios)/.test(location.search) || navigator.standalone === true;
       var wlForce = /[?&]onb=1/.test(location.search);
       if ((wlApp && load('lt_onb') !== '1') || wlForce) {
-        var wlJs = document.createElement('script'); wlJs.src = '/js/welcome.js?v=1';
+        var wlJs = document.createElement('script'); wlJs.src = '/js/welcome.js?v=2';
         wlJs.onload = function () { window.LtWelcome.start({ lang: C.lang, force: wlForce, done: function () { if (mq.matches && load('lt_tour2') !== '1') setTimeout(tour, 600); } }); };
         document.head.appendChild(wlJs);
       } else if (mq.matches && load('lt_tour2') !== '1') setTimeout(tour, 900);
